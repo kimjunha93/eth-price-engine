@@ -57,13 +57,21 @@ jobs:
           python eth_data/market_runtime/eth_analysis_intake_v1.py "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           test -s eth_data/market_runtime/analysis_latest.json
+      - name: Build historical forecast references
+        id: references
+        run: |
+          rc=0
+          rm -f eth_data/market_runtime/forecast_intake_latest.json
+          python eth_data/market_runtime/eth_forecast_intake_v1.py "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json eth_data/market_runtime/forecast_intake_latest.json || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          test -s eth_data/market_runtime/forecast_intake_latest.json
       - name: Save latest report and archive (including partial errors)
         run: |
           mkdir -p eth_data/market_runtime
           cp "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/latest.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add eth_data/market_runtime/latest.json eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json
+          git add eth_data/market_runtime/latest.json eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json eth_data/market_runtime/forecast_intake_latest.json
           if ! git diff --cached --quiet; then
             git commit -m "ETH market snapshot ${GITHUB_RUN_ID}"
             for attempt in 1 2 3; do
@@ -78,4 +86,5 @@ jobs:
           COLLECT_RC: ${{ steps.collect.outputs.rc }}
           ARCHIVE_RC: ${{ steps.archive.outputs.rc }}
           INTAKE_RC: ${{ steps.intake.outputs.rc }}
-        run: test "$COLLECT_RC" = 0 && test "$ARCHIVE_RC" = 0 && test "$INTAKE_RC" = 0
+          REFERENCE_RC: ${{ steps.references.outputs.rc }}
+        run: test "$COLLECT_RC" = 0 && test "$ARCHIVE_RC" = 0 && test "$INTAKE_RC" = 0 && test "$REFERENCE_RC" = 0
