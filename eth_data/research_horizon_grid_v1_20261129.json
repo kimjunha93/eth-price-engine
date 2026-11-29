@@ -1,0 +1,56 @@
+{
+  "protocol": "8077c1a31c2b600ae3aa6f4210d46755abbd0a4c",
+  "lock": "985f57767cc2f81b097960243375f7ca61200f3a",
+  "status": "exploratory_reused_history_no_promotion",
+  "counts": {
+    "horizons": 42,
+    "grid_scored": 74867,
+    "common_origins": 331,
+    "common_scored": 13902,
+    "prediction_rows": 88084,
+    "metric_groups": 168
+  },
+  "findings": {
+    "first_extrema_mean_logpoint_error_over3": {
+      "grid_hours": 64,
+      "common_hours": 60
+    },
+    "joint_extrema_relative_error_within2": {
+      "h4": 86.62,
+      "h24": 53.8,
+      "h72": 27.4,
+      "h168": 7.25
+    },
+    "terminal_mae_beats_persistence_grid": 0,
+    "terminal_mae_beats_persistence_common": 7,
+    "knn_brier_beats_frequency_grid": 2,
+    "positive_terminal_net_grid": 16,
+    "positive_bracket_grid_hours": [
+      128,
+      148
+    ],
+    "positive_bracket_mean_pct": [
+      0.076,
+      0.094
+    ],
+    "positive_terminal_nominal_ci_vs_cash_grid": 0,
+    "positive_terminal_nominal_ci_vs_cash_common": 0,
+    "positive_terminal_nominal_ci_vs_always_long_grid": 0,
+    "positive_terminal_nominal_ci_vs_always_long_common_hours": [
+      12
+    ],
+    "extrema_mean_gain_nominal_ci_grid": 25,
+    "extrema_mean_gain_nominal_ci_common": 16
+  },
+  "scope": "annual train-only standardization, fixed nonoverlap per horizon, 331 exact common origin intersection; spot proxy 1x, approximate 0.1% entry and exit, no funding; ±3% bracket hourly first touch; terminal direction predicted from close, trades next open; reused history and multiple comparisons; no dynamic updating tested; not proof of cutoff or trade profitability",
+  "qa": "Common cohort initially differed due training sufficiency; corrected to intersection of all 42 horizons before final summary. No changes to frozen predictions. First-touch direction not separately trained; no neither prediction. Grid origins across horizons overlap, not independent.",
+  "hashes": {
+    "predictions": "478a20c9781b23dd40e8f63be500e5c25ea6854ea8fd6044820d69c02491a220",
+    "truth": "83e5257c2c326fd734bac5f024782c24001fb42df9b96c9946f6714ac0d226e0",
+    "inventory": "07a6121d9a0ba8116822b2517cb619b9ae10d4054ee4d705e6a3edbc16fd33d8",
+    "code": "6b70f8a7462ba9d40de2847515bfac099356a1d6b021c847b73f807be204ab9a",
+    "results": "033eda28ed833d500b4bf6d7d5e9e6d4326ad3fb4e0dd20237a6dd96f31b4f06",
+    "csv": "0b80627a0b5ab8ed503f1630e3b74e13771d758c3f9fd49b9302fdc756356946"
+  },
+  "artifacts": "local code, results, frozen predictions/truth; GitHub summary only"
+}
