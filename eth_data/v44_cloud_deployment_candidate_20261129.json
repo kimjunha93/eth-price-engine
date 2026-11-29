@@ -1,0 +1,47 @@
+{
+  "version": "v44-cloud-deployment-candidate-v1",
+  "status": "packaged_offline_tested_not_deployed",
+  "base": "eth_data/v44_forward_integration_20261129.json",
+  "frozen_code_sha256": "6d81b11a4129b74aa33c2a04de8c2f3f7cd6a875468de0a329f83454a11bc2ee",
+  "pipeline_sha256": "a6d15867515041cb7f61aa52ea945ac442d0ca61f79547478ef2539644f1c7e0",
+  "setup": {
+    "issue": 1,
+    "server_created_at": "2026-11-29T03:56:56Z",
+    "test_comment": 7250358745,
+    "comment_readback": true,
+    "comment_server_timestamps_available": false,
+    "not_a_forecast": true
+  },
+  "candidate": {
+    "schedule_utc": "1,6 0 * * *",
+    "branch": "main",
+    "workflow_sha256": "7974022ee16e6ec37331bff07e55d49930822a82ca1807f991335ec00ec4e469",
+    "adapter_sha256": "bb6a78ec1ff99ffa6e556981258384f0f10696f31dfa42ba1cf24bdd4879e237",
+    "test_sha256": "eddb21e7cb510399d29f76c371f627b899cd9bce4869669d3a333fec4d3a72d6",
+    "seed_sha256": "5d6fb0494a1dc5b678c11d7aadb3ec8dad303641384d19344fdaeb7bdf01bb51",
+    "tests": 12,
+    "passed": 12,
+    "workflow_yaml_parsed": true,
+    "seed_rows": 3349,
+    "completed_historical": 85,
+    "eligible_new": 0,
+    "external_forecasts_registered": 0,
+    "live_api": "DNS error",
+    "deployment": "user must push package and verify manual Actions run",
+    "evidence": "individual issue per eligible day, exact digest, bot author, server created/updated timestamps, frozen replay, duplicate/missed checks; mutable issues, independent audit required"
+  },
+  "artifact": {
+    "file": "ETH_V44_cloud_deploy_v1.zip",
+    "sha256": "6a3f3e9ab2bf15d01a4ec3c13709b12f159a2ba05007f716f958f95c519873fe",
+    "bytes": 123149,
+    "manifest_payloads": 8,
+    "location": "conversation only"
+  },
+  "limitations": [
+    "GitHub Actions schedules may run late or be dropped; no registration after 10-minute window",
+    "Issue timestamps are server-generated but records are mutable/deletable; no claim of immutable append-only log",
+    "Cloud workflow and credentials untested, branch main assumed, manual setup required",
+    "First 30 completed registered episodes require separate review; no promotion or automatic trading",
+    "Only frozen dynamic-low endpoint automated; other forecasting modules separate"
+  ]
+}
