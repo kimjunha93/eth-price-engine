@@ -1,0 +1,26 @@
+{
+  "version": "blind_wave_suite_v1",
+  "status": "retrospective_reused_history_no_promotion",
+  "data": "local Upbit hourly/daily; UTC assumed per prior reconciliation; gap split; complete 4h/week/month only",
+  "scales": [
+    "1h",
+    "4h",
+    "1d",
+    "1w",
+    "1m"
+  ],
+  "thresholds": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "labels": "close-only directional change. Initial pivot not used as origin until confirmed; at confirmation of opposite pivot forecast next extreme; subsequent extrema up to 3, each occurrence >= origin except same-origin allowed. Confirmation index ends label; gap/end censored. No intrabar inference.",
+  "tasks": "for both confirmed high and confirmed low origins, next 1/2/3 extremes separately. 3-step complete subset joint path medoid comparator. Low-hold after confirmed low / high-hold after confirmed high based on second extreme relative to confirmed pivot, classified with train frequency; score separately. Fixed windows daily 1,3,7,14,30,60,90d, 4h 1,3,7d; UTC epoch grid nonoverlap per horizon, actual intrabar low/high and order with same-bar unknown; 4h same-bar not resolved in this suite, unknown kept. No new model tuning.",
+  "split": "train origin and label confirmation before 2023-01-01; dev origins 2023-24, label end before 2025; audit origins >=2025, complete by dataset end; overlap across tasks not independent",
+  "models": "flat price B0; train median log ratio B1; KNN30 on train standardized trailing 6,18 bar log returns, 18-bar realized volatility and distances to rolling 18-bar high/low, plus origin pivot drawdown for wave only; minimum 30 train; medoid actual donor path for 3-step subset; no pooling scales; small n descriptive",
+  "score": "absolute log error *100, ±2/5/10% actual relative accuracy, full triple all within 5%, Brier/accuracy for hold/order, n/censoring, compare against B1. Predictions lock hash before scoring. Report all task rows; no selection on audit, no claim new independent test."
+}
