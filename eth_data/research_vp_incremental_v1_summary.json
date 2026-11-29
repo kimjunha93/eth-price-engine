@@ -1,0 +1,83 @@
+{
+  "version": "early_vp_incremental_v1",
+  "status": "retrospective_no_promotion",
+  "source": {
+    "daily_sha256": "c19cc43601c5a5e7edc640cb506c4f083eaaef2c344a2989fcd8d2491ee9101b",
+    "hourly_sha256": "8949688211777944dbd3652496ea1fdfdf3609ca86c840fb941aad0de103ebc4",
+    "bucket_sha256": "3aa885cc5dbce57d78fe54f61f7a2a1d5a44da49e52e1a6c84c6a7e933bb5d00",
+    "daily": 873,
+    "hourly": 17647,
+    "buckets": 8824,
+    "trades": 4615767,
+    "matched_days": 873
+  },
+  "protocol": "Fixed 7-day grid from 2015-09-15; trailing 30 days incl origin; 1.5 ATR arithmetic barriers, 7 future days; complete daily dates, hourly tie resolution only if complete and OHLC matches; unknown excluded. Strictly prior completed outcomes min20, train-only scaling, logistic C=.3 blended half with Laplace base. Price features 7/29d log returns, ATR14/close, distances to 30d highs/lows; VP adds POC/VWAP distances, +/-10% bin volume imbalance. 2017 reused test, no tuning. Minimum 30 test, 5% improvement in both losses and positive paired block bootstrap CI required, no independent promotion.",
+  "counts": {
+    "eligible": 110,
+    "pre_scored": 38,
+    "test_scored": 51,
+    "gap_excluded": 8,
+    "unknown_excluded": 1,
+    "test_outcomes": {
+      "up": 20,
+      "down": 15,
+      "neither": 16
+    }
+  },
+  "metrics": {
+    "pre": {
+      "B1": [
+        0.6856552187460416,
+        1.1303414152117266
+      ],
+      "price": [
+        0.6911045303336887,
+        1.1314948141638028
+      ],
+      "price_vp": [
+        0.6836648988175958,
+        1.1200732629846661
+      ]
+    },
+    "test": {
+      "B1": [
+        0.671867980608608,
+        1.1070107635948585
+      ],
+      "price": [
+        0.6511854234960829,
+        1.0778927552513702
+      ],
+      "price_vp": [
+        0.660329500874662,
+        1.0921760156536024
+      ]
+    },
+    "metric_order": [
+      "three-class sum Brier",
+      "logloss"
+    ],
+    "paired_price_minus_price_vp_95pct_ci": {
+      "brier": [
+        -0.023393977575921314,
+        0.0029982530823573867
+      ],
+      "logloss": [
+        -0.03826748411336865,
+        0.00644970579573959
+      ]
+    }
+  },
+  "artifacts": {
+    "code_sha256": "e0f8af82b69ace589318d2f097cfd8310a38c63e738f960cd8f93cfea892241f",
+    "results_sha256": "52992bc8d68cb9d446780bde44a75df8ae1bfb4fdccac38303942841adffb458"
+  },
+  "limitations": [
+    "Early Kraken only; recent profile unavailable; raw trades not independently accessible",
+    "Historical period reused and no prospective test",
+    "Symmetric ATR barriers not evidence for asymmetric current targets or full paths",
+    "One order unknown excluded; no live liquidity or execution test",
+    "Summary saved, full code and result local attachments"
+  ],
+  "production": "unchanged"
+}
