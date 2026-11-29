@@ -1,0 +1,39 @@
+{
+  "version": "v44-market-snapshot-hourly-v1",
+  "status": "deployed_live_unverified",
+  "previous": "eth_data/v44_market_snapshot_deployment_20261129.json",
+  "deployment_commit": "bbcc6c76f1c3f306ba78c4419f493a4c21830e39",
+  "workflow": {
+    "path": ".github/workflows/eth-market-snapshot-v1.yml",
+    "blob": "def432b1a1cb78d03f7a393d27e1de3dd960674c",
+    "cron_utc": "20 * * * *",
+    "manual_dispatch": true,
+    "push_retries": 3
+  },
+  "collector": {
+    "path": "eth_data/market_runtime/eth_market_snapshot_v1.py",
+    "blob": "cd2f1c27f81c4bd72fbb29f5539108e4dda7f60f",
+    "sha256": "7aa97ec4c31a8916331242151c6e21b687356cc6616d8c4674831c9733adf460",
+    "local_synthetic_checks": 8,
+    "passed": 8
+  },
+  "output": "eth_data/market_runtime/latest.json",
+  "markets": [
+    "Upbit KRW-ETH",
+    "Bithumb KRW-ETH",
+    "Bitstamp ETH/USD"
+  ],
+  "scope": "200 requested daily and hourly bars per market, quote timestamp, raw response artifacts, missing slots, OHLCV reconciliation, independent time conventions. No automatic historical merge. Errors published and job fails; fresh status is not proof of complete history or reconciliation. Quotes stale at read time if >300 sec; use direct current quote for forecast.",
+  "frozen_forward": {
+    "workflow_blob": "905dfd5f707dc5fd4a2042b957bca1a93a7b47f6",
+    "code_blob": "d1b91d189aff5ca2b9e59d66cc3a7f3be8dc2d0d",
+    "preregistration_blob": "adee448bec63a347239faec37e48a327485f33a6",
+    "unchanged": true
+  },
+  "limits": [
+    "No confirmed live run of new workflow or scheduled execution",
+    "No continuous historical archive or live trade VP; Bitstamp volume excluded from prediction",
+    "No new model or forecast; no orders; no cross-market pooling",
+    "Snapshot freshness checked again on consumption; raw JSON objects stored as artifacts subject to retention"
+  ]
+}
