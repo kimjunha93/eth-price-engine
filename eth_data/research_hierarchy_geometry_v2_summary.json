@@ -1,0 +1,219 @@
+{
+  "version": "hierarchy_geometry_v2",
+  "status": "retrospective_exploratory_no_promotion",
+  "input": {
+    "file": "Upbit_ETHKRW_1d_reconciled_v1.csv",
+    "sha256": "71c128dec0f3c2875675045e787079c8b262cec506ec8e73651ade5c28c4ea2d",
+    "rows": 3346,
+    "last_open_date": "2026-11-25"
+  },
+  "protocol": "Independent close DC states; child reversal in opposite parent state, separately by direction. Actual parent confirmation before child closing pivot retest; 180-day research cap, gap/end censored; nonoverlap within pair/direction. B1 Laplace frequency, G half-blended log-barrier-distance heuristic, S geometry/parent progress logistic, V add volatility/returns. Completed prior labels only, min15; 2020-22 tuning, reused 2023+ evaluation. Tune both Brier/logloss >=5%, n>=10; evaluation n>=30 both >=5%, positive paired block CI, Q90 nonworse. No new production model.",
+  "class_order": [
+    "parent_confirmation",
+    "child_pivot_retouch",
+    "neither"
+  ],
+  "metric_order": [
+    "B1",
+    "G",
+    "S",
+    "V"
+  ],
+  "results": [
+    {
+      "child": 0.05,
+      "parent": 0.2,
+      "direction": 1,
+      "counts": [
+        25,
+        37,
+        0
+      ],
+      "censored": 1,
+      "test_n": 17,
+      "brier": [
+        0.4937,
+        0.5089,
+        0.5058,
+        0.5097
+      ],
+      "logloss": [
+        0.705,
+        0.7215,
+        0.7091,
+        0.7131
+      ],
+      "chosen": "B1"
+    },
+    {
+      "child": 0.05,
+      "parent": 0.2,
+      "direction": -1,
+      "counts": [
+        28,
+        52,
+        0
+      ],
+      "censored": 0,
+      "test_n": 22,
+      "brier": [
+        0.4441,
+        0.4035,
+        0.4244,
+        0.4111
+      ],
+      "logloss": [
+        0.6503,
+        0.6051,
+        0.6218,
+        0.6073
+      ],
+      "chosen": "G",
+      "G_ci": [
+        0.018010960656305638,
+        0.0650145972848473
+      ]
+    },
+    {
+      "child": 0.1,
+      "parent": 0.3,
+      "direction": 1,
+      "counts": [
+        17,
+        22,
+        0
+      ],
+      "censored": 0,
+      "test_n": 10,
+      "brier": [
+        0.5245,
+        0.5369,
+        0.5267,
+        0.5642
+      ],
+      "logloss": [
+        0.7458,
+        0.7587,
+        0.7345,
+        0.7742
+      ],
+      "chosen": "B1"
+    },
+    {
+      "child": 0.1,
+      "parent": 0.3,
+      "direction": -1,
+      "counts": [
+        18,
+        26,
+        1
+      ],
+      "censored": 0,
+      "test_n": 13,
+      "brier": [
+        0.5727,
+        0.554,
+        0.5723,
+        0.5853
+      ],
+      "logloss": [
+        0.9582,
+        0.937,
+        0.9997,
+        1.0206
+      ],
+      "chosen": "B1"
+    },
+    {
+      "child": 0.15,
+      "parent": 0.4,
+      "direction": 1,
+      "counts": [
+        11,
+        12,
+        0
+      ],
+      "censored": 0,
+      "test_n": 6,
+      "brier": [
+        0.5613,
+        0.549,
+        0.5777,
+        0.5386
+      ],
+      "logloss": [
+        0.8006,
+        0.7874,
+        0.7955,
+        0.7546
+      ],
+      "chosen": "B1"
+    },
+    {
+      "child": 0.15,
+      "parent": 0.4,
+      "direction": -1,
+      "counts": [
+        12,
+        12,
+        0
+      ],
+      "censored": 0,
+      "test_n": 7,
+      "brier": [
+        0.5285,
+        0.5357,
+        0.5316,
+        0.544
+      ],
+      "logloss": [
+        0.7648,
+        0.7732,
+        0.747,
+        0.7604
+      ],
+      "chosen": "B1"
+    },
+    {
+      "child": 0.2,
+      "parent": 0.5,
+      "direction": 1,
+      "counts": [
+        7,
+        6,
+        0
+      ],
+      "censored": 0,
+      "test_n": 0,
+      "chosen": "B1"
+    },
+    {
+      "child": 0.2,
+      "parent": 0.5,
+      "direction": -1,
+      "counts": [
+        8,
+        5,
+        2
+      ],
+      "censored": 1,
+      "test_n": 0,
+      "chosen": "B1"
+    }
+  ],
+  "qa": {
+    "prefix_event_extraction_checks": 24,
+    "passed": 24,
+    "cells": 8,
+    "testable": 6,
+    "gate_passes": 0
+  },
+  "artifacts": {
+    "code": "eth_hierarchy_geometry_v2.py",
+    "code_sha256": "7500350a022edf737e1493a96d9649c042661a3ff5717aea8d0cee2d31514f0c",
+    "result": "eth_hierarchy_geometry_v2.json",
+    "result_sha256": "5266a57220504cb0e7ee7de89a5fcee5fcc3cfce5884c0d1c76090a31ad90d95",
+    "location": "conversation artifacts only; summary rounded metrics"
+  },
+  "limitations": "Changed initialization/warmup and eligible origins relative to v1; not same-event comparison with v1. Within experiment models compared on same events. Close-only labels, no intraday inference, configurations overlap, small samples, reused dates, no class coverage for neither in most cells. No live quote or forecast. G shadow candidate downward 5->20 only; no promotion."
+}
