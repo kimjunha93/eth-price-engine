@@ -1,0 +1,55 @@
+{
+  "status": "retrospective_reused_history",
+  "protocol_commit": "11d1a9620f24a0e32cc95c795b8db1d4865acf94",
+  "prediction_lock_commit": "757b62dcf219d2f698c0702d46d0c29b7d953941",
+  "prediction_sha256": "3a09e64857e1d1f3e99607ed2fb9ddd92a5c9140aa2dae65b5a342438b9e6b1a",
+  "results": {
+    "24": {
+      "n": 285,
+      "low_mae": 1.414955322896751,
+      "high_mae": 1.2720142000313355,
+      "path_mae": 1.3903850457593523,
+      "flat_path_mae": 1.3434057220745146,
+      "both_within2": 196,
+      "B1_both": 181,
+      "first_touch_accuracy": 0.8491228070175438,
+      "actual_touch_counts": [
+        21,
+        23,
+        241,
+        0
+      ],
+      "directional_correct": 2,
+      "directional_n": 44,
+      "brier": 0.2865112608510897,
+      "B1_brier": 0.35405954906010684
+    },
+    "72": {
+      "n": 90,
+      "low_mae": 2.889516652574615,
+      "high_mae": 2.418358083537068,
+      "path_mae": 2.420715214832101,
+      "flat_path_mae": 2.384764895434107,
+      "both_within2": 30,
+      "B1_both": 11,
+      "first_touch_accuracy": 0.5111111111111111
+    },
+    "168": {
+      "n": 37,
+      "low_mae": 3.9564374174026966,
+      "high_mae": 3.9382900006392445,
+      "path_mae": 3.512404327159808,
+      "flat_path_mae": 3.550668537232019,
+      "both_within2": 2,
+      "B1_both": 1,
+      "first_touch_accuracy": 0.2972972972972973
+    }
+  },
+  "limitations": [
+    "reused test period",
+    "12 future gap cases excluded across horizons",
+    "24h touch dominated by neither class, tie argmax uses fixed class order",
+    "no execution or promotion"
+  ],
+  "artifacts": "local code, predictions, results; summary only on GitHub"
+}
