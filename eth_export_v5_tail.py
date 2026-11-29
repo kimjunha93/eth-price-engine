@@ -25,6 +25,35 @@ for market in ("Upbit_ETHKRW","Bithumb_ETHKRW","Bitstamp_ETHUSD","Kraken_ETHUSD"
         assert (d.low<=d[["open","close","high"]].min(axis=1)).all(),name
         gaps=int((d.date.diff().dropna()!=pd.Timedelta(delta)).sum())
         m[tf]={"last_closed":(d.date.iloc[-1]+pd.Timedelta(delta)).isoformat(),"gaps":gaps,"columns":cols,"rows":json.loads(d.to_json(orient="values",date_format="iso"))}
+    # Aggregate only complete calendar periods on the native daily session.
+    path=P/f"{market}_1d.csv"
+    if path.exists():
+        daily=pd.read_csv(path)
+        daily["date"]=pd.to_datetime(daily.date,utc=True)
+        daily=daily.sort_values("date")
+        daily=daily[daily.date+pd.Timedelta(days=1)<=now]
+        # Bithumb historical session changed; use only the latest session offset.
+        offset=daily.date.iloc[-1].normalize()
+        offset=daily.date.iloc[-1]-offset
+        daily=daily[(daily.date-daily.date.dt.normalize())==offset].copy()
+        daily["session"]= (daily.date-offset).dt.tz_localize(None)
+        daily["period_week"]=daily.session.dt.to_period("W-SUN")
+        daily["period_month"]=daily.session.dt.to_period("M")
+        for tf,limit,key in (("1w",52,"period_week"),("1m",36,"period_month")):
+            rows=[]; ends=[]; skipped=0
+            for period,g in daily.groupby(key,sort=True):
+                start=period.start_time.tz_localize("UTC")+offset
+                end=(period.end_time.normalize()+pd.Timedelta(days=1)).tz_localize("UTC")+offset
+                if end>now: continue
+                expected=pd.date_range(start,end-pd.Timedelta(days=1),freq="D")
+                if list(g.date)!=list(expected):
+                    skipped+=1
+                    continue
+                row=[start.isoformat(),float(g.open.iloc[0]),float(g.high.max()),float(g.low.min()),float(g.close.iloc[-1])]
+                for col in ("volume_eth","volume_quote"):
+                    row.append(float(g[col].sum()) if col in g and g[col].notna().all() else None)
+                rows.append(row); ends.append(end)
+            m[tf]={"last_closed":ends[-1].isoformat() if ends else None,"skipped_incomplete_periods":skipped,"session_offset":str(offset),"columns":["date","open","high","low","close","volume_eth","volume_quote"],"rows":rows[-limit:]}
     out["markets"][market]=m
 assert all(k in out["markets"]["Upbit_ETHKRW"] for k in ("1h","4h","1d"))
 for market,m in out["markets"].items():
