@@ -25,6 +25,7 @@ jobs:
         run: |
           python eth_data/market_runtime/eth_market_snapshot_v1.py --selftest
           python eth_data/market_runtime/eth_market_archive_v1.py --selftest
+          python eth_data/market_runtime/eth_upbit_bridge_v1.py
       - name: Fetch recent public ETH data
         id: collect
         run: |

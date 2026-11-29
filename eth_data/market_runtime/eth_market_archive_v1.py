@@ -1,6 +1,7 @@
 """Append-only ETH archive overlay on pinned historical Git blobs. No trading."""
 import csv, hashlib, io, json, math, pathlib, subprocess, sys, tempfile
-from eth_market_snapshot_v1 import utc, iso
+from eth_market_snapshot_v1 import utc, iso, get, candles
+from eth_upbit_bridge_v1 import bridge, save_evidence
 ROOT=pathlib.Path('eth_data')
 BASE={'Upbit':('Upbit_ETHKRW','fb519ac7781fecc6c113d84c62734e1caba1bb79','7c54c22077e5d9f5feaec24d54abeb2149d55c2c'), 'Bithumb':('Bithumb_ETHKRW','120cb3171ecca941d8013b42f3631135a1ce4304','4aa28b7f52131535815db898194ea56db7452e30'), 'Bitstamp':('Bitstamp_ETHUSD','7d2ffeb594abc81f8103b71230cf5677f1faa241','3f8d4359c241c3349298ac5ea0e9bcc2248372ea')}
 FIELDS=['open_epoch_utc','open','high','low','close','volume_eth','volume_quote']
@@ -54,7 +55,23 @@ def run(snapshot,dest):
                 x=j['markets'][m][kind]
                 if x['status']!='fresh':raise ValueError('snapshot not fresh at collection')
                 b=subprocess.check_output(['git','cat-file','blob',blob]); assert gitblob(b)==blob,'base Git hash mismatch'
-                rows=parse_base(b); old=read_overlay(p); cut=utc(x['retrieved_utc']); new,info=plan(rows,old,x['rows'],m,step,x['offset_utc_seconds'],cut)
+                rows=parse_base(b); base_partitions=None
+                if m=='Bithumb' and kind=='daily':
+                    groups={0:[],54000:[]}
+                    for row in rows:
+                        off=row[0]%step
+                        if off not in groups: raise ValueError('unexpected Bithumb daily alignment')
+                        valid(row,step,off); groups[off].append(row)
+                    if x['offset_utc_seconds']!=54000: raise ValueError('Bithumb active daily convention changed; manual review')
+                    base_partitions={str(off):{'rows':len(g),'first':iso(g[0][0]) if g else None,'last':iso(g[-1][0]) if g else None,'missing_slots':sum((b[0]-a[0])//step-1 for a,b in zip(g,g[1:]))} for off,g in groups.items()}
+                    rows=groups[54000]
+                    if not rows: raise ValueError('no matching Bithumb daily base')
+                old=read_overlay(p); cut=utc(x['retrieved_utc']); incoming=x['rows']; bridge_receipts=[]
+                if m=='Upbit':
+                    incoming,bridge_receipts=bridge(rows+old,incoming,step,cut,get,lambda raw,s,t:candles('Upbit',raw,s,t)['rows'],lambda url,raw:save_evidence(dest/'bridge_evidence',url,raw))
+                new,info=plan(rows,old,incoming,m,step,x['offset_utc_seconds'],cut)
+                if bridge_receipts: info['bridge_receipts']=bridge_receipts
+                if base_partitions is not None: info['base_partitions']=base_partitions;info['base_scope']='KST midnight only; UTC midnight retained separately in pinned blob'
                 append(p,new); assert read_overlay(p)==old+new,'append verification failed'
                 report['streams'][key]={'base_blob':blob,'base_path':str(ROOT/(name+('_1d.csv' if kind=='daily' else '_1h.csv'))),'overlay_path':str(p),**info}
             except Exception as e:report['streams'][key]={'status':'error','error':str(e),'base_blob':blob}
