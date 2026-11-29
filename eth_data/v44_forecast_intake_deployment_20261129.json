@@ -1,0 +1,54 @@
+{
+  "version": "v44-forecast-intake-v1",
+  "status": "deployed_local_replay_passed_cloud_unverified",
+  "deployment_commit": "e8aadd5b5a6b6b848bdc21d4b6536c3e2948c984",
+  "workflow_blob": "37b0228a2fdbe7f6afe32c0ec7fd761595c9ce3e",
+  "script": {
+    "path": "eth_data/market_runtime/eth_forecast_intake_v1.py",
+    "blob": "d50868f8ef216bbf5a2ac8f20c74b275a415e2d7",
+    "sha256": "dead742d4225c237d65ce6da64057512055de2dfa523a703a9049e66f506cf9c"
+  },
+  "output": "eth_data/market_runtime/forecast_intake_latest.json",
+  "stage_replay": {
+    "source": "Upbit_ETHKRW_1d_reconciled_v1.csv and eth_stage_landmark_v1.json",
+    "counts": {
+      "0.05": 762,
+      "0.1": 437,
+      "0.15": 221,
+      "0.2": 104
+    },
+    "total": 1524,
+    "matched": 1524,
+    "max_abs_difference_krw": 9.313225746154785e-10,
+    "checks": "target/end/observed extreme/training counts and stage_clip value within 1e-12 relative tolerance",
+    "interpretation": "software reproduction only; not prospective accuracy"
+  },
+  "local_fixture_tests": {
+    "handoff_passed": true,
+    "snapshot_digest_mismatch_rejected": true,
+    "blob_reader_mocked": true,
+    "not_cloud_end_to_end": true
+  },
+  "local_seed": {
+    "source_sha256": "5d6fb0494a1dc5b678c11d7aadb3ec8dad303641384d19344fdaeb7bdf01bb51",
+    "rows": 3349,
+    "daily_close_utc": "2026-11-29T00:00:00+00:00",
+    "anchor_krw": 2242000,
+    "eligible_stage_references": 0,
+    "reason": "no exact age 0/3/7/14 at final bar for scales 5/10/15/20"
+  },
+  "prior_reference": {
+    "bottom_blob": "61bfb4e2be83c6c4c59402d8d57aedf743024735",
+    "previous_blob": "002328fe3ba48b891b1d6806d3fd8cf9bc0048fa",
+    "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
+    "policy": "reuse historical 10% low values only for identical pinned daily base without overlay and matching anchor/close; no exact original landmark runner found, no approximation substituted; block if input changes"
+  },
+  "scope": "Upbit stage median only, native daily price labels, exact checkpoints, strictly prior completed labels, no full path selection. USD/Bithumb stage reference disabled without market-specific replay. Input eligibility from snapshot/archive/intake chain.",
+  "frozen_forward_unchanged": true,
+  "limits": [
+    "Cloud archive repair/intake/reference integration not yet verified; last stored archive audit still Bithumb daily error",
+    "No new live quote, no forecast registration, no prospective score",
+    "No automatic long-cycle/first-touch/full-path prediction, no trading",
+    "Reference file descriptive as of collection, freshness must be rechecked on consumption"
+  ]
+}
