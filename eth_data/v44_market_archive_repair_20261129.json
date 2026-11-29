@@ -1,0 +1,58 @@
+{
+  "version": "v44-archive-repair-bridge-v1",
+  "status": "deployed_live_retest_required",
+  "first_archive_audit": {
+    "run_id": 46227308623,
+    "commit": "2d37c72d205ca059b4fcc71e11a850a056c21333",
+    "blob": "093894312aaa245552493eed5c19ff7ec578d7d5",
+    "streams_ok": 5,
+    "streams_error": 1,
+    "overlays_hourly": 12,
+    "observed_at": "2026-11-29T05:01:36Z"
+  },
+  "bithumb_daily": {
+    "original_blob": "120cb3171ecca941d8013b42f3631135a1ce4304",
+    "utc_midnight": {
+      "n": 1267,
+      "first": "2017-05-22T00:00:00Z",
+      "last": "2020-11-20T00:00:00Z",
+      "missing_slots": 12
+    },
+    "kst_midnight": {
+      "n": 2401,
+      "first": "2020-05-02T15:00:00Z",
+      "last": "2026-11-27T15:00:00Z",
+      "missing_slots": 0
+    },
+    "same_utc_calendar_date_count": 203,
+    "invalid_ohlc_rows": 0,
+    "active_overlap": 199,
+    "active_conflicts": 0,
+    "check": "independent JS replay of actual pinned base and latest snapshot; patched Python integration not executed here",
+    "decision": "keep raw blob; only KST midnight group eligible for current overlay; other convention separately retained; reject future convention change"
+  },
+  "bridge": {
+    "market": "Upbit",
+    "trigger": "recent window has no overlap and starts after known data",
+    "max_pages_per_stream": 12,
+    "count_per_page": 200,
+    "code_blob": "d9db2af91ed7202a0ccf2d58ff0c2c9440b9feec",
+    "sha256": "b95f6c2f044a43dbc5380fe45b0c1ac3ba3c54c803ae213feb322f5e4a34fea3",
+    "local_synthetic_selftest": "passed",
+    "policy": "strict backward pagination; validate closed rows and known overlap; raw response object + request evidence hashed; stop on cap or conflict; no interpolation; not internal gap repair"
+  },
+  "deployment": {
+    "commit": "05aadb9d9f5194773154cbd76c0ebcd52a9c921c",
+    "workflow_blob": "9fddcf7c69debe8782dfb40303ae308fba27b0f3",
+    "archive_blob": "b7f088ae0b581903dc10b95b134cd50d47f2ff3a",
+    "original_bithumb_blob_unchanged": true,
+    "frozen_forward_unchanged": true
+  },
+  "limits": [
+    "No live cloud run of patched workflow or actual long gap recovery yet",
+    "Bithumb/Bitstamp long outage bridge not implemented",
+    "Historical missing slots remain, no proof of no trades",
+    "Scheduled execution unverified; last archived quote not current",
+    "No model change or forecast"
+  ]
+}
