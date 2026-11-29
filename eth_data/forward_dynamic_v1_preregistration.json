@@ -1,0 +1,45 @@
+{
+  "version": "eth-forward-dynamic-v1",
+  "status": "preregistered_protocol_no_forward_scores",
+  "registration_date_utc": "2026-11-29",
+  "source": {
+    "market": "Upbit ETH/KRW",
+    "daily_rows": 3346,
+    "last_daily_open_utc": "2026-11-25",
+    "raw_sha256": "44991322abdc79e5fd7d440632155e0d0a7c7f5bcc3ed0c66368bcdca41fbf12",
+    "canonical_sha256": "ab4df06d92586413d81ba09abd5b17c812a367785a35e0402fd955f848a1e832"
+  },
+  "frozen_code": {
+    "filename": "eth_forward_validation_v1.py",
+    "sha256": "6d81b11a4129b74aa33c2a04de8c2f3f7cd6a875468de0a329f83454a11bc2ee",
+    "location": "downloadable conversation artifact; hash registered here, code not uploaded in this commit"
+  },
+  "primary_endpoint": {
+    "eligible_origin": "UTC daily bar date >= 2026-11-29; new episodes only",
+    "trigger": "5% closing decline from running peak after 90 consecutive daily candles",
+    "target": "minimum daily intraday low after origin through first 15% closing rebound from running closing trough",
+    "cap_days": 120,
+    "states": "first accelerating/decelerating closing low, rebound >=5%, failed rebound, consolidation per episode",
+    "baseline": "historical median origin ratio clipped at observed low",
+    "candidate": "state ATR-scaled median, ATR ratio clipped .5–2, shrinkage n/(n+10), clipped at observed low",
+    "training": "strictly prior completed episodes, minimum 5 origin and 5 matching state records; frozen algorithm expanding training",
+    "registration": "daily close plus less than 10 minutes, exact input prefix hash, external timestamped append-only log before future outcome known; local timestamps insufficient; no retrospective registrations; missed checkpoints reported",
+    "evaluation": "one vote per completed episode, paired relative and log MAE, P90 relative error, block length 3 bootstrap 5000 replicates seed43; no promotion until first 30 completed registered episodes and audit of all missed/censored records, >=5% relative and log MAE improvement, positive paired 95% CI lower bounds for both, no P90 degradation. If missing registrations or data integrity prevents valid interpretation, no promotion. No optional stopping or post-hoc changes. Not an intraday executable signal; registration latency can overlap first minutes of following bar."
+  },
+  "selftest": {
+    "archive_complete": 85,
+    "archive_censored": 1,
+    "reproduced_historical_checkpoints": 283,
+    "max_abs_krw_difference": 0,
+    "prefix_invariance_checks": 10,
+    "old_data_registration_rejected": true,
+    "prospective_scored_episodes": 0
+  },
+  "limitations": [
+    "One primary dynamic-low endpoint only; no full V4.3 independent validation",
+    "Daily data after 2026-11-25 absent locally; recent Kraken profile absent",
+    "No automatic scheduler or external timestamp verification implemented by the local runner; manual timely commits required",
+    "Existing operational model unchanged; no live forecast registered"
+  ],
+  "production": "unchanged"
+}
