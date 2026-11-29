@@ -1,0 +1,101 @@
+{
+  "status": "exploratory_reused_spot_proxy",
+  "source": "eth_ls_predictions.jsonl.gz; frozen KNN signals, four previously selected candidates",
+  "assumptions": "full equity isolated margin, 1/2/3/5/10/20x, 0.1% per side notional, simplified maintenance 0.5% entry notional + fee buffer, adverse-first same hour, no funding, no real futures or liquidation model; closed-trade MDD; independent liquidation count even after bankruptcy",
+  "all": {
+    "long4h7d": {
+      "n": 184,
+      "compound": [
+        261.46,
+        75.451,
+        -100,
+        -100,
+        -100,
+        -100
+      ],
+      "mdd": [
+        59.891,
+        92.296,
+        100,
+        100,
+        100,
+        100
+      ],
+      "liq": [
+        0,
+        0,
+        2,
+        13,
+        45,
+        98
+      ]
+    },
+    "short1d33": {
+      "n": 187,
+      "compound": [
+        26.239,
+        34.725,
+        21.292,
+        -41.787,
+        -99.672,
+        -100
+      ],
+      "mdd": [
+        31.459,
+        56.984,
+        76.293,
+        94.995,
+        99.995,
+        100
+      ],
+      "liq": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        24
+      ]
+    },
+    "short1d25": {
+      "n": 187,
+      "compound": [
+        13.957,
+        8.429,
+        -15.118,
+        -73.144,
+        -99.993,
+        -100
+      ],
+      "mdd": [
+        28.507,
+        54.342,
+        74.213,
+        94.597,
+        99.998,
+        100
+      ]
+    },
+    "short4h33": {
+      "n": 467,
+      "compound": [
+        56.944,
+        70.586,
+        27.798,
+        -77.206,
+        -100,
+        -100
+      ],
+      "mdd": [
+        28.915,
+        53.261,
+        72.155,
+        94.066,
+        100,
+        100
+      ]
+    }
+  },
+  "decision": "no safe leverage established; 1x lower risk in tested grid, 2x higher compound in two shorts with >50% drawdown; no promotion; no actual trade",
+  "artifacts": "eth_leverage_replay.py and eth_leverage_replay_results.csv local only"
+}
