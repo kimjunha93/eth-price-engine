@@ -1,0 +1,168 @@
+{
+  "version": "long_short_blind_v1",
+  "status": "exploratory_reused_history_spot_proxy_no_promotion",
+  "protocol": "cec86f01cb663a59b0e9df5b16930bf7abe04be9",
+  "amendment": "a75f5b089f45b6b94d82e25ac13efdc335dfb629",
+  "lock": "41f007c52659492bca47d90b425c9c28b81c1933",
+  "hashes": {
+    "predictions": "a0b801ec66d3acd371b22a0a2df4f2a67169d40caecf96b4aa2a30c92aa57804",
+    "truth": "609957c2891ac70958725f725d0ad588a3c43beb1c4683917aafdca5732b2482",
+    "inventory": "8e940b162029c6fdd5bb3ca790fff77b9475b64f7e1b9d949cf49b98710e0b52",
+    "scoring_code_final": "44b461469b5d82fa77a03140a61d410c05c5ca3f05b56bacf8aa1e1b051895c7",
+    "results": "b610f6c0f524849d7bf35f6766c1116016d6f620ce5bfdc16864f84b40407c63",
+    "csv": "f4e5a6da4866e3359318ac3947aba5b7622fe0610b7b7e49b7f2617feb4858fc"
+  },
+  "counts": {
+    "frozen_origins": 142714,
+    "eligible": 141339,
+    "knn": 140722,
+    "types": 33,
+    "barriers": 10,
+    "model_task_results": 51,
+    "annual": 387,
+    "matched": 30
+  },
+  "matched_knn": {
+    "h24": {
+      "n": 3000,
+      "frames": [
+        "1h",
+        "4h",
+        "1d"
+      ],
+      "low": [
+        2.06,
+        2.04,
+        2.04
+      ],
+      "high": [
+        1.76,
+        1.75,
+        1.82
+      ],
+      "direction": [
+        50.47,
+        49.23,
+        48.77
+      ],
+      "net_mean": [
+        -0.288,
+        -0.272,
+        -0.208
+      ]
+    },
+    "h72": {
+      "n": 854,
+      "frames": [
+        "1h",
+        "4h",
+        "1d"
+      ],
+      "low": [
+        3.34,
+        3.33,
+        3.32
+      ],
+      "high": [
+        3.17,
+        3.17,
+        3.19
+      ],
+      "direction": [
+        49.06,
+        51.52,
+        47.89
+      ],
+      "net_mean": [
+        -0.224,
+        0.257,
+        -0.143
+      ]
+    },
+    "h168": {
+      "n": 331,
+      "frames": [
+        "1h",
+        "4h",
+        "1d"
+      ],
+      "low": [
+        5.84,
+        5.66,
+        5.92
+      ],
+      "high": [
+        5.43,
+        5.28,
+        5.08
+      ],
+      "direction": [
+        47.43,
+        51.66,
+        49.55
+      ],
+      "net_mean": [
+        -0.306,
+        0.232,
+        -0.058
+      ]
+    }
+  },
+  "h4_72": {
+    "n": 854,
+    "long": {
+      "n": 387,
+      "win": 199,
+      "mean": 0.8549351479421289
+    },
+    "short": {
+      "n": 467,
+      "win": 226,
+      "mean": -0.23766855607922896
+    },
+    "all": {
+      "win": 425,
+      "mean": 0.2574574784128852,
+      "pf": 1.1182047042712222
+    },
+    "always_long_mean": 0.29861354878045643,
+    "always_short_mean": -0.6996117741033403,
+    "baseline_mean": -0.24030790012005837,
+    "recent": {
+      "n": 207,
+      "mean": -0.04812846948543721
+    }
+  },
+  "h4_168": {
+    "n": 331,
+    "mean": 0.2319885142151589,
+    "always_long_mean": 0.9567369245683731,
+    "recent_n": 83,
+    "recent_mean": 0.7788869989469202
+  },
+  "best_knn_bracket_n100": {
+    "win": {
+      "task": "4h/84",
+      "upper_lower": "1/2",
+      "n": 127,
+      "win": 0.5826771653543307,
+      "mean": -0.15250393700787457
+    },
+    "mean": {
+      "task": "4h/18",
+      "upper_lower": "20/20",
+      "n": 854,
+      "win": 0.49765807962529274,
+      "mean": 0.20732263256131225
+    }
+  },
+  "limitations": [
+    "scope amended before scoring to reuse frozen forecasts, no new training; momentum/reversal and wave trades not run",
+    "4h/72h and 7d shortlisted post hoc, no unused test or significance",
+    "matched 7/14d excludes weekly due nonmatching origin grids; final scoring adds paired baseline",
+    "spot proxy no funding/leverage/liquidation, assumed cost/limit fill; same-hour ambiguity adverse",
+    "no P&L compounding or portfolio drawdown",
+    "direction class based on next open truth, trained close-relative direction; terminal direction used for barrier directional prediction, not direct multiclass probability",
+    "artifact files local only; GitHub summary and hashes"
+  ]
+}
