@@ -1,0 +1,111 @@
+{
+  "version": "path_order_audit_v1",
+  "status": "exploratory_endpoint_sensitivity_no_promotion",
+  "source": "Upbit ETH/KRW 3349 daily rows through 2026-11-28 UTC; archive plus verified three rows, no new closed bar",
+  "method": "Nonoverlap four-leg close DC episodes; identical origins and confirmations; original includes terminal intrabar extreme, sensitivity excludes terminal intrabar extreme but includes terminal close. Neither establishes true within-bar order. Expanding completed events min5, reused 2023+ evaluation.",
+  "scales": [
+    {
+      "dc": 0.05,
+      "n": 59,
+      "changed": 25,
+      "legs": [
+        10,
+        9,
+        7,
+        7
+      ],
+      "max_relative_difference_pct": 17.705120296113506,
+      "test_n": 19,
+      "inclusive_mape": [
+        13.234394840939773,
+        10.458558695313465,
+        11.555158899408307
+      ],
+      "close_end_mape": [
+        13.547419049881295,
+        10.90384154123282,
+        11.75718430309555
+      ],
+      "medoid_original": [
+        2042160.052049447,
+        2436734.5478204293,
+        2162866.297983084,
+        2399538.0611581006
+      ],
+      "medoid_sensitivity": [
+        2181911.5906717717,
+        2424606.334841629,
+        2067977.7236338323,
+        2485475.113122172
+      ]
+    },
+    {
+      "dc": 0.1,
+      "n": 28,
+      "changed": 5,
+      "legs": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "max_relative_difference_pct": 17.705120296113506,
+      "test_n": 8,
+      "inclusive_mape": [
+        24.4659514564458,
+        23.40239933434368,
+        21.740112184980127
+      ],
+      "close_end_mape": [
+        25.035893112629566,
+        24.1429220032196,
+        22.482221475034258
+      ],
+      "medoid_both": [
+        1952551.4223194746,
+        2695796.4989059083,
+        1986892.7789934357,
+        2437255.1422319473
+      ]
+    },
+    {
+      "dc": 0.15,
+      "n": 15,
+      "changed": 1,
+      "test_n": 4,
+      "inclusive_mape": [
+        32.179289640546,
+        26.320900632280708,
+        27.435167796409775
+      ],
+      "close_end_mape": [
+        32.179289640546,
+        26.320900632280708,
+        27.435167796409775
+      ]
+    },
+    {
+      "dc": 0.2,
+      "n": 8,
+      "changed": 1,
+      "test_n": 1,
+      "inclusive_mape": [
+        53.3170171087351,
+        33.23246439348204,
+        37.808536797824964
+      ],
+      "close_end_mape": [
+        53.3170171087351,
+        32.387198384375374,
+        37.808536797824964
+      ]
+    }
+  ],
+  "metric_order": [
+    "B0",
+    "B1",
+    "joint_medoid"
+  ],
+  "conclusion": "No promotion, no new forecast, same 10% reference but insufficient and reused evaluation. Sensitivity is not intraday ground truth. Future research must use verified subbars for order-dependent labels.",
+  "artifacts": "Local code and detailed results not committed"
+}
