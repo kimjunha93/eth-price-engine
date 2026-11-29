@@ -1,0 +1,82 @@
+{
+  "version": "hourly_path_audit_v1",
+  "status": "retrospective_price_reconciliation_no_promotion",
+  "source_hashes": {
+    "daily": "44991322abdc79e5fd7d440632155e0d0a7c7f5bcc3ed0c66368bcdca41fbf12",
+    "hourly": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+    "prior_audit": "f7fd1017bae6d6a9a9d07abca8564394bde0e548ffcb27be8309554301b06aad"
+  },
+  "artifacts": {
+    "code_sha256": "e5124f214e26263dd9b7b27a5f89ac87fe449f7b975013e01961cc0de1578445",
+    "result_sha256": "c28e53a62cf6f2cd2d736a8031ec5216d831c3ce88cdc840213989aa8fccb6ec",
+    "location": "local artifacts, hashes only in repository"
+  },
+  "qa": {
+    "daily": 3346,
+    "hourly": 80137,
+    "complete_24h_days": 3278,
+    "ohlc_match": 3278,
+    "ohlcv_match": 3247,
+    "volume_mismatch_days": 31,
+    "incomplete_days": 68,
+    "volume_relative_tolerance": 1e-9,
+    "volume_absolute_tolerance": 1e-8,
+    "max_eth_volume_relative_error": 0.18100176161524573
+  },
+  "method": "Reuse prior close-DC episode boundaries. Require complete 24h OHLC reconciliation for all days including origin; volume checked separately. Ordered extremum hourly indices and strict alternating shape checked. Daily close fixes confirmation boundary; no tick order inference.",
+  "scales": [
+    {
+      "dc": 0.05,
+      "total": 59,
+      "verified": 28,
+      "excluded": 31,
+      "match_order_shape": 28
+    },
+    {
+      "dc": 0.1,
+      "total": 28,
+      "verified": 8,
+      "excluded": 20,
+      "match_order_shape": 8
+    },
+    {
+      "dc": 0.15,
+      "total": 15,
+      "verified": 1,
+      "excluded": 14,
+      "match_order_shape": 1
+    },
+    {
+      "dc": 0.2,
+      "total": 8,
+      "verified": 0,
+      "excluded": 8,
+      "match_order_shape": 0
+    }
+  ],
+  "representative_10pct": {
+    "origin": "2024-04-13",
+    "end": "2024-08-02",
+    "anchor": 4570000,
+    "extrema": [
+      3980000,
+      5495000,
+      4050000,
+      4968000
+    ],
+    "extreme_hour_open_utc": [
+      "2024-05-01 08:00",
+      "2024-05-27 15:00",
+      "2024-07-08 01:00",
+      "2024-07-22 00:00"
+    ],
+    "all_extreme_days_complete": true,
+    "missing_hours_utc": [
+      "2024-06-30 18:00",
+      "2024-06-30 19:00",
+      "2024-06-30 20:00"
+    ],
+    "full_episode_verified": false
+  },
+  "decision": "Retain previous reference as descriptive only. Quarantine unreconciled volume for cross-resolution volume tests, investigate missing hours before complete path revalidation. No new forecast or promotion. Reconciliation not prediction accuracy."
+}
