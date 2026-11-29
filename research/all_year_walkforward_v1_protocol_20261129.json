@@ -1,0 +1,54 @@
+{
+  "version": "all_year_walkforward_v1",
+  "status": "exploratory_reused_history",
+  "markets": "available local Upbit ETHKRW only; 2017 partial through 2026 partial; 2015-16 unavailable; no claims of full world history",
+  "scales": {
+    "1h": [
+      1,
+      4,
+      12,
+      24,
+      72,
+      168
+    ],
+    "4h": [
+      1,
+      3,
+      6,
+      18,
+      42,
+      84
+    ],
+    "1d": [
+      1,
+      3,
+      7,
+      14,
+      30,
+      60,
+      90,
+      180,
+      365
+    ],
+    "1w": [
+      1,
+      2,
+      4,
+      8,
+      13,
+      26,
+      52
+    ],
+    "1m": [
+      1,
+      2,
+      3,
+      6,
+      12
+    ]
+  },
+  "fixed": "UTC anchored nonoverlapping bar grid; contiguous features/labels only; log extrema from OHLC, terminal close, order same-bar unknown; barriers (2,2),(5,5),(10,10),(20,20),(10,5),(5,10) percent with same-bar unknown, no lower resolution adjudication in this suite; terminal direction binary, 10/90 and 25/75 quantiles",
+  "wave": "reuse frozen close DC labels 5/10/15/20/30/40/50% across all scales; both confirmed H/L, next one/two/three extrema, hold class. additionally active-leg checkpoint at confirmation+1,3,6 bars before next confirmation; observed extreme through checkpoint, eventual extreme only if next confirmation occurs in same contiguous block; include censoring",
+  "walkforward": "every calendar year 2017–2026; training only labels ended strictly before Jan1 evaluation year; B0 price, B1 empirical median/frequency/quantiles with >=1 training row; KNN30 with >=30, standardization train only; features 6/18 returns, vol18, high/low close distance, log volume ratio; wave pivot displacement. No tuning, no selection on results. First year may have zero train. No pooled market.",
+  "metrics": "each task-year counts incl censored/no train, point MAE/P90 absolute log%, 2/5/10% hits, joint5, interval coverage/width/interval score, Brier/logloss/accuracy/class counts, direct paired comparisons on common predictions; all results descriptive, no promotion, no execution. Prediction artifact lock hash before aggregate scoring. Finite scope, no claim all possible questions."
+}
