@@ -1,7 +1,7 @@
 {
   "version": "eth-market-archive-v1",
-  "snapshot_sha256": "5c69e6045822684b3adffdc741be99bb443d310dfab0889b44a4c36143496f0e",
-  "snapshot_finished_utc": "2026-11-29T05:01:36+00:00",
+  "snapshot_sha256": "55128601e589a6e1182c391d26625d13fa77fabedcd3dde030f8fb768a7fcba5",
+  "snapshot_finished_utc": "2026-11-29T06:58:52+00:00",
   "streams": {
     "Upbit_daily": {
       "base_blob": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
@@ -34,19 +34,49 @@
       "overlap": 198,
       "volume_conflicts": 0,
       "volume_conflict_dates": [],
-      "overlay_previous": 3,
+      "overlay_previous": 4,
       "added": 1,
-      "overlay_total": 4,
-      "last_open": "2026-11-29T04:00:00+00:00",
+      "overlay_total": 5,
+      "last_open": "2026-11-29T05:00:00+00:00",
       "missing_tail_ranges": [],
       "missing_tail_slots": 0,
       "status": "ok",
       "price_only": false
     },
     "Bithumb_daily": {
-      "status": "error",
-      "error": "invalid price or alignment",
-      "base_blob": "120cb3171ecca941d8013b42f3631135a1ce4304"
+      "base_blob": "120cb3171ecca941d8013b42f3631135a1ce4304",
+      "base_path": "eth_data/Bithumb_ETHKRW_1d.csv",
+      "overlay_path": "eth_data/market_runtime/archive_v1/Bithumb_daily.csv",
+      "base_rows": 2401,
+      "base_first": "2020-05-02T15:00:00+00:00",
+      "base_last": "2026-11-27T15:00:00+00:00",
+      "base_missing_slots": 0,
+      "overlap": 199,
+      "volume_conflicts": 0,
+      "volume_conflict_dates": [],
+      "overlay_previous": 0,
+      "added": 0,
+      "overlay_total": 0,
+      "last_open": "2026-11-27T15:00:00+00:00",
+      "missing_tail_ranges": [],
+      "missing_tail_slots": 0,
+      "status": "ok",
+      "price_only": false,
+      "base_partitions": {
+        "0": {
+          "rows": 1267,
+          "first": "2017-05-22T00:00:00+00:00",
+          "last": "2020-11-20T00:00:00+00:00",
+          "missing_slots": 12
+        },
+        "54000": {
+          "rows": 2401,
+          "first": "2020-05-02T15:00:00+00:00",
+          "last": "2026-11-27T15:00:00+00:00",
+          "missing_slots": 0
+        }
+      },
+      "base_scope": "KST midnight only; UTC midnight retained separately in pinned blob"
     },
     "Bithumb_hourly": {
       "base_blob": "4aa28b7f52131535815db898194ea56db7452e30",
@@ -59,10 +89,10 @@
       "overlap": 198,
       "volume_conflicts": 0,
       "volume_conflict_dates": [],
-      "overlay_previous": 3,
+      "overlay_previous": 4,
       "added": 1,
-      "overlay_total": 4,
-      "last_open": "2026-11-29T04:00:00+00:00",
+      "overlay_total": 5,
+      "last_open": "2026-11-29T05:00:00+00:00",
       "missing_tail_ranges": [],
       "missing_tail_slots": 0,
       "status": "ok",
@@ -99,10 +129,10 @@
       "overlap": 199,
       "volume_conflicts": 0,
       "volume_conflict_dates": [],
-      "overlay_previous": 3,
+      "overlay_previous": 4,
       "added": 1,
-      "overlay_total": 4,
-      "last_open": "2026-11-29T04:00:00+00:00",
+      "overlay_total": 5,
+      "last_open": "2026-11-29T05:00:00+00:00",
       "missing_tail_ranges": [],
       "missing_tail_slots": 0,
       "status": "ok",
@@ -110,5 +140,5 @@
     }
   },
   "policy": "pinned base + append-only overlay; sort by UTC on read; no synthetic bars; Bitstamp price only",
-  "all_continuous": false
+  "all_continuous": true
 }

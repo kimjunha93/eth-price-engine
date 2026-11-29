@@ -1,0 +1,154 @@
+{
+  "version": "eth-forecast-intake-v1",
+  "status": "historical_references_only",
+  "asof_utc": "2026-11-29T06:58:52+00:00",
+  "snapshot_sha256": "55128601e589a6e1182c391d26625d13fa77fabedcd3dde030f8fb768a7fcba5",
+  "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
+  "policy": {
+    "price": "historical median as reference, not independently validated full path",
+    "dynamic": "clipped historical median reference, state_ATR shadow only",
+    "conditional": "stage historical median",
+    "first_touch": "historical empirical frequency, no calibrated probability claims",
+    "hierarchy": "conditional historical frequency; no forced path",
+    "intervals": "historical quantiles descriptive",
+    "volume_profile": "descriptive only, no prediction promotion",
+    "execution": "research only, no automated trades",
+    "prospective": "existing preregistration unchanged; external timely logging required"
+  },
+  "markets": {
+    "Upbit": {
+      "status": "ok_asof_snapshot",
+      "daily_rows": 3349,
+      "anchor": 2242000.0,
+      "daily_close_utc": "2026-11-29T00:00:00+00:00",
+      "stage_reference": {
+        "0.05": {
+          "status": "no_exact_landmark"
+        },
+        "0.1": {
+          "status": "no_exact_landmark"
+        },
+        "0.15": {
+          "status": "no_exact_landmark"
+        },
+        "0.2": {
+          "status": "no_exact_landmark"
+        }
+      },
+      "prior_10pct_low_reference": {
+        "status": "unchanged_prior_reference_not_recalculated",
+        "source_blob": "61bfb4e2be83c6c4c59402d8d57aedf743024735",
+        "prices": [
+          1611603.8,
+          1867518.34,
+          2030713.11,
+          2131479.2,
+          2208795.62
+        ],
+        "train": 142,
+        "evaluation": {
+          "age": 0,
+          "complete": 142,
+          "censored": 2,
+          "n": 39,
+          "skipped": 0,
+          "metrics": {
+            "B0": {
+              "mape": 13.359253013276167,
+              "coverage50": 0,
+              "width50": 0,
+              "pinball": 5.3218003696380825
+            },
+            "B1": {
+              "mape": 8.667132053832892,
+              "coverage50": 0.5128205128205128,
+              "width50": 12.043748660361597,
+              "pinball": 2.512668684797986
+            },
+            "M3": {
+              "mape": 9.6961720933235,
+              "coverage50": 0.358974358974359,
+              "width50": 10.526890015085355,
+              "pinball": 2.836964658833789
+            },
+            "M4": {
+              "mape": 8.667132053832892,
+              "coverage50": 0.5128205128205128,
+              "width50": 12.043748660361597,
+              "pinball": 2.512668684797986
+            }
+          }
+        }
+      }
+    },
+    "Bithumb": {
+      "status": "ok_asof_snapshot",
+      "daily_rows": 2401,
+      "anchor": 2241000.0,
+      "daily_close_utc": "2026-11-28T15:00:00+00:00",
+      "stage_reference": {
+        "status": "not_enabled_no_market_specific_replay"
+      },
+      "prior_10pct_low_reference": {
+        "status": "blocked_changed_or_unsupported_input"
+      }
+    },
+    "Bitstamp": {
+      "status": "ok_asof_snapshot",
+      "daily_rows": 3307,
+      "anchor": 1645.84,
+      "daily_close_utc": "2026-11-29T00:00:00+00:00",
+      "stage_reference": {
+        "status": "not_enabled_no_market_specific_replay"
+      },
+      "prior_10pct_low_reference": {
+        "status": "unchanged_prior_reference_not_recalculated",
+        "source_blob": "61bfb4e2be83c6c4c59402d8d57aedf743024735",
+        "prices": [
+          1178.2,
+          1355.25,
+          1494.65,
+          1576.68,
+          1625.4
+        ],
+        "train": 166,
+        "evaluation": {
+          "age": 0,
+          "complete": 166,
+          "censored": 1,
+          "n": 48,
+          "skipped": 0,
+          "metrics": {
+            "B0": {
+              "mape": 13.669313737630345,
+              "coverage50": 0,
+              "width50": 0,
+              "pinball": 5.394662630170757
+            },
+            "B1": {
+              "mape": 9.282080892106999,
+              "coverage50": 0.4375,
+              "width50": 13.066331449164638,
+              "pinball": 2.5991876135323717
+            },
+            "M3": {
+              "mape": 9.570630766432247,
+              "coverage50": 0.4166666666666667,
+              "width50": 12.03835004717787,
+              "pinball": 2.7849530396716395
+            },
+            "M4": {
+              "mape": 9.282080892106999,
+              "coverage50": 0.4375,
+              "width50": 13.066331449164638,
+              "pinball": 2.5991876135323717
+            }
+          }
+        }
+      }
+    }
+  },
+  "new_forecast_registered": false,
+  "scope": "No full path selection, no current quote claim, no model promotion. Prior landmark output reused only for identical daily data; exact recalculation unavailable.",
+  "all_daily_ok": true
+}
