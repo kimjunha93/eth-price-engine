@@ -1,0 +1,36 @@
+{
+  "version": "v44-chart-intake-v1",
+  "status": "core_actual_data_replay_passed_cloud_wrapper_unverified",
+  "deployment_commit": "f0f051d6aa92a2bbb0c5733275f5f0980243cc0f",
+  "workflow_blob": "573631e351a12d6bb092a3a1cdba0081bca7d8d7",
+  "core_blob": "c8ead0d2573e41f189b17b314dacb66ea2fe17fc",
+  "wrapper_blob": "d0891cdd2cdc65fd1af7e51d011c6fef8b0c3aca",
+  "replay": {
+    "daily_blob": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
+    "reference_blob": "002328fe3ba48b891b1d6806d3fd8cf9bc0048fa",
+    "rows": 3349,
+    "last_open_utc": "2026-11-28",
+    "anchor_krw": 2242000,
+    "fixture_checks_passed": 7,
+    "chart_blobs": {
+      "A": "136b071f1358cbc31534962f8823ad3f5a0eab44",
+      "B": "751a21ec77b7ebfdd6b26e14aaa507b44e662709",
+      "C": "f7a2efc6297fbdc5edd28e3e3bf8137cb5bfcf79",
+      "D": "4fab8d57625f1c725bec35285ae7aa8b27c7927a"
+    },
+    "scope": "A available Upbit daily history log, B recent 90 actual daily candles, C archived example on isolated event axis only if exact pinned daily input matches, otherwise no future path, D not scored status only"
+  },
+  "cloud": {
+    "artifact_name": "eth-charts-{run_id}-{run_attempt}",
+    "manifest": "eth_data/market_runtime/charts_latest.json",
+    "run_verified": false
+  },
+  "limits": [
+    "No live quote, no registered forecast, no selected future path or independent accuracy score",
+    "A not complete ETH history from 2015, Upbit only; no USD or Bithumb chart yet",
+    "D is status-only placeholder, not automatic tracking of prior/updated/actual outcomes",
+    "Core executed with actual remote daily CSV; wrapper and full cloud run not executed this turn; chart SVGs not visually inspected in this turn",
+    "Previous integrated analysis outputs absent on initial check; priority actual end-to-end execution, rather than new features",
+    "No model promotion or trading; frozen protocol unchanged"
+  ]
+}
