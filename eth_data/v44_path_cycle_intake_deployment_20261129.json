@@ -1,0 +1,54 @@
+{
+  "version": "v44-path-cycle-intake-v1",
+  "status": "core_replayed_deployed_cloud_wrapper_untested",
+  "deployment_commit": "e26ab5934fb1bc2cf7bc4f7b95013c12f37a89b4",
+  "core_blob": "1c0eab49223ccba519daec9292ab1dc50a513a72",
+  "wrapper_blob": "e05baab96f90d53561fb419fae8565353b44a057",
+  "workflow_blob": "2ae5216dc795eb12fc583c742ba0c45cb0ec6465",
+  "replay": {
+    "path": "eth_data/research_path_cycle_intake_replay_20261129.json",
+    "blob": "88be62464f80508919875aea9c15c6318c495406",
+    "markets": [
+      "Upbit",
+      "Bitstamp"
+    ],
+    "rows": [
+      3349,
+      3307
+    ],
+    "last_open": "2026-11-28",
+    "core_executed": "same JS functions serialized to deployed core, actual pinned daily inputs",
+    "upbit_complete_paths": [
+      59,
+      28,
+      15,
+      8
+    ],
+    "bitstamp_complete_paths": [
+      72,
+      33,
+      18,
+      11
+    ],
+    "large_high_complete_upbit": [
+      17,
+      11,
+      7
+    ],
+    "large_high_complete_bitstamp": [
+      20,
+      12,
+      7
+    ]
+  },
+  "output": "eth_data/market_runtime/path_cycle_latest.json",
+  "scope": "Historical ratios Q10/25/50/75/90, medoid path, retrospective expanding comparisons, current path origin/completed legs, separate large DC drawdowns, recovery and extension counts. Never emits live path or high target. Bithumb disabled. Daily order not verified intrabar.",
+  "limits": [
+    "Node wrapper and its fixture not executed in this turn; cloud integration unverified",
+    "Previous analysis_latest/forecast_intake_latest still absent at initial check; requires real workflow run",
+    "No new quote or forecast; existing models and frozen protocol unchanged",
+    "Historical all-price sample not OHLCV verified path subset; evaluation reused and insufficient; no prospective score",
+    "Long high is next confirmed close-DC high, not ultimate cycle high; historical segments incomplete"
+  ],
+  "frozen_forward_unchanged": true
+}
