@@ -28,6 +28,7 @@ jobs:
           python eth_data/market_runtime/eth_upbit_bridge_v1.py
           python eth_data/market_runtime/eth_analysis_intake_v1.py --selftest
           python eth_data/market_runtime/eth_indicator_intake_v1.py --selftest
+          python eth_data/market_runtime/eth_structure_extras_v1.py
       - name: Fetch recent public ETH data
         id: collect
         run: |

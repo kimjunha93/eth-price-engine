@@ -1,6 +1,7 @@
 """Descriptive indicators and confirmed-pivot zones; no forecasts or trades."""
 import datetime as dt, hashlib, json, math, pathlib, statistics as st, subprocess, sys
 import eth_analysis_intake_v1 as a
+import eth_structure_extras_v1 as ex
 PERIODS=(5,10,20,50,60,100,120,200)
 
 def avg(x):return sum(x)/len(x)
@@ -65,13 +66,13 @@ def month_tail(rows):
 def describe(rows,step=None):
     if not rows:return {'status':'empty'}
     r=a.consecutive(rows,step) if step else month_tail(rows)
-    return {'status':'descriptive','last_open':a.iso(r[-1][0]),'indicators':indicators(r),'zones':zones(r)}
+    return {'status':'descriptive','last_open':a.iso(r[-1][0]),'indicators':indicators(r),'zones':zones(r),'structure_extras':ex.extras(r)}
 def run(snapshot,archive,analysis,out):
     raw=snapshot.read_bytes();snap=json.loads(raw);audit=json.loads((archive/'latest_audit.json').read_text());status=json.loads(analysis.read_text());digest=hashlib.sha256(raw).hexdigest();cut=a.epoch(snap['finished_utc'])
     if digest!=audit['snapshot_sha256'] or digest!=status['snapshot_sha256'] or snap['finished_utc']!=status['asof_utc'] or snap['finished_utc']!=audit['snapshot_finished_utc']:raise ValueError('snapshot chain mismatch')
-    report={'version':'eth-indicator-intake-v1','asof_utc':snap['finished_utc'],'snapshot_sha256':digest,'markets':{},'scope':'price indicators only; volume indicators/VP not enabled; no probability or forecast; freshness at use required'}
+    report={'version':'eth-indicator-intake-v1','asof_utc':snap['finished_utc'],'snapshot_sha256':digest,'markets':{},'scope':'price indicators and reconciled KRW volume subset only; no VP or probability or forecast; freshness at use required'}
     for m,pins in a.BASE.items():
-        entry={};report['markets'][m]=entry
+        entry={};report['markets'][m]=entry;native={}
         for i,(kind,step) in enumerate((('daily',86400),('hourly',3600))):
             key=m+'_'+kind
             try:
@@ -82,13 +83,13 @@ def run(snapshot,archive,analysis,out):
                 base=a.read_base(b);off=x['offset_utc_seconds'];base=[r for r in base if r[0]%step==off] if m=='Bithumb' and kind=='daily' else base
                 tail=a.read_tail(archive/(key+'.csv'));rows=a.merge(base,tail,step,off,cut)
                 if len(base)!=z['base_rows'] or len(tail)!=z['overlay_total'] or len(rows)!=s['structure']['rows'] or a.iso(rows[-1][0])!=z['last_open'] or rows[-1][4]!=s['structure']['close'] or rows[-1][0]!=cut-(cut-off)%step-step:raise ValueError('audit mismatch')
-                entry[kind]=describe(rows,step)
+                entry[kind]=describe(rows,step);native[kind]=rows
                 if kind=='hourly':entry['four_hour']=describe(a.aggregate(rows,step,14400,0,cut),14400)
                 else:
                     shift=off if off<=43200 else off-86400
                     entry['weekly']=describe(a.aggregate(rows,step,604800,(4*86400+shift)%604800,cut),604800);entry['monthly']=describe(monthly(rows,off,cut))
             except Exception as e:entry[kind]={'status':'blocked','reason':str(e)}
-        entry['volume']={'status':'not_enabled','reason':'requires separately verified volume units/coverage; no inferred trade profile'}
+        entry['volume']=ex.volume(m,native['daily'],native['hourly']) if all(entry.get(k,{}).get('status')=='descriptive' for k in ('daily','hourly')) else {'status':'blocked_upstream'}
     report['all_native_ok']=all(v[k]['status']=='descriptive' for v in report['markets'].values() for k in ('daily','hourly'));out.write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');return report['all_native_ok']
 def selftest():
     t=1795910400;s=86400;r=lambda i,p:[t+i*s,p,p+1,p-1,p,None,None];flat=[r(i,10.) for i in range(80)];x=indicators(flat)
