@@ -1,0 +1,17 @@
+{
+  "version": "blind_replay_v1",
+  "status": "retrospective_not_unseen",
+  "input": "Upbit_ETHKRW_1h.csv",
+  "train": "completed by 2023-01-01 UTC",
+  "test": "all eligible nonoverlapping UTC grid origins 2026-01-01 through last available complete horizon",
+  "horizons_hours": [
+    24,
+    72,
+    168
+  ],
+  "features": "unchanged v1 r1,r6,r18,r42,vol42,hi42,lo42,volume ratio; 42+1 contiguous 4h bars",
+  "models": "frozen v1 KNN30 with train-only StandardScaler and coordinate log median; B1 historical log median; B0 flat close",
+  "answers": "write predictions CSV with no future values before separate scoring; output 24h examples first eligible origin of each 2026 calendar month UTC; no replacement if no eligible origin",
+  "scoring": "low/high absolute log error, full path MAE, first touch ±5% 4 classes, Brier and log loss, actual/pred price examples, counts within 2% absolute relative error (descriptive), compare B1 and B0; no promotion",
+  "limitation": "previously reused period, no independent blind test, no live trade"
+}
