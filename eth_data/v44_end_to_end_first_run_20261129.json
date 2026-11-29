@@ -1,0 +1,58 @@
+{
+  "version": "v44-end-to-end-first-run-v1",
+  "status": "manual_end_to_end_success_scheduled_unverified",
+  "run_id": 46235866869,
+  "output_commit": "3c0845ec4606d0a85c4c6ff76686dc65012e7388",
+  "snapshot_finished_utc": "2026-11-29T06:58:52+00:00",
+  "snapshot_blob": "cb3ea420ecbd7cd484f591e6679a9eb5c265d2a7",
+  "reported_snapshot_sha256": "55128601e589a6e1182c391d26625d13fa77fabedcd3dde030f8fb768a7fcba5",
+  "outputs": {
+    "archive": "0a35d44de00c0cf822d9494bf2bd6550563266c9",
+    "analysis": "f53c2e4ef140f6d9e0920087e4adbd0591cf9121",
+    "indicators": "d36b55b9fd7ab14758873e062e045813e856c7dd",
+    "forecast_intake": "9b38d8ae6d5c8a4201bce37026c3cd2cc721583b",
+    "path_cycle": "b59ef4f41411330725d5421769157d980d3d0ade",
+    "charts": "3e982e553668d7bc5096bd921f99d2570d86d6e3"
+  },
+  "all_six_reported_snapshot_digests_match": true,
+  "job_conclusion": "success",
+  "all_steps_success": true,
+  "streams_ok": 6,
+  "overlay_hourly_rows": {
+    "Upbit": 5,
+    "Bithumb": 5,
+    "Bitstamp": 5
+  },
+  "new_hourly_rows": 3,
+  "tail_missing_slots": 0,
+  "base_missing_slots": {
+    "Upbit_daily": 3,
+    "Upbit_hourly": 251,
+    "Bithumb_daily_active": 0,
+    "Bithumb_hourly": 135,
+    "Bitstamp_daily": 0,
+    "Bitstamp_hourly": 184
+  },
+  "volume_reconciled_complete_days": {
+    "Upbit": 3250,
+    "Bithumb": 1965
+  },
+  "bitstamp_volume_blocked": true,
+  "artifacts": [
+    {
+      "id": 15300500383,
+      "name": "eth-market-46235866869-1"
+    },
+    {
+      "id": 15299902234,
+      "name": "eth-charts-46235866869-1"
+    }
+  ],
+  "limitations": [
+    "Manual execution success only; scheduled reliability not established",
+    "Artifact listings and chart hash manifest verified, actual artifact bytes and visual appearance not independently checked",
+    "No fresh forecast or prospective score; prior 10% low reference reused only on unchanged daily input; all four stage checkpoints absent",
+    "Bithumb path model disabled; D status only; historical gaps remain; no live VP",
+    "No change to models or automated trades"
+  ]
+}
