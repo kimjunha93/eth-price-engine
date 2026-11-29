@@ -1,0 +1,125 @@
+{
+  "version": "reconciled_path_backtest_v1",
+  "status": "retrospective_matched_case_sensitivity_no_promotion",
+  "inputs": {
+    "qa_zip_sha256": "a9fb5e89dffe2386d2bfa74002326e1363cf543b134525e6ec6e5df74f42c5b6",
+    "prior_labels_sha256": "f7fd1017bae6d6a9a9d07abca8564394bde0e548ffcb27be8309554301b06aad",
+    "verified_manifest_entries": 7
+  },
+  "artifacts": {
+    "code_sha256": "370b0d98455715cd6557e88ff6ca12c3ea3bcecdfbabfeb4f840e35e4dbf331a",
+    "result_sha256": "c6464ab34a8ec60f49202b418193ab24f8ecdee6c0fcbff64b391a9b853af519",
+    "location": "conversation files only"
+  },
+  "protocol": "Frozen nonoverlap four-leg DC labels. Reconcile OHLCV across all days and ordered hourly extremes; 3312 eligible days. Same verified test events, origins >=2023, expanding completed labels end<origin, min5 verified prior events. Compare all prior completed events vs verified prior events, B0 current anchor, B1 log median, joint log L1 medoid. Selection by completed window quality is retrospective; reused holdout.",
+  "metric_order": [
+    "B0",
+    "B1",
+    "joint"
+  ],
+  "scales": [
+    {
+      "dc": 0.05,
+      "total": 59,
+      "verified": 49,
+      "n_test": 19,
+      "all_mape": [
+        13.234394840939771,
+        10.458558695313462,
+        11.555158899408307
+      ],
+      "verified_mape": [
+        13.234394840939771,
+        10.471933373497766,
+        11.031844184859299
+      ],
+      "verified_log_mae": [
+        0.13405482629865584,
+        0.10760305228453583,
+        0.11283643001978688
+      ],
+      "verified_q90": [
+        25.997196944983767,
+        21.47728521018749,
+        23.565658749444303
+      ]
+    },
+    {
+      "dc": 0.1,
+      "total": 28,
+      "verified": 21,
+      "n_test": 8,
+      "all_mape": [
+        24.4659514564458,
+        23.402399334343677,
+        21.740112184980127
+      ],
+      "verified_mape": [
+        24.4659514564458,
+        24.93688168557216,
+        22.54349502125511
+      ],
+      "verified_log_mae": [
+        0.23346895682850516,
+        0.21497436300068884,
+        0.20000953440106486
+      ],
+      "verified_q90": [
+        42.83191591715972,
+        48.59655652509311,
+        40.24223602602382
+      ],
+      "verified_joint_leg_mape": [
+        14.537482608305135,
+        12.39931947822236,
+        23.649071949108105,
+        39.58810604938484
+      ]
+    },
+    {
+      "dc": 0.15,
+      "total": 15,
+      "verified": 10,
+      "n_test": 4,
+      "all_mape": [
+        32.179289640546,
+        26.32090063228071,
+        27.43516779640977
+      ],
+      "verified_mape": [
+        32.179289640546,
+        28.42845300311231,
+        27.43516779640977
+      ],
+      "verified_log_mae": [
+        0.31698103356684587,
+        0.3011917007426905,
+        0.28072844671519726
+      ],
+      "verified_q90": [
+        44.31881491639079,
+        40.594000865401284,
+        40.769399739317265
+      ]
+    },
+    {
+      "dc": 0.2,
+      "total": 8,
+      "verified": 4,
+      "n_test": 0
+    }
+  ],
+  "representative_10pct": {
+    "origin": "2024-04-13",
+    "end": "2024-08-02",
+    "anchor": 2242000,
+    "scaled": [
+      1952551.4223194746,
+      2695796.4989059083,
+      1986892.7789934357,
+      2437255.1422319473
+    ],
+    "status": "unchanged descriptive only"
+  },
+  "decision": "No promotion. Quality restriction not consistently predictive. All test samples <30, no unused evaluation, CI gate not evaluated. Keep existing baseline, separate quality policy. No new forecast, no fresh quote, no automatic trading."
+}
