@@ -1,0 +1,42 @@
+{
+  "version": "v44-structure-extras-v1",
+  "status": "deployed_local_replay_passed_cloud_unverified",
+  "deployment_commit": "73ed313b95e2732dacc1187160e4111a5c924063",
+  "workflow_blob": "aeefd02fa319c1841a95c6b02e3f603e250d0acd",
+  "extra_module": {
+    "path": "eth_data/market_runtime/eth_structure_extras_v1.py",
+    "blob": "f3ad3597878c83a20a9138cc7ced84e1d12c8635",
+    "sha256": "0c507d2eb0667de7a3b8113f4a05c7c00003e027bbf57817105722427784dc9e",
+    "synthetic_checks": 9,
+    "passed": 9
+  },
+  "extended_indicator": {
+    "blob": "87f4d021d04ece07bf121865cd3f2a85b0d312fd",
+    "sha256": "b644f757223b656bf4b82246ef9f612b3e8dac174951d956d81f95d50a08f5e8",
+    "synthetic_checks": 10,
+    "passed": 10
+  },
+  "local_replay": {
+    "sha256": "9d8cc61e267cd88cb5e376070daa45ccd9d364d9e8eebc2d599fdc0165725c45",
+    "daily_sha256": "5d6fb0494a1dc5b678c11d7aadb3ec8dad303641384d19344fdaeb7bdf01bb51",
+    "hourly_sha256": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+    "daily_last_open": "2026-11-28T00:00:00Z",
+    "hourly_last_open": "2026-11-26T14:00:00Z",
+    "matched_complete_days": 3247,
+    "mismatch_complete_days": 31,
+    "latest_contiguous_matched_days": 17,
+    "hourly_bars_in_volume_window": 408,
+    "vwap_krw": 2469712.4212603094,
+    "hourly_relative_volume20": 0.6002180242566437,
+    "daily_relative_volume20": null,
+    "latest_daily_included": false
+  },
+  "scope": "Confirmed unique 2+2 fractals, Fib retracement/extensions, regular RSI/MACD divergence, role transition +/-0.5% close break then later retest then invalidation; no dual pivot ordering inference. KRW volume only on complete daily/hourly OHLCV and turnover reconciled subset; exact turnover/base VWAP; OBV rebased to zero. No trade VP, anchored VWAP or predictive promotion.",
+  "limitations": [
+    "No fresh quote or forecast generated",
+    "Latest cloud archive audit before deployment still had Bithumb daily error, no analysis/indicator/forecast output yet; live integrated run needed",
+    "Local daily and hourly cutoffs differ; volume window excludes latest daily bar",
+    "Pivot and zone parameter choices descriptive, unvalidated for additional predictive value",
+    "No automation of actual trades; forward model and registry unchanged"
+  ]
+}
