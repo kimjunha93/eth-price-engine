@@ -1,0 +1,78 @@
+{
+  "version": "gap_reconciliation_v1",
+  "status": "internal_reconciliation_only_no_official_repair",
+  "source": {
+    "daily_sha256": "44991322abdc79e5fd7d440632155e0d0a7c7f5bcc3ed0c66368bcdca41fbf12",
+    "hourly_sha256": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+    "prior_audit_sha256": "c28e53a62cf6f2cd2d736a8031ec5216d831c3ce88cdc840213989aa8fccb6ec"
+  },
+  "qa": {
+    "daily_rows": 3346,
+    "hourly_rows": 80137,
+    "full_match_days": 3247,
+    "full_price_only_days": 31,
+    "sparse_reconciled_days": 65,
+    "sparse_volume_mismatch_days": 3,
+    "missing_daily_dates": [
+      "2017-10-21",
+      "2017-10-22",
+      "2017-10-23"
+    ],
+    "missing_hours_within_daily_span": 254,
+    "sparse_reconciled_hours": 175,
+    "sparse_mismatch_hours": 7,
+    "missing_daily_hours": 72,
+    "volume_rtol": 1e-9,
+    "volume_atol": 1e-8
+  },
+  "scales": [
+    {
+      "dc": 0.05,
+      "total": 59,
+      "strict": 28,
+      "candidate": 57,
+      "observed_order": 57
+    },
+    {
+      "dc": 0.1,
+      "total": 28,
+      "strict": 8,
+      "candidate": 26,
+      "observed_order": 26
+    },
+    {
+      "dc": 0.15,
+      "total": 15,
+      "strict": 1,
+      "candidate": 14,
+      "observed_order": 14
+    },
+    {
+      "dc": 0.2,
+      "total": 8,
+      "strict": 0,
+      "candidate": 7,
+      "observed_order": 7
+    }
+  ],
+  "representative": "2024-06-30 observed 21 hourly candles aggregate to same OHLCV as daily; three missing hours remain unconfirmed",
+  "official_api": {
+    "status": "blocked",
+    "attempts": [
+      "web access error",
+      "container DNS resolution failure"
+    ],
+    "docs": "https://docs.upbit.com/kr/reference/list-candles-minutes",
+    "target_dates": 102,
+    "expected_responses": 204,
+    "collector_offline_tests": "3/3",
+    "collector_live_verified": false
+  },
+  "artifacts": {
+    "code_sha256": "6c7ab267da2f7b3a8dc5fa300f09f05473d3951225fcf0ff48ceb0c32297504a",
+    "result_sha256": "f8bee7acf2514d26eb4f894e9093c24bb4b4675ac25023c211554aec81051a2e",
+    "collector_sha256": "2e7d62b3421bd5eb092b392f13829a655ea4ce3178c6aea9989fe8f831f9b6a3",
+    "location": "local conversation artifacts only"
+  },
+  "policy": "No synthetic candles, no production change. Sparse reconciliation conditional on source validity, not official no-trade proof. Keep strict and relaxed samples separate. No new predictive validation or price forecast."
+}
