@@ -1,0 +1,133 @@
+{
+  "version": "v44-20261129-1132-reference",
+  "status": "descriptive_reference_no_full_path_selection",
+  "asof_kst": "2026-11-29T11:32:17+09:00",
+  "quotes": {
+    "upbit": 2234000,
+    "bithumb": 2236000,
+    "kraken": 1644.96,
+    "non_synchronous": true
+  },
+  "prior": "eth_data/forecast_reference_20261129_v1.json",
+  "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
+  "data": {
+    "upbit_daily_blob": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
+    "bitstamp_daily_blob": "7d2ffeb594abc81f8103b71230cf5677f1faa241",
+    "archive_sha256": "c38b8da1e984dd217e530c06f97f0cdb2f9991aace0f1d92c06f6d8669cecd61",
+    "daily_closed_utc": "2026-11-29T00:00:00Z",
+    "hourly_archive_last_open_utc": "2026-11-26T14:00:00Z",
+    "hourly_live_snapshot_closed_utc": "2026-11-29T01:00:00Z",
+    "qa_daily": {
+      "n": 3349,
+      "gaps": 1,
+      "duplicates": 0,
+      "invalid": 0
+    },
+    "qa_hourly": {
+      "n": 80137,
+      "missing": 251,
+      "duplicates": 0,
+      "invalid": 0
+    }
+  },
+  "anchors": {
+    "krw": 2242000,
+    "usd": 1645.84
+  },
+  "low_reference": {
+    "krw": [
+      1611603.8,
+      1867518.34,
+      2030713.11,
+      2131479.2,
+      2208795.62
+    ],
+    "usd": [
+      1178.2,
+      1355.25,
+      1494.65,
+      1576.68,
+      1625.4
+    ],
+    "quantiles": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "label": "daily 10% DC episode low, not cycle floor"
+  },
+  "joint_reference": {
+    "krw": [
+      1952551.4223194746,
+      2695796.4989059083,
+      1986892.7789934357,
+      2437255.1422319473
+    ],
+    "n": 28,
+    "example": "2024-04-13 to 2024-08-02",
+    "selected_forecast": false
+  },
+  "long_reference": {
+    "krw": [
+      1904363.0165529707,
+      4470614.732837628,
+      7625668.947833927
+    ],
+    "usd": [
+      1603.7881986308405,
+      3252.5850207262188,
+      4776.480062120669
+    ],
+    "not_cycle_final_high": true
+  },
+  "first_touch": {
+    "anchor": 2234000,
+    "near": {
+      "upper": 2307000,
+      "lower": 2198000,
+      "test": {
+        "up": 181,
+        "down": 385,
+        "unknown": 1,
+        "neither": 0
+      },
+      "regime": {
+        "up": 52,
+        "down": 106
+      },
+      "train_n": 733,
+      "brier": 0.4373192654175798
+    },
+    "major": {
+      "upper": 2377000,
+      "lower": 2125000,
+      "test": {
+        "up": 77,
+        "down": 112,
+        "unknown": 0,
+        "neither": 0
+      },
+      "regime": {
+        "up": 23,
+        "down": 45
+      },
+      "train_n": 341,
+      "brier": 0.4835846810894072
+    },
+    "rules": "Reused historical hourly evaluation from 2023, nonoverlap, gap censor, 720h cap, fixed relative distances from current quote; 00 UTC open-time labelled hourly close origins. Retrospective counts not calibrated probabilities; current quote not same origin convention.",
+    "invalidation": "Opposite upper first invalidates each down-first reference; new extreme requires update."
+  },
+  "tracking": {
+    "prior_20261129": "No barrier observed in current day high/low; full intraday order not reconstructed",
+    "prior_20261127": "No barrier in full available post-origin days; origin day not fully scored"
+  },
+  "limitations": [
+    "No newly closed daily bar, references unchanged; quote update only",
+    "Fresh hourly API inaccessible; snapshot and historical raw archive differ in end time",
+    "Prior research reused; no new model promoted, no prospective primary endpoint registered",
+    "No validated full-cycle path, no automatic execution",
+    "Charts and detailed rerun code local only"
+  ]
+}
