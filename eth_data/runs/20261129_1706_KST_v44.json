@@ -1,0 +1,98 @@
+{
+  "version": "v44",
+  "analysis_asof_kst": "2026-11-29 17:06",
+  "status": "partial_descriptive_no_forecast_registration",
+  "quote": {
+    "upbit": {
+      "price": 2243000,
+      "kst": "2026-11-29 16:40:06"
+    },
+    "bithumb": {
+      "price": 2246000,
+      "kst": "2026-11-29 16:34:17"
+    },
+    "kraken": {
+      "price": 1645.55,
+      "trade_timestamp": null
+    }
+  },
+  "anchor": {
+    "upbit": 2242000,
+    "bitstamp": 1645.84,
+    "close_utc": "2026-11-29T00:00:00Z"
+  },
+  "inputs": {
+    "upbit_daily_combined_sha256": "a031f41a9121f0ec800dd0205d579eb69f7dd85d9fb564823b24f679224a4daf",
+    "upbit_daily_repo_blob": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
+    "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
+    "structure_blob": "00e3359cf1a76770e3a2f68f594079dbf905d2e9",
+    "first_touch_blob": "002e7dae7b0d2bb5792e845f89e1502bf8c268be",
+    "large_cycle_blob": "9326a7ce4a6d8b3057d2ee1cc94e04496f11c943",
+    "bottom_blob": "61bfb4e2be83c6c4c59402d8d57aedf743024735"
+  },
+  "qa": {
+    "daily_rows": 3349,
+    "missing_daily": 3,
+    "duplicates": 0,
+    "invalid": 0,
+    "hourly_raw_stale": true,
+    "hourly_rows": 80137,
+    "hourly_missing": 251,
+    "hourly_snapshot_last_utc": "2026-11-29T01:00:00Z",
+    "archive_unavailable": true,
+    "forecast_reference_404": true
+  },
+  "barriers": {
+    "upbit": [
+      2129900,
+      2354100
+    ],
+    "bitstamp": [
+      1563.548,
+      1728.132
+    ],
+    "type": "historical reference +/-5% daily close, not registered prospective prediction"
+  },
+  "observed_lows": {
+    "upbit": 2125000,
+    "bitstamp": 1536
+  },
+  "historical_reference": {
+    "upbit_10pct_low_q25_50_75": [
+      1867518.34,
+      2030713.11,
+      2131479.2
+    ],
+    "bitstamp_10pct_low_q25_50_75": [
+      1355.25,
+      1494.65,
+      1576.68
+    ],
+    "upbit_15pct_conditional_h1": [
+      2580974,
+      2850367,
+      3328014
+    ],
+    "bitstamp_15pct_conditional_h1": [
+      1903.78,
+      2034,
+      2673.21
+    ],
+    "upbit_30pct_conditional_h1": [
+      3281484,
+      4242809,
+      6939707
+    ],
+    "bitstamp_30pct_conditional_h1": [
+      2353.58,
+      3055.86,
+      4760.49
+    ],
+    "conditions": "observed low must become confirmed and hold; independent historical marginal references, not linked forecasts"
+  },
+  "path": null,
+  "score": null,
+  "prospective_registration": false,
+  "reason": "no validated directional edge; latest intraday raw unavailable; prior forecast file missing; independent validation not passed",
+  "model_promotion": false
+}
