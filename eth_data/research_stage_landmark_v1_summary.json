@@ -1,0 +1,82 @@
+{
+  "version": "stage_landmark_v1",
+  "status": "retrospective_exploratory_no_promotion",
+  "input": {
+    "file": "Upbit_ETHKRW_1d_reconciled_v1.csv",
+    "sha256": "71c128dec0f3c2875675045e787079c8b262cec506ec8e73651ade5c28c4ea2d",
+    "rows": 3346
+  },
+  "protocol": "Daily close DC 5/10/15/20%, nonoverlapping four-stage origins, train on completed stage labels only, not complete path eligibility. Fixed ages 0/3/7/14 while stage active. Predict ultimate stage intraday extreme after stage origin through confirmation inclusive; clip only to observed stage extreme after age 0. Compare B0 observed extreme or origin close, frozen origin median, stage-start median, clipped stage-start median, landmark median, fixed shrinkage KNN and ATR. Training label end strictly before prediction; tune 2020–22 with labels ended before 2023, reused 2023+ evaluation; no future features. Price only, daily segment gaps split, not tick order verified per event. Minimum prior labels 5. Gate n>=30, relative and log MAE >=5% gain over clipped stage baseline, positive paired block relative error CI, Q90 nonworse; no promotion without unused test.",
+  "results": {
+    "cells": 64,
+    "testable": 64,
+    "cells_test_n_ge_30": 3,
+    "nonbaseline_selected_by_tune": 10,
+    "retrospective_gates_passed": 0,
+    "prefix_checks": 48,
+    "prefix_passed": 48
+  },
+  "key_cases": [
+    {
+      "dc": 0.1,
+      "stage": 2,
+      "age": 0,
+      "n": 12,
+      "frozen_mape": 25.54,
+      "stage_mape": 7.62
+    },
+    {
+      "dc": 0.1,
+      "stage": 3,
+      "age": 0,
+      "n": 12,
+      "frozen_mape": 34.85,
+      "stage_mape": 12.17
+    },
+    {
+      "dc": 0.1,
+      "stage": 2,
+      "age": 3,
+      "n": 11,
+      "stage_clip_mape": 7.45,
+      "atr_mape": 6.3464288569857805,
+      "atr_gain_ci_pp": [
+        -0.4220256198806999,
+        2.875624576272137
+      ]
+    },
+    {
+      "dc": 0.1,
+      "stage": 3,
+      "age": 3,
+      "n": 12,
+      "stage_clip_mape": 12.02,
+      "landmark_mape": 9.59,
+      "atr_mape": 8.34,
+      "observed_extreme_mape": 7.43,
+      "chosen": "stage_clip"
+    },
+    {
+      "dc": 0.05,
+      "stage": 3,
+      "age": 3,
+      "n": 24,
+      "stage_clip_mape": 6.41,
+      "landmark_mape": 4.83,
+      "knn_mape": 6.082362300866871,
+      "chosen": "knn",
+      "knn_gain_ci_pp": [
+        -1.6002089400493773,
+        2.0807748261527226
+      ]
+    }
+  ],
+  "artifacts": {
+    "code": "eth_stage_landmark_v1.py",
+    "code_sha256": "72821598c175ba50554511c811de885f3b72c73bf389d73e6b23c9f338c73ca2",
+    "results": "eth_stage_landmark_v1.json",
+    "result_sha256": "08492cd00574cf5799e3f527076b6c37f473fcd9fb7072e353c2663a6b9a4b66",
+    "location": "conversation artifacts; hashes only here"
+  },
+  "decision": "Stage-start updates reproduce earlier benefit from additional observations, not an improvement to initial full-path accuracy. Within-stage candidates fail promotion; keep operating registry unchanged. No live quote or new forecast. Daily price-only analysis not restricted to OHLCV-reconciled full episodes; label convention and selection differ from prior full-path audit."
+}
