@@ -1,0 +1,56 @@
+{
+  "version": "long_short_blind_v1",
+  "status": "exploratory_reused_history_spot_proxy",
+  "market": "Upbit ETHKRW spot OHLCV; hypothetical unlevered symmetric long/short, no derivatives prices/funding/liquidation",
+  "period": "2017-09-25 through 2026-11-26, annual train cutoff strictly before Jan1 of evaluation year",
+  "frames": {
+    "1h": [
+      1,
+      4,
+      12,
+      24,
+      72,
+      168,
+      336,
+      720
+    ],
+    "4h": [
+      4,
+      12,
+      24,
+      72,
+      168,
+      336,
+      720
+    ],
+    "1d": [
+      24,
+      72,
+      168,
+      336,
+      720,
+      2160,
+      4320,
+      8760
+    ],
+    "1w": [
+      168,
+      336,
+      672,
+      2184,
+      4368,
+      8736
+    ],
+    "1m": [
+      720,
+      2160,
+      4320,
+      8760
+    ]
+  },
+  "origins": "closed signal bars, grid anchored Monday 1970-01-05 UTC, nonoverlap per frame/horizon; monthly greedy nonoverlap; common horizons compare matched origin intersections; features 18 contiguous bars, 6/18 returns, vol18, high/low close distance, volume ratio",
+  "execution": "hourly raw contiguous from origin, entry next hourly open, exit horizon last close; gap invalid; cost 0.1% each entry/exit notional; no leverage; barrier exits at target/stop, gap at hour open if beyond, same-hour both touches unknown and conservative stop; neither exit at terminal; no fills beyond raw data",
+  "models": "B1 expanding annual train median and smoothed class frequency, KNN30 train-standardized, momentum and reversal sign 6-bar return; unconditional long/short baselines; directional argmax up/down/flat, optional KNN abstain unless max(up,down)>=0.60; no tuning",
+  "tasks": "terminal direction up/down/flat, low/high log ratio and terminal point, long/short favorable/adverse excursion (derived from extremes), first touch and side-specific trade returns for 1/1,2/2,3/3,5/5,10/10,20/20,2/1,1/2,5/2,2/5 percent upper/lower; bracket direction selected from terminal classifier, not from realized truth; point MAE/P90 and +/-2% hits; direction balanced accuracy, class counts; bracket classification Brier and accuracy; strategy trade win, mean net, PF and side breakdown; no significance or promotion",
+  "locking": "write predictions and outcomes separately, hash lock before aggregate scoring; annual and matched time subset reporting; finite defined suite not all conceivable cases"
+}
