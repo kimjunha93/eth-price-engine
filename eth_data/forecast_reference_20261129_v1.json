@@ -1,0 +1,102 @@
+{
+  "version": "v43-20261129-reference-1",
+  "status": "descriptive_reference_not_validated_full_path",
+  "asof_upbit_kst": "2026-11-29 10:29:54",
+  "quotes": {
+    "upbit": 2228000,
+    "bithumb": 2232000,
+    "kraken": 1641.25,
+    "non_synchronous": true
+  },
+  "data": {
+    "upbit_daily_blob": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
+    "bitstamp_daily_blob": "7d2ffeb594abc81f8103b71230cf5677f1faa241",
+    "daily_last_closed": "2026-11-29T00:00:00Z",
+    "upbit_hourly_test_end": "2026-11-25",
+    "hourly_live_snapshot_only": true
+  },
+  "reference": {
+    "upbit_10pct_low_q10_25_50_75_90": [
+      1611603.8,
+      1867518.34,
+      2030713.11,
+      2131479.2,
+      2208795.62
+    ],
+    "usd_10pct_low_q10_25_50_75_90": [
+      1178.2,
+      1355.25,
+      1494.65,
+      1576.68,
+      1625.4
+    ],
+    "joint_example_krw": [
+      1952551.42,
+      2695796.5,
+      1986892.78,
+      2437255.14
+    ],
+    "joint_example_usd": [
+      1608.65,
+      1870.35,
+      1413.04,
+      1994.73
+    ],
+    "joint_example_not_selected_forecast": true,
+    "weekly30_H2_reference_krw": [
+      1904363.02,
+      4470614.73,
+      7625668.95
+    ],
+    "weekly30_H2_reference_usd": [
+      1603.79,
+      3252.59,
+      4776.48
+    ],
+    "not_cycle_final_high": true
+  },
+  "first_touch": {
+    "anchor": 2228000,
+    "near": {
+      "upper": 2307000,
+      "lower": 2198000,
+      "test_counts": {
+        "up": 158,
+        "down": 446,
+        "unknown": 1
+      },
+      "test_regime_counts": {
+        "up": 47,
+        "down": 117
+      },
+      "brier": 0.3884038525910015
+    },
+    "major": {
+      "upper": 2377000,
+      "lower": 2125000,
+      "test_counts": {
+        "up": 75,
+        "down": 116
+      },
+      "test_regime_counts": {
+        "up": 23,
+        "down": 44
+      },
+      "brier": 0.4770087623421745
+    },
+    "rules": "Hourly archive, fixed relative barriers, 00 UTC open bar close anchor, 720-hour cap, no overlapping events; train completed before 2023; retrospective test from 2023; same-hour both hits unknown. No calibrated probability.",
+    "invalidation": "For each pair, opposite upper touch first invalidates down-first expectation; a new observed extreme requires recomputation."
+  },
+  "tracking": {
+    "previous_20261127_reference": {
+      "upper": 2424000,
+      "lower": 2198000
+    },
+    "status": "neither seen in available daily bars after prior anchor; origin and latest partial intraday completeness unverified"
+  },
+  "limitations": [
+    "No full validated single path; separate joint examples not connected across scales",
+    "No fresh hourly raw QA, full USD history chart or complete Bithumb hourly analysis",
+    "No independent holdout, no production promotion, not registered as forward_dynamic primary endpoint"
+  ]
+}
