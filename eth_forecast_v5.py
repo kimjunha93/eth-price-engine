@@ -7,7 +7,7 @@ from sklearn.neighbors import NearestNeighbors
 P=Path("eth_data")
 p=P/"Upbit_ETHKRW_1h.csv"
 h=pd.read_csv(p)
-h["date"]=pd.to_datetime(h.date,utc=True)
+h["date"]=pd.to_datetime(h.date,utc=True).dt.as_unit("ns")
 h=h.set_index("date").sort_index()
 assert not h.index.duplicated().any()
 assert (h[["open","high","low","close","volume_eth"]]>0).all().all()
@@ -15,7 +15,7 @@ h=h[h.index+pd.Timedelta(hours=1)<=pd.Timestamp.now(tz="UTC")]
 g=h.resample("4h",label="left",closed="left")
 d=g.agg(dict(open="first",high="max",low="min",close="last",volume_eth="sum"))
 d=d[g.close.count()==4].dropna()
-times=d.index+pd.Timedelta(hours=4)
+times=(d.index+pd.Timedelta(hours=4)).as_unit("ns")
 grid=times.asi8//(4*3600*10**9)
 X=np.full((len(d),6),np.nan)
 Y=np.full((len(d),6,3),np.nan)
@@ -28,7 +28,7 @@ for ids in np.split(np.arange(len(d)),np.where(np.diff(d.index.asi8)!=4*3600*10*
         if n and np.isfinite(X[i]).all():
             Y[i,:n]=np.log(np.c_[np.minimum.accumulate(a.low.values[j+1:j+n+1]),np.maximum.accumulate(a.high.values[j+1:j+n+1]),c[j+1:j+n+1]]/c[j])
             E[i,:n]=times[ids[j+1:j+n+1]].asi8
-assert np.isfinite(X[-1]).all()
+assert np.isfinite(X[-1]).all(), f"invalid latest features: {X[-1]}, index unit={d.index.unit}"
 cut=pd.Timestamp(year=times[-1].year,month=1,day=1,tz="UTC").value
 out=dict(model="horizon_grid_v1_KNN30_live_adapter",status="exploratory_no_promotion",anchor=times[-1].isoformat(),price=float(d.close.iloc[-1]),source_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),training_cutoff=pd.Timestamp(cut,tz="UTC").isoformat(),targets=["low","high","terminal"],quantiles=[.1,.25,.5,.75,.9],trade="cash_no_validated_edge",forecasts=[])
 for k in range(1,7):
