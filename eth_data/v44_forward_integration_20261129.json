@@ -1,0 +1,105 @@
+{
+  "version": "v44-forward-integration-20261129-v1",
+  "status": "offline_pipeline_tested_live_collection_and_external_timestamp_pending",
+  "base_registry": {
+    "path": "eth_data/v43_operating_registry_20261129.json",
+    "blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
+    "unchanged": true
+  },
+  "preregistration": {
+    "path": "eth_data/forward_dynamic_v1_preregistration.json",
+    "blob": "adee448bec63a347239faec37e48a327485f33a6",
+    "unchanged": true,
+    "code_sha256": "6d81b11a4129b74aa33c2a04de8c2f3f7cd6a875468de0a329f83454a11bc2ee"
+  },
+  "research_modules": [
+    {
+      "path": "eth_data/research_path_order_audit_v1_summary.json",
+      "blob": "929b2fd5c373f2fa70a7a3fb287eff18b2694151",
+      "status": "exploratory_endpoint_sensitivity_no_promotion"
+    },
+    {
+      "path": "eth_data/research_hourly_path_audit_v1_summary.json",
+      "blob": "12de901745966756c0d6c996e1744b9a42fd4776",
+      "status": "retrospective_price_reconciliation_no_promotion"
+    },
+    {
+      "path": "eth_data/research_gap_reconciliation_v1_summary.json",
+      "blob": "d4921399f6233b3f112d045dccd853fee0cf39e8",
+      "status": "internal_reconciliation_only_no_official_repair"
+    },
+    {
+      "path": "eth_data/research_upbit_official_reconciliation_v1.json",
+      "blob": "41ac9f20f6824c2f79bd32444d5c1a7c13e05cce",
+      "status": "uploaded_evidence_verified_no_numeric_repair_required"
+    },
+    {
+      "path": "eth_data/research_reconciled_path_backtest_v1_summary.json",
+      "blob": "fc58d693c68f62feb7c66e3f1802590a2e1967ef",
+      "status": "retrospective_matched_case_sensitivity_no_promotion"
+    },
+    {
+      "path": "eth_data/research_stage_landmark_v1_summary.json",
+      "blob": "40354572d48f822f6280a16d72c58a6c51095e84",
+      "status": "retrospective_exploratory_no_promotion"
+    },
+    {
+      "path": "eth_data/research_rebound_failure_v1_summary.json",
+      "blob": "1ffc161428af5e9aa62c4e68733f970f3207feaf",
+      "status": "retrospective_exploratory_no_promotion"
+    },
+    {
+      "path": "eth_data/research_hierarchy_geometry_v2_summary.json",
+      "blob": "d4425a3e9ddd4b72ac49dd08037c1a03352e3170",
+      "status": "retrospective_exploratory_no_promotion"
+    },
+    {
+      "path": "eth_data/research_cycle_extremes_v1_summary.json",
+      "blob": "5e5de90872b5cb30266e236c00181fb9ac255872",
+      "status": "retrospective_exploratory_no_promotion"
+    }
+  ],
+  "artifact_integrity": {
+    "prior_hash_matches": 16,
+    "unpinned_new_hash": 1,
+    "manifest_sha256": "6f394594ba5ec4ceaa7690c72e3d526ce22b7bd1c89ce2073562a07799045351",
+    "note": "Integrity verification, not a replay of all modules."
+  },
+  "audit": {
+    "utc": "2026-11-29T03:52:10.520024+00:00",
+    "daily_rows": 3349,
+    "latest_closed_open": "2026-11-28",
+    "archived_prefix_rows": 3346,
+    "appended_rows": 3,
+    "append_source_blob": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
+    "daily_raw_sha256": "5d6fb0494a1dc5b678c11d7aadb3ec8dad303641384d19344fdaeb7bdf01bb51",
+    "canonical_sha256": "477c74c7966e592ed982fccfa0513aef749d020027f3679c57a7646d1515ddcf",
+    "historical_completed": 85,
+    "censored": 1,
+    "active_origin": "2026-10-07",
+    "observed_low": 2125000,
+    "eligible": 0,
+    "local_empty_log_score": {
+      "completed": 0,
+      "missed": 0,
+      "metrics": null
+    },
+    "external_log_audit": false,
+    "registration_created": false
+  },
+  "pipeline": {
+    "code_sha256": "a6d15867515041cb7f61aa52ea945ac442d0ca61f79547478ef2539644f1c7e0",
+    "selftest_code_sha256": "70f62af370379b04a2da8f1be571cbbe060e89ee54728e8d46dac77d568285ce",
+    "selftest_result_sha256": "87fa5a518853dcb4518d6812434eefe1f9267776fd911d70083423d015b2ec8f",
+    "audit_sha256": "1d58f3fd6697ee68e75b0c93409ed8ba9f66c8d06b77b02a11f7f799600ca8ae",
+    "offline_tests": 7,
+    "passed": 7,
+    "live_api": "DNS resolution failure",
+    "external_timestamp": "not implemented",
+    "scheduler": "not configured",
+    "bundle": "ETH_V44_forward_pipeline_v1.zip",
+    "bundle_sha256": "d9567e37e9c96498c46adf29de9acd6f829c496398856f12ef47b1d175826928",
+    "bundle_location": "conversation artifact; not uploaded here"
+  },
+  "decision": "Reuse references; no new model promotion, no new forecast, no retrospective registration, no claims of independent scores. Pipeline only covers frozen dynamic-low endpoint; full forecasting modules remain separate. Before prospective scoring, implement and verify timely independent logging and live refresh."
+}
