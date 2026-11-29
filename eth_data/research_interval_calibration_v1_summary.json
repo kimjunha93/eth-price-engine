@@ -1,0 +1,148 @@
+{
+  "version": "interval-calibration-v1",
+  "status": "retrospective_research_only_no_promotion",
+  "source_sha256": "44991322abdc79e5fd7d440632155e0d0a7c7f5bcc3ed0c66368bcdca41fbf12",
+  "protocol": "Archived integrated price predictions, 38 crash/full-path/stage groups, dynamic absolute-price repeated checkpoints excluded; one row per episode; at least 10 prior archived scored episodes strictly completed before prediction. Q normalized outcome quantiles; R signed forecast residual quantiles; S symmetric absolute residual finite-rank bands; J max absolute residual joint bands (diagnostic only). Marginal nominal 50/80%. 2020–22 selection, 2023+ reused evaluation. Require min10 tune and min30 evaluation, >=5% log interval score gain, no wider mean log width, coverage not farther from nominal, multiplicity-adjusted positive paired block CI. No exchangeability guarantee.",
+  "counts": {
+    "groups": 38,
+    "groups_with_test": 17,
+    "groups_with_test_n_ge30": 3,
+    "levels_with_candidate_selected": 0,
+    "gates_passed": 0
+  },
+  "full_path_80": {
+    "columns": [
+      "scale",
+      "n",
+      "Q_marginal",
+      "Q_joint",
+      "R_joint",
+      "S_joint",
+      "J_joint",
+      "Q_mean_log_width",
+      "J_mean_log_width",
+      "Q_interval_score",
+      "J_interval_score",
+      "Q_max_log_miss",
+      "J_max_log_miss"
+    ],
+    "rows": [
+      [
+        0.05,
+        29,
+        0.8621,
+        0.7586,
+        0.7931,
+        0.7931,
+        0.8621,
+        0.5445,
+        0.8948,
+        0.6415,
+        0.9118,
+        0.1895,
+        0.0811
+      ],
+      [
+        0.1,
+        13,
+        0.9231,
+        0.6923,
+        0.9231,
+        0.9231,
+        1,
+        0.8859,
+        1.3816,
+        0.903,
+        1.3816,
+        0.0645,
+        0
+      ],
+      [
+        0.15,
+        5,
+        0.65,
+        0.4,
+        0.4,
+        0.8,
+        1,
+        1.0187,
+        1.9364,
+        1.5804,
+        1.9364,
+        0.2498,
+        0
+      ]
+    ]
+  },
+  "stage_5pct_80": {
+    "columns": [
+      "stage",
+      "n",
+      "Q_coverage",
+      "R_coverage",
+      "Q_score",
+      "R_score",
+      "Q_max_log_miss",
+      "R_max_log_miss"
+    ],
+    "rows": [
+      [
+        0,
+        30,
+        0.7667,
+        0.9,
+        0.3859,
+        0.4145,
+        0.2246,
+        0.2541
+      ],
+      [
+        1,
+        30,
+        0.7333,
+        0.8333,
+        0.4388,
+        0.4368,
+        0.3342,
+        0.3346
+      ],
+      [
+        2,
+        30,
+        0.9,
+        0.8667,
+        0.3723,
+        0.3953,
+        0.1031,
+        0.1443
+      ],
+      [
+        3,
+        29,
+        0.7931,
+        0.8621,
+        0.4228,
+        0.4243,
+        0.1176,
+        0.1172
+      ]
+    ]
+  },
+  "stage_5pct_50_Q_coverage": [
+    0.3667,
+    0.5,
+    0.5333,
+    0.5862
+  ],
+  "limitations": [
+    "Archived labels and censored-case exclusions inherited; not a rerun of base forecasts; minimum 10 scored prior cases excludes many early and large-scale predictions.",
+    "USD and dynamic interval calibration not run; historical evaluation reused, no independent prospective validation.",
+    "J joint band is diagnostic, not a validated selection or full-path probability; width is log(U/L), not arithmetic percent spread.",
+    "Summary rounded; executable and full results local attachments, not uploaded by this commit."
+  ],
+  "artifacts": {
+    "code_sha256": "4d45c0b0b95fe3525bc723fbac6b81678947c3a168fba4011b376553be61e760",
+    "results_sha256": "efe8caa415bc1cf0e9fee1e601dfb5e019cad84ae075c85d21c0517d0e038dfd"
+  },
+  "production": "unchanged"
+}
