@@ -1,0 +1,88 @@
+{
+  "version": "V5.0",
+  "date": "2026-11-29",
+  "quote": {
+    "KRW": 2220000,
+    "KST": "2026-11-29 21:46:24",
+    "USD": 1633.33,
+    "USD_timestamp": null
+  },
+  "status": "degraded_reference_only",
+  "decision": "wait",
+  "reason": "latest hourly API inaccessible; local hourly ends Nov26 14 UTC; snapshot 4h close time Nov29 08 UTC; no approved trading edge",
+  "reference_median_krw": [
+    [
+      4,
+      2204599,
+      2235436,
+      2220000
+    ],
+    [
+      8,
+      2197651,
+      2242205,
+      2220416
+    ],
+    [
+      12,
+      2191933,
+      2247641,
+      2220643
+    ],
+    [
+      16,
+      2187916,
+      2252256,
+      2220592
+    ],
+    [
+      20,
+      2184070,
+      2256632,
+      2221229
+    ],
+    [
+      24,
+      2179028,
+      2259906,
+      2221378
+    ]
+  ],
+  "reference_24h_quantiles": [
+    [
+      2074471,
+      2226631,
+      2131646
+    ],
+    [
+      2139158,
+      2236819,
+      2183702
+    ],
+    [
+      2179028,
+      2259906,
+      2221378
+    ],
+    [
+      2201727,
+      2298793,
+      2260714
+    ],
+    [
+      2212748,
+      2363797,
+      2320517
+    ]
+  ],
+  "reference_method": "nonoverlapping windows within contiguous complete historical four-hour blocks, full sample unconditional ratios reanchored to quote, not validated live forecast",
+  "levels": [
+    2125000,
+    2182000,
+    2249000,
+    2346000,
+    2505000
+  ],
+  "forecast": null,
+  "trade": null
+}
