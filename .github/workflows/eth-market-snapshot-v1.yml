@@ -26,6 +26,7 @@ jobs:
           python eth_data/market_runtime/eth_market_snapshot_v1.py --selftest
           python eth_data/market_runtime/eth_market_archive_v1.py --selftest
           python eth_data/market_runtime/eth_upbit_bridge_v1.py
+          python eth_data/market_runtime/eth_analysis_intake_v1.py --selftest
       - name: Fetch recent public ETH data
         id: collect
         run: |
@@ -44,16 +45,25 @@ jobs:
         id: archive
         run: |
           rc=0
+          rm -f eth_data/market_runtime/archive_v1/latest_audit.json
           python eth_data/market_runtime/eth_market_archive_v1.py "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/archive_v1 || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           test -s eth_data/market_runtime/archive_v1/latest_audit.json
+      - name: Build descriptive analysis intake
+        id: intake
+        run: |
+          rc=0
+          rm -f eth_data/market_runtime/analysis_latest.json
+          python eth_data/market_runtime/eth_analysis_intake_v1.py "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          test -s eth_data/market_runtime/analysis_latest.json
       - name: Save latest report and archive (including partial errors)
         run: |
           mkdir -p eth_data/market_runtime
           cp "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/latest.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add eth_data/market_runtime/latest.json eth_data/market_runtime/archive_v1
+          git add eth_data/market_runtime/latest.json eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json
           if ! git diff --cached --quiet; then
             git commit -m "ETH market snapshot ${GITHUB_RUN_ID}"
             for attempt in 1 2 3; do
@@ -67,4 +77,5 @@ jobs:
         env:
           COLLECT_RC: ${{ steps.collect.outputs.rc }}
           ARCHIVE_RC: ${{ steps.archive.outputs.rc }}
-        run: test "$COLLECT_RC" = 0 && test "$ARCHIVE_RC" = 0
+          INTAKE_RC: ${{ steps.intake.outputs.rc }}
+        run: test "$COLLECT_RC" = 0 && test "$ARCHIVE_RC" = 0 && test "$INTAKE_RC" = 0
