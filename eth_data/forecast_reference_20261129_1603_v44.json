@@ -1,0 +1,138 @@
+{
+  "version": "v44-20261129-1603-reference",
+  "status": "asof_snapshot_descriptive_reference_no_full_path_selected",
+  "analysis_asof_kst": "2026-11-29T16:03:21+09:00",
+  "source_commit": "3c0845ec4606d0a85c4c6ff76686dc65012e7388",
+  "prior": {
+    "path": "eth_data/forecast_reference_20261129_1132_v44.json",
+    "blob": "002328fe3ba48b891b1d6806d3fd8cf9bc0048fa"
+  },
+  "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
+  "source_blobs": {
+    "snapshot": "cb3ea420ecbd7cd484f591e6679a9eb5c265d2a7",
+    "archive": "0a35d44de00c0cf822d9494bf2bd6550563266c9",
+    "analysis": "f53c2e4ef140f6d9e0920087e4adbd0591cf9121",
+    "indicators": "d36b55b9fd7ab14758873e062e045813e856c7dd",
+    "forecast_intake": "9b38d8ae6d5c8a4201bce37026c3cd2cc721583b",
+    "path_cycle": "b59ef4f41411330725d5421769157d980d3d0ade"
+  },
+  "snapshot_sha256_reported": "55128601e589a6e1182c391d26625d13fa77fabedcd3dde030f8fb768a7fcba5",
+  "snapshot_finished_utc": "2026-11-29T06:58:52+00:00",
+  "quotes": {
+    "Upbit": {
+      "price": 2241000,
+      "trade_utc": "2026-11-29T06:58:43Z",
+      "age_at_analysis_s": 278
+    },
+    "Bithumb": {
+      "price": 2242000,
+      "trade_utc": "2026-11-29T06:58:43Z",
+      "age_at_analysis_s": 278
+    },
+    "Bitstamp": {
+      "price": 1648.56,
+      "ticker_utc": "2026-11-29T06:58:51Z",
+      "age_at_analysis_s": 270
+    }
+  },
+  "daily_anchors": {
+    "krw": 2242000,
+    "usd": 1645.84,
+    "close_utc": "2026-11-29T00:00:00Z"
+  },
+  "reference": {
+    "label": "prior daily 10% event low historical quantiles, unchanged input; not recalculated or calibrated interval",
+    "krw": [
+      1611603.8,
+      1867518.34,
+      2030713.11,
+      2131479.2,
+      2208795.62
+    ],
+    "usd": [
+      1178.2,
+      1355.25,
+      1494.65,
+      1576.68,
+      1625.4
+    ],
+    "n": [
+      142,
+      166
+    ],
+    "evaluation_n": [
+      39,
+      48
+    ],
+    "historical_mape": [
+      8.667132053832892,
+      9.282080892106999
+    ]
+  },
+  "barriers": {
+    "near": {
+      "lower": 2198000,
+      "upper": 2307000,
+      "old_regime_counts": {
+        "up": 52,
+        "down": 106
+      },
+      "old_eval_counts": {
+        "up": 181,
+        "down": 385,
+        "unknown": 1,
+        "neither": 0
+      }
+    },
+    "major": {
+      "lower": 2125000,
+      "upper": 2377000,
+      "old_regime_counts": {
+        "up": 23,
+        "down": 45
+      },
+      "old_eval_counts": {
+        "up": 77,
+        "down": 112,
+        "unknown": 0,
+        "neither": 0
+      }
+    },
+    "relative_change_pct": [
+      -1.9187862561356517,
+      -5.176260597947346,
+      2.9451137884872747,
+      6.068719321731364,
+      -9.383618473895583
+    ],
+    "status": "unchanged observed prices, no new first-touch model fit or calibrated probability"
+  },
+  "tracking": {
+    "full_post_origin_closed_hours": 3,
+    "interval_utc": [
+      "2026-11-29T03:00:00Z",
+      "2026-11-29T06:00:00Z"
+    ],
+    "observed_low": 2230000,
+    "observed_high": 2249000,
+    "complete_hours_touched_neither": true,
+    "origin_partial_and_latest_open_interval_not_scored": true,
+    "status": "pending_not_scored"
+  },
+  "new_forecast_registered": false,
+  "selected_path": null,
+  "reason": "No exact stage landmark; full-path validation not sufficient; long low and high unconfirmed",
+  "risk_math": {
+    "hypothetical_near_up_over_down": 1.5348837209302326,
+    "hypothetical_major_up_over_down": 1.1724137931034482,
+    "not_execution_test": true
+  },
+  "limits": [
+    "Archived quote as of 15:58 KST, not guaranteed current after analysis start",
+    "Manual run verified; historical gaps remain; no new prospective score or promotion",
+    "Bithumb no market-specific stage or full-path model; no live VP; Bitstamp price only",
+    "Long-cycle independent samples too few; no validated joint path",
+    "Kraken official ticker accessed but no trade timestamp in response, excluded from anchors",
+    "Reference update only, not prospective registration; original preserved"
+  ]
+}
