@@ -1,0 +1,160 @@
+{
+  "version": "blind_wave_suite_v1",
+  "status": "retrospective_reused_history_no_promotion",
+  "protocol_commit": "2242d4afc40dd083002ad4819c055c3e7b5ea2f3",
+  "lock_commit": "7603e2d05b1c834109da3f641eb4e6ef6c19024b",
+  "hashes": {
+    "code": "4c83ba0c38b47f4211fea00a45470bf658b0ae9bdf6ec3954616703eea477f1e",
+    "predictions": "345067a01cb47289e303f315cef8f96feaa7684323ec3ad7895f921bc208c77e",
+    "truth": "66fa40fa79db92f87639e2ce9738d5f139dcc557cb4d9710e7130590d6fde0c0",
+    "results": "95f67a524043dc148761621e679cd0aff1c3606d0279dcadfbd43dccc8c4f816",
+    "daily": "44991322abdc79e5fd7d440632155e0d0a7c7f5bcc3ed0c66368bcdca41fbf12",
+    "hourly": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a"
+  },
+  "counts": {
+    "task_types": 220,
+    "audit_origins": 4303,
+    "predictions": 4299,
+    "complete_scored": 3690,
+    "censored": 613,
+    "scored_types": 171,
+    "knn_types": 66,
+    "fixed_scored": 2049,
+    "wave_scored": 1641
+  },
+  "fixed_daily": {
+    "days": [
+      1,
+      3,
+      7,
+      14,
+      30,
+      60,
+      90
+    ],
+    "n": [
+      694,
+      230,
+      99,
+      49,
+      22,
+      11,
+      6
+    ],
+    "knn_low": [
+      1.5958,
+      3.1,
+      4.7254,
+      7.15,
+      14.02,
+      16.63,
+      null
+    ],
+    "knn_high": [
+      1.4641,
+      2.78,
+      4.1745,
+      5.73,
+      10.89,
+      20.72,
+      null
+    ],
+    "knn_both5": [
+      626,
+      165,
+      51,
+      13,
+      0,
+      0,
+      null
+    ],
+    "b1_both5": [
+      637,
+      181,
+      38,
+      9,
+      0,
+      0,
+      0
+    ]
+  },
+  "wave": {
+    "h4_5_confirmed_high_next_low": {
+      "n": 54,
+      "b1_mae": 5.54,
+      "knn_mae": 5.49,
+      "b1_within5": 38,
+      "knn_within5": 35
+    },
+    "h4_5_confirmed_low_next_high": {
+      "n": 55,
+      "b1_mae": 4.05,
+      "knn_mae": 4.18,
+      "b1_within5": 47,
+      "knn_within5": 41
+    },
+    "h4_5_confirmed_low_triple": {
+      "n": 46,
+      "b1_all5": 13,
+      "knn_all5": 12,
+      "medoid_all5": 11,
+      "knn_mae_each": [
+        4.44786665,
+        6.83579404,
+        8.62946136
+      ],
+      "hold_accuracy_knn": 0.6521739130434783,
+      "hold_accuracy_b1": 0.43478260869565216
+    },
+    "h4_5_confirmed_high_triple": {
+      "n": 46,
+      "b1_all5": 11,
+      "knn_all5": 10,
+      "medoid_all5": 11
+    }
+  },
+  "screen": {
+    "positive_combined_mae_gain_ci_n30": [
+      {
+        "task": "fixed/1d/1d",
+        "gain": 7,
+        "each": [
+          8.5,
+          5.2
+        ],
+        "p90_knn": 3.29336,
+        "p90_b1": 2.94637
+      },
+      {
+        "task": "fixed/4h/1d",
+        "gain": 7.5,
+        "each": [
+          10.3,
+          4.2
+        ],
+        "p90_knn": 3.36315,
+        "p90_b1": 3.04077
+      },
+      {
+        "task": "fixed/1d/7d",
+        "gain": 6.4,
+        "each": [
+          3.8,
+          9.2
+        ],
+        "p90_knn": 9.41053,
+        "p90_b1": 7.25626
+      }
+    ],
+    "promotion": "none; all three worsen P90; multiple comparisons unadjusted; reused audit"
+  },
+  "limitations": [
+    "overlap across tasks, not 3690 independent episodes",
+    "4 origins with no training data and censored outcomes, no predictions",
+    "dev segment counted only, not scored",
+    "daily 1d extrema order all unknown; 4h same-bar order unresolved",
+    "wave close pivots from confirmation, not intrabar nor pre-confirmation final low detection",
+    "Upbit only, no fresh external prospective dataset, no trade execution or profitability test",
+    "full code and arrays local, summary only committed"
+  ]
+}
