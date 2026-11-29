@@ -30,6 +30,7 @@ jobs:
           python eth_data/market_runtime/eth_indicator_intake_v1.py --selftest
           python eth_data/market_runtime/eth_structure_extras_v1.py
           node eth_data/market_runtime/eth_path_cycle_intake_v1.cjs --selftest
+          node eth_data/market_runtime/eth_chart_intake_v1.cjs --selftest
       - name: Fetch recent public ETH data
         id: collect
         run: |
@@ -84,13 +85,28 @@ jobs:
           node eth_data/market_runtime/eth_path_cycle_intake_v1.cjs "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json eth_data/market_runtime/path_cycle_latest.json || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           test -s eth_data/market_runtime/path_cycle_latest.json
+      - name: Render actual price charts and reference status
+        id: charts
+        run: |
+          rc=0
+          rm -f eth_data/market_runtime/charts_latest.json
+          node eth_data/market_runtime/eth_chart_intake_v1.cjs "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json eth_data/market_runtime/path_cycle_latest.json "$RUNNER_TEMP/eth-chart-output" eth_data/market_runtime/charts_latest.json || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          test -s eth_data/market_runtime/charts_latest.json
+      - name: Upload chart artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eth-charts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/eth-chart-output
+          if-no-files-found: warn
       - name: Save latest report and archive (including partial errors)
         run: |
           mkdir -p eth_data/market_runtime
           cp "$RUNNER_TEMP/eth-market-output/latest.json" eth_data/market_runtime/latest.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add eth_data/market_runtime/latest.json eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json eth_data/market_runtime/forecast_intake_latest.json eth_data/market_runtime/indicators_latest.json eth_data/market_runtime/path_cycle_latest.json
+          git add eth_data/market_runtime/latest.json eth_data/market_runtime/archive_v1 eth_data/market_runtime/analysis_latest.json eth_data/market_runtime/forecast_intake_latest.json eth_data/market_runtime/indicators_latest.json eth_data/market_runtime/path_cycle_latest.json eth_data/market_runtime/charts_latest.json
           if ! git diff --cached --quiet; then
             git commit -m "ETH market snapshot ${GITHUB_RUN_ID}"
             for attempt in 1 2 3; do
@@ -108,4 +124,5 @@ jobs:
           REFERENCE_RC: ${{ steps.references.outputs.rc }}
           INDICATOR_RC: ${{ steps.indicators.outputs.rc }}
           CYCLE_RC: ${{ steps.cycles.outputs.rc }}
-        run: test "$COLLECT_RC" = 0 && test "$ARCHIVE_RC" = 0 && test "$INTAKE_RC" = 0 && test "$REFERENCE_RC" = 0 && test "$INDICATOR_RC" = 0 && test "$CYCLE_RC" = 0
+          CHART_RC: ${{ steps.charts.outputs.rc }}
+        run: test "$COLLECT_RC" = 0 && test "$ARCHIVE_RC" = 0 && test "$INTAKE_RC" = 0 && test "$REFERENCE_RC" = 0 && test "$INDICATOR_RC" = 0 && test "$CYCLE_RC" = 0 && test "$CHART_RC" = 0
