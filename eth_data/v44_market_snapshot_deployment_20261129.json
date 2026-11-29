@@ -1,0 +1,42 @@
+{
+  "version": "v44-market-snapshot-v1",
+  "status": "deployed_offline_tested_live_unverified",
+  "deployment_commit": "faaa648534d6d3bd4dcb02f9c692f2887515607d",
+  "script": {
+    "path": "eth_data/market_runtime/eth_market_snapshot_v1.py",
+    "blob": "cd2f1c27f81c4bd72fbb29f5539108e4dda7f60f",
+    "sha256": "7aa97ec4c31a8916331242151c6e21b687356cc6616d8c4674831c9733adf460"
+  },
+  "workflow": {
+    "path": ".github/workflows/eth-market-snapshot-v1.yml",
+    "blob": "2e7512a11d06b0f5cea92c08bbf32206090d777c",
+    "schedule_utc": "25 */4 * * *",
+    "manual_dispatch": true
+  },
+  "output": "eth_data/market_runtime/latest.json",
+  "sources": [
+    "Upbit KRW-ETH",
+    "Bithumb KRW-ETH",
+    "Bitstamp ETH/USD"
+  ],
+  "scope": "200 requested daily and hourly bars per market, public ticker, raw responses retained as workflow artifacts. Recent rolling snapshot only, no historical merge, no forecast. Bitstamp volume not approved for prediction. Bithumb alignment isolated. Freshness is not reconciliation success.",
+  "offline": {
+    "synthetic_checks": 8,
+    "passed": 8
+  },
+  "frozen_forward": {
+    "workflow_unchanged": true,
+    "code_unchanged": true,
+    "first_manual_run": 46224332356,
+    "conclusion": "success",
+    "audit_blob": "8a7530182d48ba8b6d82b882ae165cd94a2551cf",
+    "registered_forecasts": 0,
+    "completed_prospective": 0
+  },
+  "limits": [
+    "No live run for new workflow confirmed",
+    "No continuous hourly archive or Kraken live collection",
+    "Scheduled snapshots not real-time quotes; verify age and reconciliation before use",
+    "No automatic trading, no model change, no new forecasts"
+  ]
+}
