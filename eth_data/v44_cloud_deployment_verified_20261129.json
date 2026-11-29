@@ -1,0 +1,34 @@
+{
+  "version": "v44-cloud-deployment-verified-v1",
+  "status": "main_deployed_exact_artifacts_live_run_unverified",
+  "candidate": "eth_data/v44_cloud_deployment_candidate_20261129.json",
+  "deployment_commit": "864d84f7b37b198a98ba7079cebde0e3c539fea1",
+  "parent": "390b80e946d0cef5ed13ad9407bf6f3211cbfed7",
+  "tree": "8513dd3aa160cb7bb3a527ae611c64d90f2b9a74",
+  "verified_main_head": true,
+  "force_push": false,
+  "package_sha256": "6a3f3e9ab2bf15d01a4ec3c13709b12f159a2ba05007f716f958f95c519873fe",
+  "package_manifest_matches": 8,
+  "package_manifest_entries": 8,
+  "local_tests_passed": 12,
+  "local_tests_total": 12,
+  "runtime_blobs": {
+    ".github/workflows/eth-forward-v1.yml": "905dfd5f707dc5fd4a2042b957bca1a93a7b47f6",
+    "eth_data/forward_runtime/daily.csv": "311b2b15d28a6c44eb5d7ee79f03a72a6fd7ed54",
+    "eth_data/forward_runtime/eth_forward_validation_v1.py": "d1b91d189aff5ca2b9e59d66cc3a7f3be8dc2d0d",
+    "eth_data/forward_runtime/eth_forward_pipeline_v1.py": "03c8934a72c73b884af27d9aef6ad9e5210b4aa3",
+    "eth_data/forward_runtime/eth_external_log_v1.py": "bacad0a1a9fca4fc0d81b3cfc9fac0d1dcf36bbb",
+    "eth_data/forward_runtime/test_external_log.py": "b6cbb715a2d3ad1520366b6916e652b4d6959c17"
+  },
+  "unchanged_verified": {
+    "original_daily": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
+    "registry": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
+    "preregistration": "adee448bec63a347239faec37e48a327485f33a6"
+  },
+  "schedule_utc": "1,6 0 * * *",
+  "live_dispatch": "not available via current connector; user manual workflow_dispatch required to verify",
+  "live_collection": "unverified",
+  "prospective_scores": "not computed in this turn",
+  "production": "unchanged; research only; no orders",
+  "limitations": "Schedule may delay/drop; registration within 10 minutes or missed; mutable external issues, manual audit; workflow permissions/dependencies/network unverified. Only frozen dynamic-low endpoint automated."
+}
