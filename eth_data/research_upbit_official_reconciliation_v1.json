@@ -1,0 +1,111 @@
+{
+  "version": "upbit_official_reconciliation_v1",
+  "status": "uploaded_evidence_verified_no_numeric_repair_required",
+  "evidence": {
+    "dates": 102,
+    "responses": 204,
+    "sha256_matches": 204,
+    "zip_sha256": "c685b90e0b5616c4b2b9400000571e19ab3236f2b683515774e69a4b82a46ae6",
+    "provenance": "user collected official endpoint response archives; internal hash and metadata validation, not independent server authentication"
+  },
+  "daily": 3346,
+  "hourly": 80137,
+  "price_reconciled_days": 3346,
+  "ohlcv_reconciled_days": 3312,
+  "volume_mismatch_days": 34,
+  "all_existing_numeric_values_reproduced_within_tolerance": true,
+  "added_hours": 0,
+  "removed_hours": 0,
+  "missing_calendar_hours": {
+    "total": 254,
+    "sparse_reconciled": 175,
+    "no_daily_candles": 72,
+    "sparse_volume_unresolved": 7
+  },
+  "no_daily_candle_dates": [
+    "2017-10-21",
+    "2017-10-22",
+    "2017-10-23"
+  ],
+  "volume_cross_resolution_quarantine": [
+    "2017-10-13",
+    "2017-11-27",
+    "2017-12-06",
+    "2017-12-07",
+    "2017-12-10",
+    "2017-12-12",
+    "2017-12-16",
+    "2018-01-21",
+    "2018-02-02",
+    "2018-10-13",
+    "2018-11-20",
+    "2018-11-21",
+    "2019-02-24",
+    "2019-03-07",
+    "2019-04-03",
+    "2019-04-11",
+    "2019-05-16",
+    "2019-06-04",
+    "2019-06-11",
+    "2019-06-20",
+    "2021-02-23",
+    "2021-02-25",
+    "2021-03-22",
+    "2021-03-23",
+    "2021-03-24",
+    "2021-03-28",
+    "2021-03-31",
+    "2021-04-16",
+    "2021-10-10",
+    "2021-10-16",
+    "2021-10-18",
+    "2021-10-30",
+    "2021-11-30",
+    "2022-03-29"
+  ],
+  "rules": "Use matched OHLC; allow sparse days in price sequence verification only when observed hours reproduced and OHLCV reconciles. 31 complete-hour volume mismatch days price only; 3 sparse mismatch days exclude from full sequence verification. No candle synthesis. Frozen prospective protocol unchanged.",
+  "four_leg_reconciliation": [
+    {
+      "dc": 0.05,
+      "total": 59,
+      "all_ohlcv_reconciled_and_order": 49
+    },
+    {
+      "dc": 0.1,
+      "total": 28,
+      "all_ohlcv_reconciled_and_order": 21
+    },
+    {
+      "dc": 0.15,
+      "total": 15,
+      "all_ohlcv_reconciled_and_order": 10
+    },
+    {
+      "dc": 0.2,
+      "total": 8,
+      "all_ohlcv_reconciled_and_order": 4
+    }
+  ],
+  "representative_10pct": {
+    "origin": "2024-04-13",
+    "end": "2024-08-02",
+    "ohlcv_reconciled_order": true,
+    "all_24h_present": false,
+    "extrema": [
+      3980000,
+      5495000,
+      4050000,
+      4968000
+    ],
+    "note": "2024-06-30 API confirms 21 candles, aggregate matches daily; no minute/tick order assertion."
+  },
+  "artifacts": {
+    "archive": "ETH_UPBIT_QA_v1.zip",
+    "archive_sha256": "a9fb5e89dffe2386d2bfa74002326e1363cf543b134525e6ec6e5df74f42c5b6",
+    "code_sha256": "3353cfb6ec57f79af99ea61f1b94efc677487f3f48fec0180668a7229c7eedca",
+    "result_sha256": "e1895770366c2903ea8685496bbf5624225b04906bb2d5bc0c7995a7a46f5796",
+    "policy_sha256": "ee10c522cbc8182caf086a110ca8081b187865b82cec4f44b50f250403ebbf1c",
+    "location": "local archive, not uploaded to GitHub"
+  },
+  "limits": "metadata timestamp null 224 and outside candle 236 response rows, use UTC candle open as key, not timestamp for trade ordering; no prediction promotion or new live forecast."
+}
