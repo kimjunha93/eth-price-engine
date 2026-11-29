@@ -1,0 +1,20 @@
+{
+  "version": "short-path-v2",
+  "status": "exploratory_reused_history",
+  "data": "same v1 hourly CSV, same 4h origins and split; no future candles in features; train labels complete before 2023",
+  "horizons": [
+    72,
+    168
+  ],
+  "models": {
+    "B0": "flat close",
+    "B1": "historical coordinate median",
+    "D": "direct 30-neighbor path median",
+    "J": "rank long-horizon training donors by first-day predicted low/high and first-touch distribution plus feature distance; return weighted medoid actual donor path",
+    "S": "same donors, coordinate weighted median as point-only comparator",
+    "R": "rolling 24h updates using actual closed bars, separate adaptive score, not initial forecast"
+  },
+  "joint": "first-day model trained on v1 daily-grid origins; long donors from nonoverlap grid; first-day target from actual donor hourly bars, not live future. standardize feature distances on train; distance score feature Euclidean / sqrt(p) + absolute low/high deviation divided by train MAD + negative log first-day class probability; select 30 donors; weights exp(-(score-min)); medoid minimizes weighted mean absolute log path distance. No tuning",
+  "evaluation": "fixed split dev 2023-24 audit 2025-26 already seen; path and terminal MAE, low/high MAE, P90, joint improvement block CI 2000 length5, order classification using donor paths and actual intrabar extrema order; rolling score separately",
+  "gate": "no production promotion on reused history; no live forecast or trading execution"
+}
