@@ -1,11 +1,15 @@
 {
-  "generated_utc": "2026-11-29T14:42:57.884358+00:00",
-  "registered": 1,
+  "generated_utc": "2026-11-29T19:12:33.532719+00:00",
+  "registered": 2,
   "policy": "Delayed anchor diagnostics only; overlapping horizons; not prospective trading evidence",
   "summary": {
     "4": {
-      "n": 0,
-      "mae_log_pct": null
+      "n": 1,
+      "mae_log_pct": [
+        0.30440820768605426,
+        1.1792480247306718,
+        1.1122158821925914
+      ]
     },
     "8": {
       "n": 0,
@@ -28,5 +32,27 @@
       "mae_log_pct": null
     }
   },
-  "scores": []
+  "scores": [
+    {
+      "anchor": "2026-11-29T12:00:00+00:00",
+      "registered_utc": "2026-11-29T14:34:28.808690+00:00",
+      "cohort": "delayed_anchor_diagnostic",
+      "hours": 4,
+      "actual": [
+        2208000.0,
+        2263000.0,
+        2250000.0
+      ],
+      "predicted": [
+        2214731.5737590822,
+        2236470.3498276016,
+        2225113.793361816
+      ],
+      "absolute_log_error_pct": [
+        0.30440820768605426,
+        1.1792480247306718,
+        1.1122158821925914
+      ]
+    }
+  ]
 }
