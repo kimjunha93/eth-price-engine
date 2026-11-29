@@ -1,0 +1,46 @@
+{
+  "version": "v44-analysis-intake-v1",
+  "status": "deployed_offline_tested_cloud_retest_required",
+  "deployment_commit": "1218487dae50a7998e43f83ebf9396680a3523b6",
+  "workflow_blob": "6cbda80ee1e9ca99acaee362939313a9f331f165",
+  "script": {
+    "path": "eth_data/market_runtime/eth_analysis_intake_v1.py",
+    "blob": "5d0a3a4d48542b6a7a6c6da7df500db466ec77bf",
+    "sha256": "9e20a0c3f621d8f7d046fa779e64b6387b0ff9b530805474483821155ef20e2a"
+  },
+  "output": "eth_data/market_runtime/analysis_latest.json",
+  "schedule": "20 * * * * UTC",
+  "tests": {
+    "synthetic": 9,
+    "passed": 9,
+    "local_real_upbit": {
+      "fixture_metadata": true,
+      "local_blobs_not_remote_pins": true,
+      "asof": "2026-11-26T15:00:00Z",
+      "daily": 3346,
+      "hourly": 80137,
+      "derived_four_hour": 19978,
+      "derived_weekly": 476,
+      "passed": true,
+      "snapshot_digest_mismatch_rejected": true,
+      "first_fixture_attempt": "failed because daily and hourly closing instants were incorrectly required equal; corrected test to native timeframe cutoff; production script unchanged"
+    }
+  },
+  "remote_replay": {
+    "path": "eth_data/research_market_intake_replay_20261129.json",
+    "blob": "da274101ce02a8f92fe45140f078a7473e913236",
+    "asof": "2026-11-29T05:01:36Z",
+    "daily_prices_overlap_match": 598,
+    "remote_hourly_full_archive_not_reopened": true,
+    "bithumb_daily_operational_input_blocked_pending_corrected_archive_run": true
+  },
+  "scope": "Pinned base + verified overlay, per-series eligibility, snapshot digest, closedness, continuous-tail SMA and high-low ranges, confirmed closing-price DC 5/10/15/20/30/40/50%, strict 4h and native Monday weekly complete groups, quote as observed only. Descriptive status file, not replacement for frozen model or full forecasting engine.",
+  "frozen_forward_unchanged": true,
+  "limits": [
+    "No cloud run of analysis intake or archive repair after deployment confirmed",
+    "No monthly aggregation, full indicator set, forecasts, model competition, chart, VP or automated trading in this module",
+    "Raw historical gaps not filled; last uninterrupted segment only for DC/indicators; derived group volumes intentionally null",
+    "Snapshot as-of freshness only, recheck on consumption; current quotes not fetched in this turn",
+    "No new independent accuracy scores"
+  ]
+}
