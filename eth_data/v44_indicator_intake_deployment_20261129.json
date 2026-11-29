@@ -1,0 +1,37 @@
+{
+  "version": "v44-indicator-intake-v1",
+  "status": "deployed_local_replay_cloud_unverified",
+  "deployment_commit": "97b3657c3be2c3bcd980518b73379913617e353e",
+  "workflow_blob": "c6ae5820b1c96488009872457bbdf38db8231f27",
+  "code": {
+    "path": "eth_data/market_runtime/eth_indicator_intake_v1.py",
+    "blob": "407ba14a34085e4d1bc8cd36929a7137e416bbf1",
+    "sha256": "0a3bf63b3a751b54dbbe4cdbe0920d9fcdb1f8d32f6b71fd28b628a4732c396f"
+  },
+  "output": "eth_data/market_runtime/indicators_latest.json",
+  "test": {
+    "synthetic_assertion_groups": 10,
+    "passed": 10,
+    "local_replay_sha256": "7c4a88404ff05a86121955004994b705ad3b86211a9c60eb6c94e66fe3a4666a",
+    "daily_sha256": "5d6fb0494a1dc5b678c11d7aadb3ec8dad303641384d19344fdaeb7bdf01bb51",
+    "hourly_sha256": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+    "daily_contiguous": 3323,
+    "hourly_contiguous": 425,
+    "four_hour_contiguous": 105,
+    "weekly_contiguous": 473,
+    "monthly_contiguous": 108,
+    "daily_last_open": "2026-11-28T00:00:00Z",
+    "hourly_last_open": "2026-11-26T14:00:00Z",
+    "daily_rsi": 24.992952584995933,
+    "daily_atr": 125788.6416417047,
+    "daily_macd_hist": 5732.719594379596
+  },
+  "scope": "Price-only SMA/EMA 5/10/20/50/60/100/120/200, Wilder RSI and ATR, MACD, Bollinger 20/2, Ichimoku 9/26/52 with displaced cloud distinguished, realized log-return volatility, confirmed five-bar fractal pivot clusters with maximum 1% span and visits. Strict complete 4h, native Monday weekly, monthly groups, continuous suffix only. Same snapshot hash and base/overlay counts required. Descriptive zones, not probabilities or targets.",
+  "limitations": [
+    "Latest audit before this work was 05:01:36 UTC; analysis_latest and forecast_intake_latest missing; cloud execution of repaired pipeline not established",
+    "Local replay uses different daily and hourly cutoffs; no current quote or new forecast",
+    "Volume features, VP, Fib, divergence, role transitions and trendlines not implemented here; no incremental predictive validation",
+    "No new model, no forward protocol changes, no automated orders"
+  ],
+  "frozen_forward_unchanged": true
+}
