@@ -1,0 +1,13 @@
+{
+  "version": "horizon_grid_v1",
+  "status": "exploratory_reused_history_no_promotion",
+  "data": "Upbit ETHKRW hourly CSV, aggregate complete 4h, split gaps, UTC assumed from prior reconciliation",
+  "horizons": "1..42 four-hour bars",
+  "features": "previous fe(): six/eighteen log returns, 18-bar log volatility, distance from rolling close extrema, volume ratio",
+  "train": "annual expanding, only label end strictly before Jan1; nonoverlap epoch grid modulo horizon; KNN30 standardized train only",
+  "test": "each horizon nonoverlap epoch grid, also common 42-bar epoch grid with full 168h future available, same origins across horizons; no future filter other than label availability; common cohort sensitivity",
+  "models": "B0 current close, B1 median/frequency, KNN30 median/frequency; direction long if smoothed p(up)>0.5 else short; compare unconditional long/short/cash, 1x",
+  "targets": "future low/high/terminal log error, directional accuracy and Brier; +/-3% first touch from next 4h open, unknown same 4h resolved hourly where available; fixed horizon exit and symmetric 3% bracket, cost 0.1% each side on traded notional, gap stop adverse open, limit no favorable gap credit, both hourly conservative stop; no real futures",
+  "metrics": "MAE logpoints, P90, within 2% both, direction accuracy, Brier, net mean, win, PF, chronological compounded return and closed-trade MDD for nonoverlap per horizon; common grid same; annual recent 2025-26; exploratory paired block bootstrap 7 consecutive observations, 2000 replicates seed 44, nominal 95% CI for KNN vs B1 extrema mean error and KNN terminal strategy vs cash/always-long; no multiple-comparison-adjusted promotion",
+  "decision": "no hard cutoff from raw error alone; report threshold of mean extrema error >3%, positive net and baseline comparison, recent stability, no tuning; lock predictions/truth hashes before score"
+}
