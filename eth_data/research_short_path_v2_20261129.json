@@ -1,0 +1,172 @@
+{
+  "version": "short-path-v2",
+  "status": "retrospective_reused_history_no_promotion",
+  "protocol_commit": "5ae633362755c06f7e331aba9ecfebaf4919a7d3",
+  "input_sha256": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+  "code_sha256": "84bf92372f0684b211760e136c7ce8ea8dc1e67c52a708188431404a8d0f0df6",
+  "results_sha256": "999c6d1ffaed056af5ca75795d072d7ed9cef261535c8930fd530d4580c822f1",
+  "artifact_location": "conversation files, not committed",
+  "train24": 1572,
+  "model_order": [
+    "B0",
+    "B1",
+    "D",
+    "J",
+    "S"
+  ],
+  "metrics_order": [
+    "path",
+    "terminal",
+    "low",
+    "high",
+    "p90"
+  ],
+  "audit": {
+    "72": {
+      "n": 196,
+      "train": 503,
+      "dev": 208,
+      "metrics": [
+        [
+          2.661032,
+          4.07444,
+          4.389366,
+          3.97265,
+          5.449318
+        ],
+        [
+          2.666941,
+          4.075932,
+          3.031439,
+          2.86238,
+          5.463719
+        ],
+        [
+          2.742062,
+          4.181319,
+          2.940545,
+          2.719727,
+          5.592154
+        ],
+        [
+          2.77645,
+          4.230872,
+          3.043745,
+          2.872422,
+          5.618593
+        ],
+        [
+          2.749096,
+          4.169962,
+          2.938803,
+          2.740216,
+          5.725092
+        ]
+      ],
+      "J_ci_B0": [
+        -0.191619,
+        -0.037622
+      ],
+      "S_ci_B0": [
+        -0.161976,
+        -0.015479
+      ],
+      "order_accuracy_B1_D_J": [
+        0.52551,
+        0.561224,
+        0.561224
+      ],
+      "order_logloss_B1_D_J": [
+        0.696076,
+        0.727309,
+        0.728551
+      ],
+      "adaptive_flat_median_knn": [
+        1.553216,
+        1.557646,
+        1.59059
+      ],
+      "adaptive_ci_flat_minus_knn": [
+        -0.057876,
+        -0.017049
+      ]
+    },
+    "168": {
+      "n": 80,
+      "train": 192,
+      "dev": 84,
+      "metrics": [
+        [
+          4.300555,
+          6.356162,
+          7.577503,
+          5.344396,
+          7.613706
+        ],
+        [
+          4.32514,
+          6.511359,
+          4.563761,
+          4.824201,
+          7.634279
+        ],
+        [
+          4.370811,
+          6.665991,
+          4.494932,
+          4.544032,
+          7.036064
+        ],
+        [
+          4.347708,
+          6.536122,
+          5.039323,
+          4.021082,
+          6.995221
+        ],
+        [
+          4.308801,
+          6.539679,
+          4.827321,
+          4.170516,
+          6.942861
+        ]
+      ],
+      "J_ci_B0": [
+        -0.334622,
+        0.257777
+      ],
+      "S_ci_B0": [
+        -0.280115,
+        0.255262
+      ],
+      "order_accuracy_B1_D_J": [
+        0.5625,
+        0.55,
+        0.575
+      ],
+      "order_logloss_B1_D_J": [
+        0.6949,
+        0.729612,
+        0.706449
+      ],
+      "adaptive_flat_median_knn": [
+        1.557556,
+        1.561069,
+        1.586809
+      ],
+      "adaptive_ci_flat_minus_knn": [
+        -0.052174,
+        -0.005616
+      ]
+    }
+  },
+  "decision": "reject joint path production, rolling KNN does not beat rolling flat, 7d high improvement not accompanied by low improvement; retain v1 24h shadow only. Next: freeze 24h endpoint and validate prospectively, compare volatility-scaled quantile baseline and test net executable trade utility separately before expansion.",
+  "limitations": [
+    "reused historical audit, no fresh holdout",
+    "hourly data through Nov26, 251 missing hours excluded",
+    "D uses 24h train scaling so differs slightly from v1 direct model",
+    "order score is donor distribution of hourly extrema ordering, not proof medoid line predicts sequence; same-hour order unknown",
+    "no live forecast or trading evaluation"
+  ]
+}
