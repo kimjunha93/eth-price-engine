@@ -1,0 +1,253 @@
+{
+  "version": "short-path-v1",
+  "status": "retrospective_reused_history_no_promotion",
+  "protocol_commit": "a8642040dde80d8386739af13554f9f8d137cae1",
+  "input": {
+    "file": "Upbit_ETHKRW_1h.csv",
+    "sha256": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+    "rows": 80137,
+    "invalid": 0,
+    "duplicate_rows": 0,
+    "missing_hours": 251,
+    "complete_4h": 19978,
+    "incomplete_4h": 120,
+    "last_hour_open_utc": "2026-11-26T14:00:00Z"
+  },
+  "artifacts": {
+    "primary_code_sha256": "fb7d6f8ef54d2c9dc1c64149e7409aaf9a28069582a7bc1a13d3c1f8924cb50f",
+    "primary_results_sha256": "5ac8f12f013df5cb52b32f98c5e98998c73e5b50a55778a56f49fd7341ceb8bd",
+    "secondary_code_sha256": "677900f805afc013768d94416db9ec8356760379080739a6d791eab9e1b58186",
+    "secondary_results_sha256": "101bfd125a5eb09123b172d22ed9953efc8e950cbaab2eace34ef85311d438fd",
+    "location": "conversation artifacts; bytes not committed"
+  },
+  "models": [
+    "B0",
+    "B1",
+    "B2",
+    "M1",
+    "M2",
+    "M3"
+  ],
+  "horizons_hours": [
+    24,
+    72,
+    168
+  ],
+  "train_n": [
+    1572,
+    503,
+    192
+  ],
+  "dev_n": [
+    643,
+    208,
+    84
+  ],
+  "audit_n": [
+    612,
+    196,
+    80
+  ],
+  "rejected_gap_warmup": [
+    514,
+    206,
+    121
+  ],
+  "audit_path_mae_logpoints": [
+    [
+      1.5453,
+      1.5498,
+      1.5563,
+      1.6024,
+      1.5855,
+      1.6016
+    ],
+    [
+      2.661,
+      2.6669,
+      2.708,
+      2.7585,
+      2.7413,
+      2.8321
+    ],
+    [
+      4.3006,
+      4.3251,
+      4.4356,
+      4.5136,
+      4.4205,
+      4.5612
+    ]
+  ],
+  "selected_dev": [
+    "B1",
+    "B1",
+    "B1"
+  ],
+  "path_ci_B0_minus_B1": [
+    [
+      -0.0077897,
+      -0.0008948
+    ],
+    [
+      -0.0095653,
+      -0.0022495
+    ],
+    [
+      -0.0480213,
+      -0.000547
+    ]
+  ],
+  "audit_extrema_mae_B1_M2_order_low_high": [
+    [
+      [
+        1.7459,
+        1.573
+      ],
+      [
+        1.5925,
+        1.4664
+      ]
+    ],
+    [
+      [
+        3.0314,
+        2.8624
+      ],
+      [
+        2.9803,
+        2.7416
+      ]
+    ],
+    [
+      [
+        4.5638,
+        4.8242
+      ],
+      [
+        4.5241,
+        4.5899
+      ]
+    ]
+  ],
+  "audit_touch_counts_up_down_neither_unknown": [
+    [
+      62,
+      70,
+      480,
+      0
+    ],
+    [
+      50,
+      59,
+      87,
+      0
+    ],
+    [
+      23,
+      47,
+      10,
+      0
+    ]
+  ],
+  "audit_touch_B1_M2_order_brier_logloss": [
+    [
+      [
+        0.405484562,
+        0.73984139
+      ],
+      [
+        0.358414185,
+        0.69290107
+      ]
+    ],
+    [
+      [
+        0.699500516,
+        1.153777974
+      ],
+      [
+        0.644013488,
+        1.094271768
+      ]
+    ],
+    [
+      [
+        0.634529883,
+        1.039691356
+      ],
+      [
+        0.652487024,
+        1.069974032
+      ]
+    ]
+  ],
+  "secondary_exploratory_unadjusted_CI_B1_minus_M2_order_low_high_brier_logloss": [
+    [
+      [
+        0.08692,
+        0.222799
+      ],
+      [
+        0.037231,
+        0.169592
+      ],
+      [
+        0.032033,
+        0.06279
+      ],
+      [
+        0.017175,
+        0.076709
+      ]
+    ],
+    [
+      [
+        -0.119789,
+        0.219168
+      ],
+      [
+        -0.055306,
+        0.297217
+      ],
+      [
+        0.012974,
+        0.100759
+      ],
+      [
+        -0.008296,
+        0.130516
+      ]
+    ],
+    [
+      [
+        -0.280712,
+        0.341604
+      ],
+      [
+        -0.18033,
+        0.659603
+      ],
+      [
+        -0.055561,
+        0.021629
+      ],
+      [
+        -0.093874,
+        0.044426
+      ]
+    ]
+  ],
+  "trade_selected_B1_trades": [
+    0,
+    0,
+    0
+  ],
+  "decision": "No full path promotion. 24h extrema and first-touch M2 promising shadow only; 72h touch inconclusive, 7d no gain. Further preregister prospective independent endpoint before use. No trade profitability demonstrated. No live forecast.",
+  "limitations": [
+    "fixed training 2017-2022 for dev and audit; reused historical dates; secondary CIs exploratory and unadjusted",
+    "missing hours excluded without interpolation; input ends Nov26, not live",
+    "4h grid nonoverlapping per horizon, not statistical independence; circular block bootstrap length 5",
+    "no execution; illustrative trading rule only"
+  ]
+}
