@@ -1,0 +1,189 @@
+{
+  "version": "rebound_failure_v1",
+  "status": "retrospective_exploratory_no_promotion",
+  "input": {
+    "file": "Upbit_ETHKRW_1d_reconciled_v1.csv",
+    "rows": 3346,
+    "last_open_date": "2026-11-25",
+    "sha256": "71c128dec0f3c2875675045e787079c8b262cec506ec8e73651ade5c28c4ea2d"
+  },
+  "protocol": "Nonoverlap running closing peak DD20%, first close rebound10% from closing trough; sensitivities DD10/30%, rebound5/15%. Require rolling 90-bar warmup, reset after resolution, gaps split. Origin trough intraday low as lower barrier, upper origin close*1.15. Next day onward, first touch within 60 days, neither distinct, same-bar ambiguous or gap/end censored. Bounce search cap120 days. B1 Laplace frequency, G geometry, S geometry+structure, V add ATR/RV, fixed C=.3 logistic half shrink to B1. Completed prior labels only, train n>=15, upper/lower each >=3. Selection 2020–22, evaluation reused 2023+; 3-class Brier sum and log loss, Q90 event loss, paired block CI. Caps research endpoints not ETA.",
+  "metric_order": [
+    "B1",
+    "G",
+    "S",
+    "V"
+  ],
+  "class_order": [
+    "lower_touch_first",
+    "upper_touch_first",
+    "neither"
+  ],
+  "results": [
+    {
+      "dd": 0.2,
+      "bounce": 0.1,
+      "counts": [
+        16,
+        12,
+        4
+      ],
+      "n_test": 8,
+      "test_counts": [
+        3,
+        1,
+        4
+      ],
+      "brier": [
+        0.8820077854,
+        0.9058436578,
+        0.8742359943,
+        0.8727490094
+      ],
+      "logloss": [
+        1.692058631,
+        1.840947122,
+        1.739150729,
+        1.7339789
+      ],
+      "q90": [
+        1.325249853,
+        1.374939196,
+        1.398427598,
+        1.400473141
+      ],
+      "v_ci": [
+        -0.04100768764,
+        0.05568705337
+      ],
+      "no_bounce_end_data": 1
+    },
+    {
+      "dd": 0.1,
+      "bounce": 0.1,
+      "counts": [
+        24,
+        31,
+        4
+      ],
+      "n_test": 17,
+      "test_counts": [
+        7,
+        6,
+        4
+      ],
+      "brier": [
+        0.7338112874,
+        0.7476176137,
+        0.7367678606,
+        0.731385066
+      ],
+      "logloss": [
+        1.34561459,
+        1.422421196,
+        1.399516465,
+        1.391380368
+      ],
+      "no_bounce_end_data": 1
+    },
+    {
+      "dd": 0.3,
+      "bounce": 0.1,
+      "counts": [
+        10,
+        9,
+        2
+      ],
+      "n_test": 6,
+      "test_counts": [
+        3,
+        1,
+        2
+      ],
+      "brier": [
+        0.7905785408,
+        0.8106477606,
+        0.7873596455,
+        0.7852176782
+      ],
+      "logloss": [
+        1.438663191,
+        1.575893464,
+        1.564597095,
+        1.562402108
+      ],
+      "no_bounce_end_data": 1
+    },
+    {
+      "dd": 0.2,
+      "bounce": 0.05,
+      "counts": [
+        20,
+        10,
+        3
+      ],
+      "n_test": 9,
+      "test_counts": [
+        4,
+        2,
+        3
+      ],
+      "brier": [
+        0.7666655626,
+        0.7910723206,
+        0.7636473116,
+        0.7620282788
+      ],
+      "logloss": [
+        1.435460928,
+        1.554858627,
+        1.54974386,
+        1.538926099
+      ],
+      "unresolved_end_data": 1
+    },
+    {
+      "dd": 0.2,
+      "bounce": 0.15,
+      "counts": [
+        8,
+        15,
+        4
+      ],
+      "n_test": 8,
+      "test_counts": [
+        2,
+        3,
+        3
+      ],
+      "brier": [
+        0.7833580186,
+        0.8020487959,
+        0.8131432665,
+        0.8143003596
+      ],
+      "logloss": [
+        1.345179707,
+        1.402785534,
+        1.461314652,
+        1.459873052
+      ],
+      "no_bounce_end_data": 1
+    }
+  ],
+  "qa": {
+    "prefix_resolved_event_checks": 15,
+    "prefix_passed": 15,
+    "same_daily_bar_ambiguous": 0,
+    "selected_models": "B1 in all five configurations",
+    "gates_passed": 0
+  },
+  "artifacts": {
+    "code": "eth_rebound_failure_v1.py",
+    "code_sha256": "5eac6436f080b53cb4886c75ab7aeef4e99f8078fedf20c64ab25899bad2ecd6",
+    "result": "eth_rebound_failure_v1.json",
+    "result_sha256": "8e90141ab95b61f6ec9ae04efd29252a1b775a5915b0cadc325e058efc512a5e",
+    "location": "local conversation artifacts"
+  },
+  "limitations": "Touch not strict new low or final trend reversal. Configurations have different event origins/barrier distance and overlapping episodes across configs; differences not causal. Price-only daily, no fresh quote, no new forecast, no unused holdout, no promotion. Input ends Nov25, not latest daily snapshot. Prefix checks cover resolved event extraction, not full pipeline."
+}
