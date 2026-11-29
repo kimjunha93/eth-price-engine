@@ -1,0 +1,122 @@
+{
+  "version": "cycle_extremes_v1",
+  "status": "retrospective_exploratory_no_promotion",
+  "protocol": "Daily close DC 30/40/50%; reset across missing calendar dates, no initial pseudo-pivot; H-L-H episodes, origin at L confirmation, next confirmed H close target. Expanding completed prior labels strictly before origin, min5, reused 2023+ evaluation. B0 origin close vs B1 geometric median historical high/origin ratio. Separate observed ATH close drawdown episodes, frozen peak recovery or gap/end censoring. No intraday extreme or true final cycle label.",
+  "sources": {
+    "upbit": {
+      "file": "Upbit_ETHKRW_1d_reconciled_v1.csv",
+      "sha256": "71c128dec0f3c2875675045e787079c8b262cec506ec8e73651ade5c28c4ea2d",
+      "n": 3346,
+      "end": "2026-11-25",
+      "gaps": 3
+    },
+    "bitstamp": {
+      "blob": "7d2ffeb594abc81f8103b71230cf5677f1faa241",
+      "n": 3307,
+      "end": "2026-11-28",
+      "gaps": 0,
+      "detail": "eth_data/research_cycle_extremes_v1_bitstamp.json",
+      "detail_blob": "a5b91e3ee2b7917ba5e5bbafdfd29471c3a55596"
+    },
+    "kraken_early": {
+      "n": 873,
+      "gaps": 5
+    },
+    "kraken_recent": {
+      "n": 365,
+      "gaps": 0
+    }
+  },
+  "upbit": [
+    {
+      "dc": 0.3,
+      "n": 17,
+      "prior_recovered": 8,
+      "ath_recovered": 3,
+      "test_n": 5,
+      "b0": 33.25695028105087,
+      "b1": 35.042662738774624
+    },
+    {
+      "dc": 0.4,
+      "n": 11,
+      "prior_recovered": 5,
+      "ath_recovered": 3,
+      "test_n": 4,
+      "b0": 37.259561450679215,
+      "b1": 40.321486488591205
+    },
+    {
+      "dc": 0.5,
+      "n": 7,
+      "prior_recovered": 3,
+      "ath_recovered": 3,
+      "test_n": 1,
+      "b0": 46.387889688249395,
+      "b1": 19.4259566267283
+    }
+  ],
+  "bitstamp": [
+    {
+      "dc": 0.3,
+      "n": 20,
+      "prior_recovered": 9,
+      "ath_recovered": 3,
+      "test_n": 5,
+      "b0": 33.037146874886275,
+      "b1": 28.92467235976032
+    },
+    {
+      "dc": 0.4,
+      "n": 12,
+      "prior_recovered": 4,
+      "ath_recovered": 3,
+      "test_n": 4,
+      "b0": 39.24047963885571,
+      "b1": 32.12926908584228
+    },
+    {
+      "dc": 0.5,
+      "n": 7,
+      "prior_recovered": 3,
+      "ath_recovered": 3,
+      "test_n": 1,
+      "b0": 54.273645850588046,
+      "b1": 2.5628910995170173
+    }
+  ],
+  "ath_drawdown_pct": {
+    "upbit": [
+      -95.5905695611578,
+      -58.59710824540836,
+      -77.38156761412576,
+      -66.47182254196642
+    ],
+    "bitstamp": [
+      -94.01276737099035,
+      -57.25438871435853,
+      -79.29416263646736,
+      -67.590690740434
+    ]
+  },
+  "ath_extension_multiples_30dc": {
+    "upbit": [
+      2.3893557422969187,
+      1.1342321219226261,
+      1.1493540051679587
+    ],
+    "median_usd": 1.1512440572608489,
+    "n_each": 3
+  },
+  "qa": {
+    "local_pivot_prefix_checks": 119,
+    "bitstamp_pivot_prefix_checks": 82,
+    "passed": 201
+  },
+  "artifacts": {
+    "code_sha256": "e3334b3eadea063f6c0661d8b6b34d09ab0d6f122c1b1542f8d869630714de38",
+    "result_sha256": "a218f1569b8e3a5ad491bd3b1b79bb425a25b94c5708eeee710c0970eeac7b65",
+    "location": "local conversation artifacts, Bitstamp detail stored separately"
+  },
+  "limitations": "No unused holdout; market/date windows differ; same underlying ETH events not independent across markets or scale. ATH observed close not intraday ATH. Unconfirmed low has no eligible H target; censored counts only confirmed low origins. Early Kraken gap-censored fragments not independent cycles, recent Kraken partial history not ATH. Conditional extension n=3 insufficient, no current high forecast. No fresh quotes, no new forecast or production promotion. Prefix check for pivot extraction only."
+}
