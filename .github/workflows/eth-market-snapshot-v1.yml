@@ -1,0 +1,50 @@
+name: ETH recent market snapshot v1
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 */4 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: eth-market-snapshot-v1
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    if: github.repository == 'kimjunha93/eth-price-engine' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Offline parser tests
+        run: python eth_data/market_runtime/eth_market_snapshot_v1.py --selftest
+      - name: Collect public exchange data
+        id: collect
+        continue-on-error: true
+        run: python eth_data/market_runtime/eth_market_snapshot_v1.py "$RUNNER_TEMP/eth-market"
+      - name: Archive exchange responses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eth-market-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/eth-market
+          if-no-files-found: warn
+      - name: Publish recent snapshot including errors
+        run: |
+          test -s "$RUNNER_TEMP/eth-market/latest.json"
+          cp "$RUNNER_TEMP/eth-market/latest.json" eth_data/market_runtime/latest.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add eth_data/market_runtime/latest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "ETH market snapshot ${GITHUB_RUN_ID}"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Flag incomplete or stale snapshots
+        if: steps.collect.outcome != 'success'
+        run: exit 1
