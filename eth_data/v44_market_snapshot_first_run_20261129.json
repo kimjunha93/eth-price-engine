@@ -1,0 +1,68 @@
+{
+  "version": "v44-market-snapshot-first-run-v1",
+  "status": "manual_live_run_success_scheduled_unverified",
+  "run_id": 46225931864,
+  "snapshot_commit": "91c2dcf5377a1d60f264e87e542e49720434f610",
+  "snapshot_blob": "2b22796235c3dfb87cb7acb3e79b987ae8794b7d",
+  "snapshot_path": "eth_data/market_runtime/latest.json",
+  "finished_utc": "2026-11-29T04:42:21+00:00",
+  "artifact_id": 15295524405,
+  "artifact_size": 99663,
+  "all_fresh_at_collection": true,
+  "market_audit": {
+    "Upbit": {
+      "daily": 199,
+      "hourly": 199,
+      "gaps": 0,
+      "full_days_reconciled": 8,
+      "daily_archive_overlap": 199,
+      "price_and_volume_match": 199
+    },
+    "Bithumb": {
+      "daily": 199,
+      "hourly": 199,
+      "gaps": 5,
+      "full_days_reconciled": 6,
+      "daily_archive_overlap": 199,
+      "price_and_volume_match": 199,
+      "sparse_day": {
+        "open_utc": "2026-11-22T15:00:00Z",
+        "missing_hour_opens_utc": [
+          "2026-11-22T17:00:00Z",
+          "2026-11-22T18:00:00Z",
+          "2026-11-22T19:00:00Z",
+          "2026-11-22T20:00:00Z",
+          "2026-11-22T21:00:00Z"
+        ],
+        "observed_hours": 19,
+        "daily_and_observed_aggregate": [
+          2338000,
+          2505000,
+          2314000,
+          2420000,
+          16088.142498001042,
+          38477993492.61945
+        ],
+        "decision": "OHLCV aggregate agrees exactly; missing intervals not proven zero trades, no fill, split hourly sequences"
+      }
+    },
+    "Bitstamp": {
+      "daily": 200,
+      "hourly": 200,
+      "gaps": 0,
+      "full_days_reconciled": 8,
+      "daily_archive_overlap": 200,
+      "price_and_base_volume_match": 200,
+      "quote_volume_unavailable": true,
+      "price_only": true
+    }
+  },
+  "daily_archive_overlaps_total": 598,
+  "daily_price_matches": 598,
+  "limitations": [
+    "Hourly archive comparison failed: connector result not parsed into nonempty rows for three requested paths; not verified",
+    "Manual run confirms live collection, not scheduled reliability or full historical continuity",
+    "Raw response artifact listed but bytes not independently downloaded here",
+    "No new forecast, no model changes, no trading. Quotes are time-stamped snapshots, not live at subsequent reading."
+  ]
+}
