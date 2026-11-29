@@ -1,0 +1,242 @@
+{
+  "status": "exploratory_reused_history_no_promotion",
+  "market": "Upbit ETHKRW",
+  "periods": [
+    "2018-01-01 to 2026-11-26 UTC",
+    "2025-01-01 to 2026-11-26 UTC"
+  ],
+  "strategies": [
+    "SMA20/50",
+    "Donchian20/10",
+    "Wilder RSI14 entry<=30 exit>=50",
+    "close DC5%"
+  ],
+  "execution": "long cash next contiguous open; fee+slippage assumption 0.1% each side; gap liquidate at next available open; open end mark net of exit cost, excluded from closed win rate",
+  "metrics_order": [
+    "closed_trades",
+    "win_percent",
+    "compounded_net_return_percent",
+    "open_close_MDD_percent"
+  ],
+  "full": {
+    "1h": [
+      [
+        894,
+        33.2,
+        3647,
+        63
+      ],
+      [
+        988,
+        35.3,
+        540,
+        66.2
+      ],
+      [
+        525,
+        59.8,
+        -96.9,
+        97.6
+      ],
+      [
+        531,
+        35.6,
+        127.7,
+        80.3
+      ]
+    ],
+    "4h": [
+      [
+        217,
+        38.2,
+        4246.7,
+        51.2
+      ],
+      [
+        251,
+        37.1,
+        6000.5,
+        51.1
+      ],
+      [
+        141,
+        50.4,
+        -98.5,
+        98.6
+      ],
+      [
+        368,
+        38.6,
+        1503.4,
+        63.6
+      ]
+    ],
+    "1d": [
+      [
+        28,
+        53.6,
+        2096.9,
+        75.8
+      ],
+      [
+        44,
+        52.3,
+        2227.6,
+        65.8
+      ],
+      [
+        20,
+        35,
+        -91.2,
+        91.7
+      ],
+      [
+        181,
+        38.1,
+        1931.3,
+        69.7
+      ]
+    ],
+    "1w": [
+      [
+        5,
+        40,
+        117.5,
+        83.3
+      ],
+      [
+        7,
+        42.9,
+        870,
+        71.8
+      ],
+      [
+        4,
+        100,
+        372.8,
+        41.2
+      ],
+      [
+        60,
+        43.3,
+        2252.4,
+        60.8
+      ]
+    ]
+  },
+  "recent": {
+    "1h": [
+      [
+        191,
+        28.8,
+        -43.6,
+        53.5
+      ],
+      [
+        216,
+        31,
+        -38.8,
+        46.3
+      ],
+      [
+        116,
+        57.8,
+        -47.7,
+        53.8
+      ],
+      [
+        84,
+        27.4,
+        -43.8,
+        54.5
+      ]
+    ],
+    "4h": [
+      [
+        45,
+        35.6,
+        -2.8,
+        35.2
+      ],
+      [
+        52,
+        28.8,
+        20,
+        38.1
+      ],
+      [
+        28,
+        50,
+        -47.1,
+        51.6
+      ],
+      [
+        62,
+        27.4,
+        -34.5,
+        52.5
+      ]
+    ],
+    "1d": [
+      [
+        8,
+        50,
+        -4.9,
+        46.6
+      ],
+      [
+        10,
+        30,
+        -10,
+        53.3
+      ],
+      [
+        5,
+        20,
+        -63.5,
+        65.1
+      ],
+      [
+        33,
+        30.3,
+        -23,
+        50.7
+      ]
+    ],
+    "1w": [
+      [
+        2,
+        0,
+        -73.4,
+        74.4
+      ],
+      [
+        2,
+        50,
+        -16.7,
+        35.6
+      ],
+      [
+        2,
+        100,
+        110.1,
+        6.5
+      ],
+      [
+        12,
+        41.7,
+        18.2,
+        35.2
+      ]
+    ]
+  },
+  "limitations": [
+    "same parameter bars different real time horizons",
+    "reused history, no independent test or costs sensitivity",
+    "weekly ends Nov23 and recent starts Jan6",
+    "open/close drawdown misses intrabar",
+    "single exchange; gap exits count as trades",
+    "no actual trading"
+  ],
+  "decision": "4h Donchian research candidate only; not validated optimal timeframe; high win rate RSI 1h unprofitable"
+}
