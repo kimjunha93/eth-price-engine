@@ -1,0 +1,30 @@
+{
+  "version": "path-v1",
+  "status": "exploratory_reused_history_not_prospective",
+  "market": "Upbit ETH/KRW hourly uploaded CSV; assume UTC per existing reconciliation",
+  "qa": "reject invalid or duplicate rows, require 4 consecutive hourly slots per 4h bar, require 42 contiguous past and all future bars",
+  "horizons_4h": [
+    6,
+    18,
+    42
+  ],
+  "origins": "fixed UTC epoch aligned stride equal horizon, forecasts at closed bar; no overlap per horizon",
+  "splits": {
+    "train": "through 2022",
+    "dev": "2023-2024",
+    "audit": "2025 through latest available; reused historical dates; purge future labels crossing splits"
+  },
+  "features": "log returns 1/6/18/42 bars; 42-bar close log volatility; range high/low distances over 42 bars; recent 6 vs 42 volume ratio",
+  "models": [
+    "B0 zero log change",
+    "B1 historical coordinate median",
+    "B2 two-state sign of 42-bar return median",
+    "M1 ridge alpha 10 train standardized",
+    "M2 30 nearest standardized features coordinate median",
+    "M3 30 nearest path medoid by mean absolute log path distance"
+  ],
+  "outputs": "log close path and log intrabar future low/high; first-touch ±5% empirical B1/B2/M2 (hourly ordering; same-hour tie unknown unless open beyond one); 4-class Brier/logloss",
+  "metrics": "path MAE, terminal MAE, future low/high MAE, terminal sign accuracy (flat forecast abstains), P90 per-origin path MAE; block length 5 paired bootstrap 2000 seed43, compare fixed candidate to B0 and B1; select lowest dev path MAE only, freeze then audit; all results descriptive",
+  "gate": "no promotion on reused history; for prospective require n>=30 and >=5% improvement vs both B0/B1 on path and extrema losses, positive paired CI, no P90 degradation",
+  "trade": "separate fixed illustrative rule: at origin signal if predicted terminal log return exceeds +/-1%; next 4h bar open, long only, exit last close; cash otherwise; cost 0.2% roundtrip, no stops, no optimized thresholds; compare always long/cash; no execution or recommendation"
+}
