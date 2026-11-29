@@ -1,0 +1,187 @@
+{
+  "version": "recent-vp-validation-v1",
+  "status": "retrospective_no_promotion",
+  "source": {
+    "market": "Kraken ETH/USD",
+    "first": "2025-11-27",
+    "last": "2026-11-26",
+    "daily_rows": 365,
+    "hourly_rows": 8760,
+    "bucket_rows": 2053,
+    "trades": 11371382,
+    "volume_eth": 10035436.730134074,
+    "notional_usd": 22942239007.39852,
+    "sha256": {
+      "daily": "0d29db15fff9d9fdb7fb832834937466290dbb7eb5e98ff919f7625433124439",
+      "hourly": "7d8025585f43bfc20ebd19f786af31bb78901b0505d742c5c698e2d2a234e676",
+      "zip": "fa25833bf4dc7ab3683cea8e51ba1cc3731acea1e852690d388a0fc041a34c48",
+      "bucket": "c618ea0e6c08f5e17169ce866a06c4849161ddd71b115061205160f44137a65f"
+    },
+    "quality": {
+      "daily_missing": 0,
+      "hourly_missing": 0,
+      "duplicate_or_invalid": 0,
+      "matched_ohlcv_and_counts": 365,
+      "bucket_matched_days": 365,
+      "max_hourly_volume_relative_error": 4.106239004524192e-13,
+      "max_bucket_volume_relative_error": 6.406419083069024e-13
+    }
+  },
+  "protocol": "Identical price and VP feature models to early_vp_incremental_v1: fixed 7d grid starting 2025-12-26, 30d features, 1.5 ATR arithmetic barriers, 7d future, min20 strictly prior completed episodes. Logistic C=.3 with half Laplace blend. Primary recent-only expanding, secondary early+recent expanding, same-date comparison. No independent promotion; minimum 30 and 5% gain both losses and positive paired block CI required.",
+  "events": 47,
+  "rejected": {
+    "gap": 0,
+    "unknown": 0,
+    "invalid_barrier": 0
+  },
+  "daily_ties": 0,
+  "metric_order": [
+    "three-class Brier sum",
+    "logloss"
+  ],
+  "local": {
+    "n": 26,
+    "first": "2026-05-22",
+    "last": "2026-11-13",
+    "counts": [
+      9,
+      9,
+      8
+    ],
+    "B1": [
+      0.6925748144424436,
+      1.1392387358500444
+    ],
+    "price": [
+      0.714805012835619,
+      1.1757909293864608
+    ],
+    "price_vp": [
+      0.7182414756003511,
+      1.181906836952847
+    ],
+    "gain_ci": [
+      [
+        -0.037139463871750704,
+        -0.061098720612635465
+      ],
+      [
+        0.025840947122075582,
+        0.04113308976443468
+      ]
+    ]
+  },
+  "transfer": {
+    "n": 47,
+    "counts": [
+      19,
+      16,
+      12
+    ],
+    "B1": [
+      0.6692693534635731,
+      1.1034007460526296
+    ],
+    "price": [
+      0.6536183348325199,
+      1.078745422102382
+    ],
+    "price_vp": [
+      0.6484119893450079,
+      1.0727446406560337
+    ],
+    "gain_ci": [
+      [
+        -0.010089481432433114,
+        -0.01649534254847714
+      ],
+      [
+        0.02063734173941753,
+        0.028156575587441977
+      ]
+    ]
+  },
+  "transfer_same_dates": {
+    "n": 26,
+    "B1": [
+      0.6746990374897557,
+      1.1108412749046044
+    ],
+    "price": [
+      0.6737831318979387,
+      1.1089932715551865
+    ],
+    "price_vp": [
+      0.6669640809043494,
+      1.1006219523575378
+    ]
+  },
+  "profiles": {
+    "columns": [
+      "days",
+      "poc_low",
+      "poc_high",
+      "val",
+      "vah",
+      "vwap"
+    ],
+    "rows": [
+      [
+        14,
+        1794.7107258777453,
+        1812.6578331365226,
+        1657.38524455715,
+        1849.0922555825668,
+        1757.0539416001343
+      ],
+      [
+        30,
+        2233.9049041651174,
+        2256.2439532067688,
+        1759.347834406181,
+        2443.188894262758,
+        1952.149299092771
+      ],
+      [
+        60,
+        2672.0797120411667,
+        2698.8005091615782,
+        1905.1216000189743,
+        2780.5768633896837,
+        2204.307071814595
+      ],
+      [
+        90,
+        2672.0797120411667,
+        2698.8005091615782,
+        2211.787033826849,
+        2753.046399395726,
+        2319.283867908183
+      ],
+      [
+        180,
+        2492.2969910374395,
+        2517.219960947814,
+        1812.6578331365226,
+        2808.3826320235803,
+        2127.8676289629134
+      ],
+      [
+        365,
+        2492.2969910374395,
+        2517.219960947814,
+        1657.38524455715,
+        2542.392160557292,
+        2286.1226296717446
+      ]
+    ]
+  },
+  "limitations": [
+    "Raw SQLite not independently inspected; same-source reconciliation does not prove completeness or deduplication.",
+    "Early and recent archives are disjoint; no data synthesized across gap.",
+    "Historical recent data overlaps previously studied market dates, no prospective forecast validation.",
+    "Symmetric barriers only; no full path or asymmetric target inference.",
+    "Only summary committed here; raw data, script and detailed results remain conversation attachments."
+  ],
+  "production": "unchanged"
+}
