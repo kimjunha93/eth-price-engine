@@ -1,0 +1,38 @@
+name: ETH V6 Research Validation
+on:
+  push:
+    branches: [research/v6-flow]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile collectors
+        run: python -m py_compile eth_flow_v6.py eth_external_v6.py eth_liquidation_v6.py
+      - name: Unit tests
+        run: python -m unittest discover -s tests -p test_flow_v6.py -v
+      - name: Test flow APIs
+        if: ${{ !cancelled() }}
+        run: python eth_flow_v6.py
+      - name: Test external APIs
+        if: ${{ !cancelled() }}
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python eth_external_v6.py
+      - name: Preserve raw validation snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v6-validation-${{ github.run_id }}
+          path: |
+            eth_data/v6_flow_raw/
+            eth_data/v6_external_raw/
+          if-no-files-found: warn
+          retention-days: 30
