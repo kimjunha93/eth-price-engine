@@ -37,6 +37,35 @@ class PaperTests(unittest.TestCase):
         self.assertAlmostEqual(r["outcomes"]["ensemble"]["net_return"]["0.002"],-.1019)
         self.assertAlmostEqual(r["outcomes"]["ensemble"]["window_mdd_hourly"],-.1019)
         self.assertAlmostEqual(r["outcomes"]["price"]["net_return"]["0.002"],.0981)
+    def test_depletion_no_recovery(self):
+        rows=self.rows(90.)
+        rows[1][2]=210.
+        rows[1][4]=210.
+        with patch.object(p,"candles",return_value=rows),patch.object(p,"now",return_value=self.x+p.H):
+            r=p.score(self.record,self.receipt)
+        short=r["outcomes"]["price"]
+        self.assertTrue(short["paper_equity_depleted_base_cost"])
+        self.assertEqual(short["net_return"]["0.002"],-1.)
+        self.assertAlmostEqual(short["uncapped_proxy_net_return"]["0.002"],.0981)
+        self.assertEqual(short["window_mdd_hourly"],-1.)
+        self.assertTrue(all(v==0 for v in short["equity_marks_base_cost"][1:]))
+    def test_summary_retains_depletion(self):
+        a=dt.datetime(2025,1,2,tzinfo=dt.timezone.utc)
+        e=a+p.H;x=e+p.W
+        r=self.result(210.)
+        r.update(anchor=a.isoformat(),entry=e.isoformat(),exit=x.isoformat(),scored_at=(x+p.H).isoformat())
+        i=dict(self.record,anchor=a.isoformat(),entry=e.isoformat(),exit=x.isoformat(),captured_at=(a+dt.timedelta(minutes=10)).isoformat())
+        with tempfile.TemporaryDirectory() as folder,patch.object(s,"ROOT",pathlib.Path(folder)),patch.object(s,"FIRST",a):
+            name=p.stamp(a)+".json"
+            ip=pathlib.Path(folder)/"issues"/name
+            p.write_new(ip,i)
+            p.write_new(pathlib.Path(folder)/"receipts"/name,{"verified_at_server":(a+dt.timedelta(minutes=20)).isoformat(),"file_sha256":hashlib.sha256(ip.read_bytes()).hexdigest()})
+            p.write_new(pathlib.Path(folder)/"scores"/name,r)
+            report=s.aggregate()
+            self.assertEqual(report["valid_completed"],1)
+            self.assertEqual(report["metrics"]["price"]["net_compound_pct"],-100.)
+            self.assertEqual(report["metrics"]["price"]["mdd_hourly_pct"],-100.)
+            self.assertEqual(report["metrics"]["price"]["depleted_windows"],1)
     def test_late_issue(self):
         self.receipt["verified_at_server"]=self.e.isoformat()
         with patch.object(p,"candles") as mock:
