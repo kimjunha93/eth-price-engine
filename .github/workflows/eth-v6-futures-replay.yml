@@ -1,0 +1,40 @@
+name: ETH V6 Futures Replay
+on:
+  push:
+    branches: [research/v6-flow]
+    paths:
+      - eth_futures_replay_v6.py
+      - eth_data/v6_futures_frozen_signals.json
+      - .github/workflows/eth-v6-futures-replay.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/v6-flow
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy==2.3.5'
+      - run: python eth_futures_replay_v6.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-futures-replay-${{ github.run_id }}
+          path: |
+            eth_data/v6_futures_replay_raw/
+            eth_data/v6_futures_replay_report.json
+      - name: Publish replay report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f eth_data/v6_futures_replay_report.json
+          git commit -m "Record V6 futures retrospective replay"
+          git fetch origin research/v6-flow
+          git rebase origin/research/v6-flow
+          git push origin HEAD:research/v6-flow
