@@ -1,0 +1,133 @@
+{
+  "status": "exploratory_not_promoted",
+  "source_run_id": 46339439984,
+  "artifact_id": 15341995165,
+  "price_source": "uploaded Upbit_ETHKRW_1h.csv",
+  "aligned_origins": 7780,
+  "method": "Matched complete-case V5 six features vs same features + 24h log OI change, 24h signed volume imbalance and log1p 24h total liquidation volume. Kraken bucket timestamps shifted 2h (1h bucket close + assumed extra 1h lag); actual historical publication and revisions unverified. Annual UTC cutoff, epoch anchored nonoverlapping origins per horizon, KNN30, training-only scaler. Missing intervals not imputed. 2024-2026 evaluation, 2023+ training. No confidence interval or trading-cost test.",
+  "columns": [
+    "hours",
+    "n",
+    "base_low_mae_pct",
+    "base_high_mae_pct",
+    "base_terminal_mae_pct",
+    "flow_low_mae_pct",
+    "flow_high_mae_pct",
+    "flow_terminal_mae_pct"
+  ],
+  "rows": [
+    [
+      4,
+      6078,
+      0.6345,
+      0.5706,
+      0.8295,
+      0.6334,
+      0.5686,
+      0.8318
+    ],
+    [
+      8,
+      3033,
+      0.9127,
+      0.8042,
+      1.1809,
+      0.9157,
+      0.8092,
+      1.188
+    ],
+    [
+      12,
+      2014,
+      1.1499,
+      1.0163,
+      1.4898,
+      1.15,
+      1.0205,
+      1.4986
+    ],
+    [
+      16,
+      1510,
+      1.3062,
+      1.1804,
+      1.7204,
+      1.3083,
+      1.1802,
+      1.7267
+    ],
+    [
+      20,
+      1206,
+      1.501,
+      1.3432,
+      1.9949,
+      1.5037,
+      1.3368,
+      1.999
+    ],
+    [
+      24,
+      994,
+      1.676,
+      1.4812,
+      2.1939,
+      1.674,
+      1.4841,
+      2.189
+    ],
+    [
+      48,
+      490,
+      2.4372,
+      2.1753,
+      3.3893,
+      2.4204,
+      2.1964,
+      3.373
+    ],
+    [
+      60,
+      391,
+      2.8853,
+      2.5808,
+      3.8906,
+      2.9028,
+      2.5661,
+      3.9115
+    ],
+    [
+      72,
+      319,
+      3.0857,
+      2.7665,
+      4.1555,
+      3.1185,
+      2.7196,
+      4.1658
+    ],
+    [
+      168,
+      127,
+      5.2152,
+      4.2453,
+      6.4931,
+      5.1783,
+      4.3016,
+      6.426
+    ]
+  ],
+  "p90_168": {
+    "base": [
+      11.7542,
+      9.9943,
+      13.2835
+    ],
+    "flow": [
+      11.234,
+      10.3001,
+      13.2689
+    ]
+  },
+  "decision": "retain V5; no demonstrated material improvement; do not treat these data as prospective validation"
+}
