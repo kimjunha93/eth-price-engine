@@ -1,0 +1,209 @@
+{
+  "status": "source_audit_only",
+  "symbol": "PF_ETHUSD",
+  "generated_at": "2026-11-30T04:24:17.411456+00:00",
+  "sources": {
+    "funding": {
+      "url": "https://futures.kraken.com/derivatives/api/v3/historicalfundingrates?symbol=PF_ETHUSD",
+      "status": "error",
+      "error": "HTTPError",
+      "detail": "HTTP Error 404: Not Found"
+    },
+    "funding_documented": {
+      "url": "https://futures.kraken.com/derivatives/api/v3/historical-funding-rates?symbol=PF_ETHUSD",
+      "rows": 8847,
+      "first": "2025-11-26T09:00:00+00:00",
+      "last": "2026-11-30T04:00:00+00:00",
+      "hourly_gap_count": 5,
+      "sample": [
+        {
+          "timestamp": "2026-11-30T02:00:00Z",
+          "fundingRate": 0.020848432123291117,
+          "relativeFundingRate": 1.2617595833333e-05
+        },
+        {
+          "timestamp": "2026-11-30T03:00:00Z",
+          "fundingRate": 0.03357006904791722,
+          "relativeFundingRate": 2.0099791666667e-05
+        },
+        {
+          "timestamp": "2026-11-30T04:00:00Z",
+          "fundingRate": 0.03545510355333278,
+          "relativeFundingRate": 2.1186958333333e-05
+        }
+      ],
+      "status": "ok",
+      "sha256": "0a5788a7f2e3358be5c5a68b912a76a036f9c3b45eeab5738dcba0881d61b44e"
+    },
+    "recent_trade": {
+      "url": "https://futures.kraken.com/api/charts/v1/trade/PF_ETHUSD/1h?from=1795406400&to=1796011199",
+      "rows": 168,
+      "first": 1795406400000,
+      "last": 1796007600000,
+      "duplicate_count": 0,
+      "more": false,
+      "sample": [
+        {
+          "time": 1796004000000,
+          "open": "1652.2",
+          "high": "1675.10000000000000000000",
+          "low": "1648.3",
+          "close": "1670.2",
+          "volume": "2038.20900000"
+        },
+        {
+          "time": 1796007600000,
+          "open": "1670.2",
+          "high": "1682.4",
+          "low": "1665.4",
+          "close": "1673.7",
+          "volume": "3125.97800000"
+        }
+      ],
+      "status": "ok",
+      "sha256": "40b87dd1a58be27d055c76ac4ff6a3e3f5c04c84cbb39d77ef06ac8a1432dbb9"
+    },
+    "recent_mark": {
+      "url": "https://futures.kraken.com/api/charts/v1/mark/PF_ETHUSD/1h?from=1795406400&to=1796011199",
+      "rows": 168,
+      "first": 1795406400000,
+      "last": 1796007600000,
+      "duplicate_count": 0,
+      "more": false,
+      "sample": [
+        {
+          "time": 1796004000000,
+          "open": "1652.5506108902",
+          "high": "1674.94984362342",
+          "low": "1648.34399083983",
+          "close": "1670.53291293794",
+          "volume": "0"
+        },
+        {
+          "time": 1796007600000,
+          "open": "1670.53291293794",
+          "high": "1682.01510196676",
+          "low": "1665.53052049560",
+          "close": "1673.66097356562",
+          "volume": "0"
+        }
+      ],
+      "status": "ok",
+      "sha256": "9b343bc248823c6d8e66ff3bda85c7f8e723fa49f6fe8dc6b7a2397e429b9b2f"
+    },
+    "recent_spot": {
+      "url": "https://futures.kraken.com/api/charts/v1/spot/PF_ETHUSD/1h?from=1795406400&to=1796011199",
+      "rows": 168,
+      "first": 1795406400000,
+      "last": 1796007600000,
+      "duplicate_count": 0,
+      "more": false,
+      "sample": [
+        {
+          "time": 1796004000000,
+          "open": "1652.38",
+          "high": "1674.54",
+          "low": "1648.18",
+          "close": "1670.18",
+          "volume": "0"
+        },
+        {
+          "time": 1796007600000,
+          "open": "1670.18",
+          "high": "1681.26",
+          "low": "1665.34",
+          "close": "1673.44",
+          "volume": "0"
+        }
+      ],
+      "status": "ok",
+      "sha256": "6fec7e15d09d71c931c498ae34f29074f546d8c08dd0bf73e2de0db6a2346d82"
+    },
+    "historical_trade": {
+      "url": "https://futures.kraken.com/api/charts/v1/trade/PF_ETHUSD/1h?from=1704067200&to=1704671999",
+      "rows": 168,
+      "first": 1704067200000,
+      "last": 1704668400000,
+      "duplicate_count": 0,
+      "more": false,
+      "sample": [
+        {
+          "time": 1704664800000,
+          "open": "2241.5",
+          "high": "2241.6",
+          "low": "2209.9",
+          "close": "2217.5",
+          "volume": "612.654"
+        },
+        {
+          "time": 1704668400000,
+          "open": "2217.5",
+          "high": "2226.7",
+          "low": "2207.1",
+          "close": "2223.5",
+          "volume": "339.5520000000003"
+        }
+      ],
+      "status": "ok",
+      "sha256": "f0dbcc179c4851eb07a7d09217ae77cd5b1004e83c6a7ee465ef9ca986950002"
+    },
+    "historical_mark": {
+      "url": "https://futures.kraken.com/api/charts/v1/mark/PF_ETHUSD/1h?from=1704067200&to=1704671999",
+      "rows": 168,
+      "first": 1704067200000,
+      "last": 1704668400000,
+      "duplicate_count": 0,
+      "more": false,
+      "sample": [
+        {
+          "time": 1704664800000,
+          "open": "2241.78318252478",
+          "high": "2241.78318252478",
+          "low": "2210.95860616652",
+          "close": "2217.93092157867",
+          "volume": "0"
+        },
+        {
+          "time": 1704668400000,
+          "open": "2217.93092157867",
+          "high": "2226.89771076924",
+          "low": "2209.65888540378",
+          "close": "2223.50002748181",
+          "volume": "0"
+        }
+      ],
+      "status": "ok",
+      "sha256": "49f79b0d4d855c305507825d7ded08cbdd002ae35e7e9128c2b561f84d979646"
+    },
+    "historical_spot": {
+      "url": "https://futures.kraken.com/api/charts/v1/spot/PF_ETHUSD/1h?from=1704067200&to=1704671999",
+      "rows": 168,
+      "first": 1704067200000,
+      "last": 1704668400000,
+      "duplicate_count": 0,
+      "more": false,
+      "sample": [
+        {
+          "time": 1704664800000,
+          "open": "2241.63",
+          "high": "2241.63",
+          "low": "2210.81",
+          "close": "2217.57",
+          "volume": "0"
+        },
+        {
+          "time": 1704668400000,
+          "open": "2217.57",
+          "high": "2225.95",
+          "low": "2210.02",
+          "close": "2222.56",
+          "volume": "0"
+        }
+      ],
+      "status": "ok",
+      "sha256": "48ddcea7413fb8ba0b00d08fdb628346d08863285b6ecef931554a7660c68d83"
+    }
+  },
+  "run_id": "46353029371",
+  "source_commit": "db5625d547c56841bda7744f0600c37be61db9d3"
+}
