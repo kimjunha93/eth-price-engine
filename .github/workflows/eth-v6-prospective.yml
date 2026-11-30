@@ -61,3 +61,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python eth_prospective_v6.py
+      - name: Publish paper performance summary
+        if: ${{ always() && !cancelled() }}
+        run: |
+          python eth_prospective_summary_v6.py > eth_data/v6_prospective_summary.json
+          git add -f eth_data/v6_prospective_summary.json
+          git diff --cached --quiet || git commit -m "Update V6 paper performance summary"
+          git fetch origin research/v6-flow
+          git rebase origin/research/v6-flow
+          git push origin HEAD:research/v6-flow
