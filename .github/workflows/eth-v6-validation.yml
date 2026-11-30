@@ -26,6 +26,23 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python eth_external_v6.py
+      - name: Print safe source diagnostics
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for folder in ("v6_flow_raw", "v6_external_raw"):
+              for p in pathlib.Path("eth_data", folder).glob("*.json"):
+                  for name, item in json.loads(p.read_text())["sources"].items():
+                      err = str(item.get("error", ""))
+                      if folder == "v6_external_raw":
+                          err = err if err in ("ValueError","HTTPError","URLError","TimeoutError","ParseError") else ""
+                          if name != "fed_news" and not __import__("os").getenv("FRED_API_KEY"):
+                              err = "FRED_API_KEY missing"
+                      print(name, item.get("status"), err)
+          PY
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       - name: Preserve raw validation snapshots
         if: always()
         uses: actions/upload-artifact@v4
