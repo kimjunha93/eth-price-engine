@@ -20,12 +20,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile collectors
-        run: python -m py_compile eth_flow_v6.py eth_external_v6.py eth_liquidation_v6.py
+        run: python -m py_compile eth_flow_v6.py eth_external_v6.py eth_liquidation_v6.py eth_alternative_v6.py
       - name: Unit tests
         run: python -m unittest discover -s tests -p test_flow_v6.py -v
-      - name: Test flow APIs
+      - name: Test alternative public data APIs
         if: ${{ !cancelled() }}
-        run: python eth_flow_v6.py
+        run: python eth_alternative_v6.py
       - name: Test external APIs
         if: ${{ !cancelled() }}
         env:
@@ -42,7 +42,8 @@ jobs:
           report = {"run_id": os.environ["GITHUB_RUN_ID"], "source_commit": os.environ["GITHUB_SHA"],
                     "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                     "fred_key_configured": bool(os.getenv("FRED_API_KEY")), "sources": {}}
-          for folder in ("v6_flow_raw", "v6_external_raw"):
+          report["sources"]["binance"] = {"status":"disabled","reason":"prior HTTP 451 restriction"}
+          for folder in ("v6_alternative_raw", "v6_external_raw"):
               files = sorted((root / folder).glob("*.json"))
               if not files:
                   report["sources"][folder] = {"status": "no_snapshot"}
@@ -64,12 +65,16 @@ jobs:
                           info["error"] = "other_transport_or_validation_error"
                   else:
                       raw = item.get("raw")
-                      if isinstance(raw, list):
+                      if "row_count" in item:
+                          info["row_count"] = item["row_count"]
+                      elif isinstance(raw, list):
                           info["row_count"] = len(raw)
                       elif isinstance(raw, dict):
                           info["row_count"] = len(raw.get("observations", []))
                       elif item.get("raw_xml"):
                           info["xml_bytes"] = len(item["raw_xml"].encode())
+                  if "coverage" in item:
+                      info["coverage"] = item["coverage"]
                   report["sources"][name] = info
           root.mkdir(exist_ok=True)
           p = root / "v6_validation_report.json"
@@ -90,7 +95,7 @@ jobs:
         with:
           name: v6-validation-${{ github.run_id }}
           path: |
-            eth_data/v6_flow_raw/
+            eth_data/v6_alternative_raw/
             eth_data/v6_external_raw/
           if-no-files-found: warn
           retention-days: 30
