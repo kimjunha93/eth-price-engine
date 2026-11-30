@@ -25,5 +25,10 @@
     "cash"
   ],
   "evaluation": "At least 30 completed independent windows; no interim model changes or evaluation-period tuning. Record every eligible anchor including skipped, timestamps and source hashes; exclude any outcome whose complete price data are unavailable; report coverage, directional accuracy, Brier score, terminal and range errors for price model, net return, PF, MDD, block-bootstrap paired CIs. Promotion requires predeclared V5 criteria plus evidence of net advantage vs cash and always-short, no unacceptable drawdown, and actual futures feasibility. 30 is minimum, not proof.",
-  "limitations": "Frozen historical model trained before 2026; prospective entry delayed 1h vs retrospective, so returns not directly identical; prospective collector, immutable publication ledger and scoring automation not yet enabled."
+  "limitations": "Frozen historical model trained before 2026; prospective entry delayed 1h vs retrospective, so returns not directly identical; prospective collector, immutable publication ledger and scoring automation not yet enabled.",
+  "pre_start_scoring_amendment": {
+    "date": "2026-11-30",
+    "reason": "Retain catastrophic short losses rather than reject nonpositive equity marks",
+    "rule": "At base 0.2% round-trip assumed costs, if marked paper equity is nonpositive at an hourly close or final exit, set account equity to zero irreversibly, retain the evaluation window and report depletion. Retain uncapped mathematical proxy returns separately; other cost sensitivities remain uncapped proxies. This is not an exchange liquidation model and does not change frozen inference."
+  }
 }
