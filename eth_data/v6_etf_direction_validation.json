@@ -1,0 +1,131 @@
+{
+  "status": "exploratory_reused_data_not_promoted",
+  "source_run_id": 46343187309,
+  "artifact_id": 15342569586,
+  "price_sha256": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+  "archive_sha256": "907188b42697d4adfa8c344bbf3f57321d19d95ac715d930cbc467c5790b5ca9",
+  "method": "168h paired annual UTC cutoff KNN30. Exact McNemar test; 10000 circular 4-observation block bootstrap replicates seed 20261130. Common origin sensitivity to 3,5,7 calendar day assumed publication lag. Retrospective reused data, no multiplicity adjustment, actual publication times unverified.",
+  "original": {
+    "n": 38,
+    "train_n": 64,
+    "correct": [
+      22,
+      26
+    ],
+    "actual_up": 14,
+    "improved": 4,
+    "worsened": 0,
+    "mcnemar_p": 0.125,
+    "direction_diff_ci95_pp": [
+      2.631578947368421,
+      21.052631578947366
+    ],
+    "extrema_mae": [
+      3.944383853870324,
+      3.8031474703244075
+    ],
+    "extrema_improvement_pct": 3.580695712648041,
+    "extrema_improvement_ci95": [
+      -0.5763302110859101,
+      8.408525909743952
+    ],
+    "p90": [
+      [
+        7.603569327068507,
+        8.351747549449227,
+        11.603659363545859
+      ],
+      [
+        7.4513735671508226,
+        8.441190953350993,
+        11.747072688182888
+      ]
+    ]
+  },
+  "common_origins": 101,
+  "common_train_n": 63,
+  "common_test_n": 38,
+  "columns": [
+    "lag_days",
+    "correct_base_etf",
+    "improved",
+    "worsened",
+    "mcnemar_p",
+    "direction_diff_ci95_pp",
+    "extrema_mae_base_etf",
+    "improvement_pct",
+    "improvement_ci95"
+  ],
+  "rows": [
+    [
+      3,
+      [
+        21,
+        25
+      ],
+      5,
+      1,
+      0.21875,
+      [
+        0,
+        23.684210526315788
+      ],
+      [
+        3.9162373683106555,
+        3.8206605252637176
+      ],
+      2.440527324015762,
+      [
+        -1.4205961394611577,
+        7.147589197505822
+      ]
+    ],
+    [
+      5,
+      [
+        21,
+        24
+      ],
+      3,
+      0,
+      0.25,
+      [
+        0,
+        15.789473684210526
+      ],
+      [
+        3.9162373683106555,
+        3.839137208625118
+      ],
+      1.9687305041674708,
+      [
+        -1.5405252927120787,
+        5.8783537863165165
+      ]
+    ],
+    [
+      7,
+      [
+        21,
+        23
+      ],
+      3,
+      1,
+      0.625,
+      [
+        -5.263157894736842,
+        15.789473684210526
+      ],
+      [
+        3.9162373683106555,
+        3.8594963771692385
+      ],
+      1.4488649641248408,
+      [
+        -1.6741480204570773,
+        4.97232793400396
+      ]
+    ]
+  ],
+  "decision": "Retain V5; freeze ETF as research candidate rather than optimize on reused sample. Always-down baseline 24/38. Sparse discordant pairs make bootstrap direction interval fragile; exact test not significant. No trading cost validation."
+}
