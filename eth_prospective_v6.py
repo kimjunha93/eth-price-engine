@@ -103,8 +103,15 @@ def score(record,receipt):
         net={str(cost):side*ret-(cost/2)*(1+p1/p0) if side else 0. for cost in (.001,.002,.004)}
         marked=[1.]+[1+side*(r[4]/p0-1)-.001 if side else 1. for r in path]
         marked[-1]=1+net["0.002"]
+        # Preserve the uncapped mathematical proxy, but a depleted paper account cannot recover.
+        raw_net=net.copy()
+        depleted=False
+        for j in range(1,len(marked)):
+            if marked[j]<=0:depleted=True
+            if depleted:marked[j]=0.
+        if depleted:net["0.002"]=-1.
         m=np.array(marked);dd=float(np.min(m/np.maximum.accumulate(m)-1))
-        result["outcomes"][name]={"side":side,"frequency":prob,"correct":(prob>.5)==(ret>0),"brier":(prob-float(ret>0))**2,"net_return":net,"window_mdd_hourly":dd,"equity_marks_base_cost":marked}
+        result["outcomes"][name]={"side":side,"frequency":prob,"correct":(prob>.5)==(ret>0),"brier":(prob-float(ret>0))**2,"net_return":net,"uncapped_proxy_net_return":raw_net,"paper_equity_depleted_base_cost":depleted,"window_mdd_hourly":dd,"equity_marks_base_cost":marked}
     h=rows[:168];actual=np.log(np.array([min(r[3] for r in h),max(r[2] for r in h),h[-1][4]])/record["base_price"])
     result["anchor_range_log_error_pct"]=(100*np.abs(actual-np.array(record["base_log_targets"]))).tolist()
     return result
