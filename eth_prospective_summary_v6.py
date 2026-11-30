@@ -27,13 +27,14 @@ def aggregate():
             if hashlib.sha256(ip.read_bytes()).hexdigest()!=r["file_sha256"]:raise ValueError("hash mismatch")
             for m in MODELS:
                 o=s["outcomes"][m]; marks=o["equity_marks_base_cost"]; net=o["net_return"]["0.002"]
-                if len(marks)!=169 or not all(math.isfinite(v) and v>0 for v in marks) or marks[0]!=1 or abs(marks[-1]-1-net)>1e-9:raise ValueError("invalid equity marks")
+                if len(marks)!=169 or not all(math.isfinite(v) and v>=0 for v in marks) or marks[0]!=1 or abs(marks[-1]-1-net)>1e-9:raise ValueError("invalid equity marks")
+                if 0 in marks and any(v!=0 for v in marks[marks.index(0):]):raise ValueError("depleted account recovered")
                 if not math.isfinite(o["brier"]) or not 0<=o["brier"]<=1 or not isinstance(o["correct"],bool):raise ValueError("invalid classification")
             valid.append(s)
         except Exception as exc:rejected.append({"window":k,"reason":str(exc)})
     eligible=max(0,(now-FIRST)//W+1) if now>=FIRST else 0
     matured=max(0,(now-FIRST-H-W)//W+1) if now>=FIRST+H+W else 0
-    out={"generated_at":now.isoformat(),"status":"insufficient_prospective_evidence","eligible_anchors":eligible,"matured_anchors":matured,"issued":len(issues),"receipts":len(receipts),"skipped":len(skips),"valid_completed":len(valid),"min_completed":30,"rejected_scores":rejected,"metrics":{},"limits":"Spot proxy; no real funding, margin, liquidation, execution or confidence interval validation. No model promotion."}
+    out={"generated_at":now.isoformat(),"status":"insufficient_prospective_evidence","eligible_anchors":eligible,"matured_anchors":matured,"issued":len(issues),"receipts":len(receipts),"skipped":len(skips),"valid_completed":len(valid),"min_completed":30,"rejected_scores":rejected,"metrics":{},"limits":"Base-cost paper equity stops at zero on hourly close depletion; uncapped proxy and other cost sensitivities are mathematical returns, not liquidation simulation. Spot proxy; no real funding, margin, liquidation, execution or confidence interval validation. No model promotion."}
     for m in MODELS:
         if not valid:out["metrics"][m]=None;continue
         obs=[s["outcomes"][m] for s in valid];equity=peak=1.;dd=0.
@@ -43,7 +44,7 @@ def aggregate():
             equity*=o["equity_marks_base_cost"][-1]
         trades=[o["net_return"]["0.002"] for o in obs if o["side"]]
         losses=-sum(v for v in trades if v<0)
-        out["metrics"][m]={"net_compound_pct":100*(equity-1),"mdd_hourly_pct":100*dd,"trades":len(trades),"win_rate":sum(v>0 for v in trades)/len(trades) if trades else None,"profit_factor":sum(v for v in trades if v>0)/losses if losses else None,"mean_net_return":mean(o["net_return"]["0.002"] for o in obs),"direction_accuracy":mean(o["correct"] for o in obs) if m!="cash" else None,"brier":mean(o["brier"] for o in obs) if m!="cash" else None}
+        out["metrics"][m]={"net_compound_pct":100*(equity-1),"mdd_hourly_pct":100*dd,"trades":len(trades),"depleted_windows":sum(bool(o.get("paper_equity_depleted_base_cost",False)) for o in obs),"win_rate":sum(v>0 for v in trades)/len(trades) if trades else None,"profit_factor":sum(v for v in trades if v>0)/losses if losses else None,"mean_net_return":mean(o["net_return"]["0.002"] for o in obs),"direction_accuracy":mean(o["correct"] for o in obs) if m!="cash" else None,"brier":mean(o["brier"] for o in obs) if m!="cash" else None}
     if len(valid)>=30:out["status"]="minimum_count_reached_review_required"
     return out
 if __name__=="__main__":
