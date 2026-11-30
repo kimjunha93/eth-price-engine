@@ -19,9 +19,11 @@ def collect():
     key = os.getenv("FRED_API_KEY")
     for series in ("DFF","CPIAUCSL","WALCL","DGS10","UNRATE"):
         item = {"requested_at":now(), "series":series}
+        if not key:
+            item.update(status="skipped",error="FRED_API_KEY missing",received_at=now())
+            out["sources"][series]=item
+            continue
         try:
-            if not key:
-                raise ValueError("FRED_API_KEY missing")
             # ALFRED vintage dates are day-resolution, not exact release times.
             params = urllib.parse.urlencode({"series_id":series,"api_key":key,"file_type":"json","output_type":2,"vintage_dates":dt.datetime.now(dt.timezone.utc).date().isoformat()})
             data = json.loads(fetch("https://api.stlouisfed.org/fred/series/observations?"+params))
@@ -51,5 +53,5 @@ if __name__=="__main__":
     with path.open("x",encoding="utf-8") as f:
         json.dump(data,f,ensure_ascii=False,indent=2)
     print(path)
-    if any(s["status"]!="ok" for s in data["sources"].values()):
+    if any(s["status"]=="error" for s in data["sources"].values()):
         raise SystemExit(1)
