@@ -1,0 +1,36 @@
+name: ETH V6 Futures Source Audit
+on:
+  push:
+    branches: [research/v6-flow]
+    paths:
+      - eth_futures_probe_v6.py
+      - .github/workflows/eth-v6-futures-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/v6-flow
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python eth_futures_probe_v6.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-futures-probe-${{ github.run_id }}
+          path: eth_data/v6_futures_probe/
+      - name: Save audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f eth_data/v6_futures_probe_report.json
+          git commit -m "Record V6 futures source audit"
+          git fetch origin research/v6-flow
+          git rebase origin/research/v6-flow
+          git push origin HEAD:research/v6-flow
