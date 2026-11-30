@@ -1,7 +1,7 @@
 {
-  "run_id": "46338935981",
-  "source_commit": "800ad3f24cdfb8edc61a6a29dd1b28fa04ebd6b8",
-  "generated_at": "2026-11-30T02:07:52.828886+00:00",
+  "run_id": "46339160709",
+  "source_commit": "58f112bda9bf1cca113120a295690acdc8b6a41c",
+  "generated_at": "2026-11-30T02:10:15.430128+00:00",
   "fred_key_configured": false,
   "sources": {
     "binance": {
@@ -10,93 +10,277 @@
     },
     "kraken_spot_recent_trades": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:50.969389+00:00",
+      "received_at": "2026-11-30T02:10:09.244989+00:00",
       "row_count": 1000,
       "coverage": "recent_trade_sample_not_hourly_cvd"
     },
     "kraken_futures_open-interest": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:51.137901+00:00",
+      "received_at": "2026-11-30T02:10:09.426286+00:00",
       "row_count": 168,
+      "more": false,
       "coverage": "provider_buckets_unverified_finality"
     },
     "kraken_futures_cvd": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:51.341657+00:00",
+      "received_at": "2026-11-30T02:10:09.635433+00:00",
       "row_count": 168,
+      "more": false,
       "coverage": "provider_buckets_unverified_finality"
     },
     "kraken_futures_funding": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:51.536837+00:00",
+      "received_at": "2026-11-30T02:10:09.813933+00:00",
       "row_count": 168,
+      "more": false,
       "coverage": "provider_buckets_unverified_finality"
     },
     "kraken_futures_liquidation-volume": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:51.716450+00:00",
+      "received_at": "2026-11-30T02:10:10.001542+00:00",
       "row_count": 168,
+      "more": false,
       "coverage": "provider_buckets_unverified_finality"
     },
     "fred_snapshot_DFF": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:52.116960+00:00",
+      "received_at": "2026-11-30T02:10:10.146925+00:00",
       "row_count": 26447,
       "coverage": "current_vintage_only_not_historical_point_in_time"
     },
     "fred_snapshot_CPIAUCSL": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:52.211795+00:00",
+      "received_at": "2026-11-30T02:10:10.206242+00:00",
       "row_count": 958,
       "coverage": "current_vintage_only_not_historical_point_in_time"
     },
     "fred_snapshot_WALCL": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:52.287247+00:00",
+      "received_at": "2026-11-30T02:10:10.285314+00:00",
       "row_count": 1250,
       "coverage": "current_vintage_only_not_historical_point_in_time"
     },
     "fred_snapshot_DGS10": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:52.426481+00:00",
+      "received_at": "2026-11-30T02:10:10.501872+00:00",
       "row_count": 16932,
       "coverage": "current_vintage_only_not_historical_point_in_time"
     },
     "fred_snapshot_UNRATE": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:52.496207+00:00",
+      "received_at": "2026-11-30T02:10:10.593492+00:00",
       "row_count": 946,
       "coverage": "current_vintage_only_not_historical_point_in_time"
     },
     "DFF": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:52.639730+00:00",
+      "received_at": "2026-11-30T02:10:10.891908+00:00",
       "error": "FRED_API_KEY missing"
     },
     "CPIAUCSL": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:52.639735+00:00",
+      "received_at": "2026-11-30T02:10:10.891914+00:00",
       "error": "FRED_API_KEY missing"
     },
     "WALCL": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:52.639738+00:00",
+      "received_at": "2026-11-30T02:10:10.891918+00:00",
       "error": "FRED_API_KEY missing"
     },
     "DGS10": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:52.639740+00:00",
+      "received_at": "2026-11-30T02:10:10.891921+00:00",
       "error": "FRED_API_KEY missing"
     },
     "UNRATE": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:52.639742+00:00",
+      "received_at": "2026-11-30T02:10:10.891925+00:00",
       "error": "FRED_API_KEY missing"
     },
     "fed_news": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:52.791544+00:00",
+      "received_at": "2026-11-30T02:10:10.942957+00:00",
       "xml_bytes": 14567
+    },
+    "2022_open-interest": {
+      "status": "error",
+      "received_at": "2026-11-30T02:10:11.206843+00:00",
+      "error": "ValueError",
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2022_cvd": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:11.427848+00:00",
+      "row_count": 168,
+      "first_epoch": 1664582400,
+      "last_epoch": 1665183600,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2022_funding": {
+      "status": "error",
+      "received_at": "2026-11-30T02:10:11.611885+00:00",
+      "error": "ValueError",
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2022_liquidation-volume": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:11.796552+00:00",
+      "row_count": 168,
+      "first_epoch": 1664582400,
+      "last_epoch": 1665183600,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2023_open-interest": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:11.966461+00:00",
+      "row_count": 168,
+      "first_epoch": 1696118400,
+      "last_epoch": 1696719600,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2023_cvd": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:12.152707+00:00",
+      "row_count": 168,
+      "first_epoch": 1696118400,
+      "last_epoch": 1696719600,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2023_funding": {
+      "status": "error",
+      "received_at": "2026-11-30T02:10:12.350835+00:00",
+      "error": "ValueError",
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2023_liquidation-volume": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:12.520626+00:00",
+      "row_count": 168,
+      "first_epoch": 1696118400,
+      "last_epoch": 1696719600,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2024_open-interest": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:12.721429+00:00",
+      "row_count": 168,
+      "first_epoch": 1727740800,
+      "last_epoch": 1728342000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2024_cvd": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:12.907900+00:00",
+      "row_count": 168,
+      "first_epoch": 1727740800,
+      "last_epoch": 1728342000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2024_funding": {
+      "status": "error",
+      "received_at": "2026-11-30T02:10:13.111163+00:00",
+      "error": "ValueError",
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2024_liquidation-volume": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:13.568001+00:00",
+      "row_count": 168,
+      "first_epoch": 1727740800,
+      "last_epoch": 1728342000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2025_open-interest": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:13.751587+00:00",
+      "row_count": 168,
+      "first_epoch": 1759276800,
+      "last_epoch": 1759878000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2025_cvd": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:13.989818+00:00",
+      "row_count": 168,
+      "first_epoch": 1759276800,
+      "last_epoch": 1759878000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2025_funding": {
+      "status": "error",
+      "received_at": "2026-11-30T02:10:14.157643+00:00",
+      "error": "ValueError",
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2025_liquidation-volume": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:14.346165+00:00",
+      "row_count": 168,
+      "first_epoch": 1759276800,
+      "last_epoch": 1759878000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2026_open-interest": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:14.530831+00:00",
+      "row_count": 168,
+      "first_epoch": 1790812800,
+      "last_epoch": 1791414000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2026_cvd": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:15.003128+00:00",
+      "row_count": 168,
+      "first_epoch": 1790812800,
+      "last_epoch": 1791414000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2026_funding": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:15.188289+00:00",
+      "row_count": 168,
+      "first_epoch": 1790812800,
+      "last_epoch": 1791414000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
+    },
+    "2026_liquidation-volume": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:10:15.377030+00:00",
+      "row_count": 168,
+      "first_epoch": 1790812800,
+      "last_epoch": 1791414000,
+      "missing_hours": 0,
+      "more": false,
+      "coverage": "retrospective_not_verified_pit"
     }
   }
 }
