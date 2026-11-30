@@ -28,14 +28,34 @@ jobs:
       - name: Install research dependencies
         run: pip install 'numpy==2.3.5' 'pandas==2.2.3' 'scikit-learn==1.8.0' lxml
       - name: Verify frozen engine
-        run: python eth_frozen_v6.py --self-test
+        run: |
+          git show f5b6907b1dfc3e738dc0bc922d7e49a06a2bb82b:eth_frozen_v6.py | cmp - eth_frozen_v6.py
+          python eth_frozen_v6.py --self-test
       - name: Configure research ledger writer
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Paper research dry run
         if: github.event_name != 'schedule'
-        run: python eth_prospective_v6.py --dry-run
+        run: |
+          set +e
+          python eth_prospective_v6.py --dry-run > /tmp/v6-dry.json 2>/tmp/v6-dry.err
+          rc=$?
+          set -e
+          V6_EXIT="$rc" python - <<'PY'
+          import os, json, pathlib, datetime
+          p=pathlib.Path("eth_data/v6_prospective_dry_report.json")
+          rc=int(os.environ["V6_EXIT"])
+          r=json.loads(pathlib.Path("/tmp/v6-dry.json").read_text()) if rc==0 else {"status":"dry_run_failed","error":pathlib.Path("/tmp/v6-dry.err").read_text()[-1500:]}
+          r.update(run_id=os.environ["GITHUB_RUN_ID"],workflow_commit=os.environ["GITHUB_SHA"],generated_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+          p.write_text(json.dumps(r,indent=2)+"\n")
+          PY
+          git add -f eth_data/v6_prospective_dry_report.json
+          git commit -m "Record V6 prospective dry-run diagnostics"
+          git fetch origin research/v6-flow
+          git rebase origin/research/v6-flow
+          git push origin HEAD:research/v6-flow
+          exit "$rc"
       - name: Record scheduled paper predictions and score matured windows
         if: github.event_name == 'schedule'
         env:
