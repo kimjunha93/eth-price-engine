@@ -1,52 +1,101 @@
 {
-  "run_id": "46338910732",
-  "source_commit": "bedcfd706b70b8bc40e4823c1e2c02cea65ef5f1",
-  "generated_at": "2026-11-30T02:07:38.079435+00:00",
+  "run_id": "46338935981",
+  "source_commit": "800ad3f24cdfb8edc61a6a29dd1b28fa04ebd6b8",
+  "generated_at": "2026-11-30T02:07:52.828886+00:00",
   "fred_key_configured": false,
   "sources": {
-    "spot_1h": {
-      "status": "error",
-      "received_at": "2026-11-30T02:07:37.409212+00:00",
-      "http_status": 451
+    "binance": {
+      "status": "disabled",
+      "reason": "prior HTTP 451 restriction"
     },
-    "oi_1h": {
-      "status": "error",
-      "received_at": "2026-11-30T02:07:37.578292+00:00",
-      "http_status": 451
+    "kraken_spot_recent_trades": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:50.969389+00:00",
+      "row_count": 1000,
+      "coverage": "recent_trade_sample_not_hourly_cvd"
     },
-    "funding": {
-      "status": "error",
-      "received_at": "2026-11-30T02:07:37.664439+00:00",
-      "http_status": 451
+    "kraken_futures_open-interest": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:51.137901+00:00",
+      "row_count": 168,
+      "coverage": "provider_buckets_unverified_finality"
+    },
+    "kraken_futures_cvd": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:51.341657+00:00",
+      "row_count": 168,
+      "coverage": "provider_buckets_unverified_finality"
+    },
+    "kraken_futures_funding": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:51.536837+00:00",
+      "row_count": 168,
+      "coverage": "provider_buckets_unverified_finality"
+    },
+    "kraken_futures_liquidation-volume": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:51.716450+00:00",
+      "row_count": 168,
+      "coverage": "provider_buckets_unverified_finality"
+    },
+    "fred_snapshot_DFF": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:52.116960+00:00",
+      "row_count": 26447,
+      "coverage": "current_vintage_only_not_historical_point_in_time"
+    },
+    "fred_snapshot_CPIAUCSL": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:52.211795+00:00",
+      "row_count": 958,
+      "coverage": "current_vintage_only_not_historical_point_in_time"
+    },
+    "fred_snapshot_WALCL": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:52.287247+00:00",
+      "row_count": 1250,
+      "coverage": "current_vintage_only_not_historical_point_in_time"
+    },
+    "fred_snapshot_DGS10": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:52.426481+00:00",
+      "row_count": 16932,
+      "coverage": "current_vintage_only_not_historical_point_in_time"
+    },
+    "fred_snapshot_UNRATE": {
+      "status": "ok",
+      "received_at": "2026-11-30T02:07:52.496207+00:00",
+      "row_count": 946,
+      "coverage": "current_vintage_only_not_historical_point_in_time"
     },
     "DFF": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:37.767354+00:00",
+      "received_at": "2026-11-30T02:07:52.639730+00:00",
       "error": "FRED_API_KEY missing"
     },
     "CPIAUCSL": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:37.767360+00:00",
+      "received_at": "2026-11-30T02:07:52.639735+00:00",
       "error": "FRED_API_KEY missing"
     },
     "WALCL": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:37.767365+00:00",
+      "received_at": "2026-11-30T02:07:52.639738+00:00",
       "error": "FRED_API_KEY missing"
     },
     "DGS10": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:37.767368+00:00",
+      "received_at": "2026-11-30T02:07:52.639740+00:00",
       "error": "FRED_API_KEY missing"
     },
     "UNRATE": {
       "status": "skipped",
-      "received_at": "2026-11-30T02:07:37.767372+00:00",
+      "received_at": "2026-11-30T02:07:52.639742+00:00",
       "error": "FRED_API_KEY missing"
     },
     "fed_news": {
       "status": "ok",
-      "received_at": "2026-11-30T02:07:38.029020+00:00",
+      "received_at": "2026-11-30T02:07:52.791544+00:00",
       "xml_bytes": 14567
     }
   }
