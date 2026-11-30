@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile collectors
-        run: python -m py_compile eth_flow_v6.py eth_external_v6.py eth_liquidation_v6.py eth_alternative_v6.py
+        run: python -m py_compile eth_flow_v6.py eth_external_v6.py eth_liquidation_v6.py eth_alternative_v6.py eth_history_probe_v6.py
       - name: Unit tests
         run: python -m unittest discover -s tests -p test_flow_v6.py -v
       - name: Test alternative public data APIs
@@ -31,6 +31,9 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python eth_external_v6.py
+      - name: Probe historical futures data
+        if: ${{ !cancelled() }}
+        run: python eth_history_probe_v6.py
       - name: Save safe source diagnostics
         if: always()
         env:
@@ -43,7 +46,7 @@ jobs:
                     "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                     "fred_key_configured": bool(os.getenv("FRED_API_KEY")), "sources": {}}
           report["sources"]["binance"] = {"status":"disabled","reason":"prior HTTP 451 restriction"}
-          for folder in ("v6_alternative_raw", "v6_external_raw"):
+          for folder in ("v6_alternative_raw", "v6_external_raw", "v6_history_probe_raw"):
               files = sorted((root / folder).glob("*.json"))
               if not files:
                   report["sources"][folder] = {"status": "no_snapshot"}
@@ -73,6 +76,9 @@ jobs:
                           info["row_count"] = len(raw.get("observations", []))
                       elif item.get("raw_xml"):
                           info["xml_bytes"] = len(item["raw_xml"].encode())
+                  for key in ("first_epoch","last_epoch","missing_hours","more"):
+                      if key in item:
+                          info[key] = item[key]
                   if "coverage" in item:
                       info["coverage"] = item["coverage"]
                   report["sources"][name] = info
@@ -97,5 +103,6 @@ jobs:
           path: |
             eth_data/v6_alternative_raw/
             eth_data/v6_external_raw/
+            eth_data/v6_history_probe_raw/
           if-no-files-found: warn
           retention-days: 30
