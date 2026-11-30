@@ -1,0 +1,53 @@
+name: ETH V6 Macro Vintage Research
+on:
+  push:
+    branches: [research/v6-flow]
+    paths:
+      - eth_macro_vintage_v6.py
+      - .github/workflows/eth-v6-macro.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: eth-v6-macro
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect weekly macro vintages
+        run: python eth_macro_vintage_v6.py
+      - name: Preserve macro archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v6-macro-${{ github.run_id }}
+          path: |
+            eth_data/v6_macro_raw/
+            eth_data/v6_macro_*.csv
+            eth_data/v6_macro_report.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Publish macro coverage and derived features
+        if: ${{ always() && github.ref == 'refs/heads/research/v6-flow' }}
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          p=pathlib.Path("eth_data/v6_macro_report.json")
+          r=json.loads(p.read_text())
+          r["run_id"]=os.environ["GITHUB_RUN_ID"]
+          r["source_commit"]=os.environ["GITHUB_SHA"]
+          p.write_text(json.dumps(r,indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f eth_data/v6_macro_report.json eth_data/v6_macro_*.csv
+          git diff --cached --quiet || git commit -m "Record V6 macro vintage coverage"
+          git fetch origin research/v6-flow
+          git rebase origin/research/v6-flow
+          git push origin HEAD:research/v6-flow
