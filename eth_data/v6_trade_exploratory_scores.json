@@ -1,0 +1,144 @@
+{
+  "status": "exploratory_spot_proxy_not_promoted",
+  "source": "v6_role_split_scores.json",
+  "price_sha256": "dd49b032fbb9d00da52bc027a4ee4ffaedd71bcbdbe7059a02645800786ace0a",
+  "artifact_ids": [
+    15341995165,
+    15342569586
+  ],
+  "method": "Locally executed matched epoch-grid annual walk-forward KNN30. Entry at first subsequent hourly open at origin, exit horizon close. 1x opening equity notional. Positive/negative smoothed neighbor frequency relative to 0.5 determines side, tie cash. Per-side assumed 0.1% combined fees/slippage on traded notional; no funding/borrow/liquidation/real futures quotes. Hourly close marked drawdown. 2000 paired year-stratified circular observation-block bootstrap, approx 28 days, seed 20261130. Reused retrospective sample, assumed publication lag, no multiplicity correction. Always-long/short reenter matched windows only.",
+  "models": [
+    "price_both",
+    "etf_both",
+    "divergence_both",
+    "joint_both",
+    "ensemble_both",
+    "always_long",
+    "always_short",
+    "cash"
+  ],
+  "columns": [
+    "hours",
+    "n",
+    "net_compound_pct_by_model"
+  ],
+  "rows": [
+    [
+      24,
+      648,
+      [
+        -58.6923,
+        -71.09885,
+        -78.13727,
+        -64.17464,
+        -70.72842,
+        -87.89,
+        -69.49695,
+        0
+      ]
+    ],
+    [
+      60,
+      255,
+      [
+        -67.74323,
+        -53.13591,
+        -64.40351,
+        -40.70813,
+        -61.65705,
+        -73.98,
+        -40.83549,
+        0
+      ]
+    ],
+    [
+      72,
+      207,
+      [
+        -52.28665,
+        -32.05862,
+        -55.361,
+        -41.35459,
+        -72.24833,
+        -69,
+        -31.37838,
+        0
+      ]
+    ],
+    [
+      168,
+      38,
+      [
+        0.620417,
+        30.298761,
+        17.784743,
+        0.943394,
+        47.198514,
+        -48.34,
+        33.141577,
+        0
+      ]
+    ]
+  ],
+  "ensemble_168": {
+    "n": 38,
+    "trades": 36,
+    "long_trades": 3,
+    "short_trades": 33,
+    "net_compound_pct": 47.19851440114786,
+    "mdd_hourly_pct": -23.840588412902186,
+    "mean_net_per_window_pct": 1.2671430436473836,
+    "mean_ci95_pct": [
+      -0.6658289810408186,
+      3.571758053236645
+    ],
+    "vs_price_mean_ci95_pct": [
+      0.3459487779149805,
+      1.7338201867282022
+    ],
+    "vs_always_short_mean_ci95_pct": [
+      -1.0264532388541419,
+      1.8702679200483054
+    ],
+    "win_pct": 61.111111111111114,
+    "profit_factor": 1.7039418200996772,
+    "net_sensitivity_pct": {
+      "0.001": 52.53757577996283,
+      "0.002": 47.19851440114786,
+      "0.004": 37.05979912107469
+    }
+  },
+  "long_short_168": [
+    [
+      "price_long",
+      -12.97,
+      -17.64
+    ],
+    [
+      "price_short",
+      15.61,
+      -26.02
+    ],
+    [
+      "etf_long",
+      4.38258,
+      -9.44079
+    ],
+    [
+      "etf_short",
+      24.82807,
+      -26.15108
+    ],
+    [
+      "ensemble_long",
+      13.38359,
+      -9.50597
+    ],
+    [
+      "ensemble_short",
+      29.82348,
+      -26.01729
+    ]
+  ],
+  "decision": "No proven advantage vs cash or always short; retain V5 and freeze research candidate. Need genuinely prospective data and actual futures cost and risk validation. No production trade recommendation."
+}
