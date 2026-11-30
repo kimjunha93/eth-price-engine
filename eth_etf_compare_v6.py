@@ -20,6 +20,8 @@ def collect():
     candidates=[]
     for table in tables:
         # Match date rows and the published Total header (not seed/summary rows).
+        if isinstance(table.columns,pd.MultiIndex) and str(table.columns[-1][0]).strip().lower()=="total":
+            candidates.append((table,-1));continue
         for i in range(min(8,len(table))):
             if str(table.iloc[i,-1]).strip().lower()=="total":
                 candidates.append((table.iloc[i+1:],i));break
