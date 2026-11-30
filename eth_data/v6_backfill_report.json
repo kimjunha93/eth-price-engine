@@ -1,0 +1,100 @@
+{
+  "version": "v6-backfill-1",
+  "started_at": "2026-11-30T02:12:41.022495+00:00",
+  "start_epoch": 1672531200,
+  "end_exclusive_epoch": 1795651200,
+  "coverage": "retrospective_not_verified_pit",
+  "metrics": {
+    "open-interest": {
+      "rows": 32629,
+      "expected": 34200,
+      "missing": 1571,
+      "first_epoch": 1678186800,
+      "last_epoch": 1795647600,
+      "errors": [
+        {
+          "from": 1672531200,
+          "to": 1673136000,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1673136000,
+          "to": 1673740800,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1673740800,
+          "to": 1674345600,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1674345600,
+          "to": 1674950400,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1674950400,
+          "to": 1675555200,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1675555200,
+          "to": 1676160000,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1676160000,
+          "to": 1676764800,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1676764800,
+          "to": 1677369600,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1677369600,
+          "to": 1677974400,
+          "error": "incomplete",
+          "rows": 0
+        },
+        {
+          "from": 1677974400,
+          "to": 1678579200,
+          "error": "incomplete",
+          "rows": 109
+        }
+      ],
+      "status": "partial"
+    },
+    "cvd": {
+      "rows": 34200,
+      "expected": 34200,
+      "missing": 0,
+      "first_epoch": 1672531200,
+      "last_epoch": 1795647600,
+      "errors": [],
+      "status": "complete"
+    },
+    "liquidation-volume": {
+      "rows": 34200,
+      "expected": 34200,
+      "missing": 0,
+      "first_epoch": 1672531200,
+      "last_epoch": 1795647600,
+      "errors": [],
+      "status": "complete"
+    }
+  },
+  "completed_at": "2026-11-30T02:13:42.784468+00:00",
+  "run_id": "46339439984",
+  "source_commit": "f1177a05cfc5378501d2210eee4e4ed945e00aa3"
+}
