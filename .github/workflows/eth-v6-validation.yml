@@ -33,7 +33,7 @@ jobs:
       - name: Verify prospective scoring and ledger unit tests
         run: |
           python -m unittest discover -s tests -p test_prospective_v6.py -v
-          printf '{"status":"passed","tests":5,"synthetic_only":true}\n' > eth_data/v6_paper_unit_test.json
+          printf '{"status":"passed","tests":7,"synthetic_only":true}\n' > eth_data/v6_paper_unit_test.json
       - name: Test alternative public data APIs
         if: ${{ !cancelled() }}
         run: python eth_alternative_v6.py
