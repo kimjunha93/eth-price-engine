@@ -23,6 +23,10 @@ jobs:
         run: python -m py_compile eth_flow_v6.py eth_external_v6.py eth_liquidation_v6.py eth_alternative_v6.py eth_history_probe_v6.py
       - name: Unit tests
         run: python -m unittest discover -s tests -p test_flow_v6.py -v
+      - name: Verify frozen model integrity and historical fixture
+        run: |
+          pip install 'numpy==2.3.5' 'pandas==2.2.3' 'scikit-learn==1.8.0'
+          python eth_frozen_v6.py --self-test > eth_data/v6_frozen_selftest.json
       - name: Test alternative public data APIs
         if: ${{ !cancelled() }}
         run: python eth_alternative_v6.py
@@ -45,6 +49,8 @@ jobs:
           report = {"run_id": os.environ["GITHUB_RUN_ID"], "source_commit": os.environ["GITHUB_SHA"],
                     "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                     "fred_key_configured": bool(os.getenv("FRED_API_KEY")), "sources": {}}
+          frozen = root / "v6_frozen_selftest.json"
+          report["frozen_model"] = json.loads(frozen.read_text()) if frozen.exists() else {"status":"not_verified"}
           report["sources"]["binance"] = {"status":"disabled","reason":"prior HTTP 451 restriction"}
           for folder in ("v6_alternative_raw", "v6_external_raw", "v6_history_probe_raw"):
               files = sorted((root / folder).glob("*.json"))
