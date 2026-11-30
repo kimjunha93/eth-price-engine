@@ -1,0 +1,29 @@
+{
+  "status": "preregistered_shadow_candidate_not_promoted",
+  "model": "v6_frozen_168_ensemble_20261130",
+  "training_n": 64,
+  "training_first": "2024-08-01T00:00:00Z",
+  "training_last": "2025-12-18T00:00:00Z",
+  "training_sha256": "1719c79c609d47484f7f2f2d7fd71d2002526ab29412d9e0f2d8f4781070d648",
+  "frozen_code_commit": "f5b6907b1dfc3e738dc0bc922d7e49a06a2bb82b",
+  "training_encoding": "zlib+base64, CSV rounded to 9 decimals; local replay 38/38 identical component votes",
+  "first_eligible_anchor_utc": "2026-12-03T00:00:00Z",
+  "grid": "Thursday 00:00 UTC weekly nonoverlapping; intended paper entry 01:00 UTC, 168h from entry, mandatory remote record before entry; missed issue or incomplete source is explicitly skipped, never backdated",
+  "features": "V5 six + ETF daily and five-session asinh flow with >=3 calendar-day lag and actual capture before issue, Kraken 24h imbalance and log OI change with bucket start+2h minimum lag and actual capture before issue. Missing inputs skip matched comparison; no imputation.",
+  "weights": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "k": 30,
+  "side": "mean of three smoothed empirical frequencies above 0.5 long, below 0.5 short, tie cash",
+  "cost": "spot proxy only, 0.1% each side on traded notional; sensitivities 0.05% and 0.2% each side; actual futures fees, funding, margin and liquidation separate and mandatory before promotion",
+  "comparators": [
+    "matched frozen price only",
+    "always long",
+    "always short",
+    "cash"
+  ],
+  "evaluation": "At least 30 completed independent windows; no interim model changes or evaluation-period tuning. Record every eligible anchor including skipped, timestamps and source hashes; exclude any outcome whose complete price data are unavailable; report coverage, directional accuracy, Brier score, terminal and range errors for price model, net return, PF, MDD, block-bootstrap paired CIs. Promotion requires predeclared V5 criteria plus evidence of net advantage vs cash and always-short, no unacceptable drawdown, and actual futures feasibility. 30 is minimum, not proof.",
+  "limitations": "Frozen historical model trained before 2026; prospective entry delayed 1h vs retrospective, so returns not directly identical; prospective collector, immutable publication ledger and scoring automation not yet enabled."
+}
