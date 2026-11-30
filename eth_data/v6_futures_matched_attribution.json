@@ -1,0 +1,71 @@
+{
+  "status": "matched_sample_attribution_exploratory_not_promoted",
+  "source_run_id": 46353269170,
+  "price_source": "Upbit_ETHKRW_1h.csv",
+  "signals_reproduced_n": 38,
+  "matched_n": 34,
+  "excluded_epochs": [
+    1769644800,
+    1770854400,
+    1778112000,
+    1793232000
+  ],
+  "method": "Reexecuted /tmp/v6_fut_signals.py against uploaded price and archived flow/ETF sources, matched frozen signal list. Local Upbit comparison uses same 168 hourly opens/closes and 0.1% each-side notional cost. Exclude four funding-incomplete windows from source replay. USD futures versus KRW spot returns not FX-adjusted, no causal attribution to specific exchange or FX component. Reused sample.",
+  "columns": [
+    "model",
+    "upbit_full38_pct",
+    "upbit_matched34_pct",
+    "upbit_excluded4_pct",
+    "kraken_no_funding34_pct",
+    "kraken_with_funding34_pct"
+  ],
+  "rows": [
+    [
+      "price",
+      0.6204169045538999,
+      -19.02802090678789,
+      24.26572504634372,
+      -29.61408342316709,
+      -28.18528285345533
+    ],
+    [
+      "ensemble",
+      47.19851440114786,
+      18.45463770983646,
+      24.26572504634372,
+      0.021301300707299298,
+      2.1514848416343435
+    ],
+    [
+      "always_long",
+      -48.3377969123312,
+      -29.450169516607573,
+      -26.772037957156826,
+      -23.884733760320863,
+      -25.70784223869451
+    ],
+    [
+      "always_short",
+      33.141577410549196,
+      7.14263917978617,
+      24.26572504634372,
+      -2.192195835745392,
+      0.30450816502125555
+    ],
+    [
+      "cash",
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "excluded_ensemble_window_net_pct": [
+    26.987086397058825,
+    -1.2808429118773916,
+    2.6127752027809983,
+    -3.3973750790638872
+  ],
+  "decision": "No statistically demonstrated net edge over cash or always short. Preserve frozen prospective candidate, no promotion. No new historical tuning."
+}
