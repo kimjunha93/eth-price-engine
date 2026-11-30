@@ -1,0 +1,43 @@
+name: ETH V6 Prospective Paper Research
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/eth-v6-prospective.yml
+  schedule:
+    - cron: '10,35 0 * * 4'
+    - cron: '15 2 * * 4'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: eth-v6-prospective-paper
+  cancel-in-progress: false
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/v6-flow
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research dependencies
+        run: pip install 'numpy==2.3.5' 'pandas==2.2.3' 'scikit-learn==1.8.0' lxml
+      - name: Verify frozen engine
+        run: python eth_frozen_v6.py --self-test
+      - name: Configure research ledger writer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Paper research dry run
+        if: github.event_name != 'schedule'
+        run: python eth_prospective_v6.py --dry-run
+      - name: Record scheduled paper predictions and score matured windows
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python eth_prospective_v6.py
