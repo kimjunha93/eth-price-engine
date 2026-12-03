@@ -1,22 +1,13 @@
 {
   "version": "extrema-exploratory-0.1",
-  "generated_utc": "2026-12-02 15:35:57.182422+00:00",
+  "generated_utc": "2026-12-03 18:04:13.123950+00:00",
   "limitations": "Daily intraday extrema within close-confirmed legs; boundary candle shared, no hourly order resolution; fixed split exploratory, no forecast.",
   "markets": {
     "Upbit_ETHKRW": {
       "0.05": {
-        "completed": 378,
+        "completed": 379,
         "censored_segment_tails": 2,
         "recent": [
-          {
-            "kind": "high",
-            "start": "2026-08-19 00:00:00+00:00",
-            "confirmed": "2026-09-02 00:00:00+00:00",
-            "extreme_date": "2026-08-27 00:00:00+00:00",
-            "price": 3542000.0,
-            "anchor": 3097000.0,
-            "ratio": 1.1436874394575396
-          },
           {
             "kind": "low",
             "start": "2026-09-02 00:00:00+00:00",
@@ -61,6 +52,15 @@
             "price": 2125000.0,
             "anchor": 3038000.0,
             "ratio": 0.6994733377221857
+          },
+          {
+            "kind": "high",
+            "start": "2026-11-22 00:00:00+00:00",
+            "confirmed": "2026-12-02 00:00:00+00:00",
+            "extreme_date": "2026-11-23 00:00:00+00:00",
+            "price": 2505000.0,
+            "anchor": 2352000.0,
+            "ratio": 1.0650510204081634
           }
         ],
         "fixed_split_exploratory": {
@@ -73,10 +73,10 @@
           },
           "high": {
             "train": 138,
-            "test": 50,
+            "test": 51,
             "median_ratio": 1.0843719866461603,
-            "baseline_mae_pct": 11.068634438721828,
-            "historical_mae_pct": 9.505733737988173
+            "baseline_mae_pct": 10.979153411311918,
+            "historical_mae_pct": 9.357231049474672
           }
         }
       },
