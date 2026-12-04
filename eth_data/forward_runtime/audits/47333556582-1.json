@@ -1,0 +1,99 @@
+{
+  "pipeline": {
+    "version": "forward_pipeline_v1",
+    "source": "/home/runner/work/_temp/eth-forward-output/daily_snapshot.csv",
+    "input_sha256": "8b83692b7d43803fbe9420c05e5c2b4b1c12f14bd6bb59ba081ab78cf095fe3f",
+    "canonical_sha256": "18dae0fba6e430830b60550e84b3cb08a9ba0448c172647d1cb92453c94b3ab9",
+    "code_sha256": "6d81b11a4129b74aa33c2a04de8c2f3f7cd6a875468de0a329f83454a11bc2ee",
+    "rows": 3354,
+    "last_open_utc": "2026-12-03T00:00:00+00:00",
+    "audited_utc": "2026-12-04T12:22:15.784328+00:00",
+    "added": 1,
+    "official_refresh": true,
+    "fresh_closed_day": true,
+    "historical_complete": 85,
+    "censored": 1,
+    "eligible_count": 0,
+    "active_episode": {
+      "i": 3296,
+      "j": 3353,
+      "date": "2026-10-07",
+      "end": "2026-12-03",
+      "status": "end_data",
+      "origin": 3510000.0,
+      "low": 2038000.0,
+      "checkpoints": [
+        {
+          "t": 3297,
+          "date": "2026-10-08",
+          "state": "accelerating_low",
+          "seen_low": 3316000.0,
+          "close": 3403000.0,
+          "atr": 0.026636161370219555
+        },
+        {
+          "t": 3298,
+          "date": "2026-10-09",
+          "state": "consolidation",
+          "seen_low": 3316000.0,
+          "close": 3405000.0,
+          "atr": 0.025886301657226767
+        },
+        {
+          "t": 3301,
+          "date": "2026-10-12",
+          "state": "decelerating_low",
+          "seen_low": 3312000.0,
+          "close": 3315000.0,
+          "atr": 0.027213962508080156
+        },
+        {
+          "t": 3324,
+          "date": "2026-11-04",
+          "state": "rebound",
+          "seen_low": 2958000.0,
+          "close": 3263000.0,
+          "atr": 0.031763057659472
+        },
+        {
+          "t": 3328,
+          "date": "2026-11-08",
+          "state": "failed_rebound",
+          "seen_low": 2906000.0,
+          "close": 2916000.0,
+          "atr": 0.038702723887909074
+        }
+      ]
+    },
+    "timely_window": false,
+    "registration": "not_created",
+    "external_timestamp_verified": false,
+    "promotion": "never automatic"
+  },
+  "external_receipt": null,
+  "external_registration_error": null,
+  "external_audit": {
+    "external_evidence": "GitHub issue server timestamps; not immutable; same-second creation resolution",
+    "receipts": [],
+    "errors": [],
+    "score": {
+      "version": "eth-forward-dynamic-v1",
+      "registered_days": [],
+      "missed_eligible_checkpoints": [],
+      "completed_episodes": 0,
+      "scored_checkpoints": 0,
+      "unresolved": [],
+      "metrics": {
+        "clipped": null,
+        "state_atr": null
+      },
+      "paired_ci": null,
+      "rows": [],
+      "promotion": "manual audit only; never automatic",
+      "external_timestamp_verification": "not performed by local runner"
+    },
+    "valid_for_review": true,
+    "promotion": "manual audit only; no promotion by this adapter"
+  },
+  "promotion": "none"
+}
