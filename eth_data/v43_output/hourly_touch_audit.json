@@ -1,16 +1,16 @@
 {
   "version": "v43-hourly-touch-audit-1",
   "market": "Upbit_ETHKRW",
-  "daily_rows": 3354,
-  "hourly_rows": 80332,
-  "daily_last": "2026-12-03 00:00:00+00:00",
-  "hourly_last": "2026-12-04 17:00:00+00:00",
-  "complete_day_overlap": 3286,
-  "exact_ohlc_days": 3286,
+  "daily_rows": 3355,
+  "hourly_rows": 80339,
+  "daily_last": "2026-12-04 00:00:00+00:00",
+  "hourly_last": "2026-12-05 00:00:00+00:00",
+  "complete_day_overlap": 3287,
+  "exact_ohlc_days": 3287,
   "mismatch_days": 0,
   "input_sha256": {
-    "Upbit_ETHKRW_1d.csv": "3cee9282771ace0dab450a9a2af72ddb00e9c28128a1533a41df69af32007859",
-    "Upbit_ETHKRW_1h.csv": "8c04e494bf5db5f4d8fdfc378c317eeb4133f395388c2445a81d6c82899225da"
+    "Upbit_ETHKRW_1d.csv": "e2aac6a2f2b37bfebf6812482298bd66fc6f0c53b7abca24f3232ace02ce977b",
+    "Upbit_ETHKRW_1h.csv": "d4e281d29a478319e551d304810da5ab75f2d9e9cc9073ed1c897997ffbd5ced"
   },
   "policy": "Only resolve ambiguous daily hits using complete 24-hour OHLC-matched days; remaining same-hour double touch remains ambiguous; no model promotion; counts across pairs overlap; 30/90/180 caps are for validation, not prediction dates.",
   "results": [
@@ -20,17 +20,85 @@
       "cap": 30,
       "daily": {
         "up": 213,
-        "down": 182,
+        "down": 183,
         "neither": 2,
         "ambiguous": 8,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 217,
-        "down": 186,
+        "down": 187,
         "neither": 2,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
+      },
+      "resolutions": {
+        "up": 4,
+        "down": 4,
+        "same_hour": 0,
+        "unmatched_day": 0
+      },
+      "evaluated_eligible_after_2023": 164,
+      "transitions": [
+        {
+          "day": "2018-01-12 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2018-12-07 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2018-12-21 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        },
+        {
+          "day": "2020-03-13 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        },
+        {
+          "day": "2020-03-20 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        },
+        {
+          "day": "2021-01-08 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2021-01-22 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2021-05-21 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        }
+      ]
+    },
+    {
+      "up": 0.05,
+      "down": 0.05,
+      "cap": 90,
+      "daily": {
+        "up": 214,
+        "down": 183,
+        "neither": 0,
+        "ambiguous": 8,
+        "censored": 0
+      },
+      "hourly": {
+        "up": 218,
+        "down": 187,
+        "neither": 0,
+        "ambiguous": 0,
+        "censored": 0
       },
       "resolutions": {
         "up": 4,
@@ -85,88 +153,20 @@
     {
       "up": 0.05,
       "down": 0.05,
-      "cap": 90,
-      "daily": {
-        "up": 214,
-        "down": 182,
-        "neither": 0,
-        "ambiguous": 8,
-        "censored": 1
-      },
-      "hourly": {
-        "up": 218,
-        "down": 186,
-        "neither": 0,
-        "ambiguous": 0,
-        "censored": 1
-      },
-      "resolutions": {
-        "up": 4,
-        "down": 4,
-        "same_hour": 0,
-        "unmatched_day": 0
-      },
-      "evaluated_eligible_after_2023": 162,
-      "transitions": [
-        {
-          "day": "2018-01-12 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2018-12-07 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2018-12-21 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        },
-        {
-          "day": "2020-03-13 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        },
-        {
-          "day": "2020-03-20 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        },
-        {
-          "day": "2021-01-08 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2021-01-22 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2021-05-21 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        }
-      ]
-    },
-    {
-      "up": 0.05,
-      "down": 0.05,
       "cap": 180,
       "daily": {
         "up": 214,
-        "down": 182,
+        "down": 183,
         "neither": 0,
         "ambiguous": 8,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 218,
-        "down": 186,
+        "down": 187,
         "neither": 0,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 4,
@@ -174,7 +174,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 162,
+      "evaluated_eligible_after_2023": 163,
       "transitions": [
         {
           "day": "2018-01-12 00:00:00+00:00",
@@ -224,17 +224,17 @@
       "cap": 30,
       "daily": {
         "up": 122,
-        "down": 118,
+        "down": 119,
         "neither": 14,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 122,
-        "down": 118,
+        "down": 119,
         "neither": 14,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -242,7 +242,7 @@
         "same_hour": 1,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 86,
+      "evaluated_eligible_after_2023": 87,
       "transitions": [
         {
           "day": "2020-03-13 00:00:00+00:00",
@@ -257,17 +257,17 @@
       "cap": 90,
       "daily": {
         "up": 124,
-        "down": 120,
+        "down": 121,
         "neither": 0,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 124,
-        "down": 120,
+        "down": 121,
         "neither": 0,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -275,7 +275,7 @@
         "same_hour": 1,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 77,
+      "evaluated_eligible_after_2023": 78,
       "transitions": [
         {
           "day": "2020-03-13 00:00:00+00:00",
@@ -290,17 +290,17 @@
       "cap": 180,
       "daily": {
         "up": 124,
-        "down": 120,
+        "down": 121,
         "neither": 0,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 124,
-        "down": 120,
+        "down": 121,
         "neither": 0,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -308,7 +308,7 @@
         "same_hour": 1,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 77,
+      "evaluated_eligible_after_2023": 78,
       "transitions": [
         {
           "day": "2020-03-13 00:00:00+00:00",
@@ -322,18 +322,18 @@
       "down": 0.1,
       "cap": 30,
       "daily": {
-        "up": 58,
-        "down": 110,
-        "neither": 28,
-        "ambiguous": 1,
-        "censored": 1
-      },
-      "hourly": {
         "up": 58,
         "down": 111,
         "neither": 28,
+        "ambiguous": 1,
+        "censored": 0
+      },
+      "hourly": {
+        "up": 58,
+        "down": 112,
+        "neither": 28,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -341,7 +341,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 68,
+      "evaluated_eligible_after_2023": 69,
       "transitions": [
         {
           "day": "2020-03-13 00:00:00+00:00",
@@ -356,17 +356,17 @@
       "cap": 90,
       "daily": {
         "up": 64,
-        "down": 106,
+        "down": 107,
         "neither": 0,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 64,
-        "down": 107,
+        "down": 108,
         "neither": 0,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -374,7 +374,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 49,
+      "evaluated_eligible_after_2023": 50,
       "transitions": [
         {
           "day": "2020-03-13 00:00:00+00:00",
@@ -389,17 +389,17 @@
       "cap": 180,
       "daily": {
         "up": 64,
-        "down": 106,
+        "down": 107,
         "neither": 0,
         "ambiguous": 1,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 64,
-        "down": 107,
+        "down": 108,
         "neither": 0,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -407,7 +407,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 49,
+      "evaluated_eligible_after_2023": 50,
       "transitions": [
         {
           "day": "2020-03-13 00:00:00+00:00",
@@ -422,17 +422,17 @@
       "cap": 30,
       "daily": {
         "up": 35,
-        "down": 105,
+        "down": 106,
         "neither": 36,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 35,
-        "down": 105,
+        "down": 106,
         "neither": 36,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -440,7 +440,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 60,
+      "evaluated_eligible_after_2023": 61,
       "transitions": []
     },
     {
@@ -449,17 +449,44 @@
       "cap": 90,
       "daily": {
         "up": 45,
-        "down": 106,
+        "down": 107,
         "neither": 2,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 45,
-        "down": 106,
+        "down": 107,
         "neither": 2,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
+      },
+      "resolutions": {
+        "up": 0,
+        "down": 0,
+        "same_hour": 0,
+        "unmatched_day": 0
+      },
+      "evaluated_eligible_after_2023": 44,
+      "transitions": []
+    },
+    {
+      "up": 0.3,
+      "down": 0.1,
+      "cap": 180,
+      "daily": {
+        "up": 45,
+        "down": 107,
+        "neither": 1,
+        "ambiguous": 0,
+        "censored": 0
+      },
+      "hourly": {
+        "up": 45,
+        "down": 107,
+        "neither": 1,
+        "ambiguous": 0,
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -472,48 +499,21 @@
     },
     {
       "up": 0.3,
-      "down": 0.1,
-      "cap": 180,
-      "daily": {
-        "up": 45,
-        "down": 106,
-        "neither": 1,
-        "ambiguous": 0,
-        "censored": 1
-      },
-      "hourly": {
-        "up": 45,
-        "down": 106,
-        "neither": 1,
-        "ambiguous": 0,
-        "censored": 1
-      },
-      "resolutions": {
-        "up": 0,
-        "down": 0,
-        "same_hour": 0,
-        "unmatched_day": 0
-      },
-      "evaluated_eligible_after_2023": 42,
-      "transitions": []
-    },
-    {
-      "up": 0.3,
       "down": 0.2,
       "cap": 30,
       "daily": {
         "up": 32,
-        "down": 42,
+        "down": 43,
         "neither": 54,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "hourly": {
         "up": 32,
-        "down": 42,
+        "down": 43,
         "neither": 54,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -521,7 +521,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 45,
+      "evaluated_eligible_after_2023": 46,
       "transitions": []
     },
     {
@@ -533,14 +533,14 @@
         "down": 48,
         "neither": 4,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "hourly": {
         "up": 45,
         "down": 48,
         "neither": 4,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "resolutions": {
         "up": 0,
@@ -560,14 +560,14 @@
         "down": 47,
         "neither": 1,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "hourly": {
         "up": 45,
         "down": 47,
         "neither": 1,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "resolutions": {
         "up": 0,
@@ -584,17 +584,17 @@
       "cap": 30,
       "daily": {
         "up": 18,
-        "down": 40,
+        "down": 41,
         "neither": 60,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "hourly": {
         "up": 18,
-        "down": 40,
+        "down": 41,
         "neither": 60,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -602,7 +602,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 44,
+      "evaluated_eligible_after_2023": 45,
       "transitions": []
     },
     {
@@ -614,14 +614,14 @@
         "down": 45,
         "neither": 9,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "hourly": {
         "up": 28,
         "down": 45,
         "neither": 9,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "resolutions": {
         "up": 0,
@@ -641,14 +641,14 @@
         "down": 43,
         "neither": 1,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "hourly": {
         "up": 29,
         "down": 43,
         "neither": 1,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "resolutions": {
         "up": 0,
@@ -665,17 +665,17 @@
       "cap": 30,
       "daily": {
         "up": 53,
-        "down": 44,
+        "down": 45,
         "neither": 44,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "hourly": {
         "up": 53,
-        "down": 44,
+        "down": 45,
         "neither": 44,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -683,7 +683,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 48,
+      "evaluated_eligible_after_2023": 49,
       "transitions": []
     },
     {
@@ -692,17 +692,44 @@
       "cap": 90,
       "daily": {
         "up": 60,
-        "down": 48,
+        "down": 49,
         "neither": 3,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "hourly": {
         "up": 60,
-        "down": 48,
+        "down": 49,
         "neither": 3,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
+      },
+      "resolutions": {
+        "up": 0,
+        "down": 0,
+        "same_hour": 0,
+        "unmatched_day": 0
+      },
+      "evaluated_eligible_after_2023": 31,
+      "transitions": []
+    },
+    {
+      "up": 0.2,
+      "down": 0.2,
+      "cap": 180,
+      "daily": {
+        "up": 61,
+        "down": 49,
+        "neither": 1,
+        "ambiguous": 0,
+        "censored": 0
+      },
+      "hourly": {
+        "up": 61,
+        "down": 49,
+        "neither": 1,
+        "ambiguous": 0,
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -714,49 +741,22 @@
       "transitions": []
     },
     {
-      "up": 0.2,
-      "down": 0.2,
-      "cap": 180,
-      "daily": {
-        "up": 61,
-        "down": 48,
-        "neither": 1,
-        "ambiguous": 0,
-        "censored": 2
-      },
-      "hourly": {
-        "up": 61,
-        "down": 48,
-        "neither": 1,
-        "ambiguous": 0,
-        "censored": 2
-      },
-      "resolutions": {
-        "up": 0,
-        "down": 0,
-        "same_hour": 0,
-        "unmatched_day": 0
-      },
-      "evaluated_eligible_after_2023": 29,
-      "transitions": []
-    },
-    {
       "up": 0.1,
       "down": 0.2,
       "cap": 30,
       "daily": {
         "up": 112,
-        "down": 49,
+        "down": 50,
         "neither": 32,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "hourly": {
         "up": 112,
-        "down": 49,
+        "down": 50,
         "neither": 32,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 0
       },
       "resolutions": {
         "up": 0,
@@ -764,7 +764,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 63,
+      "evaluated_eligible_after_2023": 64,
       "transitions": []
     },
     {
@@ -776,14 +776,14 @@
         "down": 53,
         "neither": 2,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "hourly": {
         "up": 114,
         "down": 53,
         "neither": 2,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "resolutions": {
         "up": 0,
@@ -803,14 +803,14 @@
         "down": 54,
         "neither": 0,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "hourly": {
         "up": 114,
         "down": 54,
         "neither": 0,
         "ambiguous": 0,
-        "censored": 2
+        "censored": 1
       },
       "resolutions": {
         "up": 0,
