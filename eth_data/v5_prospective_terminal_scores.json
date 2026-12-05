@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-05T10:36:24.563696+00:00",
-  "observed_records": 11,
+  "generated_utc": "2026-12-05T19:14:32.214253+00:00",
+  "observed_records": 12,
   "policy": "Remote HEAD observation before final hourly candle opens; terminal only, shortened effective horizon; overlapping observations, no trading or full-window extrema evidence",
   "summary": {
     "4": {
@@ -14,24 +14,24 @@
       "flat_anchor_mae_log_pct": 0.8920768795451862
     },
     "12": {
-      "n": 4,
-      "terminal_mae_log_pct": 3.092101301175121,
-      "flat_anchor_mae_log_pct": 3.2188330153448073
+      "n": 5,
+      "terminal_mae_log_pct": 3.2609467748286023,
+      "flat_anchor_mae_log_pct": 3.1346884142743816
     },
     "16": {
-      "n": 5,
-      "terminal_mae_log_pct": 3.919300344622193,
-      "flat_anchor_mae_log_pct": 4.085278031215486
+      "n": 6,
+      "terminal_mae_log_pct": 4.938847379088202,
+      "flat_anchor_mae_log_pct": 4.993753021516923
     },
     "20": {
-      "n": 6,
-      "terminal_mae_log_pct": 2.980020219580414,
-      "flat_anchor_mae_log_pct": 3.0256144326577616
+      "n": 7,
+      "terminal_mae_log_pct": 4.155789027675349,
+      "flat_anchor_mae_log_pct": 4.176393679502993
     },
     "24": {
-      "n": 7,
-      "terminal_mae_log_pct": 2.5545572821041964,
-      "flat_anchor_mae_log_pct": 2.2716088775867544
+      "n": 8,
+      "terminal_mae_log_pct": 4.47437866665061,
+      "flat_anchor_mae_log_pct": 4.215043658339137
     }
   },
   "scores": [
@@ -294,6 +294,46 @@
       "predicted": 2117887.7236172454,
       "absolute_log_error_pct": 8.618606481092908,
       "flat_anchor_error_pct": 9.000910952445318
+    },
+    {
+      "anchor": "2026-12-04T16:00:00+00:00",
+      "observed_utc": "2026-12-05T01:45:55.223015+00:00",
+      "hours": 20,
+      "remaining_hours_at_observation": 10.23466027361111,
+      "actual": 1903000.0,
+      "predicted": 2128751.3923768764,
+      "absolute_log_error_pct": 11.21040187624496,
+      "flat_anchor_error_pct": 11.08106916057438
+    },
+    {
+      "anchor": "2026-12-04T16:00:00+00:00",
+      "observed_utc": "2026-12-05T01:45:55.223015+00:00",
+      "hours": 24,
+      "remaining_hours_at_observation": 14.23466027361111,
+      "actual": 1779000.0,
+      "predicted": 2128000.257039125,
+      "absolute_log_error_pct": 17.913128358475507,
+      "flat_anchor_error_pct": 17.81908712360581
+    },
+    {
+      "anchor": "2026-12-05T00:00:00+00:00",
+      "observed_utc": "2026-12-05T10:36:24.563696+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 1.393176751111111,
+      "actual": 1903000.0,
+      "predicted": 1979402.1902627032,
+      "absolute_log_error_pct": 3.936328669442525,
+      "flat_anchor_error_pct": 2.7981100099926772
+    },
+    {
+      "anchor": "2026-12-05T00:00:00+00:00",
+      "observed_utc": "2026-12-05T10:36:24.563696+00:00",
+      "hours": 16,
+      "remaining_hours_at_observation": 5.393176751111111,
+      "actual": 1779000.0,
+      "predicted": 1966818.444033225,
+      "absolute_log_error_pct": 10.036582551418247,
+      "flat_anchor_error_pct": 9.53612797302411
     }
   ]
 }
