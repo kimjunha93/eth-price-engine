@@ -1,0 +1,41 @@
+name: Threads Chart
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'threads_chart/**'
+      - '.github/workflows/threads-chart.yml'
+  workflow_dispatch:
+    inputs:
+      record_json:
+        description: 'Explicit new prediction record JSON'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-nanum
+          pip install Pillow
+          python threads_chart/render.py --self-test
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          RECORD: ${{ inputs.record_json }}
+        run: |
+          python -c 'import os,json; from pathlib import Path; r=json.loads(os.environ["RECORD"]); assert r["market"] in ("Bithumb_ETHKRW","Upbit_ETHKRW"); Path("record.json").write_text(json.dumps(r,ensure_ascii=False),encoding="utf-8")'
+          MARKET=$(python -c 'import json; print(json.load(open("record.json"))["market"])')
+          python threads_chart/render.py --csv "eth_data/${MARKET}_1d.csv" --record record.json --output output/threads.png
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: threads-chart
+          path: output/
