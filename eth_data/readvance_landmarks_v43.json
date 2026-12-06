@@ -45,16 +45,16 @@
   },
   "markets": {
     "Upbit_ETHKRW": {
-      "rows": 3355,
+      "rows": 3356,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 1,
       "first": "2017-09-25T00:00:00.000Z",
-      "last": "2026-12-04T00:00:00.000Z",
+      "last": "2026-12-05T00:00:00.000Z",
       "scales": {
         "0.05": {
           "completed": 355,
-          "censored": 1,
+          "censored": 2,
           "breakout": {
             "n": 355,
             "breakouts": 175
@@ -68,12 +68,68 @@
             "breakouts": 58
           },
           "prefix_ok": true,
-          "live": null,
+          "live": {
+            "age": 0,
+            "base_low": 2038000,
+            "prior_peak": 2213000,
+            "correction_low": 1744000,
+            "observed_high": 1833000,
+            "reference": {
+              "age": 0,
+              "asof": "2026-12-06T00:00:00.000Z",
+              "train": 354,
+              "observed_high": 1833000,
+              "prices": {
+                "B0_close": [
+                  1833000,
+                  1833000,
+                  1833000,
+                  1833000,
+                  1833000
+                ],
+                "B1_observed_high": [
+                  1833000,
+                  1833000,
+                  1833000,
+                  1833000,
+                  1833000
+                ],
+                "B2_historical": [
+                  1848108.53,
+                  1869758.58,
+                  1942208.1,
+                  2085819.6,
+                  2278436.92
+                ],
+                "M3_neighbors": [
+                  1844131.39,
+                  1871382.78,
+                  1895961.07,
+                  2039360.98,
+                  2216327.72
+                ],
+                "M4_low_held_regime": [
+                  1844721.32,
+                  1868856.19,
+                  1940480.23,
+                  2068290.41,
+                  2264505.57
+                ],
+                "M5_equal_swing": [
+                  1919000,
+                  1919000,
+                  1919000,
+                  1919000,
+                  1919000
+                ]
+              }
+            }
+          },
           "evaluations": [
             {
               "age": 0,
               "completed": 354,
-              "censored": 1,
+              "censored": 2,
               "n": 111,
               "at_risk_breakout": 92,
               "skipped": 0,
@@ -1727,14 +1783,14 @@
           ]
         },
         "0.5": {
-          "completed": 7,
-          "censored": 1,
+          "completed": 8,
+          "censored": 0,
           "breakout": {
-            "n": 7,
+            "n": 8,
             "breakouts": 3
           },
           "held": {
-            "n": 3,
+            "n": 4,
             "breakouts": 2
           },
           "failed": {
@@ -1742,76 +1798,69 @@
             "breakouts": 1
           },
           "prefix_ok": true,
-          "live": {
-            "age": 105,
-            "base_low": 2096000,
-            "prior_peak": 6845000,
-            "correction_low": 2300000,
-            "observed_high": 3777000,
-            "reference": null
-          },
+          "live": null,
           "evaluations": [
             {
               "age": 0,
-              "completed": 7,
-              "censored": 1,
+              "completed": 8,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 3,
-              "completed": 7,
-              "censored": 1,
+              "completed": 8,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 7,
-              "completed": 7,
-              "censored": 1,
+              "completed": 8,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 14,
-              "completed": 7,
-              "censored": 1,
+              "completed": 8,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 21,
-              "completed": 7,
-              "censored": 1,
+              "completed": 8,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 28,
-              "completed": 7,
-              "censored": 1,
+              "completed": 8,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 42,
-              "completed": 6,
-              "censored": 1,
+              "completed": 7,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             }
           ]
@@ -1819,16 +1868,16 @@
       }
     },
     "Bitstamp_ETHUSD": {
-      "rows": 3313,
+      "rows": 3314,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 0,
       "first": "2017-11-09T00:00:00.000Z",
-      "last": "2026-12-04T00:00:00.000Z",
+      "last": "2026-12-05T00:00:00.000Z",
       "scales": {
         "0.05": {
           "completed": 434,
-          "censored": 0,
+          "censored": 1,
           "breakout": {
             "n": 434,
             "breakouts": 217
@@ -1842,12 +1891,68 @@
             "breakouts": 64
           },
           "prefix_ok": true,
-          "live": null,
+          "live": {
+            "age": 0,
+            "base_low": 1477,
+            "prior_peak": 1624.29,
+            "correction_low": 1241.95,
+            "observed_high": 1327.59,
+            "reference": {
+              "age": 0,
+              "asof": "2026-12-06T00:00:00.000Z",
+              "train": 434,
+              "observed_high": 1327.59,
+              "prices": {
+                "B0_close": [
+                  1327.59,
+                  1327.59,
+                  1327.59,
+                  1327.59,
+                  1327.59
+                ],
+                "B1_observed_high": [
+                  1327.59,
+                  1327.59,
+                  1327.59,
+                  1327.59,
+                  1327.59
+                ],
+                "B2_historical": [
+                  1337.78,
+                  1356.69,
+                  1396.06,
+                  1486.26,
+                  1629.23
+                ],
+                "M3_neighbors": [
+                  1358.3,
+                  1368.89,
+                  1440.66,
+                  1474.15,
+                  1511.29
+                ],
+                "M4_low_held_regime": [
+                  1338.35,
+                  1359.49,
+                  1409.39,
+                  1490.43,
+                  1629.5
+                ],
+                "M5_equal_swing": [
+                  1389.24,
+                  1389.24,
+                  1389.24,
+                  1389.24,
+                  1389.24
+                ]
+              }
+            }
+          },
           "evaluations": [
             {
               "age": 0,
               "completed": 434,
-              "censored": 0,
+              "censored": 1,
               "n": 130,
               "at_risk_breakout": 111,
               "skipped": 0,
@@ -3452,14 +3557,14 @@
           ]
         },
         "0.5": {
-          "completed": 8,
-          "censored": 1,
+          "completed": 9,
+          "censored": 0,
           "breakout": {
-            "n": 8,
+            "n": 9,
             "breakouts": 4
           },
           "held": {
-            "n": 4,
+            "n": 5,
             "breakouts": 2
           },
           "failed": {
@@ -3467,76 +3572,69 @@
             "breakouts": 2
           },
           "prefix_ok": true,
-          "live": {
-            "age": 106,
-            "base_low": 1385.7,
-            "prior_peak": 4955.3,
-            "correction_low": 1505.12,
-            "observed_high": 2806.89,
-            "reference": null
-          },
+          "live": null,
           "evaluations": [
             {
               "age": 0,
-              "completed": 8,
-              "censored": 1,
+              "completed": 9,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 3,
-              "completed": 8,
-              "censored": 1,
+              "completed": 9,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 7,
-              "completed": 8,
-              "censored": 1,
+              "completed": 9,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 14,
-              "completed": 8,
-              "censored": 1,
+              "completed": 9,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 21,
-              "completed": 8,
-              "censored": 1,
+              "completed": 9,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 28,
-              "completed": 8,
-              "censored": 1,
+              "completed": 9,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             },
             {
               "age": 42,
-              "completed": 8,
-              "censored": 1,
+              "completed": 9,
+              "censored": 0,
               "n": 0,
               "at_risk_breakout": 0,
-              "skipped": 1,
+              "skipped": 2,
               "metrics": {}
             }
           ]
