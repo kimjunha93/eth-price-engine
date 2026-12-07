@@ -1,0 +1,94 @@
+{
+  "as_of_kst": "2026-12-08",
+  "method": "30-day forward extremes and symmetric log first touch; simple mean true range 14 / price, not Wilder ATR; simple RSI14; 6-feature standardized nearest neighbors, 20 nonoverlapping analogs, train outcomes available at each prediction close, expanding walk-forward; test origins spaced 30 days, 2022-01 to 2026-11; no MVRV or ETH inputs",
+  "errors_order": [
+    "analog_upper_MAPE",
+    "analog_lower_MAPE",
+    "unconditional_upper_MAPE",
+    "unconditional_lower_MAPE"
+  ],
+  "direction_order": [
+    "analog",
+    "unconditional_majority"
+  ],
+  "limitations": [
+    "Exploratory test; no independently untouched final holdout after this review",
+    "Direction accuracy excludes neither-touch and same-day ambiguous cases; market samples correlated",
+    "No live forecast or calibrated probabilities",
+    "Saved script mirrors executed JS test; repository script not separately executed yet"
+  ],
+  "results": [
+    {
+      "f": "Bitstamp_BTCUSD_1d.csv",
+      "rows": 5590,
+      "eligible": 5360,
+      "testN": 60,
+      "analogN": 20,
+      "errors": [
+        7.314907851719288,
+        9.841405234461206,
+        7.772563948854858,
+        9.5193401491219
+      ],
+      "counts": {
+        "up": 24,
+        "down": 27,
+        "tie": 0,
+        "none": 9
+      },
+      "dirN": 51,
+      "dirCorrect": [
+        32,
+        24
+      ]
+    },
+    {
+      "f": "Upbit_BTCKRW_1d.csv",
+      "rows": 3360,
+      "eligible": 3130,
+      "testN": 60,
+      "analogN": 20,
+      "errors": [
+        6.67295874346572,
+        9.449532415143645,
+        7.158533450733527,
+        9.231249549632464
+      ],
+      "counts": {
+        "up": 26,
+        "down": 30,
+        "tie": 0,
+        "none": 4
+      },
+      "dirN": 56,
+      "dirCorrect": [
+        23,
+        26
+      ]
+    },
+    {
+      "f": "Bithumb_BTCKRW_1d.csv",
+      "rows": 4638,
+      "eligible": 4039,
+      "testN": 60,
+      "analogN": 20,
+      "errors": [
+        7.567068180906358,
+        9.674730841306376,
+        7.758696982410442,
+        9.301729736419192
+      ],
+      "counts": {
+        "up": 27,
+        "down": 28,
+        "tie": 0,
+        "none": 5
+      },
+      "dirN": 55,
+      "dirCorrect": [
+        27,
+        27
+      ]
+    }
+  ]
+}
