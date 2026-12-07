@@ -1,0 +1,1388 @@
+{
+  "cutoff_utc": "2026-12-06T15:00:00Z",
+  "method": "Causal alternating daily CLOSE extrema, Wilder ATR14 frozen at extreme, reversal confirmation >= k ATR on later close; restart at missing daily candle; exclude initialization; prediction at confirmation, next confirmed close extreme as outcome; same-direction expanding training with outcomes confirmed by prediction time; no parameter tuning; k=2.5 primary, 2/3 sensitivity",
+  "limitations": [
+    "Daily close pivots are not intraday extremes; target touch defined by next pivot close, not exchange high/low.",
+    "Targets behind entry or <=0 flagged; MAPE all positive targets, separate actionable subset; not a trade strategy.",
+    "Retrospective research on already examined 2022+ period; no untouched holdout, no direction accuracy claim.",
+    "Neighbor features share inputs; correlated exchanges; no MVRV weighting.",
+    "First pivot is anchor and excluded."
+  ],
+  "self_test": "causal prefix and basic alternating pivot checks passed in JS isolate",
+  "results": [
+    {
+      "f": "Bitstamp_BTCUSD_1d.csv",
+      "rows": 5590,
+      "first": "2011-08-18T00:00:00.000Z",
+      "last": "2026-12-06T00:00:00.000Z",
+      "results": [
+        {
+          "k": 2,
+          "confirmed_pivots": 225,
+          "excluded": 0,
+          "completed_wave_records": 222,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 67,
+                "q25": 0.6566281533446106,
+                "median": 1.2942293090356873,
+                "q75": 3.217126225089405
+              },
+              "all": {
+                "n": 111,
+                "q25": 0.6473264476106502,
+                "median": 1.2084801333260684,
+                "q75": 2.4521007733366904
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 67,
+                "q25": 0.4760469086122656,
+                "median": 0.7031043397604153,
+                "q75": 1.1636623915337592
+              },
+              "all": {
+                "n": 111,
+                "q25": 0.469944646777802,
+                "median": 0.7989443431779296,
+                "q75": 1.3320015516189254
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 44,
+              "models": {
+                "median": {
+                  "n": 44,
+                  "valid": 44,
+                  "invalid": 0,
+                  "mape": 15.72313268516503,
+                  "median_ape": 8.254304249953304,
+                  "ahead": 40,
+                  "touched": 17,
+                  "mape_ahead": 15.245464852459966
+                },
+                "analog20": {
+                  "n": 44,
+                  "valid": 44,
+                  "invalid": 0,
+                  "mape": 10.980208169610437,
+                  "median_ape": 8.687565546491728,
+                  "ahead": 44,
+                  "touched": 10,
+                  "mape_ahead": 10.980208169610437
+                },
+                "fib0618": {
+                  "n": 44,
+                  "valid": 44,
+                  "invalid": 0,
+                  "mape": 11.355836402320646,
+                  "median_ape": 8.06647816033091,
+                  "ahead": 21,
+                  "touched": 10,
+                  "mape_ahead": 11.403031740522218
+                },
+                "fib100": {
+                  "n": 44,
+                  "valid": 44,
+                  "invalid": 0,
+                  "mape": 13.317647994910116,
+                  "median_ape": 6.554500664649165,
+                  "ahead": 36,
+                  "touched": 15,
+                  "mape_ahead": 13.046039026654235
+                },
+                "fib1618": {
+                  "n": 44,
+                  "valid": 44,
+                  "invalid": 0,
+                  "mape": 19.906936831522525,
+                  "median_ape": 11.824806005534406,
+                  "ahead": 43,
+                  "touched": 14,
+                  "mape_ahead": 20.014366807130227
+                }
+              },
+              "latest_completed": "2026-10-14T00:00:00.000Z"
+            },
+            "down": {
+              "n": 43,
+              "models": {
+                "median": {
+                  "n": 43,
+                  "valid": 43,
+                  "invalid": 0,
+                  "mape": 12.144933015795432,
+                  "median_ape": 6.60265735967327,
+                  "ahead": 32,
+                  "touched": 18,
+                  "mape_ahead": 12.831083365226908
+                },
+                "analog20": {
+                  "n": 43,
+                  "valid": 43,
+                  "invalid": 0,
+                  "mape": 9.159640918836542,
+                  "median_ape": 5.929289740805044,
+                  "ahead": 39,
+                  "touched": 14,
+                  "mape_ahead": 9.133108209113983
+                },
+                "fib0618": {
+                  "n": 43,
+                  "valid": 43,
+                  "invalid": 0,
+                  "mape": 12.55765358140762,
+                  "median_ape": 7.752095244252732,
+                  "ahead": 24,
+                  "touched": 12,
+                  "mape_ahead": 12.688822101535687
+                },
+                "fib100": {
+                  "n": 43,
+                  "valid": 43,
+                  "invalid": 0,
+                  "mape": 11.938923232902015,
+                  "median_ape": 5.355102679317946,
+                  "ahead": 39,
+                  "touched": 19,
+                  "mape_ahead": 12.600519299911214
+                },
+                "fib1618": {
+                  "n": 43,
+                  "valid": 43,
+                  "invalid": 0,
+                  "mape": 17.99710516963173,
+                  "median_ape": 11.628697989064962,
+                  "ahead": 43,
+                  "touched": 7,
+                  "mape_ahead": 17.99710516963173
+                }
+              },
+              "latest_completed": "2026-09-18T00:00:00.000Z"
+            }
+          }
+        },
+        {
+          "k": 2.5,
+          "confirmed_pivots": 155,
+          "excluded": 0,
+          "completed_wave_records": 152,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 45,
+                "q25": 0.6827574024750536,
+                "median": 1.2997302470219025,
+                "q75": 2.898031044096509
+              },
+              "all": {
+                "n": 76,
+                "q25": 0.6774441968653099,
+                "median": 1.2147467463927342,
+                "q75": 2.4317655787167736
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 45,
+                "q25": 0.46042313951768,
+                "median": 0.6452489411012546,
+                "q75": 1.0557724994552191
+              },
+              "all": {
+                "n": 76,
+                "q25": 0.48685646803238103,
+                "median": 0.8259698232159638,
+                "q75": 1.2132048740849184
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 31,
+              "models": {
+                "median": {
+                  "n": 31,
+                  "valid": 31,
+                  "invalid": 0,
+                  "mape": 18.409928923089534,
+                  "median_ape": 8.659715493029129,
+                  "ahead": 31,
+                  "touched": 12,
+                  "mape_ahead": 18.409928923089534
+                },
+                "analog20": {
+                  "n": 31,
+                  "valid": 31,
+                  "invalid": 0,
+                  "mape": 14.927656580007444,
+                  "median_ape": 12.118273284373803,
+                  "ahead": 31,
+                  "touched": 10,
+                  "mape_ahead": 14.927656580007444
+                },
+                "fib0618": {
+                  "n": 31,
+                  "valid": 31,
+                  "invalid": 0,
+                  "mape": 13.53499486286832,
+                  "median_ape": 8.577647360656792,
+                  "ahead": 13,
+                  "touched": 6,
+                  "mape_ahead": 12.615730485140755
+                },
+                "fib100": {
+                  "n": 31,
+                  "valid": 31,
+                  "invalid": 0,
+                  "mape": 15.184504790126109,
+                  "median_ape": 6.352995415203388,
+                  "ahead": 27,
+                  "touched": 11,
+                  "mape_ahead": 15.538191148901474
+                },
+                "fib1618": {
+                  "n": 31,
+                  "valid": 31,
+                  "invalid": 0,
+                  "mape": 23.511146919014426,
+                  "median_ape": 11.817752855756304,
+                  "ahead": 31,
+                  "touched": 8,
+                  "mape_ahead": 23.511146919014426
+                }
+              },
+              "latest_completed": "2026-10-25T00:00:00.000Z"
+            },
+            "down": {
+              "n": 30,
+              "models": {
+                "median": {
+                  "n": 30,
+                  "valid": 30,
+                  "invalid": 0,
+                  "mape": 15.713398567105909,
+                  "median_ape": 10.476253467707064,
+                  "ahead": 21,
+                  "touched": 12,
+                  "mape_ahead": 18.331125332184097
+                },
+                "analog20": {
+                  "n": 30,
+                  "valid": 30,
+                  "invalid": 0,
+                  "mape": 11.316926238233789,
+                  "median_ape": 6.059720220260717,
+                  "ahead": 30,
+                  "touched": 13,
+                  "mape_ahead": 11.316926238233789
+                },
+                "fib0618": {
+                  "n": 30,
+                  "valid": 30,
+                  "invalid": 0,
+                  "mape": 15.856508378848314,
+                  "median_ape": 12.114047453744092,
+                  "ahead": 14,
+                  "touched": 6,
+                  "mape_ahead": 18.899393278407548
+                },
+                "fib100": {
+                  "n": 30,
+                  "valid": 30,
+                  "invalid": 0,
+                  "mape": 15.349277440355051,
+                  "median_ape": 8.546905669353166,
+                  "ahead": 27,
+                  "touched": 14,
+                  "mape_ahead": 16.175763490723195
+                },
+                "fib1618": {
+                  "n": 30,
+                  "valid": 30,
+                  "invalid": 0,
+                  "mape": 22.038081643563487,
+                  "median_ape": 15.023533910861708,
+                  "ahead": 30,
+                  "touched": 6,
+                  "mape_ahead": 22.038081643563487
+                }
+              },
+              "latest_completed": "2026-07-10T00:00:00.000Z"
+            }
+          }
+        },
+        {
+          "k": 3,
+          "confirmed_pivots": 117,
+          "excluded": 0,
+          "completed_wave_records": 114,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 38,
+                "q25": 0.6657779691899289,
+                "median": 1.501139836337193,
+                "q75": 3.0849529665035793
+              },
+              "all": {
+                "n": 57,
+                "q25": 0.7191578947368421,
+                "median": 1.2740306576382618,
+                "q75": 2.6427553954376153
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 38,
+                "q25": 0.44630106460049074,
+                "median": 0.6606467186427241,
+                "q75": 1.062069773940322
+              },
+              "all": {
+                "n": 57,
+                "q25": 0.4526311045138057,
+                "median": 0.7031043397604153,
+                "q75": 1.184632940281476
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 19,
+              "models": {
+                "median": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 27.204845622036515,
+                  "median_ape": 11.556804155741629,
+                  "ahead": 19,
+                  "touched": 5,
+                  "mape_ahead": 27.204845622036515
+                },
+                "analog20": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 18.111915521730754,
+                  "median_ape": 13.164371515998807,
+                  "ahead": 19,
+                  "touched": 7,
+                  "mape_ahead": 18.111915521730754
+                },
+                "fib0618": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 19.244645311284756,
+                  "median_ape": 15.229329801419322,
+                  "ahead": 9,
+                  "touched": 6,
+                  "mape_ahead": 23.592011300815965
+                },
+                "fib100": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 20.90770862285801,
+                  "median_ape": 6.227630637079451,
+                  "ahead": 18,
+                  "touched": 10,
+                  "mape_ahead": 21.481402119631568
+                },
+                "fib1618": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 31.84261777433701,
+                  "median_ape": 11.817752855756304,
+                  "ahead": 19,
+                  "touched": 5,
+                  "mape_ahead": 31.84261777433701
+                }
+              },
+              "latest_completed": "2026-10-29T00:00:00.000Z"
+            },
+            "down": {
+              "n": 18,
+              "models": {
+                "median": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 22.00682665168341,
+                  "median_ape": 12.865322515831807,
+                  "ahead": 12,
+                  "touched": 5,
+                  "mape_ahead": 11.487264804918317
+                },
+                "analog20": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 16.680721145709025,
+                  "median_ape": 6.8420168981341565,
+                  "ahead": 18,
+                  "touched": 7,
+                  "mape_ahead": 16.680721145709025
+                },
+                "fib0618": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 21.924959113936477,
+                  "median_ape": 11.8642576234541,
+                  "ahead": 10,
+                  "touched": 4,
+                  "mape_ahead": 10.868397676313624
+                },
+                "fib100": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 23.04460279131778,
+                  "median_ape": 19.351482998651512,
+                  "ahead": 16,
+                  "touched": 7,
+                  "mape_ahead": 24.555513004917668
+                },
+                "fib1618": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 33.20930727798186,
+                  "median_ape": 20.31500968791451,
+                  "ahead": 18,
+                  "touched": 4,
+                  "mape_ahead": 33.20930727798186
+                }
+              },
+              "latest_completed": "2026-07-20T00:00:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "f": "Upbit_BTCKRW_1d.csv",
+      "rows": 3360,
+      "first": "2017-09-25T00:00:00.000Z",
+      "last": "2026-12-06T00:00:00.000Z",
+      "results": [
+        {
+          "k": 2,
+          "confirmed_pivots": 138,
+          "excluded": 0,
+          "completed_wave_records": 135,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 28,
+                "q25": 0.5680147454967572,
+                "median": 1.2501183296519662,
+                "q75": 2.9009168509168513
+              },
+              "all": {
+                "n": 68,
+                "q25": 0.5602121059747096,
+                "median": 1.0587621217446714,
+                "q75": 2.3038917662867573
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 27,
+                "q25": 0.39018029361885886,
+                "median": 0.7698317307692307,
+                "q75": 1.3671860239521711
+              },
+              "all": {
+                "n": 67,
+                "q25": 0.4111063079320415,
+                "median": 0.9587892898719441,
+                "q75": 1.483666389227694
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 40,
+              "models": {
+                "median": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 14.054467847108304,
+                  "median_ape": 5.866711626055454,
+                  "ahead": 36,
+                  "touched": 15,
+                  "mape_ahead": 14.07222626950793
+                },
+                "analog20": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 12.228704365668126,
+                  "median_ape": 10.272166950423117,
+                  "ahead": 40,
+                  "touched": 13,
+                  "mape_ahead": 12.228704365668126
+                },
+                "fib0618": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 10.877793062542867,
+                  "median_ape": 7.678285309005206,
+                  "ahead": 24,
+                  "touched": 13,
+                  "mape_ahead": 12.121554954357633
+                },
+                "fib100": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 12.751531053164431,
+                  "median_ape": 5.969964188219656,
+                  "ahead": 36,
+                  "touched": 15,
+                  "mape_ahead": 12.595728128407538
+                },
+                "fib1618": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 19.1106666427369,
+                  "median_ape": 10.30529623625679,
+                  "ahead": 40,
+                  "touched": 13,
+                  "mape_ahead": 19.1106666427369
+                }
+              },
+              "latest_completed": "2026-11-08T00:00:00.000Z"
+            },
+            "down": {
+              "n": 39,
+              "models": {
+                "median": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 12.754214084641267,
+                  "median_ape": 8.006119866629803,
+                  "ahead": 28,
+                  "touched": 14,
+                  "mape_ahead": 14.684322182496413
+                },
+                "analog20": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 9.131875855368893,
+                  "median_ape": 5.6046375894697515,
+                  "ahead": 37,
+                  "touched": 15,
+                  "mape_ahead": 9.307406196224738
+                },
+                "fib0618": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 12.785316077667341,
+                  "median_ape": 7.855743700398643,
+                  "ahead": 23,
+                  "touched": 11,
+                  "mape_ahead": 14.129945926125426
+                },
+                "fib100": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 13.272213050666586,
+                  "median_ape": 7.407519617050928,
+                  "ahead": 34,
+                  "touched": 16,
+                  "mape_ahead": 14.288639100884522
+                },
+                "fib1618": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 18.774096671284056,
+                  "median_ape": 10.667696221397094,
+                  "ahead": 38,
+                  "touched": 8,
+                  "mape_ahead": 19.15388956030852
+                }
+              },
+              "latest_completed": "2026-11-04T00:00:00.000Z"
+            }
+          }
+        },
+        {
+          "k": 2.5,
+          "confirmed_pivots": 100,
+          "excluded": 0,
+          "completed_wave_records": 97,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 22,
+                "q25": 0.5890426329290938,
+                "median": 1.0507289545845053,
+                "q75": 2.3382331159438645
+              },
+              "all": {
+                "n": 49,
+                "q25": 0.5690951765100349,
+                "median": 1.0735483870967741,
+                "q75": 2.1248256112783612
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 21,
+                "q25": 0.412391321375421,
+                "median": 0.7698317307692307,
+                "q75": 1.336095539848891
+              },
+              "all": {
+                "n": 48,
+                "q25": 0.41773468120321583,
+                "median": 0.831514525849395,
+                "q75": 1.4557888065025737
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 27,
+              "models": {
+                "median": {
+                  "n": 27,
+                  "valid": 27,
+                  "invalid": 0,
+                  "mape": 17.156416891474777,
+                  "median_ape": 9.233462227220656,
+                  "ahead": 26,
+                  "touched": 13,
+                  "mape_ahead": 16.48513746168946
+                },
+                "analog20": {
+                  "n": 27,
+                  "valid": 27,
+                  "invalid": 0,
+                  "mape": 14.239134596777532,
+                  "median_ape": 8.579134039480952,
+                  "ahead": 26,
+                  "touched": 11,
+                  "mape_ahead": 13.49380596766472
+                },
+                "fib0618": {
+                  "n": 27,
+                  "valid": 27,
+                  "invalid": 0,
+                  "mape": 13.767049147625144,
+                  "median_ape": 11.260930680921922,
+                  "ahead": 12,
+                  "touched": 5,
+                  "mape_ahead": 11.479646170004637
+                },
+                "fib100": {
+                  "n": 27,
+                  "valid": 27,
+                  "invalid": 0,
+                  "mape": 16.294811035248422,
+                  "median_ape": 7.981996758383325,
+                  "ahead": 25,
+                  "touched": 12,
+                  "mape_ahead": 15.79368395593309
+                },
+                "fib1618": {
+                  "n": 27,
+                  "valid": 27,
+                  "invalid": 0,
+                  "mape": 24.41218288993027,
+                  "median_ape": 13.286871312868708,
+                  "ahead": 27,
+                  "touched": 7,
+                  "mape_ahead": 24.41218288993027
+                }
+              },
+              "latest_completed": "2026-10-22T00:00:00.000Z"
+            },
+            "down": {
+              "n": 26,
+              "models": {
+                "median": {
+                  "n": 26,
+                  "valid": 26,
+                  "invalid": 0,
+                  "mape": 15.927731966148,
+                  "median_ape": 11.973278680764388,
+                  "ahead": 20,
+                  "touched": 10,
+                  "mape_ahead": 17.761425039967392
+                },
+                "analog20": {
+                  "n": 26,
+                  "valid": 26,
+                  "invalid": 0,
+                  "mape": 12.641317846071917,
+                  "median_ape": 7.814311205531832,
+                  "ahead": 23,
+                  "touched": 10,
+                  "mape_ahead": 12.413327474347286
+                },
+                "fib0618": {
+                  "n": 26,
+                  "valid": 26,
+                  "invalid": 0,
+                  "mape": 15.660292812052479,
+                  "median_ape": 11.441635391750143,
+                  "ahead": 18,
+                  "touched": 10,
+                  "mape_ahead": 16.056531275942223
+                },
+                "fib100": {
+                  "n": 26,
+                  "valid": 26,
+                  "invalid": 0,
+                  "mape": 16.947779550986272,
+                  "median_ape": 11.196651920898248,
+                  "ahead": 23,
+                  "touched": 10,
+                  "mape_ahead": 18.383725102679055
+                },
+                "fib1618": {
+                  "n": 26,
+                  "valid": 26,
+                  "invalid": 0,
+                  "mape": 24.464197208815694,
+                  "median_ape": 18.206432296514322,
+                  "ahead": 26,
+                  "touched": 6,
+                  "mape_ahead": 24.464197208815694
+                }
+              },
+              "latest_completed": "2026-09-18T00:00:00.000Z"
+            }
+          }
+        },
+        {
+          "k": 3,
+          "confirmed_pivots": 72,
+          "excluded": 0,
+          "completed_wave_records": 69,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 14,
+                "q25": 0.6540151291167446,
+                "median": 1.4325108018905768,
+                "q75": 2.3382331159438645
+              },
+              "all": {
+                "n": 35,
+                "q25": 0.6054620692294297,
+                "median": 1.170930398742318,
+                "q75": 2.1111870213086474
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 13,
+                "q25": 0.412391321375421,
+                "median": 1.1689265536723163,
+                "q75": 1.5699426359803719
+              },
+              "all": {
+                "n": 34,
+                "q25": 0.4286983241389045,
+                "median": 1.1535215402025667,
+                "q75": 1.546888256606132
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 15,
+              "models": {
+                "median": {
+                  "n": 15,
+                  "valid": 15,
+                  "invalid": 0,
+                  "mape": 16.290181481370272,
+                  "median_ape": 10.537174243226065,
+                  "ahead": 15,
+                  "touched": 7,
+                  "mape_ahead": 16.290181481370272
+                },
+                "analog20": {
+                  "n": 15,
+                  "valid": 15,
+                  "invalid": 0,
+                  "mape": 14.28371154273972,
+                  "median_ape": 9.214055067418393,
+                  "ahead": 15,
+                  "touched": 7,
+                  "mape_ahead": 14.28371154273972
+                },
+                "fib0618": {
+                  "n": 15,
+                  "valid": 15,
+                  "invalid": 0,
+                  "mape": 14.277693282080584,
+                  "median_ape": 9.318571324244008,
+                  "ahead": 8,
+                  "touched": 4,
+                  "mape_ahead": 11.228737876377558
+                },
+                "fib100": {
+                  "n": 15,
+                  "valid": 15,
+                  "invalid": 0,
+                  "mape": 14.787773994136588,
+                  "median_ape": 7.981996758383325,
+                  "ahead": 13,
+                  "touched": 6,
+                  "mape_ahead": 16.282998457431173
+                },
+                "fib1618": {
+                  "n": 15,
+                  "valid": 15,
+                  "invalid": 0,
+                  "mape": 20.757586439227865,
+                  "median_ape": 19.34840637620279,
+                  "ahead": 15,
+                  "touched": 4,
+                  "mape_ahead": 20.757586439227865
+                }
+              },
+              "latest_completed": "2026-10-25T00:00:00.000Z"
+            },
+            "down": {
+              "n": 14,
+              "models": {
+                "median": {
+                  "n": 14,
+                  "valid": 14,
+                  "invalid": 0,
+                  "mape": 17.899349943176198,
+                  "median_ape": 13.351045717542066,
+                  "ahead": 12,
+                  "touched": 5,
+                  "mape_ahead": 19.946535242223966
+                },
+                "analog20": {
+                  "n": 14,
+                  "valid": 14,
+                  "invalid": 0,
+                  "mape": 13.611540593377603,
+                  "median_ape": 10.910837773989485,
+                  "ahead": 13,
+                  "touched": 7,
+                  "mape_ahead": 14.432501312116973
+                },
+                "fib0618": {
+                  "n": 14,
+                  "valid": 14,
+                  "invalid": 0,
+                  "mape": 15.32123384285765,
+                  "median_ape": 14.940286449780926,
+                  "ahead": 10,
+                  "touched": 6,
+                  "mape_ahead": 13.356257380210277
+                },
+                "fib100": {
+                  "n": 14,
+                  "valid": 14,
+                  "invalid": 0,
+                  "mape": 17.45688694878669,
+                  "median_ape": 10.061148439314904,
+                  "ahead": 12,
+                  "touched": 6,
+                  "mape_ahead": 19.51789297844608
+                },
+                "fib1618": {
+                  "n": 14,
+                  "valid": 14,
+                  "invalid": 0,
+                  "mape": 26.086740895151134,
+                  "median_ape": 16.221771747851736,
+                  "ahead": 14,
+                  "touched": 3,
+                  "mape_ahead": 26.086740895151134
+                }
+              },
+              "latest_completed": "2026-08-19T00:00:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "f": "Bithumb_BTCKRW_1d.csv",
+      "rows": 4638,
+      "first": "2013-12-26T15:00:00.000Z",
+      "last": "2026-12-06T15:00:00.000Z",
+      "results": [
+        {
+          "k": 2,
+          "confirmed_pivots": 191,
+          "excluded": 0,
+          "completed_wave_records": 182,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 51,
+                "q25": 0.5780209164495327,
+                "median": 1.244225438866646,
+                "q75": 3.6143247462919597
+              },
+              "all": {
+                "n": 91,
+                "q25": 0.5780209164495327,
+                "median": 1.1077607113985448,
+                "q75": 2.552243884809298
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 51,
+                "q25": 0.41920374707259955,
+                "median": 0.7621621621621621,
+                "q75": 1.1521968813756922
+              },
+              "all": {
+                "n": 91,
+                "q25": 0.438723266592119,
+                "median": 0.8176447420244191,
+                "q75": 1.4224897620574843
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 40,
+              "models": {
+                "median": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 13.908651407621104,
+                  "median_ape": 7.068701919685233,
+                  "ahead": 36,
+                  "touched": 15,
+                  "mape_ahead": 13.605297423210356
+                },
+                "analog20": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 11.294756087684533,
+                  "median_ape": 9.056944624344254,
+                  "ahead": 39,
+                  "touched": 12,
+                  "mape_ahead": 11.248807241262975
+                },
+                "fib0618": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 10.978074854737427,
+                  "median_ape": 7.704459131080959,
+                  "ahead": 23,
+                  "touched": 12,
+                  "mape_ahead": 9.961155090747345
+                },
+                "fib100": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 12.336666805931495,
+                  "median_ape": 6.755468035005968,
+                  "ahead": 34,
+                  "touched": 15,
+                  "mape_ahead": 12.33225109175551
+                },
+                "fib1618": {
+                  "n": 40,
+                  "valid": 40,
+                  "invalid": 0,
+                  "mape": 18.810143322453477,
+                  "median_ape": 9.867868602993884,
+                  "ahead": 39,
+                  "touched": 11,
+                  "mape_ahead": 19.16604527254819
+                }
+              },
+              "latest_completed": "2026-10-11T15:00:00.000Z"
+            },
+            "down": {
+              "n": 39,
+              "models": {
+                "median": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 13.201648557672279,
+                  "median_ape": 8.180828538604423,
+                  "ahead": 29,
+                  "touched": 12,
+                  "mape_ahead": 11.190045263569449
+                },
+                "analog20": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 10.424073866118011,
+                  "median_ape": 6.843558550317141,
+                  "ahead": 36,
+                  "touched": 16,
+                  "mape_ahead": 8.152542665432895
+                },
+                "fib0618": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 12.615720842887454,
+                  "median_ape": 6.626672190250127,
+                  "ahead": 25,
+                  "touched": 9,
+                  "mape_ahead": 8.934449345671569
+                },
+                "fib100": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 14.29290924195608,
+                  "median_ape": 8.433810338353709,
+                  "ahead": 35,
+                  "touched": 14,
+                  "mape_ahead": 12.179179467743827
+                },
+                "fib1618": {
+                  "n": 39,
+                  "valid": 39,
+                  "invalid": 0,
+                  "mape": 20.86306968198524,
+                  "median_ape": 14.966437330527338,
+                  "ahead": 39,
+                  "touched": 7,
+                  "mape_ahead": 20.86306968198524
+                }
+              },
+              "latest_completed": "2026-09-17T15:00:00.000Z"
+            }
+          }
+        },
+        {
+          "k": 2.5,
+          "confirmed_pivots": 142,
+          "excluded": 0,
+          "completed_wave_records": 133,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 37,
+                "q25": 0.6084351785286365,
+                "median": 1.244225438866646,
+                "q75": 3.583724569640063
+              },
+              "all": {
+                "n": 66,
+                "q25": 0.5967958397558855,
+                "median": 1.2104923600121138,
+                "q75": 2.393723292208102
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 38,
+                "q25": 0.4123045762390025,
+                "median": 0.7512073082900572,
+                "q75": 1.1591463858933255
+              },
+              "all": {
+                "n": 67,
+                "q25": 0.4152072604955156,
+                "median": 0.8176447420244191,
+                "q75": 1.409021434137164
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 29,
+              "models": {
+                "median": {
+                  "n": 29,
+                  "valid": 29,
+                  "invalid": 0,
+                  "mape": 17.63008293785089,
+                  "median_ape": 8.530334902293202,
+                  "ahead": 27,
+                  "touched": 11,
+                  "mape_ahead": 17.37782554001122
+                },
+                "analog20": {
+                  "n": 29,
+                  "valid": 29,
+                  "invalid": 0,
+                  "mape": 14.79551075404739,
+                  "median_ape": 11.712078024786177,
+                  "ahead": 29,
+                  "touched": 10,
+                  "mape_ahead": 14.79551075404739
+                },
+                "fib0618": {
+                  "n": 29,
+                  "valid": 29,
+                  "invalid": 0,
+                  "mape": 13.685799589097876,
+                  "median_ape": 10.285526586413408,
+                  "ahead": 17,
+                  "touched": 9,
+                  "mape_ahead": 12.496954220639298
+                },
+                "fib100": {
+                  "n": 29,
+                  "valid": 29,
+                  "invalid": 0,
+                  "mape": 15.672350188511592,
+                  "median_ape": 6.919520943248559,
+                  "ahead": 25,
+                  "touched": 12,
+                  "mape_ahead": 15.742136249724572
+                },
+                "fib1618": {
+                  "n": 29,
+                  "valid": 29,
+                  "invalid": 0,
+                  "mape": 23.231226447725188,
+                  "median_ape": 11.077476022211009,
+                  "ahead": 29,
+                  "touched": 10,
+                  "mape_ahead": 23.231226447725188
+                }
+              },
+              "latest_completed": "2026-10-15T15:00:00.000Z"
+            },
+            "down": {
+              "n": 28,
+              "models": {
+                "median": {
+                  "n": 28,
+                  "valid": 28,
+                  "invalid": 0,
+                  "mape": 16.029546071644127,
+                  "median_ape": 11.225778819311566,
+                  "ahead": 23,
+                  "touched": 12,
+                  "mape_ahead": 17.951983214267766
+                },
+                "analog20": {
+                  "n": 28,
+                  "valid": 28,
+                  "invalid": 0,
+                  "mape": 11.319694070427202,
+                  "median_ape": 6.769275983512046,
+                  "ahead": 27,
+                  "touched": 14,
+                  "mape_ahead": 11.476557294382149
+                },
+                "fib0618": {
+                  "n": 28,
+                  "valid": 28,
+                  "invalid": 0,
+                  "mape": 15.578128509901815,
+                  "median_ape": 11.475014627589196,
+                  "ahead": 19,
+                  "touched": 8,
+                  "mape_ahead": 17.30107438221273
+                },
+                "fib100": {
+                  "n": 28,
+                  "valid": 28,
+                  "invalid": 0,
+                  "mape": 16.741676788425398,
+                  "median_ape": 11.890488763694629,
+                  "ahead": 24,
+                  "touched": 11,
+                  "mape_ahead": 18.420738327371264
+                },
+                "fib1618": {
+                  "n": 28,
+                  "valid": 28,
+                  "invalid": 0,
+                  "mape": 23.312393925804468,
+                  "median_ape": 19.123564067154227,
+                  "ahead": 27,
+                  "touched": 5,
+                  "mape_ahead": 24.035437798886118
+                }
+              },
+              "latest_completed": "2026-09-17T15:00:00.000Z"
+            }
+          }
+        },
+        {
+          "k": 3,
+          "confirmed_pivots": 96,
+          "excluded": 0,
+          "completed_wave_records": 88,
+          "ratio_by_direction": {
+            "up": {
+              "pre2022": {
+                "n": 25,
+                "q25": 0.6084351785286365,
+                "median": 1.2833333333333334,
+                "q75": 3.5976649153531817
+              },
+              "all": {
+                "n": 44,
+                "q25": 0.737241798644927,
+                "median": 1.229539775136241,
+                "q75": 2.88227926527691
+              }
+            },
+            "down": {
+              "pre2022": {
+                "n": 25,
+                "q25": 0.4330020887397937,
+                "median": 0.6976744186046512,
+                "q75": 1.1382978723404256
+              },
+              "all": {
+                "n": 44,
+                "q25": 0.4544452124504351,
+                "median": 0.7812041296408055,
+                "q75": 1.322424867795081
+              }
+            }
+          },
+          "tests": {
+            "up": {
+              "n": 19,
+              "models": {
+                "median": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 22.95164862271177,
+                  "median_ape": 9.800980038759842,
+                  "ahead": 19,
+                  "touched": 8,
+                  "mape_ahead": 22.95164862271177
+                },
+                "analog20": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 22.655107771556885,
+                  "median_ape": 18.618498958536467,
+                  "ahead": 19,
+                  "touched": 6,
+                  "mape_ahead": 22.655107771556885
+                },
+                "fib0618": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 17.239958251545495,
+                  "median_ape": 10.285526586413408,
+                  "ahead": 11,
+                  "touched": 8,
+                  "mape_ahead": 19.1797139066362
+                },
+                "fib100": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 19.120754515845363,
+                  "median_ape": 6.766032555403023,
+                  "ahead": 19,
+                  "touched": 10,
+                  "mape_ahead": 19.120754515845363
+                },
+                "fib1618": {
+                  "n": 19,
+                  "valid": 19,
+                  "invalid": 0,
+                  "mape": 29.74650341068519,
+                  "median_ape": 16.751319346378857,
+                  "ahead": 19,
+                  "touched": 6,
+                  "mape_ahead": 29.74650341068519
+                }
+              },
+              "latest_completed": "2026-10-22T15:00:00.000Z"
+            },
+            "down": {
+              "n": 18,
+              "models": {
+                "median": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 20.440266720070856,
+                  "median_ape": 13.133895176607291,
+                  "ahead": 17,
+                  "touched": 10,
+                  "mape_ahead": 21.468368070811742
+                },
+                "analog20": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 15.787683167839756,
+                  "median_ape": 7.800874719596818,
+                  "ahead": 18,
+                  "touched": 9,
+                  "mape_ahead": 15.787683167839756
+                },
+                "fib0618": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 19.8430288511221,
+                  "median_ape": 11.245649998895091,
+                  "ahead": 15,
+                  "touched": 8,
+                  "mape_ahead": 19.44673323441639
+                },
+                "fib100": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 22.05493167865349,
+                  "median_ape": 17.400801742949298,
+                  "ahead": 18,
+                  "touched": 7,
+                  "mape_ahead": 22.05493167865349
+                },
+                "fib1618": {
+                  "n": 18,
+                  "valid": 18,
+                  "invalid": 0,
+                  "mape": 32.63401850870113,
+                  "median_ape": 22.7257929481109,
+                  "ahead": 18,
+                  "touched": 4,
+                  "mape_ahead": 32.63401850870113
+                }
+              },
+              "latest_completed": "2026-08-19T15:00:00.000Z"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
