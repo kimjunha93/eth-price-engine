@@ -1,0 +1,100 @@
+{
+  "method": "Same-exchange BTC and ETH candles joined on exact UTC timestamp, 90-day contiguous history plus 30-day contiguous outcome, non-overlapping origins, 2022+ retrospective exploratory comparison. Ratio target is future close, not intraday extreme.",
+  "cutoff_utc": "2026-12-06T15:00:00Z",
+  "limitations": [
+    "KRW ETH/BTC implied ratio, not direct BTC market quote.",
+    "No BTC future price assumed; ratio accuracy is not ETH target accuracy.",
+    "Not independent across exchanges or untouched holdout.",
+    "Fixed rules selected for exploratory comparison; no prospective accuracy yet."
+  ],
+  "result": {
+    "Bithumb": {
+      "matched_rows": 2409,
+      "n": 59,
+      "first": "2022-01-01T15:00:00.000Z",
+      "last": "2026-10-07T15:00:00.000Z",
+      "models": {
+        "unchanged": {
+          "mape": 8.738738784066227,
+          "median_ape": 7.0113879794316825,
+          "direction_correct": 0,
+          "unchanged_predictions": 59
+        },
+        "median30": {
+          "mape": 11.083240339273742,
+          "median_ape": 7.944172719262599,
+          "direction_correct": 31,
+          "unchanged_predictions": 0
+        },
+        "median90": {
+          "mape": 12.400159030020514,
+          "median_ape": 7.633406403200304,
+          "direction_correct": 32,
+          "unchanged_predictions": 0
+        },
+        "half_reversion": {
+          "mape": 9.394098883999966,
+          "median_ape": 6.6512774799109,
+          "direction_correct": 32,
+          "unchanged_predictions": 0
+        },
+        "momentum30": {
+          "mape": 12.253111308941666,
+          "median_ape": 10.698407223926743,
+          "direction_correct": 29,
+          "unchanged_predictions": 0
+        }
+      },
+      "last_ratio": {
+        "date": "2026-12-05T15:00:00.000Z",
+        "ratio": 0.030979895520025325,
+        "median30": 0.028070688799101517,
+        "median90": 0.02969734320062349
+      }
+    },
+    "Upbit": {
+      "matched_rows": 3357,
+      "n": 60,
+      "first": "2022-01-01T00:00:00.000Z",
+      "last": "2026-11-06T00:00:00.000Z",
+      "models": {
+        "unchanged": {
+          "mape": 8.56137438632707,
+          "median_ape": 6.326398467113014,
+          "direction_correct": 0,
+          "unchanged_predictions": 60
+        },
+        "median30": {
+          "mape": 10.737516408691471,
+          "median_ape": 7.915835253887526,
+          "direction_correct": 31,
+          "unchanged_predictions": 0
+        },
+        "median90": {
+          "mape": 12.116224116313026,
+          "median_ape": 7.5264583298418675,
+          "direction_correct": 33,
+          "unchanged_predictions": 0
+        },
+        "half_reversion": {
+          "mape": 9.108620328582084,
+          "median_ape": 6.4905516526140845,
+          "direction_correct": 33,
+          "unchanged_predictions": 0
+        },
+        "momentum30": {
+          "mape": 11.538752669835102,
+          "median_ape": 11.085715339717488,
+          "direction_correct": 31,
+          "unchanged_predictions": 0
+        }
+      },
+      "last_ratio": {
+        "date": "2026-12-06T00:00:00.000Z",
+        "ratio": 0.03087799962209485,
+        "median30": 0.028054522984626844,
+        "median90": 0.02952880873998446
+      }
+    }
+  }
+}
