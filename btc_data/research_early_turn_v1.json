@@ -1,0 +1,244 @@
+{
+  "version": "early_turn_v1",
+  "cutoff_utc": "2026-12-06T15:00:00Z",
+  "method": "Daily close extrema, Wilder ATR14 fixed at candidate extreme. One early event per active wave when close retraces >=1 ATR but <2.5 ATR. Final outcome is extreme close when 2.5 ATR reversal confirmed. Prior confirmed outcomes only; same direction; 20 minimum training rows; compare current extreme, median extension, ATR-scaled median, 20-neighbor median and q75. Data gaps reset state. Hourly audit requires every hour in the 30-day outcome window and exact daily OHLC reconciliation within floating tolerance; original asymmetric target tests, not new early-turn trade targets.",
+  "limitations": [
+    "No independent holdout; retrospective 2022+ again.",
+    "Daily-close extreme is not intraday high/low. Early warning is a conditional estimate of current wave terminal extreme, not next reversal target.",
+    "Completed-wave sample excludes unresolved events; no calibrated probabilities. Same-market BTC/ETH dependence.",
+    "One early event per wave; waves reversing without intermediate warning are skipped and counted. Initial anchor excluded.",
+    "No inference of order inside a single hourly candle. Historical hourly data revisions/gaps can prevent reconciliation.",
+    "Hourly audit of previous 30-day forecasts, not execution profitability."
+  ],
+  "self_test": "prefix invariance, event state, synthetic hourly tie resolution and missing-hour rejection passed in JS isolate",
+  "results": {
+    "BTC": {
+      "early_turn": {
+        "rows": 4638,
+        "first": "2013-12-26T15:00:00.000Z",
+        "last": "2026-12-06T15:00:00.000Z",
+        "segments": 3,
+        "completed": 126,
+        "skipped_no_early": 10,
+        "unresolved": 3,
+        "by_direction": {
+          "high": {
+            "n": 27,
+            "holds": 13,
+            "new_extreme": 14,
+            "first_confirm": 13,
+            "median_extension_pct": 0.3888071705676399,
+            "median_confirm_days": 13,
+            "metrics": {
+              "current_extreme": {
+                "mape": 4.992181053782381,
+                "median_ape": 0.3873013152821181,
+                "within_1pct": 15,
+                "within_3pct": 16
+              },
+              "median": {
+                "mape": 4.992181053782381,
+                "median_ape": 0.3873013152821181,
+                "within_1pct": 15,
+                "within_3pct": 16
+              },
+              "atr_scaled": {
+                "mape": 4.992181053782381,
+                "median_ape": 0.3873013152821181,
+                "within_1pct": 15,
+                "within_3pct": 16
+              },
+              "analog20": {
+                "mape": 5.083871452300766,
+                "median_ape": 0.5605946938485928,
+                "within_1pct": 14,
+                "within_3pct": 15
+              },
+              "analog_q75": {
+                "mape": 14.320317022782547,
+                "median_ape": 16.320871263920857,
+                "within_1pct": 2,
+                "within_3pct": 4
+              }
+            },
+            "hold_brier_hist": 0.2580549464541236,
+            "hold_brier_near": 0.25972222222222224,
+            "hold_correct_hist": 13,
+            "hold_correct_near": 12
+          },
+          "low": {
+            "n": 23,
+            "holds": 12,
+            "new_extreme": 11,
+            "first_confirm": 12,
+            "median_extension_pct": 0,
+            "median_confirm_days": 15,
+            "metrics": {
+              "current_extreme": {
+                "mape": 8.699664690143878,
+                "median_ape": 0,
+                "within_1pct": 13,
+                "within_3pct": 14
+              },
+              "median": {
+                "mape": 8.719641020220697,
+                "median_ape": 0.3337221235569454,
+                "within_1pct": 13,
+                "within_3pct": 14
+              },
+              "atr_scaled": {
+                "mape": 8.706726725477782,
+                "median_ape": 0.09460212902018261,
+                "within_1pct": 13,
+                "within_3pct": 14
+              },
+              "analog20": {
+                "mape": 8.889647333818868,
+                "median_ape": 1.1813999574326273,
+                "within_1pct": 7,
+                "within_3pct": 14
+              },
+              "analog_q75": {
+                "mape": 14.845534019193463,
+                "median_ape": 10.89922381743811,
+                "within_1pct": 2,
+                "within_3pct": 2
+              }
+            },
+            "hold_brier_hist": 0.25481010748264,
+            "hold_brier_near": 0.2679347826086957,
+            "hold_correct_hist": 10,
+            "hold_correct_near": 9
+          }
+        }
+      },
+      "hourly_audit": {
+        "n": 60,
+        "fully_reconciled": 34,
+        "missing_hours": 25,
+        "ohlc_mismatch": 1,
+        "missing_daily": 0,
+        "confirmed_same": 34,
+        "resolved_daily_tie": 0,
+        "hourly_tie": 0,
+        "disagreement": 0,
+        "none": 7
+      },
+      "hourly_rows": 110459
+    },
+    "ETH": {
+      "early_turn": {
+        "rows": 2409,
+        "first": "2020-05-02T15:00:00.000Z",
+        "last": "2026-12-05T15:00:00.000Z",
+        "segments": 1,
+        "completed": 67,
+        "skipped_no_early": 3,
+        "unresolved": 1,
+        "by_direction": {
+          "high": {
+            "n": 13,
+            "holds": 6,
+            "new_extreme": 7,
+            "first_confirm": 6,
+            "median_extension_pct": 1.7596101786681029,
+            "median_confirm_days": 19,
+            "metrics": {
+              "current_extreme": {
+                "mape": 8.611724791047825,
+                "median_ape": 1.729183293429104,
+                "within_1pct": 6,
+                "within_3pct": 7
+              },
+              "median": {
+                "mape": 9.329477940015142,
+                "median_ape": 3.680985273064974,
+                "within_1pct": 1,
+                "within_3pct": 6
+              },
+              "atr_scaled": {
+                "mape": 9.45084148409006,
+                "median_ape": 4.501459101814564,
+                "within_1pct": 1,
+                "within_3pct": 4
+              },
+              "analog20": {
+                "mape": 9.219711842527548,
+                "median_ape": 3.680985273064974,
+                "within_1pct": 4,
+                "within_3pct": 5
+              },
+              "analog_q75": {
+                "mape": 17.34460133928342,
+                "median_ape": 15.02904024186229,
+                "within_1pct": 0,
+                "within_3pct": 1
+              }
+            },
+            "hold_brier_hist": 0.2591985801293581,
+            "hold_brier_near": 0.27249999999999996,
+            "hold_correct_hist": 4,
+            "hold_correct_near": 6
+          },
+          "low": {
+            "n": 14,
+            "holds": 8,
+            "new_extreme": 6,
+            "first_confirm": 8,
+            "median_extension_pct": 0,
+            "median_confirm_days": 11,
+            "metrics": {
+              "current_extreme": {
+                "mape": 17.589196008682155,
+                "median_ape": 0,
+                "within_1pct": 8,
+                "within_3pct": 8
+              },
+              "median": {
+                "mape": 17.592847202968628,
+                "median_ape": 2.0961070574825493,
+                "within_1pct": 2,
+                "within_3pct": 8
+              },
+              "atr_scaled": {
+                "mape": 17.59022222892894,
+                "median_ape": 1.4020925033385812,
+                "within_1pct": 4,
+                "within_3pct": 8
+              },
+              "analog20": {
+                "mape": 17.68541684073091,
+                "median_ape": 2.9979143465744764,
+                "within_1pct": 3,
+                "within_3pct": 8
+              },
+              "analog_q75": {
+                "mape": 17.6233384107048,
+                "median_ape": 10.36874576290211,
+                "within_1pct": 0,
+                "within_3pct": 1
+              }
+            },
+            "hold_brier_hist": 0.25746075537089347,
+            "hold_brier_near": 0.26035714285714284,
+            "hold_correct_hist": 5,
+            "hold_correct_near": 5
+          }
+        }
+      },
+      "hourly_audit": {
+        "n": 49,
+        "fully_reconciled": 27,
+        "missing_hours": 22,
+        "ohlc_mismatch": 0,
+        "missing_daily": 0,
+        "confirmed_same": 27,
+        "resolved_daily_tie": 0,
+        "hourly_tie": 0,
+        "disagreement": 0,
+        "none": 7
+      },
+      "hourly_rows": 82569
+    }
+  }
+}
