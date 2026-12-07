@@ -1,0 +1,5045 @@
+{
+  "version": "path_first_touch_v1",
+  "cutoff_utc": "2026-12-06T15:00:00Z",
+  "method": "30-day actual asymmetric primary price targets, BTC upper ATR-scaled median, lower historical median. Apply current normalized target distances to prior completed analog paths; compare nonoverlapping historical grid. ETH candidate tested separately, no production adoption. Gate Wilson lower > .5 on all 20 outcomes and historical grid same directional majority. Wilson heuristic only, not calibrated. 2022+ nonoverlapping retrospective origins, no future outcomes used. Closest log-distance baseline. Same daily bar double-touch classified tie, not inferred. Origin close and outcome high/low, not confirmed pivot.",
+  "limitations": [
+    "No independent prospective performance; no guarantee.",
+    "Selected analogs are not random independent observations; Wilson gate not a confidence claim.",
+    "Historical analog targets are current-origin normalized distances applied retrospectively, not forecasts actually issued in the past.",
+    "ETH mixed legacy daily archive filtered UTC15; gaps excluded.",
+    "No hourly sequence resolution in this research; ambiguous outcomes retained.",
+    "Latest row included only as fixed historical study snapshot, not a current trade signal."
+  ],
+  "test": "synthetic first-touch, gate and prefix invariance passed",
+  "results": {
+    "BTC": {
+      "rows": 4638,
+      "first": "2013-12-26T15:00:00.000Z",
+      "last": "2026-12-06T15:00:00.000Z",
+      "n": 60,
+      "counts": {
+        "up": 24,
+        "down": 26,
+        "none": 10,
+        "tie": 0
+      },
+      "allAnalog": {
+        "n": 60,
+        "correct": 26
+      },
+      "allClosest": {
+        "n": 60,
+        "correct": 32
+      },
+      "knownAnalog": {
+        "n": 50,
+        "correct": 26
+      },
+      "knownClosest": {
+        "n": 50,
+        "correct": 32
+      },
+      "selected": {
+        "n": 1,
+        "correct": 1
+      },
+      "abstained": 59,
+      "selectedOutcomes": [
+        {
+          "date": "2026-08-08T15:00:00.000Z",
+          "selected": "up",
+          "actual": "up",
+          "counts": {
+            "up": 15,
+            "down": 4,
+            "none": 1,
+            "tie": 0
+          },
+          "baseline": {
+            "up": 81,
+            "down": 46,
+            "none": 5,
+            "tie": 0
+          }
+        }
+      ],
+      "latest": {
+        "origin": "2026-12-06T15:00:00.000Z",
+        "p": 62963000,
+        "dist": [
+          0.20671967668169136,
+          0.0750351859429141
+        ],
+        "upper": 77421686.52072966,
+        "lower": 58411457.8313253,
+        "a": {
+          "up": 4,
+          "down": 10,
+          "none": 6,
+          "tie": 0
+        },
+        "b": {
+          "up": 30,
+          "down": 65,
+          "none": 41,
+          "tie": 0
+        },
+        "n": 20,
+        "gridN": 136,
+        "side": "down",
+        "selected": null,
+        "gateLower": 0.2992949144298199,
+        "closest": "down"
+      },
+      "records": [
+        {
+          "date": "2022-01-01T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12470626003535853,
+            0.07534943724178679
+          ],
+          "upper": 64964711.95132985,
+          "lower": 53185645.16129032,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 34,
+            "down": 35,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 76,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-01-31T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.14929416071992943,
+            0.07731388492498857
+          ],
+          "upper": 55072721.091915615,
+          "lower": 43905801.67345093,
+          "a": {
+            "up": 6,
+            "down": 9,
+            "none": 5,
+            "tie": 0
+          },
+          "b": {
+            "up": 29,
+            "down": 38,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 77,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2022-03-02T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.14867737090155136,
+            0.07830124806625605
+          ],
+          "upper": 61483061.600250475,
+          "lower": 48998177.16846824,
+          "a": {
+            "up": 5,
+            "down": 13,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 30,
+            "down": 38,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 78,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "down"
+        },
+        {
+          "date": "2022-04-01T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.08975325180316175,
+            0.079731229708084
+          ],
+          "upper": 61978431.61300298,
+          "lower": 52315985.046728976,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 44,
+            "down": 32,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 79,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2022-05-01T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.08976775711144518,
+            0.07928230918811027
+          ],
+          "upper": 54427999.50198155,
+          "lower": 45962628.93655865,
+          "a": {
+            "up": 10,
+            "down": 7,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 44,
+            "down": 33,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 80,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-05-31T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12009859176034351,
+            0.08118848145650584
+          ],
+          "upper": 44337547.30545838,
+          "lower": 36253822.13039927,
+          "a": {
+            "up": 6,
+            "down": 10,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 37,
+            "down": 37,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 81,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-06-30T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.18784218630646388,
+            0.08213163711115155
+          ],
+          "upper": 30943155.028698128,
+          "lower": 23621988.373826202,
+          "a": {
+            "up": 6,
+            "down": 12,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 26,
+            "down": 42,
+            "none": 14,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 82,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2022-07-30T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12841059905724583,
+            0.083381608939051
+          ],
+          "upper": 35567115.303631485,
+          "lower": 28778520,
+          "a": {
+            "up": 7,
+            "down": 11,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 37,
+            "down": 38,
+            "none": 8,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 83,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2022-08-29T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.10112194096546656,
+            0.0826747210370269
+          ],
+          "upper": 30289122.604584616,
+          "lower": 25203729.916214883,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 39,
+            "down": 38,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 84,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-09-28T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.11333990104229152,
+            0.08423784668294632
+          ],
+          "upper": 30956027.192659557,
+          "lower": 25406117.007874016,
+          "a": {
+            "up": 3,
+            "down": 13,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 38,
+            "down": 39,
+            "none": 8,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 85,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "down"
+        },
+        {
+          "date": "2022-10-28T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.06391521093566085,
+            0.08280944865125299
+          ],
+          "upper": 31189086.797361743,
+          "lower": 26932765.451217797,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 49,
+            "down": 34,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 86,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2022-11-27T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.08989982354433323,
+            0.08375688231069249
+          ],
+          "upper": 24496108.155949693,
+          "lower": 20591071.269156378,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 46,
+            "down": 36,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 87,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-12-27T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.05310633176686215,
+            0.083381608939051
+          ],
+          "upper": 22477557.837092508,
+          "lower": 19609800,
+          "a": {
+            "up": 11,
+            "down": 9,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 50,
+            "down": 35,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 88,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-01-26T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07633869862995654,
+            0.08357488084720921
+          ],
+          "upper": 31134297.77252991,
+          "lower": 26533191.383878965,
+          "a": {
+            "up": 9,
+            "down": 11,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 49,
+            "down": 35,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 89,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-02-25T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.07796677346321357,
+            0.08183131694808747
+          ],
+          "upper": 33394769.315353576,
+          "lower": 28462891.606634278,
+          "a": {
+            "up": 9,
+            "down": 11,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 50,
+            "down": 35,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 90,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-03-27T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.10646790469752114,
+            0.08163757759365269
+          ],
+          "upper": 39593821.49576376,
+          "lower": 32804562.324033786,
+          "a": {
+            "up": 9,
+            "down": 10,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 42,
+            "down": 40,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 91,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2023-04-26T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0933129622319477,
+            0.08137960626837804
+          ],
+          "upper": 42584963.572749086,
+          "lower": 35759238.4769539,
+          "a": {
+            "up": 9,
+            "down": 10,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 48,
+            "down": 38,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 92,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2023-05-26T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0698152062010485,
+            0.08133715218273739
+          ],
+          "upper": 38237502.5290677,
+          "lower": 32873419.629444163,
+          "a": {
+            "up": 11,
+            "down": 9,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 52,
+            "down": 37,
+            "none": 4,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 93,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-06-25T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.07419736930825563,
+            0.08213163711115155
+          ],
+          "upper": 43219709.700215526,
+          "lower": 36964856.163362645,
+          "a": {
+            "up": 14,
+            "down": 6,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 52,
+            "down": 37,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 94,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.4810232237710205,
+          "closest": "up"
+        },
+        {
+          "date": "2023-07-25T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.053245325363015114,
+            0.08139917579711176
+          ],
+          "upper": 40026477.7677243,
+          "lower": 34984205.148452304,
+          "a": {
+            "up": 11,
+            "down": 8,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 55,
+            "down": 37,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 95,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-08-24T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.05510624242749905,
+            0.08124123534033555
+          ],
+          "upper": 37147688.30046872,
+          "lower": 32412821.35523614,
+          "a": {
+            "up": 11,
+            "down": 8,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 55,
+            "down": 38,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 96,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-09-23T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.04889241527336305,
+            0.08137960626837804
+          ],
+          "upper": 37694654.122948855,
+          "lower": 33090501.002004005,
+          "a": {
+            "up": 13,
+            "down": 6,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 58,
+            "down": 37,
+            "none": 2,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 97,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "up"
+        },
+        {
+          "date": "2023-10-23T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.0768187760820859,
+            0.08044035587373745
+          ],
+          "upper": 49691290.16303607,
+          "lower": 42460343.132757515,
+          "a": {
+            "up": 9,
+            "down": 8,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 53,
+            "down": 39,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 98,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2023-11-22T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07214274243916899,
+            0.07941195290477197
+          ],
+          "upper": 53502904.9622638,
+          "lower": 45978838.38096322,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 54,
+            "down": 39,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 99,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2023-12-22T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07742046371979841,
+            0.07814825514483442
+          ],
+          "upper": 64318702.67775622,
+          "lower": 55052195.04266558,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 54,
+            "down": 40,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 100,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-01-21T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.10675513138020684,
+            0.07728027497762631
+          ],
+          "upper": 62482634.08476933,
+          "lower": 51979699.96808171,
+          "a": {
+            "up": 7,
+            "down": 11,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 46,
+            "down": 43,
+            "none": 12,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 101,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2024-02-20T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07744958608815392,
+            0.07743162813599057
+          ],
+          "upper": 76847134.11015059,
+          "lower": 65820870.11682613,
+          "a": {
+            "up": 10,
+            "down": 10,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 56,
+            "down": 40,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 102,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-03-21T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.15325143620364381,
+            0.07628330474963078
+          ],
+          "upper": 106973428.22902001,
+          "lower": 85033536.72316383,
+          "a": {
+            "up": 4,
+            "down": 13,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 34,
+            "down": 48,
+            "none": 21,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 103,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "down"
+        },
+        {
+          "date": "2024-04-20T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.11032658809143547,
+            0.07577061326981137
+          ],
+          "upper": 105832044.52591787,
+          "lower": 87861011.44783509,
+          "a": {
+            "up": 9,
+            "down": 8,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 45,
+            "down": 45,
+            "none": 14,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 104,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2024-05-20T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.08784873014216739,
+            0.07724085453136681
+          ],
+          "upper": 105379475.62976114,
+          "lower": 89342589.84130047,
+          "a": {
+            "up": 10,
+            "down": 9,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 54,
+            "down": 43,
+            "none": 8,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 105,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-06-19T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.07056007967537939,
+            0.07648011398930482
+          ],
+          "upper": 98508190.50235634,
+          "lower": 85038109.52491233,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 58,
+            "down": 42,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 106,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-07-19T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0881771076991103,
+            0.0775688876603871
+          ],
+          "upper": 102118973.86463775,
+          "lower": 86521466.31439894,
+          "a": {
+            "up": 10,
+            "down": 7,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 55,
+            "down": 43,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 107,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-08-18T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.11886715012278395,
+            0.07871602021703758
+          ],
+          "upper": 91077434.862188,
+          "lower": 74748332.69143237,
+          "a": {
+            "up": 7,
+            "down": 7,
+            "none": 6,
+            "tie": 0
+          },
+          "b": {
+            "up": 45,
+            "down": 47,
+            "none": 16,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 108,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.1811895478679446,
+          "closest": "down"
+        },
+        {
+          "date": "2024-09-17T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09064861106607243,
+            0.0796493922723655
+          ],
+          "upper": 87880880.91186896,
+          "lower": 74119916.00295375,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 56,
+            "down": 44,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 109,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-10-17T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07236909127869058,
+            0.0796493922723655
+          ],
+          "upper": 100083046.87447429,
+          "lower": 85968575.346801,
+          "a": {
+            "up": 10,
+            "down": 9,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 60,
+            "down": 43,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 110,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-11-16T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09827671927305245,
+            0.07868691667480363
+          ],
+          "upper": 139842533.67149186,
+          "lower": 117161508.11617938,
+          "a": {
+            "up": 7,
+            "down": 9,
+            "none": 3,
+            "tie": 1
+          },
+          "b": {
+            "up": 54,
+            "down": 45,
+            "none": 12,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 111,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2024-12-16T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09505740390817678,
+            0.07793220681764491
+          ],
+          "upper": 172647553.34380683,
+          "lower": 145221859.97025207,
+          "a": {
+            "up": 12,
+            "down": 6,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 55,
+            "down": 46,
+            "none": 11,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 112,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2025-01-15T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.08708071667706885,
+            0.07822917160646246
+          ],
+          "upper": 157614564.92940837,
+          "lower": 133598990.0990099,
+          "a": {
+            "up": 10,
+            "down": 7,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 58,
+            "down": 45,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 113,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2025-02-14T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.08181361641738907,
+            0.07731388492498857
+          ],
+          "upper": 159780790.13382506,
+          "lower": 136275055.85707825,
+          "a": {
+            "up": 5,
+            "down": 11,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 62,
+            "down": 44,
+            "none": 8,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 114,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2025-03-16T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.13672080082158042,
+            0.07830452213454829
+          ],
+          "upper": 139328238.16019243,
+          "lower": 112371152.25730303,
+          "a": {
+            "up": 6,
+            "down": 12,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 40,
+            "down": 51,
+            "none": 24,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 115,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2025-04-15T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09807334382044958,
+            0.0792809721832603
+          ],
+          "upper": 135275071.26684067,
+          "lower": 113290572.28235777,
+          "a": {
+            "up": 6,
+            "down": 12,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 55,
+            "down": 48,
+            "none": 13,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 116,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2025-05-15T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.06322520850435272,
+            0.07942266669290955
+          ],
+          "upper": 155723884.833772,
+          "lower": 135021846.9752922,
+          "a": {
+            "up": 11,
+            "down": 9,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 70,
+            "down": 42,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 117,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2025-06-14T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.060803006437156214,
+            0.07854064205128077
+          ],
+          "upper": 155501236.55514362,
+          "lower": 135275039.45885006,
+          "a": {
+            "up": 13,
+            "down": 6,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 73,
+            "down": 41,
+            "none": 4,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 118,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "up"
+        },
+        {
+          "date": "2025-07-14T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06087334404259846,
+            0.07815201155678012
+          ],
+          "upper": 169298353.02705437,
+          "lower": 147324436.4292155,
+          "a": {
+            "up": 12,
+            "down": 8,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 73,
+            "down": 42,
+            "none": 4,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 119,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2025-08-13T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.055207419089336,
+            0.07724085453136681
+          ],
+          "upper": 173748216.66206142,
+          "lower": 152194445.03400704,
+          "a": {
+            "up": 10,
+            "down": 9,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 73,
+            "down": 43,
+            "none": 4,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 120,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2025-09-12T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.04884867230430622,
+            0.07645861767125052
+          ],
+          "upper": 168236642.92424664,
+          "lower": 148422700.4655975,
+          "a": {
+            "up": 14,
+            "down": 5,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 75,
+            "down": 43,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 121,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.4810232237710205,
+          "closest": "up"
+        },
+        {
+          "date": "2025-10-12T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.056492281981361976,
+            0.07571776985029287
+          ],
+          "upper": 181975210.71985495,
+          "lower": 159438843.30333507,
+          "a": {
+            "up": 10,
+            "down": 9,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 73,
+            "down": 44,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 122,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2025-11-11T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.07773659587039584,
+            0.07530623354354359
+          ],
+          "upper": 167690923.07051638,
+          "lower": 143894402.11990726,
+          "a": {
+            "up": 6,
+            "down": 11,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 64,
+            "down": 49,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 123,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2025-12-11T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.10413224642107384,
+            0.076323462803281
+          ],
+          "upper": 152552509.32486406,
+          "lower": 127364512.305026,
+          "a": {
+            "up": 7,
+            "down": 11,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 52,
+            "down": 54,
+            "none": 18,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 124,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2026-01-10T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06106585868873586,
+            0.07645861767125052
+          ],
+          "upper": 142363427.13699183,
+          "lower": 124071580.07538246,
+          "a": {
+            "up": 12,
+            "down": 7,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 73,
+            "down": 46,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 125,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2026-02-09T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.15213172406435976,
+            0.07618706499922648
+          ],
+          "upper": 118340833.73992547,
+          "lower": 94183979.06071794,
+          "a": {
+            "up": 5,
+            "down": 9,
+            "none": 6,
+            "tie": 0
+          },
+          "b": {
+            "up": 37,
+            "down": 59,
+            "none": 30,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 126,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2026-03-11T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.10596276882530133,
+            0.0771965756760117
+          ],
+          "upper": 113718466.68755381,
+          "lower": 94686028.87645665,
+          "a": {
+            "up": 6,
+            "down": 10,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 52,
+            "down": 56,
+            "none": 19,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 127,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2026-04-10T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.0752703805012747,
+            0.07665906317822428
+          ],
+          "upper": 116812782.18844667,
+          "lower": 100347890.8688211,
+          "a": {
+            "up": 9,
+            "down": 9,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 67,
+            "down": 51,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 128,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2026-05-10T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.053242766281431736,
+            0.07576333760390372
+          ],
+          "upper": 125753334.84062715,
+          "lower": 110533232.7212102,
+          "a": {
+            "up": 13,
+            "down": 6,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 77,
+            "down": 47,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 129,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "up"
+        },
+        {
+          "date": "2026-06-09T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.09637921901812327,
+            0.07544839266245047
+          ],
+          "upper": 102898343.58685572,
+          "lower": 86653198.96551724,
+          "a": {
+            "up": 9,
+            "down": 8,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 58,
+            "down": 55,
+            "none": 17,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 130,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2026-07-09T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.07818300107365307,
+            0.07618706499922648
+          ],
+          "upper": 103096342.66076669,
+          "lower": 88348909.04748161,
+          "a": {
+            "up": 9,
+            "down": 7,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 67,
+            "down": 52,
+            "none": 12,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 131,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2026-08-08T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.048513719123721606,
+            0.07577061326981137
+          ],
+          "upper": 96164961.99779338,
+          "lower": 84926038.17115566,
+          "a": {
+            "up": 15,
+            "down": 4,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 81,
+            "down": 46,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 132,
+          "side": "up",
+          "selected": "up",
+          "gateLower": 0.5312949900419365,
+          "closest": "up"
+        },
+        {
+          "date": "2026-09-07T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06846606725225284,
+            0.07520482977732083
+          ],
+          "upper": 114103802.36916684,
+          "lower": 98833605.55991237,
+          "a": {
+            "up": 8,
+            "down": 9,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 74,
+            "down": 50,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 133,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2026-10-07T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.05971568054136032,
+            0.0744202932223165
+          ],
+          "upper": 119649820.89845167,
+          "lower": 104630316.64411367,
+          "a": {
+            "up": 9,
+            "down": 9,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 77,
+            "down": 50,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 134,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2026-11-06T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.06793619582002378,
+            0.0739096448660457
+          ],
+          "upper": 110798217.4840887,
+          "lower": 96145709.28412801,
+          "a": {
+            "up": 11,
+            "down": 8,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 73,
+            "down": 53,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 135,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        }
+      ]
+    },
+    "ETH": {
+      "rows": 2409,
+      "first": "2020-05-02T15:00:00.000Z",
+      "last": "2026-12-05T15:00:00.000Z",
+      "n": 49,
+      "counts": {
+        "up": 17,
+        "down": 21,
+        "none": 11,
+        "tie": 0
+      },
+      "allAnalog": {
+        "n": 49,
+        "correct": 14
+      },
+      "allClosest": {
+        "n": 49,
+        "correct": 25
+      },
+      "knownAnalog": {
+        "n": 38,
+        "correct": 14
+      },
+      "knownClosest": {
+        "n": 38,
+        "correct": 25
+      },
+      "selected": {
+        "n": 1,
+        "correct": 0
+      },
+      "abstained": 48,
+      "selectedOutcomes": [
+        {
+          "date": "2023-07-30T15:00:00.000Z",
+          "selected": "up",
+          "actual": "none",
+          "counts": {
+            "up": 15,
+            "down": 5,
+            "none": 0,
+            "tie": 0
+          },
+          "baseline": {
+            "up": 19,
+            "down": 11,
+            "none": 1,
+            "tie": 1
+          }
+        }
+      ],
+      "latest": {
+        "origin": "2026-12-05T15:00:00.000Z",
+        "p": 1957000,
+        "dist": [
+          0.18932257274215125,
+          0.11202651973192704
+        ],
+        "upper": 2364898.872898992,
+        "lower": 1749598.212437377,
+        "a": {
+          "up": 8,
+          "down": 7,
+          "none": 5,
+          "tie": 0
+        },
+        "b": {
+          "up": 20,
+          "down": 35,
+          "none": 18,
+          "tie": 0
+        },
+        "n": 20,
+        "gridN": 73,
+        "side": "up",
+        "selected": null,
+        "gateLower": 0.21880396741419272,
+        "closest": "down"
+      },
+      "records": [
+        {
+          "date": "2022-10-28T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.10219571243784799,
+            0.15829349067508952
+          ],
+          "upper": 2522005.704711747,
+          "lower": 1943645.428015564,
+          "a": {
+            "up": 8,
+            "down": 12,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 10,
+            "down": 13,
+            "none": 0,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 23,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2022-12-01T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.14229949152993987,
+            0.16109822245717717
+          ],
+          "upper": 1985331.4897175746,
+          "lower": 1465780.9667673716,
+          "a": {
+            "up": 10,
+            "down": 9,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 11,
+            "down": 13,
+            "none": 0,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 24,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2023-01-01T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07883662030289403,
+            0.15684160474133385
+          ],
+          "upper": 1676060.6382368119,
+          "lower": 1324146.3089958047,
+          "a": {
+            "up": 12,
+            "down": 7,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 13,
+            "down": 12,
+            "none": 0,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 25,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2023-01-31T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09776466582936258,
+            0.15124730857186386
+          ],
+          "upper": 2193276.765873167,
+          "lower": 1709814.1686412247,
+          "a": {
+            "up": 9,
+            "down": 11,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 12,
+            "down": 13,
+            "none": 1,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 26,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-03-02T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.1006997194913017,
+            0.14505258732587922
+          ],
+          "upper": 2314741.8349864185,
+          "lower": 1810396.45306923,
+          "a": {
+            "up": 9,
+            "down": 11,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 12,
+            "down": 14,
+            "none": 1,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 27,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-04-01T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09991673336171834,
+            0.1435145077344716
+          ],
+          "upper": 2651084.2763973013,
+          "lower": 2078273.4483911386,
+          "a": {
+            "up": 7,
+            "down": 13,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 12,
+            "down": 14,
+            "none": 2,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 28,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "up"
+        },
+        {
+          "date": "2023-05-01T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.10776040904063479,
+            0.13690240107235185
+          ],
+          "upper": 2768859.221915526,
+          "lower": 2167929.5594396167,
+          "a": {
+            "up": 10,
+            "down": 10,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 13,
+            "down": 14,
+            "none": 2,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 29,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2023-05-31T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.08038253670334532,
+            0.1335264568006515
+          ],
+          "upper": 2698416.844584289,
+          "lower": 2178760.753952799,
+          "a": {
+            "up": 11,
+            "down": 9,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 15,
+            "down": 13,
+            "none": 2,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 30,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-06-30T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.087142492235439,
+            0.13341629320727033
+          ],
+          "upper": 2793093.465856341,
+          "lower": 2240257.8375328355,
+          "a": {
+            "up": 9,
+            "down": 11,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 15,
+            "down": 13,
+            "none": 3,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 31,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-07-30T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.05427029664316219,
+            0.1320748668846211
+          ],
+          "upper": 2545461.312466282,
+          "lower": 2112699.961951036,
+          "a": {
+            "up": 15,
+            "down": 5,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 19,
+            "down": 11,
+            "none": 1,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 32,
+          "side": "up",
+          "selected": "up",
+          "gateLower": 0.5312949900419365,
+          "closest": "up"
+        },
+        {
+          "date": "2023-08-29T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.06044446018611989,
+            0.12491114599870785
+          ],
+          "upper": 2447559.004055456,
+          "lower": 2033453.53601117,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 17,
+            "down": 12,
+            "none": 3,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 33,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-09-28T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.05472498172117668,
+            0.12289071474245022
+          ],
+          "upper": 2393462.6963403565,
+          "lower": 2003960.4507303156,
+          "a": {
+            "up": 11,
+            "down": 5,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 19,
+            "down": 11,
+            "none": 3,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 34,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-10-28T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07190821744781542,
+            0.11870902470320385
+          ],
+          "upper": 2617620.155255149,
+          "lower": 2163329.1864361945,
+          "a": {
+            "up": 8,
+            "down": 11,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 17,
+            "down": 12,
+            "none": 5,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 35,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-11-27T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.08782641501241527,
+            0.11373010365721171
+          ],
+          "upper": 2972967.5489547607,
+          "lower": 2430274.247491639,
+          "a": {
+            "up": 7,
+            "down": 9,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 16,
+            "down": 14,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 36,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2023-12-27T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.10526171659216109,
+            0.11068407915013165
+          ],
+          "upper": 3522985.248487485,
+          "lower": 2838747.4507140745,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 16,
+            "down": 15,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 37,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-01-26T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.11984920006229925,
+            0.10750923525383212
+          ],
+          "upper": 3522896.368574202,
+          "lower": 2806463.2141389227,
+          "a": {
+            "up": 7,
+            "down": 9,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 16,
+            "down": 17,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 38,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2024-02-25T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09249397270551574,
+            0.10698186377978973
+          ],
+          "upper": 4688178.509911108,
+          "lower": 3840368.3754955246,
+          "a": {
+            "up": 6,
+            "down": 12,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 18,
+            "down": 16,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 39,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2024-03-26T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.1619184011949803,
+            0.10483406131558026
+          ],
+          "upper": 5975234.154533411,
+          "lower": 4576208.530805687,
+          "a": {
+            "up": 10,
+            "down": 6,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 12,
+            "down": 21,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 40,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-04-25T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.14125702314511135,
+            0.10550627015509541
+          ],
+          "upper": 5175832.505847239,
+          "lower": 4044010.5243207547,
+          "a": {
+            "up": 9,
+            "down": 7,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 15,
+            "down": 19,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 41,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2024-05-25T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.13274632614549425,
+            0.10810371187237444
+          ],
+          "upper": 6134610.60331684,
+          "lower": 4821555.369557573,
+          "a": {
+            "up": 9,
+            "down": 9,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 17,
+            "down": 17,
+            "none": 8,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 42,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2024-06-24T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.11432964352394248,
+            0.10670743403104196
+          ],
+          "upper": 5375778.237254592,
+          "lower": 4309691.286569986,
+          "a": {
+            "up": 12,
+            "down": 5,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 19,
+            "down": 19,
+            "none": 5,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 43,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2024-07-24T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12254338758849913,
+            0.10944472118531891
+          ],
+          "upper": 5030138.325166589,
+          "lower": 3988676.1146050664,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 20,
+            "down": 18,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 44,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2024-08-23T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.13816815451053666,
+            0.11228613825752226
+          ],
+          "upper": 4234445.810710753,
+          "lower": 3296291.8914882126,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 18,
+            "down": 18,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 45,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2024-09-22T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.11287477277594093,
+            0.11561094183654708
+          ],
+          "upper": 3989868.5375818573,
+          "lower": 3174888.6719337176,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 21,
+            "down": 19,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 46,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-10-22T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.08677003440939655,
+            0.11467737570342512
+          ],
+          "upper": 3868520.793991976,
+          "lower": 3162695.9104017303,
+          "a": {
+            "up": 6,
+            "down": 10,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 22,
+            "down": 19,
+            "none": 6,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 47,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-11-21T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.14273352208429935,
+            0.1119049112660194
+          ],
+          "upper": 5273447.208744615,
+          "lower": 4087959.045661044,
+          "a": {
+            "up": 7,
+            "down": 11,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 18,
+            "down": 21,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 48,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2024-12-21T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.1751605990517005,
+            0.10861124353085497
+          ],
+          "upper": 5936933.286676473,
+          "lower": 4470145.130484893,
+          "a": {
+            "up": 6,
+            "down": 11,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 15,
+            "down": 24,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 49,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2025-01-20T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.1473708490545492,
+            0.11106284861822455
+          ],
+          "upper": 5711644.449008104,
+          "lower": 4410875.867306224,
+          "a": {
+            "up": 6,
+            "down": 12,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 19,
+            "down": 22,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 50,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2025-02-19T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.1459657755027874,
+            0.11273617290595186
+          ],
+          "upper": 4687641.322881,
+          "lower": 3619108.0169386817,
+          "a": {
+            "up": 9,
+            "down": 8,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 19,
+            "down": 22,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 51,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2025-03-21T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.17078260287924887,
+            0.11561094183654708
+          ],
+          "upper": 3473289.7478624485,
+          "lower": 2608326.0469758487,
+          "a": {
+            "up": 8,
+            "down": 9,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 17,
+            "down": 23,
+            "none": 12,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 52,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2025-04-20T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.14743099604266152,
+            0.11884923127513723
+          ],
+          "upper": 2710557.9075412,
+          "lower": 2076895.5532724548,
+          "a": {
+            "up": 10,
+            "down": 8,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 19,
+            "down": 23,
+            "none": 11,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 53,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2025-05-20T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.13896013909729793,
+            0.11884923127513723
+          ],
+          "upper": 4124042.0035995226,
+          "lower": 3186822.6339011714,
+          "a": {
+            "up": 8,
+            "down": 11,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 19,
+            "down": 24,
+            "none": 11,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 54,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2025-06-19T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12467457952612734,
+            0.11561094183654708
+          ],
+          "upper": 3916019.641911686,
+          "lower": 3079570.7460367177,
+          "a": {
+            "up": 6,
+            "down": 10,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 22,
+            "down": 24,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 55,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2025-07-19T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.10575209099444705,
+            0.11870902470320385
+          ],
+          "upper": 5702232.416469828,
+          "lower": 4555779.444342232,
+          "a": {
+            "up": 7,
+            "down": 9,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 25,
+            "down": 23,
+            "none": 8,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 56,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2025-08-18T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.1234498292762416,
+            0.11561094183654708
+          ],
+          "upper": 6618650.455757445,
+          "lower": 5211307.163527567,
+          "a": {
+            "up": 8,
+            "down": 9,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 23,
+            "down": 25,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 57,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2025-09-17T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0911420460346636,
+            0.11339127812939534
+          ],
+          "upper": 6983331.792664333,
+          "lower": 5691608.020754618,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 28,
+            "down": 23,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 58,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2025-10-17T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12239239439058315,
+            0.11228613825752226
+          ],
+          "upper": 6687378.595310917,
+          "lower": 5288546.3996572,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 25,
+            "down": 27,
+            "none": 7,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 59,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2025-11-16T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.15387114273182284,
+            0.11323567070344229
+          ],
+          "upper": 5479468.071305343,
+          "lower": 4195033.038331287,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 22,
+            "down": 27,
+            "none": 11,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 60,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2025-12-16T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.13903948447460932,
+            0.11561094183654708
+          ],
+          "upper": 5112654.987426753,
+          "lower": 3963265.909493016,
+          "a": {
+            "up": 9,
+            "down": 10,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 22,
+            "down": 27,
+            "none": 12,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 61,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2026-01-15T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.08038983140731121,
+            0.11467737570342512
+          ],
+          "upper": 5271162.7614951,
+          "lower": 4337003.921114749,
+          "a": {
+            "up": 7,
+            "down": 11,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 31,
+            "down": 23,
+            "none": 8,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 62,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2026-02-14T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.17409943473309902,
+            0.11483096868323964
+          ],
+          "upper": 3537196.844356231,
+          "lower": 2649588.0051911594,
+          "a": {
+            "up": 10,
+            "down": 7,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 21,
+            "down": 28,
+            "none": 14,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 63,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2026-03-16T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.11187602061906007,
+            0.11665046878735272
+          ],
+          "upper": 3869574.7206128673,
+          "lower": 3079040.801145938,
+          "a": {
+            "up": 8,
+            "down": 11,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 27,
+            "down": 28,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 64,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2026-04-15T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.10292847066529712,
+            0.11460075756492812
+          ],
+          "upper": 3792986.2823692462,
+          "lower": 3051472.978790108,
+          "a": {
+            "up": 8,
+            "down": 11,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 30,
+            "down": 26,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 65,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2026-05-15T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.07172401817635345,
+            0.11185728469139908
+          ],
+          "upper": 3488443.0224456405,
+          "lower": 2903376.0307437917,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 37,
+            "down": 23,
+            "none": 5,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 66,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2026-06-14T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.10511327387228296,
+            0.11371932800765827
+          ],
+          "upper": 3028140.1135598766,
+          "lower": 2432977.96068489,
+          "a": {
+            "up": 12,
+            "down": 8,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 31,
+            "down": 26,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 67,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2026-07-14T15:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.08903198007968317,
+            0.11460075756492812
+          ],
+          "upper": 3108820.8053394402,
+          "lower": 2536057.612997974,
+          "a": {
+            "up": 6,
+            "down": 12,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 32,
+            "down": 26,
+            "none": 10,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 68,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2026-08-13T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.058166005245382964,
+            0.11323567070344229
+          ],
+          "upper": 2794932.3786144876,
+          "lower": 2354683.2954618144,
+          "a": {
+            "up": 11,
+            "down": 6,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 40,
+            "down": 23,
+            "none": 5,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 69,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2026-09-12T15:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.08300174668686731,
+            0.11106284861822455
+          ],
+          "upper": 3683383.164689909,
+          "lower": 3033651.6920608846,
+          "a": {
+            "up": 9,
+            "down": 9,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 33,
+            "down": 28,
+            "none": 9,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 70,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2026-10-12T15:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0704176186361475,
+            0.10855911339949448
+          ],
+          "upper": 3652342.8169656303,
+          "lower": 3053816.4311505677,
+          "a": {
+            "up": 12,
+            "down": 6,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 37,
+            "down": 26,
+            "none": 7,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 71,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        }
+      ]
+    },
+    "BTC_USD": {
+      "rows": 5590,
+      "first": "2011-08-18T00:00:00.000Z",
+      "last": "2026-12-06T00:00:00.000Z",
+      "n": 60,
+      "counts": {
+        "up": 26,
+        "down": 27,
+        "none": 7,
+        "tie": 0
+      },
+      "allAnalog": {
+        "n": 60,
+        "correct": 36
+      },
+      "allClosest": {
+        "n": 60,
+        "correct": 33
+      },
+      "knownAnalog": {
+        "n": 53,
+        "correct": 36
+      },
+      "knownClosest": {
+        "n": 53,
+        "correct": 33
+      },
+      "selected": {
+        "n": 4,
+        "correct": 2
+      },
+      "abstained": 56,
+      "selectedOutcomes": [
+        {
+          "date": "2024-03-21T00:00:00.000Z",
+          "selected": "down",
+          "actual": "down",
+          "counts": {
+            "up": 2,
+            "down": 16,
+            "none": 2,
+            "tie": 0
+          },
+          "baseline": {
+            "up": 55,
+            "down": 63,
+            "none": 27,
+            "tie": 1
+          }
+        },
+        {
+          "date": "2025-07-14T00:00:00.000Z",
+          "selected": "up",
+          "actual": "none",
+          "counts": {
+            "up": 15,
+            "down": 1,
+            "none": 4,
+            "tie": 0
+          },
+          "baseline": {
+            "up": 96,
+            "down": 58,
+            "none": 7,
+            "tie": 1
+          }
+        },
+        {
+          "date": "2025-09-12T00:00:00.000Z",
+          "selected": "up",
+          "actual": "up",
+          "counts": {
+            "up": 15,
+            "down": 2,
+            "none": 3,
+            "tie": 0
+          },
+          "baseline": {
+            "up": 98,
+            "down": 57,
+            "none": 8,
+            "tie": 1
+          }
+        },
+        {
+          "date": "2026-05-10T00:00:00.000Z",
+          "selected": "up",
+          "actual": "down",
+          "counts": {
+            "up": 15,
+            "down": 3,
+            "none": 2,
+            "tie": 0
+          },
+          "baseline": {
+            "up": 102,
+            "down": 60,
+            "none": 9,
+            "tie": 1
+          }
+        }
+      ],
+      "latest": {
+        "origin": "2026-12-06T00:00:00.000Z",
+        "p": 46405.63,
+        "dist": [
+          0.2044189706514139,
+          0.08892634555184918
+        ],
+        "upper": 56930.98579514377,
+        "lower": 42457.112234443885,
+        "a": {
+          "up": 5,
+          "down": 6,
+          "none": 9,
+          "tie": 0
+        },
+        "b": {
+          "up": 45,
+          "down": 81,
+          "none": 53,
+          "tie": 0
+        },
+        "n": 20,
+        "gridN": 179,
+        "side": "down",
+        "selected": null,
+        "gateLower": 0.14547527396899385,
+        "closest": "down"
+      },
+      "records": [
+        {
+          "date": "2022-01-01T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.1268154967299116,
+            0.09450659689180932
+          ],
+          "upper": 54237.287853508926,
+          "lower": 43468.93504406896,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 50,
+            "down": 49,
+            "none": 19,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 119,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-01-31T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.14090958232421963,
+            0.09611113820313148
+          ],
+          "upper": 44316.53825671192,
+          "lower": 34964.6381063987,
+          "a": {
+            "up": 7,
+            "down": 10,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 49,
+            "down": 49,
+            "none": 21,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 120,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-03-02T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.14034991056776472,
+            0.09692901930613183
+          ],
+          "upper": 50556.94513843453,
+          "lower": 39877.8645838389,
+          "a": {
+            "up": 8,
+            "down": 9,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 50,
+            "down": 50,
+            "none": 20,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 121,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2022-04-01T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09842593174637473,
+            0.09806350975759554
+          ],
+          "upper": 51097.55052446001,
+          "lower": 41982.25880399562,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 60,
+            "down": 48,
+            "none": 13,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 122,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-05-01T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.10679645223906739,
+            0.09778367985630691
+          ],
+          "upper": 42826.27390464176,
+          "lower": 34902.96066520184,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 56,
+            "down": 50,
+            "none": 16,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 123,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-05-31T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.13055588100256094,
+            0.09913944610494718
+          ],
+          "upper": 36192.44572297795,
+          "lower": 28764.87682698661,
+          "a": {
+            "up": 8,
+            "down": 8,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 51,
+            "down": 52,
+            "none": 20,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 124,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.21880396741419272,
+          "closest": "down"
+        },
+        {
+          "date": "2022-06-30T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.18006944287183735,
+            0.10026242193839431
+          ],
+          "upper": 23856.08084353728,
+          "lower": 18024.055494,
+          "a": {
+            "up": 10,
+            "down": 8,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 46,
+            "down": 55,
+            "none": 24,
+            "tie": 0
+          },
+          "n": 20,
+          "gridN": 125,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-07-30T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12716760627810156,
+            0.10150819608798171
+          ],
+          "upper": 26850.958522391506,
+          "lower": 21362.25793578844,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 51,
+            "down": 54,
+            "none": 20,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 126,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2022-08-29T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.10943032581595982,
+            0.10122933200190042
+          ],
+          "upper": 22649.770720853856,
+          "lower": 18347.44029592412,
+          "a": {
+            "up": 12,
+            "down": 8,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 56,
+            "down": 53,
+            "none": 17,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 127,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2022-09-28T00:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.12091848340447275,
+            0.10201984454833948
+          ],
+          "upper": 21908.209468345776,
+          "lower": 17530.16480489327,
+          "a": {
+            "up": 7,
+            "down": 12,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 53,
+            "down": 55,
+            "none": 19,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 128,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2022-10-28T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.07412951575730674,
+            0.10152039922647133
+          ],
+          "upper": 22184.01638004521,
+          "lower": 18610.429171038824,
+          "a": {
+            "up": 10,
+            "down": 5,
+            "none": 5,
+            "tie": 0
+          },
+          "b": {
+            "up": 72,
+            "down": 46,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 129,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2022-11-27T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09448466424119525,
+            0.10201984454833948
+          ],
+          "upper": 18051.492059845197,
+          "lower": 14831.063037941949,
+          "a": {
+            "up": 8,
+            "down": 9,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 64,
+            "down": 52,
+            "none": 13,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 130,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2022-12-27T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.05305783472591757,
+            0.10159898309750065
+          ],
+          "upper": 17609.993513190617,
+          "lower": 15086.642298520206,
+          "a": {
+            "up": 12,
+            "down": 7,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 82,
+            "down": 42,
+            "none": 6,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 131,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2023-01-26T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07428900804579187,
+            0.1002006325098386
+          ],
+          "upper": 24784.486475499787,
+          "lower": 20816.13217717548,
+          "a": {
+            "up": 11,
+            "down": 8,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 74,
+            "down": 47,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 132,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-02-25T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09334875563641701,
+            0.09904502781632978
+          ],
+          "upper": 25427.17757586147,
+          "lower": 20976.962292462384,
+          "a": {
+            "up": 11,
+            "down": 9,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 65,
+            "down": 53,
+            "none": 14,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 133,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-03-27T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.11754350525567774,
+            0.09954286930154352
+          ],
+          "upper": 30527.436874989897,
+          "lower": 24570.326484018264,
+          "a": {
+            "up": 9,
+            "down": 11,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 56,
+            "down": 56,
+            "none": 21,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 134,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2023-04-26T00:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.09471060699099258,
+            0.09930634507694647
+          ],
+          "upper": 31252.056498077443,
+          "lower": 25740.56699975047,
+          "a": {
+            "up": 8,
+            "down": 9,
+            "none": 2,
+            "tie": 1
+          },
+          "b": {
+            "up": 66,
+            "down": 54,
+            "none": 14,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 135,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2023-05-26T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07362677150157354,
+            0.09850890304351684
+          ],
+          "upper": 28759.38840256524,
+          "lower": 24211.52095808383,
+          "a": {
+            "up": 11,
+            "down": 8,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 77,
+            "down": 48,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 136,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-06-25T00:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.07831971203004508,
+            0.0983522033868098
+          ],
+          "upper": 32959.91126409642,
+          "lower": 27622.208290966697,
+          "a": {
+            "up": 12,
+            "down": 7,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 75,
+            "down": 51,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 137,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2023-07-25T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.05982969592655419,
+            0.09765130849090749
+          ],
+          "upper": 31025.826961574032,
+          "lower": 26505.148072247488,
+          "a": {
+            "up": 13,
+            "down": 5,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 83,
+            "down": 48,
+            "none": 6,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 138,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "up"
+        },
+        {
+          "date": "2023-08-24T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06171269564344547,
+            0.09676303444454491
+          ],
+          "upper": 27833.76872496672,
+          "lower": 23754.553912669795,
+          "a": {
+            "up": 11,
+            "down": 8,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 82,
+            "down": 49,
+            "none": 7,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 139,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2023-09-23T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.053836104946773156,
+            0.09765130849090749
+          ],
+          "upper": 28053.34899716207,
+          "lower": 24109.85324406498,
+          "a": {
+            "up": 12,
+            "down": 6,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 86,
+            "down": 46,
+            "none": 7,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 140,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2023-10-23T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07481387875623764,
+            0.09611113820313148
+          ],
+          "upper": 35643.3058125484,
+          "lower": 30043.199734672384,
+          "a": {
+            "up": 14,
+            "down": 5,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 78,
+            "down": 51,
+            "none": 11,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 141,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.4810232237710205,
+          "closest": "up"
+        },
+        {
+          "date": "2023-11-22T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.08490419614531938,
+            0.09484737497848653
+          ],
+          "upper": 40740.24424471094,
+          "lower": 34037.567287556485,
+          "a": {
+            "up": 10,
+            "down": 10,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 73,
+            "down": 57,
+            "none": 11,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 142,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2023-12-22T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.08161937794427639,
+            0.09368620445286897
+          ],
+          "upper": 47744.05064655984,
+          "lower": 40066.832925440845,
+          "a": {
+            "up": 10,
+            "down": 7,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 78,
+            "down": 54,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 143,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-01-21T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.10364679817126156,
+            0.09228708325131138
+          ],
+          "upper": 46098.70988187794,
+          "lower": 37896.2090863856,
+          "a": {
+            "up": 6,
+            "down": 10,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 62,
+            "down": 60,
+            "none": 21,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 144,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-02-20T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07323398309667885,
+            0.09279217575566638
+          ],
+          "upper": 56246.97311857814,
+          "lower": 47642.540474161695,
+          "a": {
+            "up": 14,
+            "down": 5,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 82,
+            "down": 52,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 145,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.4810232237710205,
+          "closest": "up"
+        },
+        {
+          "date": "2024-03-21T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.15257109734066168,
+            0.0916461566029092
+          ],
+          "upper": 76278.58314189351,
+          "lower": 59750.34424266016,
+          "a": {
+            "up": 2,
+            "down": 16,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 55,
+            "down": 63,
+            "none": 27,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 146,
+          "side": "down",
+          "selected": "down",
+          "gateLower": 0.5839782779742402,
+          "closest": "down"
+        },
+        {
+          "date": "2024-04-20T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.14183370790262395,
+            0.09148428662528589
+          ],
+          "upper": 74893.50115545827,
+          "lower": 59308.29186281103,
+          "a": {
+            "up": 5,
+            "down": 12,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 56,
+            "down": 63,
+            "none": 27,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 147,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2024-05-20T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09452051525142306,
+            0.09250287898330502
+          ],
+          "upper": 78479.10335888063,
+          "lower": 65092.47791164658,
+          "a": {
+            "up": 9,
+            "down": 10,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 74,
+            "down": 59,
+            "none": 14,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 148,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-06-19T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.07446528014204626,
+            0.0921845022535061
+          ],
+          "upper": 69966.8413994296,
+          "lower": 59226.65258335453,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 85,
+            "down": 53,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 149,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-07-19T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09296638717344531,
+            0.0932020551268558
+          ],
+          "upper": 73203.72442561107,
+          "lower": 60768.88253241799,
+          "a": {
+            "up": 10,
+            "down": 7,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 76,
+            "down": 60,
+            "none": 13,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 150,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2024-08-18T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.12407561121619143,
+            0.09414075741853589
+          ],
+          "upper": 66148.6887362035,
+          "lower": 53180.33574410537,
+          "a": {
+            "up": 6,
+            "down": 10,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 60,
+            "down": 65,
+            "none": 25,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 151,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2024-09-17T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09535974856804044,
+            0.0949420043459843
+          ],
+          "upper": 66350.88885001895,
+          "lower": 54852.91905405405,
+          "a": {
+            "up": 5,
+            "down": 12,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 75,
+            "down": 62,
+            "none": 14,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 152,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2024-10-17T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.07529737213329585,
+            0.0949420043459843
+          ],
+          "upper": 72662.3732489053,
+          "lower": 61288.01513513514,
+          "a": {
+            "up": 11,
+            "down": 7,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 85,
+            "down": 57,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 153,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2024-11-16T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.09633332625196422,
+            0.09414075741853589
+          ],
+          "upper": 99770.82796453474,
+          "lower": 82467.29182101488,
+          "a": {
+            "up": 9,
+            "down": 9,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 74,
+            "down": 64,
+            "none": 15,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 154,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2024-12-16T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09193946175449352,
+            0.09279217575566638
+          ],
+          "upper": 116287.66570822806,
+          "lower": 96673.11708686283,
+          "a": {
+            "up": 11,
+            "down": 9,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 78,
+            "down": 64,
+            "none": 12,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 155,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2025-01-15T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0905797722556251,
+            0.09228708325131138
+          ],
+          "upper": 110041.42607872646,
+          "lower": 91651.19749015373,
+          "a": {
+            "up": 8,
+            "down": 11,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 79,
+            "down": 64,
+            "none": 12,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 156,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "up"
+        },
+        {
+          "date": "2025-02-14T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0982806249597477,
+            0.09191916189172854
+          ],
+          "upper": 107591.11932128655,
+          "lower": 88955.68490227875,
+          "a": {
+            "up": 6,
+            "down": 10,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 76,
+            "down": 64,
+            "none": 16,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 157,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2025-03-16T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.1364695298277703,
+            0.0927789543420837
+          ],
+          "upper": 94626.18811460175,
+          "lower": 75240.20910044288,
+          "a": {
+            "up": 5,
+            "down": 10,
+            "none": 5,
+            "tie": 0
+          },
+          "b": {
+            "up": 60,
+            "down": 70,
+            "none": 27,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 158,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2025-04-15T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.11469905222966535,
+            0.09373826436406835
+          ],
+          "upper": 93856.8502361228,
+          "lower": 76197.8643275969,
+          "a": {
+            "up": 6,
+            "down": 9,
+            "none": 5,
+            "tie": 0
+          },
+          "b": {
+            "up": 65,
+            "down": 70,
+            "none": 22,
+            "tie": 2
+          },
+          "n": 20,
+          "gridN": 159,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "down"
+        },
+        {
+          "date": "2025-05-15T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06717239640870794,
+            0.09411101751677343
+          ],
+          "upper": 111004.52069743352,
+          "lower": 94470.49027982599,
+          "a": {
+            "up": 12,
+            "down": 7,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 89,
+            "down": 61,
+            "none": 9,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 160,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2025-06-14T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06645258472003764,
+            0.0930055820001149
+          ],
+          "upper": 112710.4619904138,
+          "lower": 96097.57489706091,
+          "a": {
+            "up": 10,
+            "down": 8,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 90,
+            "down": 61,
+            "none": 9,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 161,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2025-07-14T00:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.057425974527971636,
+            0.09250287898330502
+          ],
+          "upper": 126964.67209315882,
+          "lower": 109287.28112449798,
+          "a": {
+            "up": 15,
+            "down": 1,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 96,
+            "down": 58,
+            "none": 7,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 162,
+          "side": "up",
+          "selected": "up",
+          "gateLower": 0.5312949900419365,
+          "closest": "up"
+        },
+        {
+          "date": "2025-08-13T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.05650514623283247,
+            0.09143167023529555
+          ],
+          "upper": 130531.17094382498,
+          "lower": 112581.25634845601,
+          "a": {
+            "up": 14,
+            "down": 6,
+            "none": 0,
+            "tie": 0
+          },
+          "b": {
+            "up": 98,
+            "down": 57,
+            "none": 7,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 163,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.4810232237710205,
+          "closest": "up"
+        },
+        {
+          "date": "2025-09-12T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.05675208690096518,
+            0.09103856029412757
+          ],
+          "upper": 122887.93952676459,
+          "lower": 106004.57273077867,
+          "a": {
+            "up": 15,
+            "down": 2,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 98,
+            "down": 57,
+            "none": 8,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 164,
+          "side": "up",
+          "selected": "up",
+          "gateLower": 0.5312949900419365,
+          "closest": "up"
+        },
+        {
+          "date": "2025-10-12T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.08237873763670948,
+            0.09034214020674608
+          ],
+          "upper": 124972.43195478653,
+          "lower": 105148.35847672621,
+          "a": {
+            "up": 9,
+            "down": 10,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 87,
+            "down": 65,
+            "none": 12,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 165,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2025-11-11T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09363172704773107,
+            0.09055215966027336
+          ],
+          "upper": 113126.46313677028,
+          "lower": 94096.65032948929,
+          "a": {
+            "up": 8,
+            "down": 10,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 81,
+            "down": 68,
+            "none": 16,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 166,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "down"
+        },
+        {
+          "date": "2025-12-11T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.09938511747085894,
+            0.09121696440155373
+          ],
+          "upper": 102199.71008042559,
+          "lower": 84464.11411309194,
+          "a": {
+            "up": 8,
+            "down": 7,
+            "none": 5,
+            "tie": 0
+          },
+          "b": {
+            "up": 78,
+            "down": 70,
+            "none": 18,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 167,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.21880396741419272,
+          "closest": "down"
+        },
+        {
+          "date": "2026-01-10T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06495897436631479,
+            0.09105325588496158
+          ],
+          "upper": 96448.01001999629,
+          "lower": 82515.97216835861,
+          "a": {
+            "up": 13,
+            "down": 6,
+            "none": 1,
+            "tie": 0
+          },
+          "b": {
+            "up": 95,
+            "down": 62,
+            "none": 10,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 168,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.43285051021946475,
+          "closest": "up"
+        },
+        {
+          "date": "2026-02-09T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.1558794279970598,
+            0.09081262483847898
+          ],
+          "upper": 81917.82628752074,
+          "lower": 64009.05601139085,
+          "a": {
+            "up": 6,
+            "down": 8,
+            "none": 6,
+            "tie": 0
+          },
+          "b": {
+            "up": 60,
+            "down": 74,
+            "none": 34,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 169,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.21880396741419272,
+          "closest": "down"
+        },
+        {
+          "date": "2026-03-11T00:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.11599781655257332,
+            0.09144314071656622
+          ],
+          "upper": 78829.64611969008,
+          "lower": 64061.79655290083,
+          "a": {
+            "up": 5,
+            "down": 11,
+            "none": 4,
+            "tie": 0
+          },
+          "b": {
+            "up": 67,
+            "down": 74,
+            "none": 27,
+            "tie": 2
+          },
+          "n": 20,
+          "gridN": 170,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.34208200830759966,
+          "closest": "down"
+        },
+        {
+          "date": "2026-04-10T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.08451215351359882,
+            0.09105325588496158
+          ],
+          "upper": 79415.8193474269,
+          "lower": 66628.48408805749,
+          "a": {
+            "up": 9,
+            "down": 6,
+            "none": 5,
+            "tie": 0
+          },
+          "b": {
+            "up": 89,
+            "down": 68,
+            "none": 13,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 171,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2026-05-10T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.060350324108613705,
+            0.09069749751864624
+          ],
+          "upper": 87306.11134905546,
+          "lower": 75066.36904061334,
+          "a": {
+            "up": 15,
+            "down": 3,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 102,
+            "down": 60,
+            "none": 9,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 172,
+          "side": "up",
+          "selected": "up",
+          "gateLower": 0.5312949900419365,
+          "closest": "up"
+        },
+        {
+          "date": "2026-06-09T00:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.09982526814681024,
+            0.09035670252414353
+          ],
+          "upper": 68161.04341068925,
+          "lower": 56356.14132960318,
+          "a": {
+            "up": 6,
+            "down": 12,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 80,
+            "down": 71,
+            "none": 21,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 173,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "down"
+        },
+        {
+          "date": "2026-07-09T00:00:00.000Z",
+          "actual": "none",
+          "dist": [
+            0.08359299475399502,
+            0.09085673941900552
+          ],
+          "upper": 68694.86741194598,
+          "lower": 57698.12931493387,
+          "a": {
+            "up": 6,
+            "down": 9,
+            "none": 5,
+            "tie": 0
+          },
+          "b": {
+            "up": 93,
+            "down": 68,
+            "none": 12,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 174,
+          "side": "down",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        },
+        {
+          "date": "2026-08-08T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.05296427910865335,
+            0.09071299866214376
+          ],
+          "upper": 68439.23384065164,
+          "lower": 59279.82189879519,
+          "a": {
+            "up": 12,
+            "down": 6,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 106,
+            "down": 59,
+            "none": 9,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 175,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.38657794231520604,
+          "closest": "up"
+        },
+        {
+          "date": "2026-09-07T00:00:00.000Z",
+          "actual": "up",
+          "dist": [
+            0.06954159130186381,
+            0.08983459779007957
+          ],
+          "upper": 84786.23612583888,
+          "lower": 72295.14894342229,
+          "a": {
+            "up": 10,
+            "down": 8,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 98,
+            "down": 65,
+            "none": 12,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 176,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2026-10-07T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.0639293375017332,
+            0.08859433329582965
+          ],
+          "upper": 88772.42215116818,
+          "lower": 76214.5484954364,
+          "a": {
+            "up": 10,
+            "down": 7,
+            "none": 3,
+            "tie": 0
+          },
+          "b": {
+            "up": 100,
+            "down": 65,
+            "none": 11,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 177,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.2992949144298199,
+          "closest": "up"
+        },
+        {
+          "date": "2026-11-06T00:00:00.000Z",
+          "actual": "down",
+          "dist": [
+            0.07679859097475479,
+            0.0882577140115457
+          ],
+          "upper": 81792.96404047355,
+          "lower": 69347.83450980767,
+          "a": {
+            "up": 9,
+            "down": 9,
+            "none": 2,
+            "tie": 0
+          },
+          "b": {
+            "up": 98,
+            "down": 66,
+            "none": 13,
+            "tie": 1
+          },
+          "n": 20,
+          "gridN": 178,
+          "side": "up",
+          "selected": null,
+          "gateLower": 0.25819502085709295,
+          "closest": "up"
+        }
+      ]
+    }
+  }
+}
