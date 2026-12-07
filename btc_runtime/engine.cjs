@@ -92,7 +92,7 @@ function ratioAt(ethRaw,d,t){
  let a=d.filter(x=>x.t<=t).slice(-90);
  if(a.length!==90||a.at(-1).t!==t||a[89].t-a[0].t!==89*DAY||a.some(x=>!map.has(x.t)))return {status:"missing_exact_90d_matched_candles"};
  let r=a.map(x=>Math.log(map.get(x.t)/x.c)),current=Math.exp(r.at(-1));
- return {status:"available",candle_open_utc:iso(t),matched_days:90,ratio:current,challenger_ratio:Math.exp(r.at(-1)+.5*(q(r)-r.at(-1))),note:"Conditional relative-price scenario only; not simultaneous ETH pivot prediction"};
+ return {status:"available",candle_open_utc:iso(t),matched_days:90,matched_inputs_sha256:digest(JSON.stringify(a.map(x=>[x.t,x.c,map.get(x.t)]))),ratio:current,challenger_ratio:Math.exp(r.at(-1)+.5*(q(r)-r.at(-1))),note:"Conditional relative-price scenario only; not simultaneous ETH pivot prediction"};
 }
 function build(d,t,ethRaw){
  let rows=features(d),x=rows.find(r=>r.t===t);
@@ -155,12 +155,23 @@ function selfTest(){
  if(score(r,d.filter(x=>x.t!==t+DAY),t+(H+1)*DAY)!==null)throw Error("missing outcome");
  if(summary([r],[z]).mature_scored!==1)throw Error("summary");
 }
+function longValuation(now){
+ try{
+  let s=fs.readFileSync(path.join(DATA,"Bitstamp_BTCUSD_1d.csv"),"utf8"),d=parse(s,now-DAY);
+  let w=d.filter(x=>new Date(x.t).getUTCDay()===0).slice(-200);
+  if(w.length!==200||w.some((x,i)=>i&&x.t-w[i-1].t!==7*DAY)||now-w.at(-1).t>8*DAY)throw Error("weekly history incomplete or stale");
+  let sma=avg(w.map(x=>x.c)),discounts={"2018":-0.013078133969550931,"2022":-0.35522809306063474};
+  return {status:"available",source:"Bitstamp BTC/USD daily Sunday closes, completed UTC",last_week_close_utc:iso(w.at(-1).t+DAY),sma200w_usd:sma,observed_historical_discounts:discounts,conditional_values_usd:Object.fromEntries(Object.entries(discounts).map(([k,v])=>[k,sma*(1+v)])),note:"Two historical trough observations only; not a calibrated price range, not a 30-day target."};
+ }catch(e){return {status:"unavailable",reason:String(e.message)}}
+}
 function main(){
  selfTest();let now=Date.now(),raw=fs.readFileSync(path.join(DATA,"Bithumb_BTCKRW_1d.csv"),"utf8"),d=auditRows(raw,now);
  let ethPath=path.join(ROOT,"eth_data","Bithumb_ETHKRW_1d.csv"),eth=fs.existsSync(ethPath)?fs.readFileSync(ethPath,"utf8"):null;
  let audit=read(path.join(DATA,"audit.json"));
  let marketPath=path.join(DATA,"runtime","market_inputs.json"),market=fs.existsSync(marketPath)?read(marketPath):{status:"missing"};
  if(!audit.complete)throw Error("incomplete BTC collection");
+ let refPath=path.join(DATA,"runtime","Bithumb_ETHKRW_daily_reference.csv");
+ if(market.eth_daily_reference?.status==="available"&&fs.existsSync(refPath))eth=fs.readFileSync(refPath,"utf8");
  let records=[],scores=[];
  for(let t=FIRST;t+DAY<=now;t+=H*DAY){
   let f=path.join(DIR,"forecasts",filename(t)),s=path.join(DIR,"scores",filename(t));
@@ -171,7 +182,7 @@ function main(){
  }
  let last=d.at(-1),fresh=now-(last.t+DAY)<=26*3600000;
  let preview=fresh?build(d,last.t,eth):{status:"abstain",reason:"stale daily data"};
- atomic(path.join(DATA,"runtime","latest_research_snapshot.json"),{version:VERSION,generated_utc:iso(now),data_open_utc:iso(last.t),data_close_utc:iso(last.t+DAY),data_age_hours:(now-last.t-DAY)/3600000,daily_close:last.c,preview,market_inputs:market,scope:"research snapshot, NOT immutable prospective prediction; no preferred direction; long-term valuation separate",next_registered_origin_open_utc:iso(FIRST+records.length*H*DAY)});
+ atomic(path.join(DATA,"runtime","latest_research_snapshot.json"),{version:VERSION,generated_utc:iso(now),data_open_utc:iso(last.t),data_close_utc:iso(last.t+DAY),data_age_hours:(now-last.t-DAY)/3600000,daily_close:last.c,preview,market_inputs:market,long_horizon_sma200w:longValuation(now),scope:"research snapshot, NOT immutable prospective prediction; no preferred direction; long-term valuation separate",next_registered_origin_open_utc:iso(FIRST+records.length*H*DAY)});
  atomic(path.join(DIR,"summary.json"),{version:VERSION,updated_utc:iso(now),...summary(records,scores)});
  console.log(JSON.stringify({self_test:"passed",forecast_status:preview.status,ledger:summary(records,scores),data_close_utc:iso(last.t+DAY),next_origin_open:iso(FIRST+records.length*H*DAY)}));
 }
