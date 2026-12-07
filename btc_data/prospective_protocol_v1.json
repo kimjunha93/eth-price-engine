@@ -1,0 +1,41 @@
+{
+  "version": "btc_prospective_protocol_v1",
+  "status": "preregistered_rules_only_not_live",
+  "registered_kst": "2026-12-08",
+  "evidence_cutoff_utc": "2026-12-06T15:00:00Z",
+  "primary_market": "Bithumb BTC/KRW daily official API, UTC15 open / KST midnight open",
+  "research_sources": [
+    "btc_data/research_ensemble_v1.json",
+    "btc_data/research_btc_eth_ratio_v1.json",
+    "btc_data/research_wave_causal_v1.json"
+  ],
+  "rules": {
+    "origin": "First fully closed daily candle after registration, then every 30 calendar days from that origin; do not skip adverse origins; no forecasts on missing/invalid data; log abstentions",
+    "price_task": "Next 30 calendar days, high and low extrema including origin close as floor/ceiling; not a confirmed pivot prediction",
+    "upper": "ATR-scaled median of historical positive log upward excursion divided by historical Wilder ATR14 / close, times current ATR14 / close",
+    "lower": "Unconditional median of historical positive downward log excursion",
+    "benchmarks": [
+      "unconditional historical median both directions",
+      "ATR-scaled both directions",
+      "adaptive ensemble"
+    ],
+    "direction": "Separate symmetric log barriers +/-2*Wilder ATR14/close. Four outcomes up/down/none/tie. Publish probabilities only as uncalibrated empirical frequencies, no preferred direction for v1; do not present as actual upper/lower price-target first-touch probabilities.",
+    "direction_benchmarks": [
+      "historical Laplace-smoothed frequency",
+      "20-neighbor Laplace-smoothed frequency",
+      "equal probability blend"
+    ],
+    "ratio": "Same-exchange matched daily close ETH/BTC, baseline current ratio retained for 30-day conditional relative-price scenario; 0.5 log mean reversion to 90d median as challenger. Not exact simultaneous pivot prediction.",
+    "training": "Use only prior observations whose 30-day outcome fully matured as of origin close; exclude discontinuous histories/outcomes; feature calculations match research/btc_ensemble_v1.cjs; no reoptimization on prospective outcomes.",
+    "record": "Append immutable origin candle open and close timestamps, dataset cutoff, current completed close, model version, parameters, both price targets, four outcome estimates, benchmarks, maturity date. Keep publication time and data age distinct. Store original forecasts before outcomes. Log missing data, abstentions and revisions.",
+    "score": "Absolute log error and MAPE on 30-day excursions; exact touch rates; four-class Brier score, first-touch accuracy with all and conditional denominators; no inferred sequence for daily ties; report sample count and coverage. For future pivot model score separately.",
+    "review": "First formal prospective review after 12 nonoverlapping matured origins. No performance claim before observations. Report interim descriptive outcomes without tuning. Any change creates a new version and separate ledger."
+  },
+  "limits": [
+    "No untouched historical final test available after exploratory review.",
+    "No live forecasting/ledger/scoring workflow enabled by this file alone.",
+    "Latest MVRV availability verified but value not integrated; long-horizon valuation separate.",
+    "Registration time is date precision only; actual first origin must be after commit timestamp.",
+    "No trading recommendation or guaranteed accuracy."
+  ]
+}
