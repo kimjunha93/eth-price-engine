@@ -1,0 +1,5 @@
+# BTC prospective v1 runtime
+Research-only; no orders, no price guarantee. Uses same rules as prospective_protocol_v1.json.
+Registration commit 7c5f90246b72b5e74379ee2541340c52896132e4 (2026-12-07 15:37:38 UTC). First origin opens 2026-12-07 15:00 UTC and closes 2026-12-08 15:00 UTC. Subsequent origins spaced 30 days. Six-hour maximum publication delay, chosen before first origin; missed slots recorded as abstentions, never backfilled. Outcomes mature 30 days after origin close. Missing outcome after 7-day grace recorded unscorable.
+Hourly snapshot is mutable and not a prospective track record. Forecast and score files are created once; Git history provides external audit, not tamper-proof storage. Scores record forecast hash. No direction preference until independent evidence. Daily ties not inferred. Live quote separate from completed daily model anchor. Long-term MVRV valuation not averaged with 30-day price targets. Source terms apply.
+The historical adaptive comparator uses matured walk-forward records from 2019 onward. Formal prospective review after 12 matured nonoverlapping slots. First independent outcome cannot be known until its maturity.
