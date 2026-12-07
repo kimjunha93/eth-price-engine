@@ -1,0 +1,81 @@
+{
+  "cutoff": "2026-12-06",
+  "mvrv": {
+    "source": "https://github.com/coinmetrics/data/blob/master/csv/btc.csv",
+    "license": "CC BY-NC 4.0; do not redistribute source archive",
+    "paired_rows": 5789,
+    "last_paired_date": "2026-05-23",
+    "latest_status": "stale; direct API access failed in chat",
+    "cycle_regression": {
+      "intercept": 0.4632047089306667,
+      "slope": 0.107006488302,
+      "n4": 0.8912306621386666,
+      "prior_two_point_n3_prediction": 0.81738156,
+      "relative_error_pct": 5.116928640118523
+    },
+    "note": "Three observations only; price target excluded without fresh realized price."
+  },
+  "bb": {
+    "method": "BB200 population SD, re-entry by completed closes, event origins >=30 days apart within type, future 30 days",
+    "columns": [
+      "lower_n",
+      "lower_positive",
+      "lower_median_return_pct",
+      "lower_median_MFE_pct",
+      "lower_center_touch",
+      "lower_opposite_touch",
+      "upper_n",
+      "upper_negative_market_return",
+      "upper_median_signed_return_pct",
+      "upper_center_touch",
+      "upper_opposite_touch"
+    ],
+    "data": {
+      "Bitstamp": [
+        8,
+        4,
+        1.1504335267696175,
+        10.444515549402821,
+        1,
+        0,
+        31,
+        11,
+        -6.632189239332087,
+        1,
+        0
+      ],
+      "Upbit": [
+        8,
+        6,
+        6.246787751019922,
+        12.491890760732637,
+        1,
+        0,
+        15,
+        6,
+        -5.810865191146886,
+        1,
+        0
+      ],
+      "Bithumb": [
+        9,
+        6,
+        6.728899260987942,
+        14.470357987441895,
+        1,
+        0,
+        26,
+        10,
+        -2.4809426241244603,
+        2,
+        0
+      ]
+    },
+    "limitations": [
+      "Retrospective exploratory results, not calibrated probabilities.",
+      "Band touches compare intraday extreme with same-day end-of-day band; descriptive only, not executable intraday signal.",
+      "Cross-exchange events correlated; sample counts not independent.",
+      "Missing daily history excluded, not imputed."
+    ]
+  }
+}
