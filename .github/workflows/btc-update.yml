@@ -1,0 +1,58 @@
+name: BTC Auto Update
+
+on:
+  schedule:
+    - cron: '35 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'btc_collect.py'
+      - '.github/workflows/btc-update.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-data-update
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Validate collector logic
+        run: python btc_collect.py --self-test
+      - name: Collect BTC public candles
+        run: python btc_collect.py
+      - name: Publish BTC data only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- btc_data
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Auto update BTC data"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$((attempt * 3))"
+          done
+          exit 1
+      - name: Preserve audit on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-audit
+          path: btc_data/audit.json
+          if-no-files-found: ignore
