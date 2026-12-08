@@ -1,0 +1,61 @@
+name: Market data V4.2
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '5 0 * * *'
+  push:
+    paths:
+      - '.github/workflows/market-data-v42.yml'
+permissions:
+  contents: write
+concurrency:
+  group: market-data-v42
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect official API data
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.parse, json, time, datetime, pathlib
+          root=pathlib.Path('market-data-v42')
+          root.mkdir(exist_ok=True)
+          def get(url):
+              for i in range(5):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'market-data-v42'}),timeout=30) as r:
+                          return json.load(r)
+                  except Exception:
+                      if i==4: raise
+                      time.sleep(2**i)
+          now=datetime.datetime.now(datetime.timezone.utc)
+          for coin in ('BTC','ETH'):
+              ticker=get('https://api.bithumb.com/public/ticker/'+coin+'_KRW')
+              if ticker.get('status')!='0000': raise RuntimeError(ticker)
+              (root/(coin+'_ticker.json')).write_text(json.dumps(ticker))
+              for unit in ('days','minutes/60','minutes/240'):
+                  path=root/(coin+'_'+unit.replace('/','_')+'.json')
+                  old=json.loads(path.read_text()) if path.exists() else []
+                  rows={r['candle_date_time_utc']:r for r in old}
+                  cursor=now.isoformat()
+                  for page in range(15 if unit=='days' and not old else 3):
+                      q=urllib.parse.urlencode({'market':'KRW-'+coin,'count':200,'to':cursor})
+                      batch=get('https://api.upbit.com/v1/candles/'+unit+'?'+q)
+                      if not isinstance(batch,list) or not batch: raise RuntimeError(batch)
+                      for r in batch:
+                          start=datetime.datetime.fromisoformat(r['candle_date_time_utc']).replace(tzinfo=datetime.timezone.utc)
+                          duration=datetime.timedelta(days=1) if unit=='days' else datetime.timedelta(minutes=int(unit.split('/')[1]))
+                          if start+duration<=now: rows[r['candle_date_time_utc']]=r
+                      cursor=batch[-1]['candle_date_time_utc']+'Z'
+                      time.sleep(.3)
+                  path.write_text(json.dumps([rows[k] for k in sorted(rows)],separators=(',',':')))
+          PY
+      - name: Commit data
+        run: |
+          git config user.name market-data-bot
+          git config user.email market-data-bot@users.noreply.github.com
+          git add market-data-v42
+          git diff --cached --quiet || (git commit -m "Refresh official market data" && git push)
