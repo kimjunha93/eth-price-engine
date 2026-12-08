@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - '.github/workflows/market-data-v42.yml'
+      - 'market_engine_v42.py'
 permissions:
   contents: write
 concurrency:
@@ -53,6 +54,8 @@ jobs:
                       time.sleep(.3)
                   path.write_text(json.dumps([rows[k] for k in sorted(rows)],separators=(',',':')))
           PY
+      - name: Calculate provisional forecast
+        run: python market_engine_v42.py
       - name: Commit data
         run: |
           git config user.name market-data-bot
