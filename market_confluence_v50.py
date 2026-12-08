@@ -14,7 +14,7 @@ def fetch(url):
 def onchain(s):
     coin=s.coin.lower(); errors=[]; rows=[]; source=None
     for url,is_csv in [
-        ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?"+urllib.parse.urlencode(dict(assets=coin,metrics="CapMVRVCur",frequency="1d",start_time=s.dates[0].date().isoformat(),end_time=s.dates[-1].date().isoformat(),page_size=10000)),False),
+        ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?"+urllib.parse.urlencode(dict(assets=coin,metrics="CapMVRVCur,CapMrktCurUSD,CapRealUSD",frequency="1d",start_time=s.dates[0].date().isoformat(),end_time=s.dates[-1].date().isoformat(),page_size=10000)),False),
         ("https://raw.githubusercontent.com/coinmetrics/data/master/csv/"+coin+".csv",True)]:
         try:
             body=fetch(url)
@@ -27,11 +27,15 @@ def onchain(s):
             for x in rows:
                 try:
                     day=b.dt(x["time"]).date().isoformat()
-                    v=float(x["CapMVRVCur"])
+                    try: v=float(x["CapMVRVCur"])
+                    except (ValueError,KeyError,TypeError):
+                        v=float(x["CapMrktCurUSD"])/float(x["CapRealUSD"])
                     if valid(v) and day<=s.dates[-1].date().isoformat(): vals[day]=v
-                except (ValueError,KeyError,TypeError): continue
-            if len(vals)<200 or s.dates[-1].date().isoformat() not in vals: raise ValueError("Insufficient or stale daily MVRV")
-            source=url; return vals,dict(status="available",source=source,rows=len(vals),latest=max(vals),errors=errors)
+                except (ValueError,KeyError,TypeError,ZeroDivisionError): continue
+            if len(vals)<200: raise ValueError("Insufficient MVRV rows: "+str(len(vals)))
+            lag=(s.dates[-1].date()-datetime.fromisoformat(max(vals)).date()).days
+            if lag>3: raise ValueError("MVRV stale: latest="+max(vals)+", lag="+str(lag))
+            source=url; return vals,dict(status="available" if lag==0 else "available_lagged",source=source,rows=len(vals),latest=max(vals),lag_days=lag,errors=errors)
         except Exception as e: errors.append(str(e)[:300])
     return {},dict(status="unavailable",errors=errors)
 def cnd(group,name,price):
@@ -108,8 +112,12 @@ class Model:
             if valid(p): candidates.append(cnd("trend_levels",name,p))
         # On-chain daily MVRV, matched to the same date. KRW proxy assumes
         # unchanged effective FX/premium and realized price over next wave.
-        day=s.dates[i].date().isoformat(); mv=self.mvrv.get(day)
-        out["mvrv"]=mv; out["weekly200"]=self.weekly[i]
+        day=s.dates[i].date().isoformat(); mv=None; mv_day=None
+        for lag in range(4):
+            key=(s.dates[i]-b.DAY*lag).date().isoformat()
+            if valid(self.mvrv.get(key)):
+                mv=self.mvrv[key]; mv_day=key; break
+        out["mvrv"]=mv; out["mvrv_date"]=mv_day; out["weekly200"]=self.weekly[i]
         if valid(mv):
             observations=[]
             for z in hist["neighbors"]:
@@ -117,11 +125,13 @@ class Model:
                 v=self.mvrv.get(s.dates[w["ext"]].date().isoformat())
                 if valid(v): observations.append(v)
             out["mvrv_sample_count"]=len(observations)
-            out["realized_krw_proxy"]=P/mv
+            mv_index=i-(s.dates[i].date()-datetime.fromisoformat(mv_day).date()).days
+            realized=s.c[mv_index]/mv
+            out["realized_krw_proxy"]=realized
             if len(observations)>=MIN:
-                candidates.append(cnd("onchain","historical_turn_MVRV_median",P/mv*st.median(observations)))
+                candidates.append(cnd("onchain","historical_turn_MVRV_median",realized*st.median(observations)))
             # Long-term cycle hypotheses are reported separately, never a short-wave vote.
-            out["cycle_mvrv_hypothesis_target"]=P/mv*(.85971867 if s.coin=="BTC" else .63)
+            out["cycle_mvrv_hypothesis_target"]=realized*(.85971867 if s.coin=="BTC" else .63)
         # Relative-price estimate derives from other asset's independently computed
         # historical anchor, never from its confluence output (no circularity).
         o=other.s
