@@ -5,26 +5,26 @@
       "days": 588,
       "all_wave_direction_accuracy": 0.385855265544039,
       "wave_direction_coverage": 0.6812513559865667,
-      "wave_target_coverage": 0.6812513559865667,
-      "wave_log_error": 0.10978664783310525,
+      "wave_target_coverage": 0.47030448391862845,
+      "wave_log_error": 0.10701257079078352,
       "no_change_log_error": 0.10724560830864709,
-      "wave_target_hit_rate_all": 0.28554863799079244,
+      "wave_target_hit_rate_all": 0.31057721242665093,
       "day_direction_accuracy_conditional": 0.6939252336448598,
-      "day_mape_conditional": 0.14172528810963564,
-      "day_hit_rate_conditional": 0.5677570093457944
+      "day_mape_conditional": 0.15388310839498262,
+      "day_hit_rate_conditional": 0.7918088737201365
     },
     "retrospective": {
       "waves": 34,
       "days": 532,
       "all_wave_direction_accuracy": 0.3927158376425661,
       "wave_direction_coverage": 0.68971026961439,
-      "wave_target_coverage": 0.68971026961439,
-      "wave_log_error": 0.08244696794825582,
+      "wave_target_coverage": 0.5096952941597432,
+      "wave_log_error": 0.0755027866896299,
       "no_change_log_error": 0.07551406073084625,
-      "wave_target_hit_rate_all": 0.2173758083649171,
+      "wave_target_hit_rate_all": 0.3388757347748544,
       "day_direction_accuracy_conditional": 0.656,
-      "day_mape_conditional": 0.08672219448791273,
-      "day_hit_rate_conditional": 0.42933333333333334
+      "day_mape_conditional": 0.08529080267605807,
+      "day_hit_rate_conditional": 0.7682926829268293
     },
     "historical_only_retrospective": {
       "waves": 34,
@@ -43,15 +43,32 @@
       "one_vote_per_family": true,
       "determinism": true,
       "isolated_anchor": true,
-      "no_chain_bridging": true
+      "no_chain_bridging": true,
+      "damping_inside_level": true,
+      "no_cross_definition_splice": true,
+      "cached_series_refreshed_incrementally": true,
+      "outage_uses_own_cache": true,
+      "stale_cache_not_claimed_fresh": true,
+      "ratio_fallback_is_separate_series": true,
+      "no_source_no_crash": true
     },
     "source": {
       "status": "available",
-      "source": "CoinMetrics: CapMVRVCur or equivalent cap ratio; CoinMetrics MVRV only",
+      "method": "cm_mvrv",
+      "source": "CoinMetrics Community API: CapMVRVCur",
       "rows": 2999,
       "latest": "2026-12-07",
       "latest_value": 0.9231353267223142,
       "lag_days": 0,
+      "verified": true,
+      "usable_for_prediction": true,
+      "attempts": [
+        {
+          "method": "cm_mvrv",
+          "step": "recent",
+          "rows": 31
+        }
+      ],
       "errors": []
     },
     "no_automatic_model_replacement": true,
@@ -63,26 +80,26 @@
       "days": 555,
       "all_wave_direction_accuracy": 0.35783238455039934,
       "wave_direction_coverage": 0.6988795238626773,
-      "wave_target_coverage": 0.6988795238626773,
-      "wave_log_error": 0.1381853337289127,
+      "wave_target_coverage": 0.46803071887971026,
+      "wave_log_error": 0.12927198638032014,
       "no_change_log_error": 0.13052230685815394,
-      "wave_target_hit_rate_all": 0.2762167137020424,
+      "wave_target_hit_rate_all": 0.38198902970182846,
       "day_direction_accuracy_conditional": 0.6625615763546798,
-      "day_mape_conditional": 0.15233926896928618,
-      "day_hit_rate_conditional": 0.5492610837438424
+      "day_mape_conditional": 0.16391294532486056,
+      "day_hit_rate_conditional": 0.8707482993197279
     },
     "retrospective": {
       "waves": 35,
       "days": 567,
       "all_wave_direction_accuracy": 0.34595540124305524,
       "wave_direction_coverage": 0.6782824999400299,
-      "wave_target_coverage": 0.6782824999400299,
-      "wave_log_error": 0.14819178454266194,
+      "wave_target_coverage": 0.4720503809931406,
+      "wave_log_error": 0.13293918573973418,
       "no_change_log_error": 0.13309616698308321,
-      "wave_target_hit_rate_all": 0.20600550246099594,
+      "wave_target_hit_rate_all": 0.3489625964086301,
       "day_direction_accuracy_conditional": 0.555,
-      "day_mape_conditional": 0.19706753910323052,
-      "day_hit_rate_conditional": 0.3975
+      "day_mape_conditional": 0.16765297405809965,
+      "day_hit_rate_conditional": 0.8071428571428572
     },
     "historical_only_retrospective": {
       "waves": 35,
@@ -101,15 +118,32 @@
       "one_vote_per_family": true,
       "determinism": true,
       "isolated_anchor": true,
-      "no_chain_bridging": true
+      "no_chain_bridging": true,
+      "damping_inside_level": true,
+      "no_cross_definition_splice": true,
+      "cached_series_refreshed_incrementally": true,
+      "outage_uses_own_cache": true,
+      "stale_cache_not_claimed_fresh": true,
+      "ratio_fallback_is_separate_series": true,
+      "no_source_no_crash": true
     },
     "source": {
       "status": "available",
-      "source": "CoinMetrics: CapMVRVCur or equivalent cap ratio; CoinMetrics MVRV only",
+      "method": "cm_mvrv",
+      "source": "CoinMetrics Community API: CapMVRVCur",
       "rows": 2999,
       "latest": "2026-12-07",
       "latest_value": 0.7643170778847059,
       "lag_days": 0,
+      "verified": true,
+      "usable_for_prediction": true,
+      "attempts": [
+        {
+          "method": "cm_mvrv",
+          "step": "recent",
+          "rows": 31
+        }
+      ],
       "errors": []
     },
     "no_automatic_model_replacement": true,
