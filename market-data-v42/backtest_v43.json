@@ -1,0 +1,258 @@
+{
+  "BTC": {
+    "train_end": "2023-08-25T00:00:00+00:00",
+    "validation_start": "2023-08-26T00:00:00+00:00",
+    "validation_end": "2025-04-16T00:00:00+00:00",
+    "test_start": "2025-04-17T00:00:00+00:00",
+    "test_end": "2026-12-07T00:00:00+00:00",
+    "training_target_groups": 91,
+    "validation": {
+      "observations": 588,
+      "models": {
+        "fixed_score": {
+          "direction_accuracy": 0.6939252336448598,
+          "direction_coverage": 0.7278911564625851,
+          "target_coverage": 0.7278911564625851,
+          "mae_krw": 14071247.598037088,
+          "mape": 0.15000686325939894,
+          "mean_abs_log_error": 0.15308934955482817,
+          "target_miss_rate": 0.6378504672897196,
+          "direction_change_rate": 0.18228279386712096,
+          "direction_count": 428,
+          "target_count": 428
+        },
+        "trend": {
+          "direction_accuracy": 0.7125850340136054,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 13552768.69409014,
+          "mape": 0.14389865278730532,
+          "mean_abs_log_error": 0.14591715729585136,
+          "target_miss_rate": 0.6819727891156462,
+          "direction_change_rate": 0.06473594548551959,
+          "direction_count": 588,
+          "target_count": 588
+        },
+        "sma20": {
+          "direction_accuracy": 0.6717687074829932,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 14194091.837355057,
+          "mape": 0.15047778423803154,
+          "mean_abs_log_error": 0.15303408275354946,
+          "target_miss_rate": 0.6921768707482994,
+          "direction_change_rate": 0.09540034071550256,
+          "direction_count": 588,
+          "target_count": 588
+        },
+        "always_up": {
+          "direction_accuracy": 0.5867346938775511,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 16410735.453866988,
+          "mape": 0.1746443671197183,
+          "mean_abs_log_error": 0.16486985202661417,
+          "target_miss_rate": 0.7023809523809523,
+          "direction_change_rate": 0.0,
+          "direction_count": 588,
+          "target_count": 588
+        }
+      },
+      "equal_atr_first": {
+        "up": 314,
+        "down": 270,
+        "both_unknown": 4,
+        "neither": 0
+      }
+    },
+    "test": {
+      "observations": 532,
+      "models": {
+        "fixed_score": {
+          "direction_accuracy": 0.656,
+          "direction_coverage": 0.7048872180451128,
+          "target_coverage": 0.7048872180451128,
+          "mae_krw": 12626385.566216446,
+          "mape": 0.10642459871076977,
+          "mean_abs_log_error": 0.10457229945101502,
+          "target_miss_rate": 0.7893333333333333,
+          "direction_change_rate": 0.2297551789077213,
+          "direction_count": 375,
+          "target_count": 375
+        },
+        "trend": {
+          "direction_accuracy": 0.6071428571428571,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 13777012.883410918,
+          "mape": 0.11700753340424767,
+          "mean_abs_log_error": 0.11440072476045429,
+          "target_miss_rate": 0.7988721804511278,
+          "direction_change_rate": 0.064030131826742,
+          "direction_count": 532,
+          "target_count": 532
+        },
+        "sma20": {
+          "direction_accuracy": 0.650375939849624,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 12754763.7462368,
+          "mape": 0.1066240940016552,
+          "mean_abs_log_error": 0.10467704474748417,
+          "target_miss_rate": 0.7744360902255639,
+          "direction_change_rate": 0.1016949152542373,
+          "direction_count": 532,
+          "target_count": 532
+        },
+        "always_up": {
+          "direction_accuracy": 0.4830827067669173,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 15153880.273931958,
+          "mape": 0.1350613364184837,
+          "mean_abs_log_error": 0.12194965342621254,
+          "target_miss_rate": 0.8233082706766918,
+          "direction_change_rate": 0.0,
+          "direction_count": 532,
+          "target_count": 532
+        }
+      },
+      "equal_atr_first": {
+        "up": 241,
+        "down": 289,
+        "both_unknown": 2,
+        "neither": 0
+      }
+    },
+    "selection": "fixed score and fixed model priority retained; no promotion based on test",
+    "reproducibility": "identical repeated calculation"
+  },
+  "ETH": {
+    "train_end": "2023-08-25T00:00:00+00:00",
+    "validation_start": "2023-08-26T00:00:00+00:00",
+    "validation_end": "2025-04-16T00:00:00+00:00",
+    "test_start": "2025-04-17T00:00:00+00:00",
+    "test_end": "2026-12-07T00:00:00+00:00",
+    "training_target_groups": 80,
+    "validation": {
+      "observations": 555,
+      "models": {
+        "fixed_score": {
+          "direction_accuracy": 0.6625615763546798,
+          "direction_coverage": 0.7315315315315315,
+          "target_coverage": 0.7315315315315315,
+          "mae_krw": 676982.0326212912,
+          "mape": 0.16479561320962494,
+          "mean_abs_log_error": 0.1686768779001473,
+          "target_miss_rate": 0.6699507389162562,
+          "direction_change_rate": 0.17148014440433212,
+          "direction_count": 406,
+          "target_count": 406
+        },
+        "trend": {
+          "direction_accuracy": 0.5315315315315315,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 907107.2823575797,
+          "mape": 0.2205330754361236,
+          "mean_abs_log_error": 0.22265765266219456,
+          "target_miss_rate": 0.7621621621621621,
+          "direction_change_rate": 0.0631768953068592,
+          "direction_count": 555,
+          "target_count": 555
+        },
+        "sma20": {
+          "direction_accuracy": 0.5711711711711712,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 797433.4275509603,
+          "mape": 0.1909814838696684,
+          "mean_abs_log_error": 0.19825914324215402,
+          "target_miss_rate": 0.7117117117117118,
+          "direction_change_rate": 0.08664259927797834,
+          "direction_count": 555,
+          "target_count": 555
+        },
+        "always_up": {
+          "direction_accuracy": 0.581981981981982,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 939939.413379666,
+          "mape": 0.24587607810700332,
+          "mean_abs_log_error": 0.21424928458959658,
+          "target_miss_rate": 0.7261261261261261,
+          "direction_change_rate": 0.0,
+          "direction_count": 555,
+          "target_count": 555
+        }
+      },
+      "equal_atr_first": {
+        "up": 282,
+        "down": 267,
+        "both_unknown": 3,
+        "neither": 3
+      }
+    },
+    "test": {
+      "observations": 567,
+      "models": {
+        "fixed_score": {
+          "direction_accuracy": 0.555,
+          "direction_coverage": 0.7054673721340388,
+          "target_coverage": 0.7054673721340388,
+          "mae_krw": 864027.2343790606,
+          "mape": 0.23253980123758083,
+          "mean_abs_log_error": 0.22952721990142044,
+          "target_miss_rate": 0.8125,
+          "direction_change_rate": 0.19964664310954064,
+          "direction_count": 400,
+          "target_count": 400
+        },
+        "trend": {
+          "direction_accuracy": 0.5502645502645502,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 877309.9773239527,
+          "mape": 0.23499436587465078,
+          "mean_abs_log_error": 0.23097137246919372,
+          "target_miss_rate": 0.8165784832451499,
+          "direction_change_rate": 0.061837455830388695,
+          "direction_count": 567,
+          "target_count": 567
+        },
+        "sma20": {
+          "direction_accuracy": 0.5802469135802469,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 828666.4651071607,
+          "mape": 0.21797210201850603,
+          "mean_abs_log_error": 0.21867678335363927,
+          "target_miss_rate": 0.7936507936507937,
+          "direction_change_rate": 0.09717314487632508,
+          "direction_count": 567,
+          "target_count": 567
+        },
+        "always_up": {
+          "direction_accuracy": 0.5537918871252204,
+          "direction_coverage": 1.0,
+          "target_coverage": 1.0,
+          "mae_krw": 878333.7025922501,
+          "mape": 0.25168058428668,
+          "mean_abs_log_error": 0.21550427636828476,
+          "target_miss_rate": 0.8589065255731922,
+          "direction_change_rate": 0.0,
+          "direction_count": 567,
+          "target_count": 567
+        }
+      },
+      "equal_atr_first": {
+        "up": 285,
+        "down": 282,
+        "both_unknown": 0,
+        "neither": 0
+      }
+    },
+    "selection": "fixed score and fixed model priority retained; no promotion based on test",
+    "reproducibility": "identical repeated calculation"
+  }
+}
