@@ -12,31 +12,77 @@ def fetch(url):
     with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"market-confluence/5.0","Accept":"application/json,text/csv"}),timeout=25) as f:
         return f.read().decode()
 def onchain(s):
-    coin=s.coin.lower(); errors=[]; rows=[]; source=None
-    for url,is_csv in [
-        ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?"+urllib.parse.urlencode(dict(assets=coin,metrics="CapMVRVCur,CapMrktCurUSD,CapRealUSD",frequency="1d",start_time=s.dates[0].date().isoformat(),end_time=s.dates[-1].date().isoformat(),page_size=10000)),False),
-        ("https://raw.githubusercontent.com/coinmetrics/data/master/csv/"+coin+".csv",True)]:
-        try:
-            body=fetch(url)
-            if is_csv: rows=list(csv.DictReader(io.StringIO(body)))
-            else:
-                obj=json.loads(body)
-                if obj.get("next_page_url"): raise ValueError("Incomplete pagination")
-                rows=obj["data"]
-            vals={}
-            for x in rows:
-                try:
-                    day=b.dt(x["time"]).date().isoformat()
+    coin=s.coin.lower(); errors=[]
+    last=s.dates[-1].date()
+    base="https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?"
+    def cm(metrics,start=None):
+        query=dict(assets=coin,metrics=metrics,frequency="1d",start_time=start or s.dates[0].date().isoformat(),end_time=last.isoformat(),page_size=10000)
+        url=base+urllib.parse.urlencode(query)
+        rows=[]; seen=set()
+        while url:
+            if url in seen: raise ValueError("Pagination loop")
+            seen.add(url); obj=json.loads(fetch(url)); rows.extend(obj["data"])
+            url=obj.get("next_page_url")
+            if len(seen)>50: raise ValueError("Pagination limit")
+        return rows
+    def parse(rows,mode):
+        vals={}
+        for x in rows:
+            try:
+                day=datetime.fromisoformat((x.get("time") or x.get("date")).replace("Z","+00:00")).date()
+                if mode=="ratio":
+                    v=float(x["CapMrktCurUSD"])/float(x["CapRealUSD"])
+                elif mode=="explore21":
+                    v=float(x["mvrv_ratio"])
+                else:
                     try: v=float(x["CapMVRVCur"])
-                    except (ValueError,KeyError,TypeError):
-                        v=float(x["CapMrktCurUSD"])/float(x["CapRealUSD"])
-                    if valid(v) and day<=s.dates[-1].date().isoformat(): vals[day]=v
-                except (ValueError,KeyError,TypeError,ZeroDivisionError): continue
-            if len(vals)<200: raise ValueError("Insufficient MVRV rows: "+str(len(vals)))
-            lag=(s.dates[-1].date()-datetime.fromisoformat(max(vals)).date()).days
-            if lag>3: raise ValueError("MVRV stale: latest="+max(vals)+", lag="+str(lag))
-            source=url; return vals,dict(status="available" if lag==0 else "available_lagged",source=source,rows=len(vals),latest=max(vals),lag_days=lag,errors=errors)
-        except Exception as e: errors.append(str(e)[:300])
+                    except (KeyError,TypeError,ValueError): v=float(x["CapMrktCurUSD"])/float(x["CapRealUSD"])
+                if valid(v) and day<=last: vals[day.isoformat()]=v
+            except (ValueError,KeyError,TypeError,ZeroDivisionError,AttributeError): continue
+        return vals
+    def quality(vals):
+        return (last-datetime.fromisoformat(max(vals)).date()).days if vals else 99999
+    def success(vals,source):
+        lag=quality(vals)
+        if len(vals)<200 or lag>3: raise ValueError(f"rows={len(vals)}, latest={max(vals,default=None)}, lag={lag}")
+        cache=ROOT/f"{s.coin}_mvrv_verified.json"
+        meta=dict(status="available" if lag==0 else "available_lagged",source=source,rows=len(vals),latest=max(vals),latest_value=vals[max(vals)],lag_days=lag,errors=errors)
+        b.write(cache,dict(source=source,values=vals,latest=max(vals),retrieved_utc=datetime.now(b.UTC).isoformat()))
+        return vals,meta
+    # Never bundle restricted realized cap with the publicly accessible MVRV metric.
+    cm_source="CoinMetrics Community API: CapMVRVCur"
+    archive="https://raw.githubusercontent.com/coinmetrics/data/master/csv/"+coin+".csv"
+    cache=ROOT/f"{s.coin}_mvrv_verified.json"
+    same_source={}
+    if cache.exists():
+        try:
+            x=b.read(cache)
+            if x["source"].startswith("CoinMetrics"): same_source.update(x["values"])
+        except Exception as e: errors.append("cache: "+str(e)[:200])
+    for name,fn in [
+        ("CoinMetrics MVRV only",lambda:parse(cm("CapMVRVCur"),"direct")),
+        ("CoinMetrics CSV",lambda:parse(csv.DictReader(io.StringIO(fetch(archive))),"direct")),
+        ("CoinMetrics recent MVRV only",lambda:parse(cm("CapMVRVCur",(last-b.DAY*30).isoformat()),"direct")),
+        ("CoinMetrics market/realized cap",lambda:parse(cm("CapMrktCurUSD,CapRealUSD"),"ratio"))]:
+        try:
+            vals=fn()
+            same_source.update(vals)
+            if len(same_source)>=200 and quality(same_source)<=3:
+                return success(same_source,"CoinMetrics: CapMVRVCur or equivalent cap ratio; "+name)
+            errors.append(f"{name}: rows={len(vals)}, latest={max(vals,default=None)}")
+        except Exception as e: errors.append(name+": "+str(e)[:250])
+    # Independent BTC provider: use its entire history, never splice differing methodologies.
+    if coin=="btc":
+        try:
+            url="https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?format=csv"
+            vals=parse(csv.DictReader(io.StringIO(fetch(url))),"explore21")
+            return success(vals,"Explore21 Bitcoin MVRV, CC BY 4.0: "+url)
+        except Exception as e: errors.append("Explore21: "+str(e)[:250])
+    if cache.exists():
+        try:
+            x=b.read(cache)
+            return success(x["values"],x["source"])
+        except Exception as e: errors.append("Verified cache: "+str(e)[:250])
     return {},dict(status="unavailable",errors=errors)
 def cnd(group,name,price):
     return dict(group=group,name=name,price=price)
