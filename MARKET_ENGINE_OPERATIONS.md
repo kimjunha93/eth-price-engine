@@ -12,12 +12,15 @@ The existing Market data V4.2 Actions workflow runs at 00:05 UTC (09:05 KST) dai
 * `market-data-v42/relative_v43.json`: ETH/BTC cross-check under the simultaneous target assumption.
 * `market-data-v42/research_v44.json`: validation-only challenger selection, retrospective metrics, tests and forward evidence.
 * `market-data-v42/shadow_history_v44.json`: immutable daily research observations.
+* `market-data-v42/shadow_v6_usdt_latest.json` and `shadow_v6_usdt_log.jsonl`: the V6-USDT challenger recorded beside the published V5.0 forecast, one line per `daily_utc` from `shadow_v6_usdt.py`. The log is an idempotent upsert, so a re-run replaces the day instead of adding a row. A `status` of `unavailable` records a failed Binance fetch and never fails the workflow. The V5.0 code path and its output files are only read.
 
 Read the last successful workflow run before interpreting outputs. Failed collection, stale daily candles or stale ticker must not be interpreted as a new forecast. Do not substitute old prices as live prices. The historical daily and hourly data use Upbit KRW; current ticker uses Bithumb KRW. Cross-exchange differences remain a limitation.
 
 ## Change control
 
 V4.4 is a shadow research challenger, not an automatic replacement for V4.3. Historical test performance has already been examined. At least 20 independently resolved prospective extrema are required before a review of a challenger; this is a minimum sample threshold, not a sufficient statistical guarantee. No automatic promotion. Keep the current forecast unless an explicitly recorded change condition is satisfied. The fixed V4.3 model is provisional and has not established reliable trading performance.
+
+V6-USDT is a second shadow challenger: the same confluence engine on Binance BTC/ETH-USDT daily closes with the calibration chosen on the validation split (fixed DAMPING=0.25, MIN_SUPPORT=2, no dynamic damping), MVRV shared with V5.0, and the USDT-space target converted to KRW at the issue-day KRW/USDT rate. The same minimum of 20 independent forward observations and the same no-automatic-promotion rule apply. Its experiment showed more issue days and better BTC direction accuracy but no reproducible point-target gain, so it is logged, not promoted. A preserved V5.0 target can be a forecast carried from an earlier session; compare the challenger to the fresh calculation, never to that carry-over.
 
 A successful Actions run confirms that the code executed and results were committed, not that its forecasts are accurate. Current implementation has synthetic lifecycle tests and historical comparisons; full live lifecycle verification requires future observations.
 
