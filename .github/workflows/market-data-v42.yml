@@ -9,6 +9,7 @@ on:
       - 'market_engine_v43.py'
       - 'market_research_v44.py'
       - 'market_publication.py'
+      - 'market_confluence_v50.py'
       - 'forecast_approval.json'
 permissions:
   contents: write
@@ -77,6 +78,10 @@ jobs:
         run: |
           python -m py_compile market_publication.py
           python market_publication.py
+      - name: Run fixed multi-formula confluence and retrospective tests
+        run: |
+          python -m py_compile market_confluence_v50.py
+          python market_confluence_v50.py
       - name: Commit data
         run: |
           git config user.name market-data-bot
