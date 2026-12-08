@@ -83,13 +83,13 @@ jobs:
         run: |
           python -m py_compile market_confluence_v50.py
           python market_confluence_v50.py
-      - name: Commit data
-      - name: Record V6-USDT shadow next to the published V5.0 output
+      -       - name: Record V6-USDT shadow next to the published V5.0 output
         continue-on-error: true
         timeout-minutes: 10
         run: |
           python -m py_compile shadow_v6_usdt.py
           python shadow_v6_usdt.py
+      - name: Commit data
         run: |
           git config user.name market-data-bot
           git config user.email market-data-bot@users.noreply.github.com
