@@ -6,7 +6,7 @@ on:
   push:
     paths:
       - '.github/workflows/market-data-v42.yml'
-      - 'market_engine_v42.py'
+      - 'market_engine_v43.py'
 permissions:
   contents: write
 concurrency:
@@ -34,15 +34,13 @@ jobs:
                       time.sleep(2**i)
           now=datetime.datetime.now(datetime.timezone.utc)
           for coin in ('BTC','ETH'):
-              ticker=get('https://api.bithumb.com/public/ticker/'+coin+'_KRW')
-              if ticker.get('status')!='0000': raise RuntimeError(ticker)
-              (root/(coin+'_ticker.json')).write_text(json.dumps(ticker))
               for unit in ('days','minutes/60','minutes/240'):
                   path=root/(coin+'_'+unit.replace('/','_')+'.json')
                   old=json.loads(path.read_text()) if path.exists() else []
                   rows={r['candle_date_time_utc']:r for r in old}
                   cursor=now.isoformat()
-                  for page in range(15 if unit=='days' and not old else 3):
+                  last_old=max(rows,default=None)
+                  for page in range(100 if old else 15 if unit=='days' else 3):
                       q=urllib.parse.urlencode({'market':'KRW-'+coin,'count':200,'to':cursor})
                       batch=get('https://api.upbit.com/v1/candles/'+unit+'?'+q)
                       if not isinstance(batch,list) or not batch: raise RuntimeError(batch)
@@ -52,13 +50,22 @@ jobs:
                           if start+duration<=now: rows[r['candle_date_time_utc']]=r
                       cursor=batch[-1]['candle_date_time_utc']+'Z'
                       time.sleep(.3)
+                      if old and batch[-1]['candle_date_time_utc']<=last_old: break
+                  else:
+                      if old: raise RuntimeError('Pagination did not overlap stored data: '+coin+' '+unit)
                   path.write_text(json.dumps([rows[k] for k in sorted(rows)],separators=(',',':')))
+          for coin in ('BTC','ETH'):
+              ticker=get('https://api.bithumb.com/public/ticker/'+coin+'_KRW')
+              if ticker.get('status')!='0000': raise RuntimeError(ticker)
+              (root/(coin+'_ticker.json')).write_text(json.dumps(ticker))
           PY
-      - name: Calculate provisional forecast
-        run: python market_engine_v42.py
+      - name: Verify and run frozen-split forecast engine
+        run: |
+          python -m py_compile market_engine_v43.py
+          python market_engine_v43.py
       - name: Commit data
         run: |
           git config user.name market-data-bot
           git config user.email market-data-bot@users.noreply.github.com
           git add market-data-v42
-          git diff --cached --quiet || (git commit -m "Refresh official market data" && git push)
+          git diff --cached --quiet || (git commit -m "Refresh official market data and forecast" && git pull --rebase && git push)
