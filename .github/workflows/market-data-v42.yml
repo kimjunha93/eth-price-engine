@@ -83,7 +83,7 @@ jobs:
         run: |
           python -m py_compile market_confluence_v50.py
           python market_confluence_v50.py
-      -       - name: Record V6-USDT shadow next to the published V5.0 output
+      - name: Record V6-USDT shadow next to the published V5.0 output
         continue-on-error: true
         timeout-minutes: 10
         run: |
