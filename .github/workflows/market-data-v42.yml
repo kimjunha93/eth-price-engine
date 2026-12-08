@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/market-data-v42.yml'
       - 'market_engine_v43.py'
+      - 'market_research_v44.py'
 permissions:
   contents: write
 concurrency:
@@ -63,6 +64,10 @@ jobs:
         run: |
           python -m py_compile market_engine_v43.py
           python market_engine_v43.py
+      - name: Evaluate challenger and forecast lifecycle tests
+        run: |
+          python -m py_compile market_research_v44.py
+          python market_research_v44.py
       - name: Commit data
         run: |
           git config user.name market-data-bot
