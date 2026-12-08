@@ -1,38 +1,914 @@
 {
   "BTC": {
     "coin": "BTC",
-    "policy": "publication-lock-1",
+    "version": "5.0-confluence-provisional",
+    "daily_count": 2999,
     "daily_utc": "2026-12-07T00:00:00+00:00",
-    "ticker_utc": "2026-12-08T02:16:51.648000+00:00",
-    "current": 63726000.0,
+    "ticker_utc": "2026-12-08T02:24:09.348000+00:00",
+    "current": 63514000.0,
     "close": 64209000.0,
     "score": -8,
+    "terms": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      0,
+      -2
+    ],
+    "wave_direction": -1,
+    "wave_start": "2026-11-08T00:00:00+00:00",
+    "active_extreme": 56950000.0,
+    "active_extreme_utc": "2026-12-05T00:00:00+00:00",
+    "last_confirmed_peak": 108903000.0,
+    "last_confirmed_low": 102123000.0,
+    "atr": 4590779.124400113,
+    "rsi": 22.51878207258406,
+    "sma20": 77612200.0,
+    "sma50": 92764800.0,
+    "sma100": 101813460.0,
+    "sma200": 99339185.0,
+    "bb_z": -3.1175281942181563,
+    "bb_next_lower": 76476239.53263435,
+    "bb_next_upper": 122061318.25631037,
     "direction": -1,
-    "direction_status": "provisional_fixed_score",
-    "target": null,
-    "target_status": "withheld_unvalidated",
-    "reason": "No prospectively qualified and explicitly approved model",
-    "model_key": "9a99064af62575d083bcaf9ea2b48bab22cb1fd1d741d5582f8b2112f59639f6",
-    "eligible_for_approval": false,
-    "approval_present": false,
-    "release_eligible": false
+    "target": 61355352.92440133,
+    "model": "5.0-confluence-provisional",
+    "similar_count": 15,
+    "atr_sample_count": 45,
+    "horizon_days": 1,
+    "forecast_id": "39df93e109a26735cd8c0689",
+    "invalidation": 108903000.0,
+    "status": "new",
+    "change_reasons": [],
+    "validation": "provisional_not_prospectively_validated",
+    "historical_formulas": {
+      "local_log": 62222383.62708676,
+      "local_ATR": 61358784.55965234
+    },
+    "support": 2,
+    "candidates": [
+      {
+        "group": "historical",
+        "name": "historical_family_median",
+        "price": 61789075.34315809,
+        "eligible": true
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.236",
+        "price": 107302920.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.382",
+        "price": 106313040.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.5",
+        "price": 105513000.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.618",
+        "price": 104712960.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.786",
+        "price": 103573920.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_1.272",
+        "price": 100278840.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_1.618",
+        "price": 97932960.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_2.0",
+        "price": 95343000.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_2.618",
+        "price": 91152960.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA20",
+        "price": 77612200.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA50",
+        "price": 92764800.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA100",
+        "price": 101813460.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA200",
+        "price": 99339185.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "BB200_dynamic_lower",
+        "price": 76476239.53263435,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "BB200_dynamic_upper",
+        "price": 122061318.25631037,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA200_week",
+        "price": 97322495.0,
+        "eligible": false
+      },
+      {
+        "group": "relative",
+        "name": "paired_KRW_ratio",
+        "price": 60921630.50564456,
+        "eligible": true
+      }
+    ],
+    "cluster": [
+      {
+        "group": "historical",
+        "name": "historical_family_median",
+        "price": 61789075.34315809
+      },
+      {
+        "group": "relative",
+        "name": "paired_KRW_ratio",
+        "price": 60921630.50564456
+      }
+    ],
+    "status_detail": "confluence",
+    "mvrv": null,
+    "weekly200": 97322495.0,
+    "mvrv_source": {
+      "status": "unavailable",
+      "errors": [
+        "Insufficient or stale daily MVRV",
+        "Insufficient or stale daily MVRV"
+      ]
+    },
+    "fresh_calculation": {
+      "direction": -1,
+      "target": 61355352.92440133,
+      "model": "5.0-confluence-provisional",
+      "horizon_days": 1,
+      "historical_formulas": {
+        "local_log": 62222383.62708676,
+        "local_ATR": 61358784.55965234
+      },
+      "support": 2,
+      "candidates": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 61789075.34315809,
+          "eligible": true
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.236",
+          "price": 107302920.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.382",
+          "price": 106313040.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.5",
+          "price": 105513000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.618",
+          "price": 104712960.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.786",
+          "price": 103573920.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.272",
+          "price": 100278840.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.618",
+          "price": 97932960.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.0",
+          "price": 95343000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.618",
+          "price": 91152960.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA20",
+          "price": 77612200.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA50",
+          "price": 92764800.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA100",
+          "price": 101813460.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200",
+          "price": 99339185.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_lower",
+          "price": 76476239.53263435,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_upper",
+          "price": 122061318.25631037,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200_week",
+          "price": 97322495.0,
+          "eligible": false
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 60921630.50564456,
+          "eligible": true
+        }
+      ],
+      "cluster": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 61789075.34315809
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 60921630.50564456
+        }
+      ],
+      "status_detail": "confluence",
+      "mvrv": null,
+      "weekly200": 97322495.0
+    },
+    "issued_evidence": {
+      "historical_formulas": {
+        "local_log": 62222383.62708676,
+        "local_ATR": 61358784.55965234
+      },
+      "cluster": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 61789075.34315809
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 60921630.50564456
+        }
+      ],
+      "support": 2,
+      "candidates": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 61789075.34315809,
+          "eligible": true
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.236",
+          "price": 107302920.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.382",
+          "price": 106313040.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.5",
+          "price": 105513000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.618",
+          "price": 104712960.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.786",
+          "price": 103573920.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.272",
+          "price": 100278840.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.618",
+          "price": 97932960.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.0",
+          "price": 95343000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.618",
+          "price": 91152960.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA20",
+          "price": 77612200.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA50",
+          "price": 92764800.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA100",
+          "price": 101813460.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200",
+          "price": 99339185.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_lower",
+          "price": 76476239.53263435,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_upper",
+          "price": 122061318.25631037,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200_week",
+          "price": 97322495.0,
+          "eligible": false
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 60921630.50564456,
+          "eligible": true
+        }
+      ],
+      "mvrv_source": {
+        "status": "unavailable",
+        "errors": [
+          "Insufficient or stale daily MVRV",
+          "Insufficient or stale daily MVRV"
+        ]
+      },
+      "status_detail": "confluence"
+    }
   },
   "ETH": {
     "coin": "ETH",
-    "policy": "publication-lock-1",
+    "version": "5.0-confluence-provisional",
+    "daily_count": 2999,
     "daily_utc": "2026-12-07T00:00:00+00:00",
-    "ticker_utc": "2026-12-08T02:16:52.182000+00:00",
-    "current": 1944000.0,
+    "ticker_utc": "2026-12-08T02:24:09.758000+00:00",
+    "current": 1936000.0,
     "close": 1956000.0,
     "score": -8,
+    "terms": [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      -1,
+      -2,
+      -2
+    ],
+    "wave_direction": -1,
+    "wave_start": "2026-11-08T00:00:00+00:00",
+    "active_extreme": 1744000.0,
+    "active_extreme_utc": "2026-12-05T00:00:00+00:00",
+    "last_confirmed_peak": 3280000.0,
+    "last_confirmed_low": 2958000.0,
+    "atr": 144752.86865261954,
+    "rsi": 25.81234101183695,
+    "sma20": 2213800.0,
+    "sma50": 2670000.0,
+    "sma100": 3072050.0,
+    "sma200": 2915780.0,
+    "bb_z": -2.177759218468072,
+    "bb_next_lower": 2020340.0646506464,
+    "bb_next_upper": 3809368.478062921,
     "direction": -1,
-    "direction_status": "provisional_fixed_score",
-    "target": null,
-    "target_status": "withheld_unvalidated",
-    "reason": "No prospectively qualified and explicitly approved model",
-    "model_key": "c0f0677400e12a38b27fe2bf344c32f6da52303b05a9408fe4a1803a0108da1a",
-    "eligible_for_approval": false,
-    "approval_present": false,
-    "release_eligible": false
+    "target": 1866972.0184883694,
+    "model": "5.0-confluence-provisional",
+    "similar_count": 13,
+    "atr_sample_count": 40,
+    "horizon_days": 1,
+    "forecast_id": "f3d47705c271504dfbb781bd",
+    "invalidation": 3280000.0,
+    "status": "new",
+    "change_reasons": [],
+    "validation": "provisional_not_prospectively_validated",
+    "historical_formulas": {
+      "local_log": 1867619.1339449747,
+      "local_ATR": 1840032.197973052
+    },
+    "support": 2,
+    "candidates": [
+      {
+        "group": "historical",
+        "name": "historical_family_median",
+        "price": 1853774.3498088703,
+        "eligible": true
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.236",
+        "price": 3204008.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.382",
+        "price": 3156996.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.5",
+        "price": 3119000.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.618",
+        "price": 3081004.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "fib_retrace_0.786",
+        "price": 3026908.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_1.272",
+        "price": 2870416.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_1.618",
+        "price": 2759004.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_2.0",
+        "price": 2636000.0,
+        "eligible": false
+      },
+      {
+        "group": "structure",
+        "name": "confirmed_range_extension_2.618",
+        "price": 2437004.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA20",
+        "price": 2213800.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA50",
+        "price": 2670000.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA100",
+        "price": 3072050.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA200",
+        "price": 2915780.0,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "BB200_dynamic_lower",
+        "price": 2020340.0646506464,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "BB200_dynamic_upper",
+        "price": 3809368.478062921,
+        "eligible": false
+      },
+      {
+        "group": "trend_levels",
+        "name": "SMA200_week",
+        "price": 3612752.5,
+        "eligible": false
+      },
+      {
+        "group": "relative",
+        "name": "paired_KRW_ratio",
+        "price": 1880169.6871678683,
+        "eligible": true
+      }
+    ],
+    "cluster": [
+      {
+        "group": "historical",
+        "name": "historical_family_median",
+        "price": 1853774.3498088703
+      },
+      {
+        "group": "relative",
+        "name": "paired_KRW_ratio",
+        "price": 1880169.6871678683
+      }
+    ],
+    "status_detail": "confluence",
+    "mvrv": null,
+    "weekly200": 3612752.5,
+    "mvrv_source": {
+      "status": "unavailable",
+      "errors": [
+        "Insufficient or stale daily MVRV",
+        "Insufficient or stale daily MVRV"
+      ]
+    },
+    "fresh_calculation": {
+      "direction": -1,
+      "target": 1866972.0184883694,
+      "model": "5.0-confluence-provisional",
+      "horizon_days": 1,
+      "historical_formulas": {
+        "local_log": 1867619.1339449747,
+        "local_ATR": 1840032.197973052
+      },
+      "support": 2,
+      "candidates": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 1853774.3498088703,
+          "eligible": true
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.236",
+          "price": 3204008.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.382",
+          "price": 3156996.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.5",
+          "price": 3119000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.618",
+          "price": 3081004.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.786",
+          "price": 3026908.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.272",
+          "price": 2870416.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.618",
+          "price": 2759004.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.0",
+          "price": 2636000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.618",
+          "price": 2437004.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA20",
+          "price": 2213800.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA50",
+          "price": 2670000.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA100",
+          "price": 3072050.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200",
+          "price": 2915780.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_lower",
+          "price": 2020340.0646506464,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_upper",
+          "price": 3809368.478062921,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200_week",
+          "price": 3612752.5,
+          "eligible": false
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 1880169.6871678683,
+          "eligible": true
+        }
+      ],
+      "cluster": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 1853774.3498088703
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 1880169.6871678683
+        }
+      ],
+      "status_detail": "confluence",
+      "mvrv": null,
+      "weekly200": 3612752.5
+    },
+    "issued_evidence": {
+      "historical_formulas": {
+        "local_log": 1867619.1339449747,
+        "local_ATR": 1840032.197973052
+      },
+      "cluster": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 1853774.3498088703
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 1880169.6871678683
+        }
+      ],
+      "support": 2,
+      "candidates": [
+        {
+          "group": "historical",
+          "name": "historical_family_median",
+          "price": 1853774.3498088703,
+          "eligible": true
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.236",
+          "price": 3204008.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.382",
+          "price": 3156996.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.5",
+          "price": 3119000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.618",
+          "price": 3081004.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "fib_retrace_0.786",
+          "price": 3026908.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.272",
+          "price": 2870416.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_1.618",
+          "price": 2759004.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.0",
+          "price": 2636000.0,
+          "eligible": false
+        },
+        {
+          "group": "structure",
+          "name": "confirmed_range_extension_2.618",
+          "price": 2437004.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA20",
+          "price": 2213800.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA50",
+          "price": 2670000.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA100",
+          "price": 3072050.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200",
+          "price": 2915780.0,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_lower",
+          "price": 2020340.0646506464,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "BB200_dynamic_upper",
+          "price": 3809368.478062921,
+          "eligible": false
+        },
+        {
+          "group": "trend_levels",
+          "name": "SMA200_week",
+          "price": 3612752.5,
+          "eligible": false
+        },
+        {
+          "group": "relative",
+          "name": "paired_KRW_ratio",
+          "price": 1880169.6871678683,
+          "eligible": true
+        }
+      ],
+      "mvrv_source": {
+        "status": "unavailable",
+        "errors": [
+          "Insufficient or stale daily MVRV",
+          "Insufficient or stale daily MVRV"
+        ]
+      },
+      "status_detail": "confluence"
+    }
   }
 }
