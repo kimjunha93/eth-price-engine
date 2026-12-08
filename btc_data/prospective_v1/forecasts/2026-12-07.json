@@ -1,0 +1,132 @@
+{
+  "version": "btc_prospective_v1",
+  "registered_utc": "2026-12-07T15:37:38.000Z",
+  "origin_open_utc": "2026-12-07T15:00:00.000Z",
+  "origin_close_utc": "2026-12-08T15:00:00.000Z",
+  "recorded_utc": "2026-12-08T17:08:08.357Z",
+  "maturity_utc": "2027-01-07T15:00:00.000Z",
+  "market": "Bithumb BTC/KRW",
+  "source": "official daily candle archive",
+  "horizon_days": 30,
+  "status": "forecast",
+  "origin_close": 63116000,
+  "atr14": 4730256.32983486,
+  "bb200_z": -3.157358439640803,
+  "training_n": 4040,
+  "analog_n": 20,
+  "primary_model": {
+    "upper": "atr_scaled",
+    "lower": "historical"
+  },
+  "price_targets": {
+    "historical": {
+      "upper": 70154268.4659022,
+      "lower": 58551133.83271218
+    },
+    "atr_scaled": {
+      "upper": 76965659.37443085,
+      "lower": 54250806.128235646
+    },
+    "analog": {
+      "upper": 70850644.30392066,
+      "lower": 58454027.617744386
+    },
+    "structure": {
+      "upper": 103854000,
+      "lower": 57000000.00000001
+    },
+    "equal_group": {
+      "upper": 86828193.2053125,
+      "lower": 57024753.78524654
+    },
+    "adaptive": {
+      "upper": 85288760.38544053,
+      "lower": 56996254.122105785
+    },
+    "primary": {
+      "upper": 76965659.37443085,
+      "lower": 58551133.83271218
+    }
+  },
+  "price_target_log_excursions": {
+    "historical": [
+      0.10572234922029772,
+      0.07507384811289222
+    ],
+    "atr_scaled": [
+      0.19838503705039492,
+      0.15135645135660705
+    ],
+    "analog": [
+      0.11559975683752306,
+      0.07673371056783258
+    ],
+    "structure": [
+      0.49801176349889414,
+      0.10192303533887233
+    ],
+    "equal_group": [
+      0.31895707226748304,
+      0.10148885267565813
+    ],
+    "adaptive": [
+      0.30106837693825084,
+      0.10198875465437826
+    ],
+    "primary": [
+      0.19838503705039492,
+      0.07507384811289222
+    ]
+  },
+  "adaptive_weights": [
+    [
+      0.18687988310771392,
+      0.18060591326495587,
+      0.1817882987356204,
+      0.4507259048917099
+    ],
+    [
+      0.20272712405910595,
+      0.21560618433243986,
+      0.20442677315704727,
+      0.3772399184514069
+    ]
+  ],
+  "direction_barriers": {
+    "upper": 73322328.55277944,
+    "lower": 54330372.95225116
+  },
+  "direction_probabilities": {
+    "historical": {
+      "up": 0.49455984174085066,
+      "down": 0.43249258160237386,
+      "none": 0.0712166172106825,
+      "tie": 0.0017309594460929772
+    },
+    "analog": {
+      "up": 0.4166666666666667,
+      "down": 0.3333333333333333,
+      "none": 0.20833333333333334,
+      "tie": 0.041666666666666664
+    },
+    "blend": {
+      "up": 0.45561325420375864,
+      "down": 0.3829129574678536,
+      "none": 0.1397749752720079,
+      "tie": 0.021698813056379822
+    }
+  },
+  "direction_preference": null,
+  "ratio": {
+    "status": "available",
+    "candle_open_utc": "2026-12-07T15:00:00.000Z",
+    "matched_days": 90,
+    "matched_inputs_sha256": "31415681699ee0ec28e643ea8a8caa96469b4b21fcc0218b593ac8185c6b1dcc",
+    "ratio": 0.030340959503137078,
+    "challenger_ratio": 0.030017426394688587,
+    "note": "Conditional relative-price scenario only; not simultaneous ETH pivot prediction"
+  },
+  "input_sha256": "2a6ca3770cde6304b0363906e23457c6dcd0157ee1494fe95b9e14929b938cb7",
+  "last_training_outcome_open_utc": "2026-12-07T15:00:00.000Z",
+  "note": "30-day extrema including origin close, not confirmed turning points. Direction probabilities refer only to symmetric ATR barriers, not asymmetric price targets."
+}
