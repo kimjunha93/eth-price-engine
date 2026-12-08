@@ -189,14 +189,14 @@ def monitor(s,prior,raw):
             hourrows.append((float(row["high_price"]),float(row["low_price"])))
     if d*(raw["current"]-T)>=0 or any(h>=T if d==1 else l<=T for h,l in dayrows+hourrows): reasons.append("target_reached")
     if any(d*(s.c[i]-prior["invalidation"])<0 for i,x in enumerate(s.dates) if x+DAY>since): reasons.append("daily_invalidation")
-    if raw["wave_start"]!=prior["wave_start"] and raw["wave_direction"]==-d: reasons.append("opposite_wave_confirmed")
+    if any(s.dates[w["confirm"]]+DAY>since and -w["direction"]==-d for w in s.waves): reasons.append("opposite_wave_confirmed")
     if raw["direction"]==-d: reasons.append("opposite_score_threshold")
     if raw["wave_start"]==prior["wave_start"] and raw["active_extreme"]!=prior.get("active_extreme"): reasons.append("basis_extreme_updated")
     return reasons
 
 def issue(raw,previous_id):
     d=raw["direction"]; T=raw["target"]
-    obj=dict(coin=raw["coin"],version=VERSION,issued_utc=raw["ticker_utc"],daily_utc=raw["daily_utc"],current=raw["current"],close=raw["close"],score=raw["score"],direction=d,target=T,model=raw["model"],invalidation=raw["last_confirmed_low"] if d==1 else raw["last_confirmed_peak"],wave_direction=raw["wave_direction"],wave_start=raw["wave_start"],active_extreme=raw["active_extreme"],atr=raw["atr"],previous_id=previous_id)
+    obj=dict(coin=raw["coin"],version=VERSION,issued_utc=raw["ticker_utc"],daily_utc=raw["daily_utc"],current=raw["current"],close=raw["close"],score=raw["score"],direction=d,target=T,model=raw["model"],invalidation=raw["last_confirmed_low"] if d==1 else raw["last_confirmed_peak"],wave_direction=raw["wave_direction"],wave_start=raw["wave_start"],active_extreme=raw["active_extreme"],horizon_days=raw.get("horizon_days"),atr=raw["atr"],previous_id=previous_id)
     obj["id"]=hashlib.sha256(json.dumps(obj,sort_keys=True).encode()).hexdigest()[:24]
     return obj
 
@@ -212,7 +212,7 @@ def reconcile(s,raw,ledger,old):
     if prior:
         reasons=monitor(s,prior,raw)
         if not reasons:
-            return dict(raw,direction=prior["direction"],target=prior["target"],model=prior["model"],forecast_id=prior["id"],invalidation=prior["invalidation"],status="maintained",change_reasons=[])
+            return dict(raw,direction=prior["direction"],target=prior["target"],model=prior["model"],horizon_days=prior.get("horizon_days"),forecast_id=prior["id"],invalidation=prior["invalidation"],status="maintained",change_reasons=[])
         events.append(dict(event="closed",id=prior["id"],at=raw["ticker_utc"],reasons=reasons,outcome="target_reached" if "target_reached" in reasons else "invalidated" if "daily_invalidation" in reasons else "reevaluated",actual_transition_confirmed="opposite_wave_confirmed" in reasons))
     if raw["target"] is not None:
         # Never reissue a previously reached or invalidated identical target.
@@ -224,6 +224,23 @@ def reconcile(s,raw,ledger,old):
         return dict(raw,forecast_id=f["id"],invalidation=f["invalidation"],status="new" if not last_id else "changed",change_reasons=reasons or (["model_migration"] if old and not last_id else []))
     return dict(raw,status="unresolved",change_reasons=reasons)
 
+def evaluate_issued(s,events):
+    # Keep issued records immutable; record confirmed realized extrema separately.
+    resolved={e["id"] for e in events if e["event"]=="realized"}
+    for e in list(events):
+        if e["event"]!="issued": continue
+        f=e["forecast"]
+        if f["id"] in resolved: continue
+        since=dt(f["issued_utc"])
+        candidates=[w for w in s.waves if s.dates[w["ext"]]+DAY>since and s.dates[w["confirm"]]+DAY<=s.dates[-1]+DAY]
+        if not candidates: continue
+        w=candidates[0]
+        if s.dates[w["ext"]]<since:
+            events.append(dict(event="realized",id=f["id"],status="intraday_order_unknown",extreme_utc=s.dates[w["ext"]].isoformat(),confirmed_utc=(s.dates[w["confirm"]]+DAY).isoformat()))
+            continue
+        T=w["T"]; actual=sign(T-f["current"]); d=f["direction"]
+        reached=d*(T-f["target"])>=0 and actual==d
+        events.append(dict(event="realized",id=f["id"],status="hit" if reached else "miss",actual_extreme=T,actual_direction=actual,direction_correct=actual==d,absolute_error=abs(T-f["target"]),absolute_percentage_error=abs(f["target"]/T-1),extreme_utc=s.dates[w["ext"]].isoformat(),confirmed_utc=(s.dates[w["confirm"]]+DAY).isoformat()))
 def cross(b,e,out):
     if b.dates!=e.dates: raise ValueError("Unaligned BTC/ETH dates")
     r=[y/x for x,y in zip(b.c,e.c)]
@@ -251,6 +268,7 @@ def main():
     oldpath=ROOT/"latest_analysis.json"; old=read(oldpath) if oldpath.exists() else {}
     out={c:reconcile(series[c],raw[c],ledger,old.get(c)) for c in COINS}
     for c in COINS: out[c]["validation"]="frozen_split_evaluated_provisional"
+    for c in COINS: evaluate_issued(series[c],ledger[c])
     relative=cross(series["BTC"],series["ETH"],out)
     write(ROOT/"backtest_v43.json",report)
     write(ledgerpath,ledger)
