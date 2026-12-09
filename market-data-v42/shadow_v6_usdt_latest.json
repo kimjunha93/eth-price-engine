@@ -1,6 +1,6 @@
 {
   "schema": "v6-usdt-shadow/1",
-  "generated_utc": "2026-12-09T10:07:01.993752+00:00",
+  "generated_utc": "2026-12-09T11:02:32.267574+00:00",
   "daily_utc": "2026-12-08T00:00:00+00:00",
   "policy": {
     "mode": "shadow_only",
@@ -27,7 +27,7 @@
         "horizon_days": 1,
         "forecast_id": "39df93e109a26735cd8c0689",
         "close_krw": 63791000.0,
-        "current_krw": 65216000.0,
+        "current_krw": 65499000.0,
         "quote_basis": "operational output as published (live ticker feasibility gate)",
         "fresh_calculation": {
           "direction": -1,
@@ -79,7 +79,7 @@
         "horizon_days": 1,
         "forecast_id": "f3d47705c271504dfbb781bd",
         "close_krw": 1928000.0,
-        "current_krw": 1939000.0,
+        "current_krw": 1952000.0,
         "quote_basis": "operational output as published (live ticker feasibility gate)",
         "fresh_calculation": {
           "direction": -1,
@@ -130,7 +130,7 @@
     "funding_3d_avg_bp_per_day": -0.6179,
     "p80_threshold_bp": 0.5166,
     "p90_threshold_bp": 0.5964,
-    "z_score": -1.6301,
+    "z_score": -1.6333,
     "overheated_q80": false,
     "signal": "funding_normal",
     "sample_days": 90,
@@ -138,13 +138,13 @@
     "sources_used": [
       {
         "provider": "okx:ETH-USDT-SWAP",
-        "events": 275,
-        "events_added": 275
+        "events": 276,
+        "events_added": 276
       },
       {
         "provider": "binance-vision-archive",
         "events": 264,
-        "events_added": 14
+        "events_added": 13
       }
     ],
     "as_of_utc": "2026-12-09T00:00:00+00:00",
@@ -166,11 +166,11 @@
       {
         "provider": "okx:ETH-USDT-SWAP",
         "status": "ok",
-        "events": 275,
-        "events_added": 275,
-        "merged_events": 275,
+        "events": 276,
+        "events_added": 276,
+        "merged_events": 276,
         "complete": false,
-        "first_utc": "2026-09-08T16:00:00+00:00",
+        "first_utc": "2026-09-08T08:00:00+00:00",
         "last_utc": "2026-12-09T00:00:00+00:00"
       },
       {
@@ -183,16 +183,16 @@
         "status": "ok",
         "events": 89,
         "events_added": 0,
-        "merged_events": 275,
+        "merged_events": 276,
         "complete": false,
-        "first_utc": "2026-09-08T16:00:00+00:00",
+        "first_utc": "2026-09-08T08:00:00+00:00",
         "last_utc": "2026-12-09T00:00:00+00:00"
       },
       {
         "provider": "binance-vision-archive",
         "status": "ok",
         "events": 264,
-        "events_added": 14,
+        "events_added": 13,
         "merged_events": 289,
         "complete": true,
         "first_utc": "2026-09-04T00:00:00+00:00",
@@ -203,9 +203,9 @@
     "errors": [],
     "distribution_metric": "trailing_3d_avg",
     "rule": "funding_3d_avg_bp is the mean 8h ETHUSDT funding rate over the bar day and the two days before it; p80/p90 and the z-score are measured on the same 3-day average of each of the previous 90 days, so the value is compared with its own kind and no later bar is used",
-    "mean_bp": 0.2839,
-    "stdev_bp": 0.3005,
-    "raw_p80_bp": 0.6611,
+    "mean_bp": 0.2866,
+    "stdev_bp": 0.3016,
+    "raw_p80_bp": 0.6677,
     "raw_p90_bp": 0.8159,
     "current_window": {
       "start_utc": "2026-12-06T00:00:00+00:00",
