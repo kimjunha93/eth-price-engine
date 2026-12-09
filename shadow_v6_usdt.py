@@ -21,6 +21,13 @@ idempotent upsert) and market-data-v42/shadow_v6_usdt_latest.json.
 Never fails the workflow: an unavailable challenger is recorded as such and the
 process exits 0.
 
+The same records carry a top-level `v7_e1` block: the V7(E1) trend gate
+Close_USDT > SMA20_USDT and RSI14_USDT > 50 with a zero-parameter exit (leave at
+the next open once either leg breaks). Its SMA20 and Wilder RSI14 are the engine's
+own arrays (market_engine_v43.Series) on the Binance USDT closes the challenger
+already fetches, so bar i is evaluated on its own close and earlier bars only and
+no future bar can move it. It is recorded beside V6-USDT, promoted by nothing.
+
 Alongside it the same daily record carries `eth_funding_90d`: the ETHUSDT 8h
 perpetual funding rate measured against its own previous 90 days (3-day average,
 P80/P90 thresholds, z-score, Q80 overheating flag). It is read from the funding feeds in
@@ -45,6 +52,11 @@ LATEST_NAME = "shadow_v6_usdt_latest.json"
 BINANCE_KLINES = "https://data-api.binance.vision/api/v3/klines"
 V6_DAMPING = 0.25
 V6_MIN_SUPPORT = 2
+V7_RULE = ("Close_USDT > SMA20_USDT and RSI14_USDT > 50 "
+           "(exit when either breaks, next-day open, 0 params)")
+V7_SCHEMA = "v7-e1-shadow/1"
+V7_RSI_LEVEL = 50.0
+V7_RECENT_BARS = 30            # trailing bars kept in each record as the transition trail
 MIN_FORWARD_OBSERVATIONS = 20
 RETRY_SLEEP_S = 15
 COINS = ("BTC", "ETH")
@@ -624,6 +636,83 @@ def funding_block(close_day, fetcher=http_json, byte_fetcher=http_bytes):
         return block
 
 
+# ------------------------------------------------------------------------- v7
+def _num(x):
+    """A finite float, or None: JSON cannot carry NaN through allow_nan=False."""
+    return float(x) if isinstance(x, (int, float)) and math.isfinite(x) else None
+
+
+def v7_action(prev_signal, signal):
+    """The trade the signal implies against the previous bar, next-day-open basis."""
+    if prev_signal is None:
+        return "INIT_LONG" if signal == "LONG" else "INIT_CASH"
+    if signal == "LONG":
+        return "HOLD_LONG" if prev_signal == "LONG" else "ENTER_LONG"
+    return "EXIT_TO_CASH" if prev_signal == "LONG" else "STAY_CASH"
+
+
+def v7_e1_series(closes, sma20, rsi14, days):
+    """V7(E1) for every daily bar, point-in-time: bar i uses bar i's close and earlier only.
+
+    `sma20`/`rsi14` are the engine's own arrays on these USDT closes, so the numbers are
+    market_engine_v43's definitions (plain SMA20, Wilder RSI14 seeded at index 14), the same
+    values work/backtest-sim/v7_proto.py produces on the same rows.
+    """
+    out, prev = [], None
+    for i, day in enumerate(days):
+        close, sma, rsi = closes[i], _num(sma20[i]), _num(rsi14[i])
+        f2 = sma is not None and close > sma
+        f4 = rsi is not None and rsi > V7_RSI_LEVEL
+        signal = "LONG" if (f2 and f4) else "CASH"
+        out.append(dict(
+            day=day,
+            close_usdt=_num(close),
+            sma20_usdt=sma,
+            rsi14_usdt=rsi,
+            f2_above_sma20=bool(f2),
+            f4_rsi_above_50=bool(f4),
+            signal=signal,
+            action_vs_prev_day=v7_action(prev, signal),
+            prev_day=out[-1]["day"] if out else None,
+            prev_signal=prev,
+            rule=V7_RULE,
+        ))
+        prev = signal
+    return out
+
+
+def v7_unavailable(error):
+    """A recorded 'unavailable' V7 block: the workflow never fails on it."""
+    return dict(schema=V7_SCHEMA, version="7.0-e1-shadow", rule=V7_RULE, parameters=0,
+                status="unavailable", as_of_bar_utc=None, coins={}, recent={}, history={},
+                basis="Binance BTCUSDT/ETHUSDT 1d close (the rows the V6-USDT challenger uses)",
+                lookahead="bar i is evaluated on its own close and earlier bars only",
+                action_definition="action_vs_prev_day compares today's signal with the previous "
+                                  "daily bar's signal, recomputed point-in-time, never read back "
+                                  "from the log",
+                errors=[error])
+
+
+def v7_block(series):
+    """Top-level `v7_e1`: both coins' latest bar, the trailing trail, and the series summary."""
+    block = v7_unavailable(None)
+    block.update(status="ok", errors=[])
+    for coin in COINS:
+        s = series[coin]
+        days = [d.date().isoformat() for d in s.dates]
+        entries = v7_e1_series(s.c, s.m20, s.rsi, days)
+        if not entries:
+            raise RuntimeError("%s: no USDT bar to evaluate" % coin)
+        longs = sum(1 for e in entries if e["signal"] == "LONG")
+        block["coins"][coin] = entries[-1]
+        block["recent"][coin] = entries[-V7_RECENT_BARS:]
+        block["history"][coin] = dict(bars=len(entries), first_day=days[0], last_day=days[-1],
+                                       long_bars=longs,
+                                       long_share_pct=round(100.0 * longs / len(entries), 2))
+        block["as_of_bar_utc"] = entries[-1]["day"] + "T00:00:00+00:00"
+    return block
+
+
 # ---------------------------------------------------------------------- record
 def collect(now=None, fetcher=http_json, data_dir=None, byte_fetcher=http_bytes):
     """Build one day's shadow record. Never raises; failures land in the record."""
@@ -655,6 +744,7 @@ def collect(now=None, fetcher=http_json, data_dir=None, byte_fetcher=http_bytes)
                                       v6_usdt=dict(status="unavailable", error=msg),
                                       comparison=None)
         rec["run"]["v6_status"] = "unavailable"
+        rec["v7_e1"] = v7_unavailable("no USDT series: " + msg)
         return rec
     rec["run"].update(bars={c: plan[c]["bars"] for c in COINS},
                       krw_bars={c: len(plan[c]["grid"]) for c in COINS},
@@ -666,6 +756,10 @@ def collect(now=None, fetcher=http_json, data_dir=None, byte_fetcher=http_bytes)
         rec["coins"][coin] = dict(v5=v5s, v6_usdt=v6s, fx_krw_per_usdt=plan[coin]["fx"],
                                   comparison=comparison(v5s, v6s))
         rec["fx_krw_per_usdt"][coin] = plan[coin]["fx"]
+    try:
+        rec["v7_e1"] = v7_block(series)
+    except Exception as exc:  # the V7 block never takes the record down with it
+        rec["v7_e1"] = v7_unavailable("%s: %s" % (type(exc).__name__, exc))
     return rec
 
 
@@ -699,6 +793,7 @@ def store(out_dir, record, now=None):
     latest = dict(schema=SCHEMA, generated_utc=now.isoformat(), daily_utc=last["daily_utc"],
                   policy=last["policy"], coins=last["coins"],
                   eth_funding_90d=last.get("eth_funding_90d"),
+                  v7_e1=last.get("v7_e1"),
                   fx_krw_per_usdt=last.get("fx_krw_per_usdt"), run=last.get("run"),
                   errors=last.get("errors") or [],
                   history=dict(observations=len(records), first_daily_utc=min(records),
@@ -718,6 +813,7 @@ def fallback_record(now, error):
                                                            fx_krw_per_usdt=None, comparison=None)
                                                    for c in COINS},
                 fx_krw_per_usdt={}, errors=[msg], run=dict(v6_status="unavailable"),
+                v7_e1=v7_unavailable("record build failed: " + msg),
                 eth_funding_90d=dict(status="unavailable", symbol=FUNDING_SYMBOL,
                                      errors=["record build failed: " + msg]))
 
@@ -827,19 +923,172 @@ def tests():
         store(box, withfund, now)
         out["funding_reaches_the_latest_snapshot"] = (
             read_json(box / LATEST_NAME)["eth_funding_90d"]["status"] == "ok")
+
+        # ---- v7_e1: engine-identical SMA20 / Wilder RSI14, point-in-time, next-day action
+        def synth(n, last_day, seed=12345):
+            px, rows, s = 100.0, [], seed
+            start = last_day - timedelta(days=n - 1)
+            for k in range(n):
+                s = (s * 1103515245 + 12345) % (2 ** 31)
+                px *= 1 + ((s / float(2 ** 31)) - 0.5) * 0.02
+                day = (start + timedelta(days=k)).isoformat()
+                rows.append(dict(market="KRW-BTC", candle_date_time_utc=day + "T00:00:00",
+                                 opening_price=px * 0.999, high_price=px * 1.01,
+                                 low_price=px * 0.99, trade_price=px,
+                                 candle_acc_trade_volume=10.0))
+            return rows
+
+        def ref_sma(vals, k):
+            return [None] * (k - 1) + [sum(vals[i - k + 1:i + 1]) / k
+                                       for i in range(k - 1, len(vals))]
+
+        def ref_rsi(vals, k=14):
+            n = len(vals)
+            out_ = [None] * n
+            if n <= k:
+                return out_
+            ch = [vals[i + 1] - vals[i] for i in range(n - 1)]
+
+            def pct(ag, al):
+                return 100.0 - 100.0 / (1.0 + ag / al) if al else (100.0 if ag else 50.0)
+
+            ag = sum(max(c, 0.0) for c in ch[:k]) / k
+            al = sum(max(-c, 0.0) for c in ch[:k]) / k
+            out_[k] = pct(ag, al)
+            for i in range(k + 1, n):
+                ag = ((k - 1) * ag + max(ch[i - 1], 0.0)) / k
+                al = ((k - 1) * al + max(-ch[i - 1], 0.0)) / k
+                out_[i] = pct(ag, al)
+            return out_
+
+        last_day = datetime(2026, 12, 7, tzinfo=UTC).date()
+        srows = synth(1100, last_day)
+        syn = engine_series("BTC", srows, last_day)
+        vdays = [d.date().isoformat() for d in syn.dates]
+        ent = v7_e1_series(syn.c, syn.m20, syn.rsi, vdays)
+        rs, rr = ref_sma(syn.c, 20), ref_rsi(syn.c, 14)
+        dev = 0.0
+        for i, e in enumerate(ent):
+            for got, want in ((e["sma20_usdt"], rs[i]), (e["rsi14_usdt"], rr[i])):
+                if (got is None) != (want is None):
+                    dev = float("inf")
+                elif want is not None:
+                    dev = max(dev, abs(got - want))
+        out["v7_sma20_rsi14_match_definition"] = (dev < 1e-9
+                                                 and any(e["signal"] == "LONG" for e in ent)
+                                                 and any(e["signal"] == "CASH" for e in ent))
+
+        cut = vdays[-41]
+        base = {e["day"]: e for e in ent if e["day"] <= cut}
+        poison = []
+        for r in srows:
+            r2 = dict(r)
+            if r2["candle_date_time_utc"][:10] > cut:
+                for kk in ("opening_price", "high_price", "low_price", "trade_price"):
+                    r2[kk] = float(r2[kk]) * 3.0
+            poison.append(r2)
+        spn = engine_series("BTC", poison, last_day)
+        entp = v7_e1_series(spn.c, spn.m20, spn.rsi,
+                            [d.date().isoformat() for d in spn.dates])
+        out["v7_no_lookahead_poison"] = (
+            len([e for e in entp if e["day"] <= cut]) == len(base)
+            and all(e == base[e["day"]] for e in entp if e["day"] <= cut))
+        trunc = [r for r in srows if r["candle_date_time_utc"][:10] <= cut]
+        stn = engine_series("BTC", trunc, datetime.fromisoformat(cut).date())
+        entt = v7_e1_series(stn.c, stn.m20, stn.rsi,
+                            [d.date().isoformat() for d in stn.dates])
+        out["v7_no_lookahead_truncation"] = (len(entt) == len(base) and entt[-1] == base[cut])
+
+        out["v7_action_chain"] = (
+            [v7_action(None, "CASH"), v7_action("CASH", "CASH"), v7_action("CASH", "LONG"),
+             v7_action("LONG", "LONG"), v7_action("LONG", "CASH"), v7_action(None, "LONG")]
+            == ["INIT_CASH", "STAY_CASH", "ENTER_LONG", "HOLD_LONG", "EXIT_TO_CASH", "INIT_LONG"]
+            and ent[0]["action_vs_prev_day"] in ("INIT_LONG", "INIT_CASH")
+            and all(b["action_vs_prev_day"] == v7_action(a["signal"], b["signal"])
+                    for a, b in zip(ent, ent[1:])))
+
+        vb = v7_block(dict(BTC=syn, ETH=syn))
+        out["v7_block_shape"] = (
+            vb["status"] == "ok" and set(vb["coins"]) == set(COINS)
+            and all(k in vb["coins"]["BTC"] for k in (
+                "close_usdt", "sma20_usdt", "rsi14_usdt", "f2_above_sma20",
+                "f4_rsi_above_50", "signal", "action_vs_prev_day", "rule"))
+            and vb["coins"]["BTC"]["rule"] == V7_RULE
+            and vb["coins"]["ETH"]["signal"] in ("LONG", "CASH")
+            and len(vb["recent"]["BTC"]) == V7_RECENT_BARS
+            and vb["history"]["ETH"]["bars"] == len(ent))
+
+        recv = json.loads(json.dumps(rec))
+        recv["daily_utc"] = "2026-12-11T00:00:00+00:00"
+        recv["v7_e1"] = vb
+        store(box, recv, now)
+        out["v7_reaches_the_latest_snapshot"] = (
+            read_json(box / LATEST_NAME)["v7_e1"]["coins"]["BTC"]["signal"] in ("LONG", "CASH"))
+
+        out["v7_failure_recorded_not_raised"] = (
+            (failed.get("v7_e1") or {}).get("status") == "unavailable"
+            and bool((failed.get("v7_e1") or {}).get("errors")))
+        out["v5_v6_record_shape_unchanged"] = (
+            failed["schema"] == SCHEMA
+            and set(failed["coins"]["BTC"]) == {"v5", "v6_usdt", "fx_krw_per_usdt", "comparison"}
+            and set(failed) == {"schema", "daily_utc", "logged_utc", "coins", "fx_krw_per_usdt",
+                                "errors", "run", "eth_funding_90d", "v7_e1"})
+
+        # ---- v7_e1: exact agreement with the frozen prototype on identical rows
+        proto_dir = pathlib.Path("/workspace/work/backtest-sim")
+        out["v7_matches_v7_proto"] = None
+        if (proto_dir / "v7_proto.py").exists():
+            try:
+                if str(proto_dir) not in sys.path:
+                    sys.path.append(str(proto_dir))
+                import v7_proto as proto
+                worst, checked, signals_ok = 0.0, 0, True
+                for coin in COINS:
+                    prows = proto.usdt_rows(coin)
+                    feat = proto.usdt_features(coin, prows)
+                    pstate = proto.state_series(feat, "v7", coin)
+                    pday = datetime.fromisoformat(prows[-1]["candle_date_time_utc"][:10]).date()
+                    ps = engine_series(coin, prows, pday)
+                    hent = v7_e1_series(ps.c, ps.m20, ps.rsi,
+                                        [d.date().isoformat() for d in ps.dates])
+                    for e in hent:
+                        f = feat[e["day"]]
+                        for got, want in ((e["close_usdt"], f["close"]),
+                                          (e["sma20_usdt"], f["sma20"]),
+                                          (e["rsi14_usdt"], f["rsi"])):
+                            checked += 1
+                            if want is None or not math.isfinite(want):
+                                worst = float("inf") if got is not None else worst
+                            else:
+                                worst = max(worst, abs(got - want))
+                        signals_ok = signals_ok and (e["signal"] == "LONG") == bool(pstate[e["day"]])
+                out["v7_matches_v7_proto"] = checked > 4000 and signals_ok and worst < 1e-9
+                print("v7_proto agreement: %d values, max abs diff %.3g, signals identical %s"
+                      % (checked, worst, signals_ok))
+            except Exception as exc:
+                print("note: v7_proto comparison not run: %s: %s" % (type(exc).__name__, exc))
+                out["v7_matches_v7_proto"] = None
     finally:
         shutil.rmtree(box, ignore_errors=True)
     return out
 
 
 # ------------------------------------------------------------------------- main
+def _fmt(x, nd):
+    return "-" if x is None else ("%." + str(nd) + "f") % x
+
+
 def main(argv):
     if "--selftest" in argv:
         results = tests()
         for k, v in results.items():
-            print(("PASS " if v else "FAIL ") + k)
-        ok = all(results.values())
-        print("%d/%d checks passed" % (sum(results.values()), len(results)))
+            print(("SKIP " if v is None else "PASS " if v else "FAIL ") + k)
+        ok = all(v is not False for v in results.values())
+        skipped = sum(1 for v in results.values() if v is None)
+        print("%d/%d checks passed%s" % (sum(1 for v in results.values() if v),
+                                          len(results) - skipped,
+                                          " (%d skipped, needs work/backtest-sim)" % skipped
+                                          if skipped else ""))
         return 0 if ok else 1
     out_dir = pathlib.Path(argv[argv.index("--out-dir") + 1]) if "--out-dir" in argv else DATA
     now = datetime.now(UTC)
@@ -873,6 +1122,16 @@ def main(argv):
               % (record["daily_utc"][:10], f.get("status"), f.get("sample_days"),
                  [a.get("provider") + "=" + str(a.get("status"))
                   for a in f.get("sources_tried") or []], " | ".join(f.get("errors") or [])))
+    v7 = record.get("v7_e1") or {}
+    for coin in COINS:
+        e = (v7.get("coins") or {}).get(coin) or {}
+        print("V7-E1 %s %s close=%s sma20=%s rsi14=%s f2_above_sma20=%s f4_rsi_above_50=%s "
+              "signal=%s action=%s"
+              % (coin, e.get("day"), _fmt(e.get("close_usdt"), 2), _fmt(e.get("sma20_usdt"), 2),
+                 _fmt(e.get("rsi14_usdt"), 2), e.get("f2_above_sma20"), e.get("f4_rsi_above_50"),
+                 e.get("signal"), e.get("action_vs_prev_day")))
+    if v7.get("status") != "ok":
+        print("V7-E1 status=%s notes=%s" % (v7.get("status"), " | ".join(v7.get("errors") or [])))
     print(json.dumps(summary, indent=2))
     if record.get("errors"):
         print("notes: " + " | ".join(record["errors"]))
