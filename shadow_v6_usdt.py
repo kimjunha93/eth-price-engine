@@ -20,8 +20,14 @@ Writes market-data-v42/shadow_v6_usdt_log.jsonl (one line per daily_utc,
 idempotent upsert) and market-data-v42/shadow_v6_usdt_latest.json.
 Never fails the workflow: an unavailable challenger is recorded as such and the
 process exits 0.
+
+Alongside it the same daily record carries `eth_funding_90d`: the ETHUSDT 8h
+perpetual funding rate measured against its own previous 90 days (3-day average,
+P80/P90 thresholds, z-score, Q80 overheating flag). It is read from the funding feeds in
+precedence order (Binance futures, OKX, Bybit, Gate, then the Binance Vision archive) and,
+like the challenger, is recorded as unavailable instead of ever failing the run.
 """
-import hashlib, json, pathlib, sys, tempfile, time, traceback, urllib.request
+import hashlib, io, json, math, pathlib, sys, tempfile, time, traceback, urllib.error, urllib.request, zipfile
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -42,6 +48,20 @@ V6_MIN_SUPPORT = 2
 MIN_FORWARD_OBSERVATIONS = 20
 RETRY_SLEEP_S = 15
 COINS = ("BTC", "ETH")
+FUNDING_SYMBOL = "ETHUSDT"
+FUNDING_INTERVAL_H = 8          # both Binance ETHUSDT and OKX ETH-USDT-SWAP settle every 8h
+FUNDING_PER_DAY = 24 // FUNDING_INTERVAL_H
+FUNDING_COVER_DAYS = 96         # 90 reference days + the 3-day window + trailing padding
+FUNDING_REF_DAYS = 90
+FUNDING_AVG_DAYS = 3
+FUNDING_MIN_SAMPLE_DAYS = 60    # below this the 90-day distribution is not a distribution
+BP = 10000.0                    # 1 basis point = 0.0001 in rate space
+BINANCE_FAPI_FUNDING = "https://fapi.binance.com/fapi/v1/fundingRate"
+OKX_FUNDING = "https://www.okx.com/api/v5/public/funding-rate-history"
+BYBIT_FUNDING = "https://api.bybit.com/v5/market/funding/history"
+GATE_FUNDING = "https://api.gateio.ws/api/v4/futures/usdt/funding_rate"
+VISION_FUNDING = ("https://data.binance.vision/data/futures/um/monthly/fundingRate/"
+                  "ETHUSDT/ETHUSDT-fundingRate-%s.zip")
 PROTECTED = ("market_confluence_v50.py", "market_engine_v43.py", "market_research_v44.py",
              "market-data-v42/confluence_latest.json", "market-data-v42/latest_analysis.json",
              "market-data-v42/confluence_history_v50.json",
@@ -58,10 +78,33 @@ def http_json(url, timeout=30, attempts=3):
                                                        "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as f:
                 return json.loads(f.read().decode())
+        except urllib.error.HTTPError as exc:
+            err = exc
+            if 400 <= exc.code < 500 and exc.code != 429:
+                break  # a geo block or a bad request answers the same way every time
         except Exception as exc:  # network, HTTP and JSON failures are one thing here
             err = exc
-            if i + 1 < attempts:
-                time.sleep(2 ** i)
+        if i + 1 < attempts:
+            time.sleep(2 ** i)
+    raise RuntimeError("%s: %s: %s" % (url.split("?")[0], type(err).__name__, err))
+
+
+def http_bytes(url, timeout=60, attempts=3):
+    """GET a binary document (the archive ships zipped csv) with bounded retries."""
+    err = None
+    for i in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "v6-usdt-shadow/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as f:
+                return f.read()
+        except urllib.error.HTTPError as exc:
+            err = exc
+            if exc.code == 404:
+                break  # that month is simply not published yet
+        except Exception as exc:
+            err = exc
+        if i + 1 < attempts:
+            time.sleep(2 ** i)
     raise RuntimeError("%s: %s: %s" % (url.split("?")[0], type(err).__name__, err))
 
 
@@ -283,8 +326,306 @@ def comparison(v5s, v6s):
     )
 
 
+# --------------------------------------------------------------------- funding
+def _iso(ms):
+    return datetime.fromtimestamp(ms / 1000, UTC).isoformat() if ms else None
+
+
+def _slots(pairs):
+    """Funding events keyed by their hour slot: the archive stamps carry millisecond jitter
+    on the same settlement time, so two feeds of one event collapse onto one slot."""
+    out = {}
+    for ts, rate in pairs:
+        if rate is None:
+            continue
+        try:
+            out[int(ts) // 3600000] = float(rate)
+        except (TypeError, ValueError):
+            continue
+    return [(slot * 3600000, rate) for slot, rate in sorted(out.items())]
+
+
+def funding_binance(start_ms, end_ms, fetcher=http_json, byte_fetcher=None):
+    """Binance USD-M futures funding history. 451 outside its allowed regions."""
+    pairs, cursor, pages = [], start_ms, 0
+    while cursor <= end_ms and pages < 6:
+        data = fetcher("%s?symbol=%s&startTime=%d&endTime=%d&limit=1000"
+                       % (BINANCE_FAPI_FUNDING, FUNDING_SYMBOL, cursor, end_ms))
+        if not isinstance(data, list) or not data:
+            break
+        pairs += [(int(r["fundingTime"]), float(r["fundingRate"])) for r in data]
+        nxt = int(data[-1]["fundingTime"]) + 1
+        if nxt <= cursor:
+            break
+        cursor, pages = nxt, pages + 1
+        time.sleep(0.2)
+    return _slots([(t, r) for t, r in pairs if start_ms <= t <= end_ms])
+
+
+def funding_okx(start_ms, end_ms, fetcher=http_json, byte_fetcher=None):
+    """OKX ETH-USDT-SWAP realised funding, 100 rows a page going back through `after`."""
+    pairs, cursor, pages = [], None, 0
+    while pages < 8:
+        url = "%s?instId=ETH-USDT-SWAP&limit=100" % OKX_FUNDING
+        if cursor:
+            url += "&after=%d" % cursor
+        doc = fetcher(url)
+        if not isinstance(doc, dict) or str(doc.get("code")) != "0":
+            raise RuntimeError("okx answered %s" % (doc if not isinstance(doc, dict)
+                                                    else doc.get("msg")))
+        rows = doc.get("data") or []
+        if not rows:
+            break
+        pairs += [(int(r["fundingTime"]), float(r.get("realizedRate") or r["fundingRate"]))
+                  for r in rows]
+        oldest = min(int(r["fundingTime"]) for r in rows)
+        if oldest <= start_ms or (cursor is not None and oldest >= cursor):
+            break
+        cursor, pages = oldest, pages + 1
+        time.sleep(0.2)
+    return _slots([(t, r) for t, r in pairs if start_ms <= t <= end_ms])
+
+
+def funding_bybit(start_ms, end_ms, fetcher=http_json, byte_fetcher=None):
+    """Bybit linear funding history, 200 rows a page going back through `endTime`."""
+    pairs, cursor, pages = [], None, 0
+    while pages < 8:
+        url = "%s?category=linear&symbol=%s&limit=200" % (BYBIT_FUNDING, FUNDING_SYMBOL)
+        if cursor:
+            url += "&endTime=%d" % cursor
+        doc = fetcher(url)
+        rows = ((doc or {}).get("result") or {}).get("list") if isinstance(doc, dict) else None
+        if not rows:
+            break
+        pairs += [(int(r["fundingRateTimestamp"]), float(r["fundingRate"])) for r in rows]
+        oldest = min(int(r["fundingRateTimestamp"]) for r in rows)
+        if oldest <= start_ms or (cursor is not None and oldest >= cursor):
+            break
+        cursor, pages = oldest - 1, pages + 1
+    return _slots([(t, r) for t, r in pairs if start_ms <= t <= end_ms])
+
+
+def funding_gate(start_ms, end_ms, fetcher=http_json, byte_fetcher=None):
+    """Gate.io USDT-margined funding; one page is as far back as it goes."""
+    doc = fetcher("%s?contract=ETH_USDT&limit=1000" % GATE_FUNDING)
+    rows = doc if isinstance(doc, list) else []
+    return _slots([(int(r["t"]) * 1000, float(r["r"])) for r in rows
+                   if start_ms <= int(r["t"]) * 1000 <= end_ms])
+
+
+def funding_vision(start_ms, end_ms, fetcher=http_json, byte_fetcher=http_bytes):
+    """Binance Vision monthly funding archives; the newest month publishes late."""
+    pairs, unreadable = [], []
+    month = datetime.fromtimestamp(start_ms / 1000, UTC).replace(day=1, hour=0, minute=0,
+                                                                 second=0, microsecond=0)
+    last = datetime.fromtimestamp(end_ms / 1000, UTC)
+    while month <= last:
+        try:
+            blob = byte_fetcher(VISION_FUNDING % month.strftime("%Y-%m"))
+            with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                for name in z.namelist():
+                    if not name.endswith(".csv"):
+                        continue
+                    for line in z.read(name).decode().splitlines():
+                        parts = line.split(",")
+                        if len(parts) < 3 or not parts[0].strip().isdigit():
+                            continue
+                        pairs.append((int(parts[0]), float(parts[2])))
+        except Exception as exc:
+            unreadable.append("%s %s" % (month.strftime("%Y-%m"), type(exc).__name__))
+        month = (month + timedelta(days=32)).replace(day=1)
+    if not pairs and unreadable:
+        raise RuntimeError("archive unreadable: " + ", ".join(unreadable[:4]))
+    return _slots([(t, r) for t, r in pairs if start_ms <= t <= end_ms])
+
+
+FUNDING_PROVIDERS = (
+    ("binance-fapi", funding_binance),
+    ("okx:ETH-USDT-SWAP", funding_okx),
+    ("bybit:ETHUSDT", funding_bybit),
+    ("gate:ETH_USDT", funding_gate),
+    ("binance-vision-archive", funding_vision),
+)
+
+
+def funding_coverage(events, start_ms, end_ms):
+    """A feed is complete when it reaches the window start and the bar close."""
+    if not events:
+        return dict(complete=False, first_ms=None, last_ms=None, first_utc=None, last_utc=None)
+    first, last = events[0][0], events[-1][0]
+    slack = 60000
+    complete = (first <= start_ms + DAY.total_seconds() * 1000
+                and last >= end_ms - FUNDING_INTERVAL_H * 3600000 - slack)
+    return dict(complete=complete, first_ms=first, last_ms=last,
+                first_utc=_iso(first), last_utc=_iso(last))
+
+
+def funding_events(close, fetcher=http_json, byte_fetcher=http_bytes):
+    """Funding events for [close - 96d, close], merged from the feeds in precedence order.
+
+    A feed that answers completely ends the search (one request on a normal day). When none
+    does - Binance futures refuses the request, OKX keeps only about three months - the
+    remaining feeds fill the head gap onto the slots the better feeds already set, so the
+    90-day reference window stays 90 days instead of shrinking to whatever one venue keeps.
+    """
+    start_ms = int((close - timedelta(days=FUNDING_COVER_DAYS)).timestamp() * 1000)
+    end_ms = int(close.timestamp() * 1000)
+    attempts, merged, used = [], {}, []
+    for name, fn in FUNDING_PROVIDERS:
+        try:
+            events = fn(start_ms, end_ms, fetcher=fetcher, byte_fetcher=byte_fetcher)
+        except Exception as exc:
+            attempts.append(dict(provider=name, status="error",
+                                 detail=("%s: %s" % (type(exc).__name__, exc))[:200]))
+            continue
+        fresh = {}
+        for ts, rate in events:
+            slot = int(ts) // 3600000
+            if slot not in merged:
+                fresh[slot] = rate
+        merged.update(fresh)
+        if fresh:
+            used.append(dict(provider=name, events=len(events), events_added=len(fresh)))
+        merged_events = [(slot * 3600000, rate) for slot, rate in sorted(merged.items())]
+        cover = funding_coverage(merged_events, start_ms, end_ms)
+        attempts.append(dict(provider=name, status="ok" if events else "empty",
+                             events=len(events), events_added=len(fresh),
+                             merged_events=len(merged_events), complete=cover["complete"],
+                             first_utc=cover["first_utc"], last_utc=cover["last_utc"]))
+        if cover["complete"]:
+            break
+    return [(slot * 3600000, rate) for slot, rate in sorted(merged.items())], used, attempts
+
+
+def percentile(values, q):
+    """Linear-interpolated percentile, the same definition numpy's default uses."""
+    s = sorted(values)
+    n = len(s)
+    if n == 1:
+        return s[0]
+    pos = (n - 1) * q / 100.0
+    lo = int(math.floor(pos))
+    hi = min(lo + 1, n - 1)
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo)
+
+
+def funding_metrics(close_day, events):
+    """The 90-day relative funding picture at one bar close.
+
+    The bar of `close_day` closes at the next UTC midnight, so only funding settlements
+    at or before that instant are used: the metric of day i and its two predecessors for
+    the current value, and the same 3-day average measured on each of the 90 days before
+    that for the distribution. Nothing from a later bar enters either side.
+    """
+    close = datetime(close_day.year, close_day.month, close_day.day, tzinfo=UTC) + DAY
+    start_ms, close_ms = (close - timedelta(days=FUNDING_COVER_DAYS)).timestamp() * 1000, \
+                         close.timestamp() * 1000
+    usable = [(ts, r) for ts, r in events if start_ms <= ts <= close_ms]
+    days = {}
+    for ts, r in usable:
+        days.setdefault(datetime.fromtimestamp(ts / 1000, UTC).date(), []).append(r)
+    day_mean = {d: sum(v) / len(v) for d, v in days.items() if len(v) >= 2}
+
+    def trailing(day, k):
+        vals = [day_mean.get(day - timedelta(days=i)) for i in range(k)]
+        return None if any(v is None for v in vals) else sum(vals) / k
+
+    current = trailing(close_day, FUNDING_AVG_DAYS)
+    ref = [trailing(close_day - timedelta(days=FUNDING_AVG_DAYS + i), FUNDING_AVG_DAYS)
+           for i in range(FUNDING_REF_DAYS)]
+    ref = [x for x in ref if x is not None]
+    ref_first = close_day - timedelta(days=FUNDING_REF_DAYS + FUNDING_AVG_DAYS - 1)
+    ref_last = close_day - timedelta(days=FUNDING_AVG_DAYS)
+    raw = [r for d in sorted(days) if ref_first <= d <= ref_last for r in days[d]]
+    span = [close_day - timedelta(days=i) for i in range(FUNDING_COVER_DAYS)]
+    missing = [d.isoformat() for d in span if d not in days]
+    ok = current is not None and len(ref) >= FUNDING_MIN_SAMPLE_DAYS
+    block = dict(
+        status="ok" if ok else "insufficient",
+        distribution_metric="trailing_%dd_avg" % FUNDING_AVG_DAYS,
+        rule="funding_3d_avg_bp is the mean 8h ETHUSDT funding rate over the bar day and the "
+             "two days before it; p80/p90 and the z-score are measured on the same 3-day "
+             "average of each of the previous 90 days, so the value is compared with its own "
+             "kind and no later bar is used",
+        funding_3d_avg_bp=None,
+        funding_3d_avg_bp_per_day=None,
+        p80_threshold_bp=None,
+        p90_threshold_bp=None,
+        z_score=None,
+        overheated_q80=None,
+        signal=None,
+        sample_days=len(ref),
+        mean_bp=None,
+        stdev_bp=None,
+        raw_p80_bp=None,
+        raw_p90_bp=None,
+        current_window=dict(start_utc=(close - timedelta(days=FUNDING_AVG_DAYS)).isoformat(),
+                            end_utc=close.isoformat()),
+        reference_window=dict(start_utc=(close - timedelta(days=FUNDING_REF_DAYS + FUNDING_AVG_DAYS)).isoformat(),
+                              end_utc=(close - timedelta(days=FUNDING_AVG_DAYS)).isoformat(),
+                              days=FUNDING_REF_DAYS),
+        coverage=dict(events=len(usable), days=len(days),
+                      first_utc=_iso(usable[0][0]) if usable else None,
+                      last_utc=_iso(usable[-1][0]) if usable else None,
+                      missing_days=len(missing), missing_first=missing[:3],
+                      stale_days=((close_day - max(d for d in days if d <= close_day)).days
+                                  if any(d <= close_day for d in days) else None)),
+        as_of_utc=_iso(usable[-1][0]) if usable else None,
+        errors=[],
+    )
+    if not ok:
+        block["errors"].append(
+            "current 3-day window incomplete or only %d of %d reference days" % (len(ref), FUNDING_REF_DAYS))
+    if current is not None:
+        block["funding_3d_avg_bp"] = round(current * BP, 4)
+        block["funding_3d_avg_bp_per_day"] = round(current * BP * FUNDING_PER_DAY, 4)
+    if current is not None and len(ref) >= 2:
+        mean = sum(ref) / len(ref)
+        var = sum((x - mean) ** 2 for x in ref) / (len(ref) - 1)
+        sd = math.sqrt(var)
+        p80 = percentile(ref, 80)
+        block.update(
+            mean_bp=round(mean * BP, 4), stdev_bp=round(sd * BP, 4),
+            p80_threshold_bp=round(p80 * BP, 4), p90_threshold_bp=round(percentile(ref, 90) * BP, 4),
+            z_score=round((current - mean) / sd, 4) if sd > 0 else None,
+            overheated_q80=bool(current > p80),
+            signal="funding_above_p80" if current > p80 else "funding_normal",
+        )
+    if len(raw) >= 2:
+        block["raw_p80_bp"] = round(percentile(raw, 80) * BP, 4)
+        block["raw_p90_bp"] = round(percentile(raw, 90) * BP, 4)
+    return block
+
+
+def funding_block(close_day, fetcher=http_json, byte_fetcher=http_bytes):
+    """The ETH 90-day relative funding block, or a recorded 'unavailable'. Never raises."""
+    block = dict(status="unavailable", symbol=FUNDING_SYMBOL, interval_hours=FUNDING_INTERVAL_H,
+                 funding_3d_avg_bp=None, funding_3d_avg_bp_per_day=None, p80_threshold_bp=None,
+                 p90_threshold_bp=None, z_score=None, overheated_q80=None, signal=None,
+                 sample_days=0, source=None, sources_used=[], as_of_utc=None, coverage=None,
+                 sources_tried=[], note="positive funding means longs pay shorts; the Q80 flag "
+                                        "marks crowded longs against the pair's own 90 days",
+                 errors=[])
+    try:
+        close = datetime(close_day.year, close_day.month, close_day.day, tzinfo=UTC) + DAY
+        events, used, attempts = funding_events(close, fetcher, byte_fetcher)
+        block["sources_tried"] = attempts
+        block["sources_used"] = used
+        block["source"] = "+".join(u["provider"] for u in used) or None
+        if not events:
+            block["errors"].append("no funding feed answered within the window")
+            return block
+        block.update(funding_metrics(close_day, events))
+        block["sources_used"] = used
+        block["source"] = "+".join(u["provider"] for u in used) or None
+        return block
+    except Exception as exc:
+        block["errors"].append("%s: %s" % (type(exc).__name__, exc))
+        return block
+
+
 # ---------------------------------------------------------------------- record
-def collect(now=None, fetcher=http_json, data_dir=None):
+def collect(now=None, fetcher=http_json, data_dir=None, byte_fetcher=http_bytes):
     """Build one day's shadow record. Never raises; failures land in the record."""
     data_dir = pathlib.Path(data_dir or DATA)
     now = now or datetime.now(UTC)
@@ -299,6 +640,11 @@ def collect(now=None, fetcher=http_json, data_dir=None):
     rec = dict(schema=SCHEMA, daily_utc=day.isoformat() + "T00:00:00+00:00",
                logged_utc=now.isoformat(), coins={}, fx_krw_per_usdt={},
                errors=[], run=prod)
+    try:
+        rec["eth_funding_90d"] = funding_block(day, fetcher, byte_fetcher)
+    except Exception as exc:  # funding_block swallows its own errors; never let it reach V6
+        rec["eth_funding_90d"] = dict(status="unavailable", symbol=FUNDING_SYMBOL,
+                                      errors=["%s: %s" % (type(exc).__name__, exc)])
     try:
         plan, series, models, mvrv = prepare(data_dir, day, now, fetcher)
     except Exception as exc:
@@ -352,6 +698,7 @@ def store(out_dir, record, now=None):
     last = records[max(records)]
     latest = dict(schema=SCHEMA, generated_utc=now.isoformat(), daily_utc=last["daily_utc"],
                   policy=last["policy"], coins=last["coins"],
+                  eth_funding_90d=last.get("eth_funding_90d"),
                   fx_krw_per_usdt=last.get("fx_krw_per_usdt"), run=last.get("run"),
                   errors=last.get("errors") or [],
                   history=dict(observations=len(records), first_daily_utc=min(records),
@@ -370,7 +717,9 @@ def fallback_record(now, error):
                                                            v6_usdt=dict(status="unavailable", error=msg),
                                                            fx_krw_per_usdt=None, comparison=None)
                                                    for c in COINS},
-                fx_krw_per_usdt={}, errors=[msg], run=dict(v6_status="unavailable"))
+                fx_krw_per_usdt={}, errors=[msg], run=dict(v6_status="unavailable"),
+                eth_funding_90d=dict(status="unavailable", symbol=FUNDING_SYMBOL,
+                                     errors=["record build failed: " + msg]))
 
 
 # ------------------------------------------------------------------------ tests
@@ -416,7 +765,7 @@ def tests():
         before = {p: _sha(p) for p in PROTECTED}
         def boom(url, **kw):
             raise RuntimeError("simulated Binance outage")
-        failed = collect(now=now, fetcher=boom, data_dir=DATA)
+        failed = collect(now=now, fetcher=boom, data_dir=DATA, byte_fetcher=boom)
         after = {p: _sha(p) for p in PROTECTED}
         out["api_failure_recorded_not_raised"] = (
             failed["coins"]["BTC"]["v6_usdt"]["status"] == "unavailable"
@@ -424,6 +773,60 @@ def tests():
             and failed["coins"]["BTC"]["v5"]["status"] != "unavailable"
             and bool(failed["errors"]))
         out["v5_files_unchanged"] = before == after and all(v is not None for v in before.values())
+
+        # ---- eth_funding_90d: source fallback, no lookahead, safe failure
+        close = datetime(2026, 12, 8, tzinfo=UTC)          # close of the 2026-12-07 bar
+        day = datetime(2026, 12, 7).date()
+        rows_all = sorted((int((close - timedelta(hours=8 * k)).timestamp() * 1000),
+                           0.00005 + 0.00001 * ((k % 7) - 3)) for k in range(100 * 3))
+
+        def okx_only(url, **kw):
+            """Binance futures refuses, OKX serves the same settlements 100 rows a page."""
+            if "fapi.binance.com" in url:
+                raise urllib.error.HTTPError(url, 451, "restricted location", None, None)
+            if "funding-rate-history" not in url:
+                raise RuntimeError("unexpected url " + url)
+            after = int(url.split("&after=")[1].split("&")[0]) if "&after=" in url else None
+            page = [r for r in reversed(rows_all) if after is None or r[0] < after][:100]
+            return {"code": "0", "data": [dict(fundingTime=str(t), fundingRate=repr(r),
+                                                realizedRate=repr(r)) for t, r in page]}
+
+        fb = funding_block(day, okx_only, byte_fetcher=boom)
+        out["funding_falls_back_and_flags_the_block"] = (
+            fb["status"] == "ok" and fb["source"] == "okx:ETH-USDT-SWAP"
+            and fb["sources_tried"][0]["provider"] == "binance-fapi"
+            and fb["sources_tried"][0]["status"] == "error")
+        win = {day - timedelta(days=i) for i in range(3)}
+        last9 = [r for t, r in rows_all if datetime.fromtimestamp(t / 1000, UTC).date() in win]
+        out["funding_3d_avg_is_the_manual_mean"] = (
+            len(last9) == 9
+            and abs(fb["funding_3d_avg_bp"] - sum(last9) / len(last9) * BP) < 1e-3)
+        out["funding_uses_90_reference_days"] = (fb["sample_days"] == 90
+                                                 and fb["coverage"]["missing_days"] == 0)
+        out["funding_thresholds_ordered"] = (
+            fb["p80_threshold_bp"] <= fb["p90_threshold_bp"]
+            and fb["overheated_q80"] == (fb["funding_3d_avg_bp"] > fb["p80_threshold_bp"]))
+        m1 = funding_metrics(day, rows_all)
+        m2 = funding_metrics(day, rows_all + [(int(close.timestamp() * 1000) + 3600000, 0.05)])
+        out["funding_ignores_later_bars"] = m1 == m2
+        stale = funding_metrics(day, rows_all[:-30])       # feed stops 10 days before the close
+        out["funding_reports_staleness"] = (stale["status"] == "insufficient"
+                                           and stale["funding_3d_avg_bp"] is None
+                                           and stale["overheated_q80"] is None)
+
+        def dead(url, **kw):
+            raise RuntimeError("no route")
+        fin = funding_block(day, dead, dead)
+        out["funding_failure_recorded_not_raised"] = (
+            fin["status"] == "unavailable" and fin["funding_3d_avg_bp"] is None
+            and fin["sample_days"] == 0 and len(fin["sources_tried"]) == 5
+            and all(a["status"] == "error" for a in fin["sources_tried"]))
+        withfund = json.loads(json.dumps(rec))
+        withfund["daily_utc"] = "2026-12-10T00:00:00+00:00"
+        withfund["eth_funding_90d"] = dict(fb)
+        store(box, withfund, now)
+        out["funding_reaches_the_latest_snapshot"] = (
+            read_json(box / LATEST_NAME)["eth_funding_90d"]["status"] == "ok")
     finally:
         shutil.rmtree(box, ignore_errors=True)
     return out
@@ -458,6 +861,18 @@ def main(argv):
               % (coin, record["daily_utc"][:10], v5s.get("status"), v5s.get("support"),
                  v5s.get("target"), v6s.get("status"), v6s.get("support"),
                  c.get("fx_krw_per_usdt") or 0, v6s.get("target")))
+    f = record.get("eth_funding_90d") or {}
+    if f.get("status") == "ok":
+        print("FUNDING ETH %s src=%s 3d_avg=%s bp p80=%s p90=%s z=%s overheated_q80=%s "
+              "samples=%s as_of=%s"
+              % (record["daily_utc"][:10], f.get("source"), f.get("funding_3d_avg_bp"),
+                 f.get("p80_threshold_bp"), f.get("p90_threshold_bp"), f.get("z_score"),
+                 f.get("overheated_q80"), f.get("sample_days"), f.get("as_of_utc")))
+    else:
+        print("FUNDING ETH %s status=%s samples=%s tried=%s notes=%s"
+              % (record["daily_utc"][:10], f.get("status"), f.get("sample_days"),
+                 [a.get("provider") + "=" + str(a.get("status"))
+                  for a in f.get("sources_tried") or []], " | ".join(f.get("errors") or [])))
     print(json.dumps(summary, indent=2))
     if record.get("errors"):
         print("notes: " + " | ".join(record["errors"]))
