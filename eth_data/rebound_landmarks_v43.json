@@ -43,12 +43,12 @@
   },
   "markets": {
     "Upbit_ETHKRW": {
-      "rows": 3358,
+      "rows": 3359,
       "invalid": 0,
       "duplicate": 0,
       "gaps": 1,
       "first": "2017-09-25T00:00:00.000Z",
-      "last": "2026-12-07T00:00:00.000Z",
+      "last": "2026-12-08T00:00:00.000Z",
       "scales": {
         "0.05": {
           "completed": 358,
@@ -263,7 +263,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 2065000,
             "confirmed_low": 1744000,
             "reference": {
@@ -1413,108 +1413,60 @@
       }
     },
     "Bitstamp_ETHUSD": {
-      "rows": 3316,
+      "rows": 3317,
       "invalid": 0,
       "duplicate": 0,
       "gaps": 0,
       "first": "2017-11-09T00:00:00.000Z",
-      "last": "2026-12-07T00:00:00.000Z",
+      "last": "2026-12-08T00:00:00.000Z",
       "scales": {
         "0.05": {
-          "completed": 434,
-          "censored": 1,
+          "completed": 435,
+          "censored": 0,
           "prefix_ok": true,
-          "live": {
-            "age": 2,
-            "observed_high": 1517.38,
-            "confirmed_low": 1241.95,
-            "reference": {
-              "landmark_age": 0,
-              "asof": "2026-12-06T00:00:00.000Z",
-              "train": 434,
-              "observed_high": 1327.59,
-              "confirmed_low": 1241.95,
-              "prices": {
-                "B0_current_close": [
-                  1327.59,
-                  1327.59,
-                  1327.59,
-                  1327.59,
-                  1327.59
-                ],
-                "B1_observed_high": [
-                  1327.59,
-                  1327.59,
-                  1327.59,
-                  1327.59,
-                  1327.59
-                ],
-                "B2_historical": [
-                  1337.78,
-                  1356.69,
-                  1396.06,
-                  1486.26,
-                  1629.23
-                ],
-                "M3_neighbors": [
-                  1351.02,
-                  1372.3,
-                  1458.28,
-                  1480.58,
-                  1512.33
-                ],
-                "M4_drawdown_regime": [
-                  1337.78,
-                  1356.57,
-                  1394.14,
-                  1485.07,
-                  1626.26
-                ]
-              }
-            }
-          },
+          "live": null,
           "evaluations": [
             {
               "age": 0,
-              "completed": 434,
-              "censored": 1,
-              "n": 130,
+              "completed": 435,
+              "censored": 0,
+              "n": 131,
               "skipped": 0,
               "metrics": {
                 "B0_current_close": {
-                  "mape": 6.71314435115631,
-                  "coverage50": 0.015384615384615385,
+                  "mape": 6.757377933290211,
+                  "coverage50": 0.015267175572519083,
                   "width50": 0,
-                  "pinball": 3.9770510341468586,
-                  "interval_score50": 31.81640827317487
+                  "pinball": 4.001256099858117,
+                  "interval_score50": 32.010048798864936
                 },
                 "B1_observed_high": {
-                  "mape": 6.71314435115631,
-                  "coverage50": 0.015384615384615385,
+                  "mape": 6.757377933290211,
+                  "coverage50": 0.015267175572519083,
                   "width50": 0,
-                  "pinball": 3.9770510341468586,
-                  "interval_score50": 31.81640827317487
+                  "pinball": 4.001256099858117,
+                  "interval_score50": 32.010048798864936
                 },
                 "B2_historical": {
-                  "mape": 4.870674943823501,
-                  "coverage50": 0.5846153846153846,
-                  "width50": 9.364230649320705,
-                  "pinball": 2.232240584647918,
-                  "interval_score50": 19.819562989371317
+                  "mape": 4.894529895259181,
+                  "coverage50": 0.5801526717557252,
+                  "width50": 9.357931898924292,
+                  "pinball": 2.232832203342409,
+                  "interval_score50": 19.81434569919074
                 },
                 "M3_neighbors": {
-                  "mape": 5.1596316557458115,
-                  "coverage50": 0.49230769230769234,
-                  "width50": 9.238508686360861,
-                  "pinball": 2.2980637107315585,
-                  "interval_score50": 20.562234550644863
+                  "mape": 5.149975517382153,
+                  "coverage50": 0.48854961832061067,
+                  "width50": 9.222458095170117,
+                  "pinball": 2.293700815533001,
+                  "interval_score50": 20.55217691977964
                 },
                 "M4_drawdown_regime": {
-                  "mape": 4.854479799949826,
-                  "coverage50": 0.5923076923076923,
-                  "width50": 9.25435009244668,
-                  "pinball": 2.228539014145765,
-                  "interval_score50": 19.789665547519004
+                  "mape": 4.8794220994163,
+                  "coverage50": 0.5877862595419847,
+                  "width50": 9.24835253525297,
+                  "pinball": 2.2293414275908945,
+                  "interval_score50": 19.78680645122975
                 }
               }
             },
@@ -1645,7 +1597,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 1517.38,
             "confirmed_low": 1241.95,
             "reference": {
@@ -1937,7 +1889,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 1517.38,
             "confirmed_low": 1241.95,
             "reference": {
@@ -2915,108 +2867,60 @@
       }
     },
     "Bithumb_ETHKRW": {
-      "rows": 3677,
+      "rows": 3678,
       "invalid": 0,
       "duplicate": 0,
       "gaps": 406,
       "first": "2017-05-22T00:00:00.000Z",
-      "last": "2026-12-06T15:00:00.000Z",
+      "last": "2026-12-07T15:00:00.000Z",
       "scales": {
         "0.05": {
-          "completed": 336,
-          "censored": 2,
+          "completed": 337,
+          "censored": 1,
           "prefix_ok": true,
-          "live": {
-            "age": 1,
-            "observed_high": 2063000,
-            "confirmed_low": 1744000,
-            "reference": {
-              "landmark_age": 0,
-              "asof": "2026-12-06T15:00:00.000Z",
-              "train": 330,
-              "observed_high": 1957000,
-              "confirmed_low": 1744000,
-              "prices": {
-                "B0_current_close": [
-                  1957000,
-                  1957000,
-                  1957000,
-                  1957000,
-                  1957000
-                ],
-                "B1_observed_high": [
-                  1957000,
-                  1957000,
-                  1957000,
-                  1957000,
-                  1957000
-                ],
-                "B2_historical": [
-                  1974436.02,
-                  2002715.58,
-                  2072966.48,
-                  2197252.92,
-                  2431069.88
-                ],
-                "M3_neighbors": [
-                  1978602.6,
-                  2014828.75,
-                  2061924.94,
-                  2134066.79,
-                  2254627.45
-                ],
-                "M4_drawdown_regime": [
-                  1974433.98,
-                  2001523.06,
-                  2069432.4,
-                  2194989,
-                  2431629.7
-                ]
-              }
-            }
-          },
+          "live": null,
           "evaluations": [
             {
               "age": 0,
-              "completed": 330,
-              "censored": 2,
-              "n": 111,
+              "completed": 331,
+              "censored": 1,
+              "n": 112,
               "skipped": 0,
               "metrics": {
                 "B0_current_close": {
-                  "mape": 6.950207226473046,
-                  "coverage50": 0.018018018018018018,
+                  "mape": 6.934028129162377,
+                  "coverage50": 0.017857142857142856,
                   "width50": 0,
-                  "pinball": 4.179119878743061,
-                  "interval_score50": 33.432959029944485
+                  "pinball": 4.165986905521018,
+                  "interval_score50": 33.32789524416815
                 },
                 "B1_observed_high": {
-                  "mape": 6.950207226473046,
-                  "coverage50": 0.018018018018018018,
+                  "mape": 6.934028129162377,
+                  "coverage50": 0.017857142857142856,
                   "width50": 0,
-                  "pinball": 4.179119878743061,
-                  "interval_score50": 33.432959029944485
+                  "pinball": 4.165986905521018,
+                  "interval_score50": 33.32789524416815
                 },
                 "B2_historical": {
-                  "mape": 5.024233808312569,
-                  "coverage50": 0.5855855855855856,
-                  "width50": 10.494735895411157,
-                  "pinball": 2.393415450477913,
-                  "interval_score50": 21.25187174967419
+                  "mape": 4.983688024198481,
+                  "coverage50": 0.5892857142857143,
+                  "width50": 10.485227784542612,
+                  "pinball": 2.3811048126154977,
+                  "interval_score50": 21.150878160147936
                 },
                 "M3_neighbors": {
-                  "mape": 5.33738040592248,
-                  "coverage50": 0.5675675675675675,
-                  "width50": 9.009132479020726,
-                  "pinball": 2.5535827381962193,
-                  "interval_score50": 22.835362095377953
+                  "mape": 5.2901905030835215,
+                  "coverage50": 0.5714285714285714,
+                  "width50": 8.980299484621392,
+                  "pinball": 2.536070643574076,
+                  "interval_score50": 22.68587582051132
                 },
                 "M4_drawdown_regime": {
-                  "mape": 4.980859472178561,
-                  "coverage50": 0.5945945945945946,
-                  "width50": 10.582599441260808,
-                  "pinball": 2.390409087328715,
-                  "interval_score50": 21.26604381297409
+                  "mape": 4.939171425340203,
+                  "coverage50": 0.5982142857142857,
+                  "width50": 10.571843137530673,
+                  "pinball": 2.3779447401998324,
+                  "interval_score50": 21.16443487432282
                 }
               }
             },
@@ -3183,7 +3087,7 @@
           "censored": 3,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 2063000,
             "confirmed_low": 1744000,
             "reference": {
