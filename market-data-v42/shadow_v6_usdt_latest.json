@@ -1,14 +1,14 @@
 {
   "schema": "v6-usdt-shadow/1",
-  "generated_utc": "2026-12-08T17:06:14.351112+00:00",
-  "daily_utc": "2026-12-07T00:00:00+00:00",
+  "generated_utc": "2026-12-09T10:07:01.993752+00:00",
+  "daily_utc": "2026-12-08T00:00:00+00:00",
   "policy": {
     "mode": "shadow_only",
     "automatic_promotion": false,
     "promotion_rule": "no automatic promotion; the challenger is reviewed only after at least 20 independent forward observations have been logged",
     "minimum_independent_forward_observations": 20,
-    "independent_forward_observations": 1,
-    "observations_with_issued_target": 1,
+    "independent_forward_observations": 2,
+    "observations_with_issued_target": 2,
     "eligible_for_review": false,
     "operational_model": "5.0-confluence-provisional (unchanged, still the published forecast)",
     "challenger": "V6-USDT",
@@ -23,34 +23,34 @@
         "direction": -1,
         "support": 2,
         "status": "maintained",
-        "status_detail": "dampened_target_passed",
+        "status_detail": "confluence",
         "horizon_days": 1,
         "forecast_id": "39df93e109a26735cd8c0689",
-        "close_krw": 64209000.0,
-        "current_krw": 62583000.0,
+        "close_krw": 63791000.0,
+        "current_krw": 65216000.0,
         "quote_basis": "operational output as published (live ticker feasibility gate)",
         "fresh_calculation": {
           "direction": -1,
-          "target": null,
+          "target": 63084115.16519203,
           "support": 2,
-          "status_detail": "dampened_target_passed"
+          "status_detail": "confluence"
         }
       },
       "v6_usdt": {
         "version": "6.0-usdt-shadow",
         "basis": "Binance BTCUSDT 1d close -> KRW at the issue-day KRW/USDT rate",
-        "target": 63288765.52101216,
-        "target_usdt": 46748.327624733225,
-        "level_krw": 60606440.757333845,
-        "level_usdt": 44767.02500623394,
+        "target": 62892342.891208164,
+        "target_usdt": 46661.34463705744,
+        "level_krw": 60271619.80367615,
+        "level_usdt": 44716.967029799955,
         "direction": -1,
         "support": 2,
         "status": "issued",
         "status_detail": "confluence",
-        "fx_krw_per_usdt": 1353.8188152751768,
-        "close_usdt": 47428.06,
-        "close_krw": 64209000.0,
-        "target_delta_pct": -1.4331861249791245,
+        "fx_krw_per_usdt": 1347.846775106871,
+        "close_usdt": 47328.08,
+        "close_krw": 63791000.0,
+        "target_delta_pct": -1.4087521888539678,
         "damping": 0.25,
         "horizon_days": 1,
         "cluster": [
@@ -59,11 +59,11 @@
         ],
         "quote_basis": "daily_close"
       },
-      "fx_krw_per_usdt": 1353.8188152751768,
+      "fx_krw_per_usdt": 1347.846775106871,
       "comparison": {
         "direction_agree": true,
-        "v6_vs_v5_fresh_target_pct": null,
-        "v6_vs_v5_published_target_pct": 3.151171828467958,
+        "v6_vs_v5_fresh_target_pct": -0.30399455311640455,
+        "v6_vs_v5_published_target_pct": 2.505062547192316,
         "published_target_issued_same_bar": false,
         "note": "a maintained V5.0 target came from an earlier session; compare V6-USDT to the fresh calculation, never to that carry-over"
       }
@@ -75,34 +75,34 @@
         "direction": -1,
         "support": 2,
         "status": "maintained",
-        "status_detail": "dampened_target_passed",
+        "status_detail": "confluence",
         "horizon_days": 1,
         "forecast_id": "f3d47705c271504dfbb781bd",
-        "close_krw": 1956000.0,
-        "current_krw": 1907000.0,
+        "close_krw": 1928000.0,
+        "current_krw": 1939000.0,
         "quote_basis": "operational output as published (live ticker feasibility gate)",
         "fresh_calculation": {
           "direction": -1,
-          "target": null,
+          "target": 1906100.2429888332,
           "support": 2,
-          "status_detail": "dampened_target_passed"
+          "status_detail": "confluence"
         }
       },
       "v6_usdt": {
         "version": "6.0-usdt-shadow",
         "basis": "Binance ETHUSDT 1d close -> KRW at the issue-day KRW/USDT rate",
-        "target": 1925335.5249200098,
-        "target_usdt": 1420.3385220033626,
-        "level_krw": 1836196.4584871016,
-        "level_usdt": 1354.579775939953,
+        "target": 1898200.8001929007,
+        "target_usdt": 1407.0905703421627,
+        "level_krw": 1811538.2976029527,
+        "level_usdt": 1342.8497428258236,
         "direction": -1,
         "support": 3,
         "status": "issued",
         "status_detail": "confluence",
-        "fx_krw_per_usdt": 1355.5469313078672,
-        "close_usdt": 1442.96,
-        "close_krw": 1956000.0,
-        "target_delta_pct": -1.5677134498972456,
+        "fx_krw_per_usdt": 1349.0253152157181,
+        "close_usdt": 1429.18,
+        "close_krw": 1928000.0,
+        "target_delta_pct": -1.5456016497458092,
         "damping": 0.25,
         "horizon_days": 1,
         "cluster": [
@@ -112,19 +112,114 @@
         ],
         "quote_basis": "daily_close"
       },
-      "fx_krw_per_usdt": 1355.5469313078672,
+      "fx_krw_per_usdt": 1349.0253152157181,
       "comparison": {
         "direction_agree": true,
-        "v6_vs_v5_fresh_target_pct": null,
-        "v6_vs_v5_published_target_pct": 3.1261050435504423,
+        "v6_vs_v5_fresh_target_pct": -0.414429557154139,
+        "v6_vs_v5_published_target_pct": 1.6726968264803688,
         "published_target_issued_same_bar": false,
         "note": "a maintained V5.0 target came from an earlier session; compare V6-USDT to the fresh calculation, never to that carry-over"
       }
     }
   },
+  "eth_funding_90d": {
+    "status": "ok",
+    "symbol": "ETHUSDT",
+    "interval_hours": 8,
+    "funding_3d_avg_bp": -0.206,
+    "funding_3d_avg_bp_per_day": -0.6179,
+    "p80_threshold_bp": 0.5166,
+    "p90_threshold_bp": 0.5964,
+    "z_score": -1.6301,
+    "overheated_q80": false,
+    "signal": "funding_normal",
+    "sample_days": 90,
+    "source": "okx:ETH-USDT-SWAP+binance-vision-archive",
+    "sources_used": [
+      {
+        "provider": "okx:ETH-USDT-SWAP",
+        "events": 275,
+        "events_added": 275
+      },
+      {
+        "provider": "binance-vision-archive",
+        "events": 264,
+        "events_added": 14
+      }
+    ],
+    "as_of_utc": "2026-12-09T00:00:00+00:00",
+    "coverage": {
+      "events": 289,
+      "days": 97,
+      "first_utc": "2026-09-04T00:00:00+00:00",
+      "last_utc": "2026-12-09T00:00:00+00:00",
+      "missing_days": 0,
+      "missing_first": [],
+      "stale_days": 0
+    },
+    "sources_tried": [
+      {
+        "provider": "binance-fapi",
+        "status": "error",
+        "detail": "RuntimeError: https://fapi.binance.com/fapi/v1/fundingRate: HTTPError: HTTP Error 451: "
+      },
+      {
+        "provider": "okx:ETH-USDT-SWAP",
+        "status": "ok",
+        "events": 275,
+        "events_added": 275,
+        "merged_events": 275,
+        "complete": false,
+        "first_utc": "2026-09-08T16:00:00+00:00",
+        "last_utc": "2026-12-09T00:00:00+00:00"
+      },
+      {
+        "provider": "bybit:ETHUSDT",
+        "status": "error",
+        "detail": "RuntimeError: https://api.bybit.com/v5/market/funding/history: HTTPError: HTTP Error 403: Forbidden"
+      },
+      {
+        "provider": "gate:ETH_USDT",
+        "status": "ok",
+        "events": 89,
+        "events_added": 0,
+        "merged_events": 275,
+        "complete": false,
+        "first_utc": "2026-09-08T16:00:00+00:00",
+        "last_utc": "2026-12-09T00:00:00+00:00"
+      },
+      {
+        "provider": "binance-vision-archive",
+        "status": "ok",
+        "events": 264,
+        "events_added": 14,
+        "merged_events": 289,
+        "complete": true,
+        "first_utc": "2026-09-04T00:00:00+00:00",
+        "last_utc": "2026-12-09T00:00:00+00:00"
+      }
+    ],
+    "note": "positive funding means longs pay shorts; the Q80 flag marks crowded longs against the pair's own 90 days",
+    "errors": [],
+    "distribution_metric": "trailing_3d_avg",
+    "rule": "funding_3d_avg_bp is the mean 8h ETHUSDT funding rate over the bar day and the two days before it; p80/p90 and the z-score are measured on the same 3-day average of each of the previous 90 days, so the value is compared with its own kind and no later bar is used",
+    "mean_bp": 0.2839,
+    "stdev_bp": 0.3005,
+    "raw_p80_bp": 0.6611,
+    "raw_p90_bp": 0.8159,
+    "current_window": {
+      "start_utc": "2026-12-06T00:00:00+00:00",
+      "end_utc": "2026-12-09T00:00:00+00:00"
+    },
+    "reference_window": {
+      "start_utc": "2026-09-07T00:00:00+00:00",
+      "end_utc": "2026-12-06T00:00:00+00:00",
+      "days": 90
+    }
+  },
   "fx_krw_per_usdt": {
-    "BTC": 1353.8188152751768,
-    "ETH": 1355.5469313078672
+    "BTC": 1347.846775106871,
+    "ETH": 1349.0253152157181
   },
   "run": {
     "production_damping": 0.25,
@@ -137,19 +232,19 @@
     "v5_source": "market-data-v42/confluence_latest.json",
     "mvrv_source": "market-data-v42/{coin}_mvrv_verified.json (V5.0 cache, shared)",
     "bars": {
-      "BTC": 2999,
-      "ETH": 2999
+      "BTC": 3000,
+      "ETH": 3000
     },
     "krw_bars": {
-      "BTC": 2999,
-      "ETH": 2999
+      "BTC": 3000,
+      "ETH": 3000
     },
     "mvrv": {
       "BTC": {
         "status": "cached_shared_with_v5",
         "method": "cm_mvrv",
         "source": "CoinMetrics Community API: CapMVRVCur",
-        "latest": "2026-12-07",
+        "latest": "2026-12-08",
         "lag_days": 0,
         "usable_for_prediction": true
       },
@@ -157,7 +252,7 @@
         "status": "cached_shared_with_v5",
         "method": "cm_mvrv",
         "source": "CoinMetrics Community API: CapMVRVCur",
-        "latest": "2026-12-07",
+        "latest": "2026-12-08",
         "lag_days": 0,
         "usable_for_prediction": true
       }
@@ -166,9 +261,9 @@
   },
   "errors": [],
   "history": {
-    "observations": 1,
+    "observations": 2,
     "first_daily_utc": "2026-12-07",
-    "last_daily_utc": "2026-12-07",
+    "last_daily_utc": "2026-12-08",
     "unreadable_lines": 0
   }
 }
