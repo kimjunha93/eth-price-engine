@@ -3,65 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BTC·ETH 추세 시그널</title>
-<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<title>자산 추세 시그널</title>
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#080a0d" media="(prefers-color-scheme: dark)">
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #f6f6f3;
+    --bg: #f4f4f1;
     --surface: #ffffff;
-    --surface-2: #fbfbf9;
-    --ink: #0f1419;
-    --ink-2: #59626e;
-    --ink-3: #6f7781;
-    --line: #e5e5df;
-    --line-2: #efefe9;
-    --track: #e8e9e4;
-    --emerald: #0b8f61;
-    --emerald-ink: #07714c;
-    --emerald-soft: #e7f4ee;
+    --surface-2: #fafaf7;
+    --ink: #0d1116;
+    --ink-2: #5a626d;
+    --ink-3: #8a919b;
+    --hair: #e5e5de;
+    --hair-2: #eef0ea;
+    --long: #0a8a5e;
     --long-bg: #0a8a5e;
     --long-fg: #ffffff;
-    --rose: #bf4438;
-    --cash-bg: #edeff2;
-    --cash-ink: #3d4653;
-    --cash-bar: #ced4dc;
-    --cell-cash: #d9dde2;
-    --amber-ink: #8a5600;
-    --amber-soft: #fdf4e4;
-    --amber-line: #f0dfbe;
-    --rose-soft: #fbeeec;
-    --rose-line: #f0d6d1;
-    --lamp-glow: rgba(191, 68, 56, 0.16);
+    --long-soft: #e6f4ed;
+    --cash: #eceef1;
+    --cash-ink: #3a434f;
+    --cell-cash: #dcdfe4;
+    --amber: #8a5600;
+    --amber-soft: #fdf3e2;
+    --amber-line: #efdcb6;
+    --rose: #b6402f;
+    --rose-soft: #fbecea;
+    --rose-line: #f1d4cd;
+    --board: #0e1318;
+    --board-2: #0e1318;
+    --board-ink: #f3f6f5;
+    --board-dim: rgba(255, 255, 255, 0.52);
+    --board-hair: rgba(255, 255, 255, 0.11);
+    --b-long: #4bdfa4;
+    --b-cash: rgba(255, 255, 255, 0.8);
+    --b-watch: #f3c877;
+    --b-alarm: #ff9d89;
+    --shadow: 0 1px 2px rgba(13, 17, 22, 0.045);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #080a0d;
-      --surface: #101318;
-      --surface-2: #14181e;
+      --surface: #101419;
+      --surface-2: #141a20;
       --ink: #eef1f5;
-      --ink-2: #9aa3ae;
-      --ink-3: #8b95a3;
-      --line: #1e232b;
-      --line-2: #171b21;
-      --track: #23282f;
-      --emerald: #2ed7a3;
-      --emerald-ink: #5ee8bd;
-      --emerald-soft: #0d2b22;
+      --ink-2: #98a1ac;
+      --ink-3: #828b97;
+      --hair: #1d232b;
+      --hair-2: #171c22;
+      --long: #2ed7a3;
       --long-bg: #23cf9c;
       --long-fg: #04150f;
-      --rose: #ef7a6b;
-      --cash-bg: #191d24;
-      --cash-ink: #b6bfca;
-      --cash-bar: #39414d;
-      --cell-cash: #262c35;
-      --amber-ink: #f2c26a;
+      --long-soft: #0d2b22;
+      --cash: #191e25;
+      --cash-ink: #b7c0cb;
+      --cell-cash: #272d35;
+      --amber: #f2c26a;
       --amber-soft: #221a0c;
       --amber-line: #3a2c12;
+      --rose: #ef7a6b;
       --rose-soft: #24120f;
       --rose-line: #3d1c17;
-      --lamp-glow: rgba(239, 122, 107, 0.2);
+      --board: #141a21;
+      --board-2: #141a21;
+      --board-ink: #f3f6f5;
+      --board-dim: rgba(255, 255, 255, 0.48);
+      --board-hair: rgba(255, 255, 255, 0.09);
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -73,250 +81,254 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
-    padding: calc(18px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
     overflow-x: hidden;
   }
   .mono {
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   b, em { font-style: normal; }
   .wrap {
-    max-width: 760px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
+    max-width: 780px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 12px; min-width: 0;
   }
 
   /* ── 머리말 ── */
-  .masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
-  .kicker {
-    font-size: 10px; font-weight: 800; letter-spacing: 0.18em;
-    color: var(--ink-3); text-transform: uppercase;
-  }
-  h1 { font-size: clamp(20px, 5.4vw, 25px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-top: 5px; }
-  .meta {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    font-size: 11.5px; color: var(--ink-2); font-weight: 500; margin-top: 6px;
-  }
-  .meta .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); flex: none; }
+  .masthead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 2px 2px 0; }
+  .kicker { font-size: 9.5px; font-weight: 800; letter-spacing: 0.18em; color: var(--ink-3); text-transform: uppercase; }
+  h1 { font-size: clamp(19px, 5vw, 23px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; margin-top: 4px; }
   .refresh {
-    flex: none; width: 34px; height: 34px; border-radius: 50%;
-    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
-    font-size: 14px; line-height: 1; display: grid; place-items: center;
-    cursor: pointer; margin-top: 2px;
+    flex: none; width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--hair); background: var(--surface); color: var(--ink-2);
+    font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer;
   }
   .refresh:active { transform: scale(0.94); }
   .refresh.loading { animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ── 시세 한 줄씩 ── */
-  .quotes {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-    padding: 8px 14px; min-width: 0;
+  /* ── 한눈에 보기 보드 ── */
+  .board {
+    background: var(--board); color: var(--board-ink);
+    border: 1px solid transparent; border-radius: 22px; padding: 15px 16px 13px; min-width: 0;
   }
-  .qrow {
-    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto;
-    align-items: baseline; gap: 8px; min-width: 0; padding: 7px 0;
+  @media (prefers-color-scheme: dark) { .board { border-color: var(--hair); } }
+  .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .board-k { font-size: 9.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--board-dim); }
+  .board-asof { font-size: 10.5px; font-weight: 600; color: var(--board-dim); white-space: nowrap; }
+  .board-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 11px; }
+  .bcell { min-width: 0; padding: 0 9px; border-left: 1px solid var(--board-hair); }
+  .bcell:first-child { padding-left: 0; border-left: 0; }
+  .bcell:last-child { padding-right: 0; }
+  .b-sym { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.11em; color: var(--board-dim); }
+  .b-state {
+    display: flex; align-items: center; gap: 5px; margin-top: 3px;
+    font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; white-space: nowrap;
   }
-  .qrow + .qrow { border-top: 1px solid var(--line-2); }
-  .q-sym { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-2); }
-  .q-px { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .q-chg { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-  .q-usd { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; text-align: right; min-width: 52px; }
-  .q-cap { font-size: 10px; color: var(--ink-3); padding-top: 6px; border-top: 1px solid var(--line-2); }
+  .b-state i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .b-state.is-long { color: var(--b-long); }
+  .b-state.is-cash { color: var(--b-cash); }
+  .b-state.is-none { color: var(--board-dim); }
+  .board-alarm {
+    display: flex; align-items: center; gap: 7px; min-width: 0;
+    margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--board-hair);
+    font-size: 11.5px; color: var(--board-dim);
+  }
+  .board-alarm .ba-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .board-alarm .ba-k { font-weight: 600; }
+  .board-alarm .ba-v { margin-left: auto; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .board-alarm.is-off .ba-v { color: var(--b-cash); }
+  .board-alarm.is-watch .ba-dot { background: var(--b-watch); }
+  .board-alarm.is-watch .ba-v { color: var(--b-watch); }
+  .board-alarm.is-active .ba-dot { background: var(--b-alarm); animation: alarmPulse 2.4s ease-in-out infinite; }
+  .board-alarm.is-active .ba-v { color: var(--b-alarm); }
+  @keyframes alarmPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-  /* ── 섹션 공통 ── */
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; min-width: 0; }
-  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-width: 0; }
-  h2 { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
-  .sec-note { font-size: 10px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+  /* ── 공통 카드 ── */
+  .card { background: var(--surface); border: 1px solid var(--hair); border-radius: 20px; padding: 15px 16px 14px; box-shadow: var(--shadow); min-width: 0; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 11px; min-width: 0; }
+  h2 { font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; }
+  .sec-note { font-size: 9.5px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
 
   /* ── 오늘의 포지션 ── */
-  .positions { display: grid; gap: 12px; min-width: 0; }
+  .positions { display: grid; gap: 10px; min-width: 0; }
   @media (min-width: 720px) { .positions { grid-template-columns: 1fr 1fr; } }
   .pos {
-    position: relative; background: var(--surface); border: 1px solid var(--line);
-    border-radius: 20px; padding: 17px 17px 15px; min-width: 0; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--hair); border-radius: 20px;
+    padding: 14px 16px 13px; box-shadow: var(--shadow); min-width: 0;
+    display: flex; flex-direction: column;
   }
-  .pos::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--bar); }
-  .pos.is-cash { --bar: var(--cash-bar); }
-  .pos.is-long { --bar: var(--emerald); }
-  .pos-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
-  .pos-id { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  .pos-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
+  .pos-id { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .pos-id b { font-size: 15px; font-weight: 800; letter-spacing: 0.01em; }
-  .pos-id span { font-size: 10.5px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
-  .pos-close { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
-  .pos-close em { font-size: 9.5px; color: var(--ink-3); font-weight: 600; }
-  .pos-close b { font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+  .pos-id span { font-size: 10px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+  .pos-px { text-align: right; min-width: 0; }
+  .pos-px b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  .pos-px span { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .up { color: var(--long); }
+  .down { color: var(--rose); }
+  .flat { color: var(--ink-3); }
 
   .state {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-top: 12px; padding: 12px 14px; border-radius: 14px; min-width: 0;
+    margin-top: 11px; padding: 9px 13px; border-radius: 13px; min-width: 0;
   }
-  .is-cash .state { background: var(--cash-bg); color: var(--cash-ink); border: 1px solid var(--line); --tag-op: 0.62; }
-  .is-long .state { background: var(--long-bg); color: var(--long-fg); border: 1px solid transparent; --tag-op: 0.78; }
-  .state-word { font-size: 20px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
+  .is-cash .state { background: var(--cash); color: var(--cash-ink); --tag-op: 0.62; }
+  .is-long .state { background: var(--long-bg); color: var(--long-fg); border: 1px solid transparent; --tag-op: 0.76; }
+  .state-word { font-size: 17px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
   .state-tag {
     display: inline-flex; align-items: center; gap: 5px; flex: none;
-    font-size: 10px; font-weight: 700; letter-spacing: 0.15em; opacity: var(--tag-op);
+    font-size: 9px; font-weight: 800; letter-spacing: 0.14em; opacity: var(--tag-op);
   }
-  .state-tag i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; display: block; }
+  .state-tag i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; display: block; }
 
-  .pos-line { margin-top: 11px; font-size: 13.5px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.4; }
-  .pos-line span { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+  .pos-line { margin-top: 10px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.4; }
+  .pos-line span { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
 
   .metrics {
     display: grid; grid-template-columns: 1fr 1fr; min-width: 0;
-    margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line-2);
+    margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--hair-2);
   }
   .metric { min-width: 0; padding-right: 12px; }
-  .metric + .metric { border-left: 1px solid var(--line-2); padding-left: 13px; padding-right: 0; }
-  .m-k { font-size: 10px; color: var(--ink-3); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .m-v { font-size: 22px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; margin-top: 2px; }
-  .m-v.down { color: var(--rose); }
-  .m-v.up { color: var(--emerald); }
-  .m-s { font-size: 9.5px; color: var(--ink-3); margin-top: 3px; line-height: 1.35; }
+  .metric + .metric { border-left: 1px solid var(--hair-2); padding-left: 13px; padding-right: 0; }
+  .m-k { font-size: 9.5px; color: var(--ink-3); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-v { font-size: 19px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; margin-top: 2px; }
+  .m-s { font-size: 9px; color: var(--ink-3); margin-top: 3px; line-height: 1.35; }
 
-  /* ── 전환 기준선 ── */
-  .trigger { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); min-width: 0; }
-  .t-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; min-width: 0; }
-  .t-k { font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-  .t-k em { font-style: normal; font-size: 9.5px; font-weight: 500; color: var(--ink-3); }
-  .t-cash .t-k { color: var(--emerald-ink); }
-  .t-long .t-k { color: var(--rose); }
-  .t-v { font-size: 12px; font-weight: 700; white-space: nowrap; }
-  .t-v .t-sl { color: var(--ink-3); font-weight: 500; margin: 0 1px; }
-  .t-n { margin-top: 3px; font-size: 9.5px; color: var(--ink-3); font-weight: 500; }
-
-  .meter { position: relative; margin-top: 6px; }
-  .meter-track { position: relative; height: 5px; border-radius: 99px; background: var(--track); }
+  .meter { position: relative; margin-top: 5px; }
+  .meter-track { position: relative; height: 4px; border-radius: 99px; background: var(--hair-2); }
   .meter-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; background: var(--ink-3); }
-  .meter-fill.ok { background: var(--emerald); }
-  .meter-tick { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: var(--ink); opacity: 0.35; border-radius: 2px; }
-  .meter-lbl { text-align: center; font-size: 8.5px; color: var(--ink-3); margin-top: 4px; font-weight: 600; letter-spacing: 0.02em; }
+  .meter-fill.ok { background: var(--long); }
+  .meter-tick { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: var(--ink); opacity: 0.3; border-radius: 2px; }
+  .meter-lbl { text-align: center; font-size: 8px; color: var(--ink-3); margin-top: 3px; font-weight: 600; }
+
+  .trigger { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--hair); min-width: 0; }
+  .t-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; min-width: 0; }
+  .t-k { font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .t-k em { font-style: normal; font-size: 9px; font-weight: 500; color: var(--ink-3); }
+  .t-cash .t-k { color: var(--long); }
+  .t-long .t-k { color: var(--rose); }
+  .t-v { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .t-v .t-sl { color: var(--ink-3); font-weight: 500; margin: 0 1px; }
+  .t-n { margin-top: 2px; font-size: 9px; color: var(--ink-3); font-weight: 500; }
 
   /* ── 30일 흐름 ── */
-  .flow-rows { display: flex; flex-direction: column; gap: 13px; min-width: 0; }
-  .flow-row { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 3px 10px; align-items: center; min-width: 0; }
-  .flow-sym { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-2); }
+  .flow-rows { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .flow-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 9px; align-items: center; min-width: 0; }
+  .flow-sym { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-2); }
   .cells { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; min-width: 0; }
-  .cells i { display: block; height: 14px; border-radius: 2px; background: var(--cell-cash); }
-  .cells i.long { background: var(--emerald); }
-  .cells i.unknown { background: var(--line-2); }
-  .flow-meta { grid-column: 2; font-size: 10px; color: var(--ink-2); font-weight: 500; min-width: 0; }
+  .cells i { display: block; height: 12px; border-radius: 2px; background: var(--cell-cash); }
+  .cells i.long { background: var(--long); }
+  .cells i.unknown { background: var(--hair-2); }
+  .flow-meta { grid-column: 2; font-size: 9.5px; color: var(--ink-2); font-weight: 500; min-width: 0; }
   .flow-meta b { font-weight: 700; color: var(--ink); }
   .legend {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
-    margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line-2);
-    font-size: 9.5px; color: var(--ink-2); font-weight: 600;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--hair-2);
+    font-size: 9px; color: var(--ink-2); font-weight: 600;
   }
-  .legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .legend i { width: 9px; height: 9px; border-radius: 2px; display: block; }
-  .legend .lg-long { background: var(--emerald); }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend i { width: 8px; height: 8px; border-radius: 2px; display: block; }
+  .legend .lg-long { background: var(--long); }
   .legend .lg-cash { background: var(--cell-cash); }
   .legend .grow { margin-left: auto; color: var(--ink-3); font-weight: 500; }
 
   /* ── 하락장 경보 ── */
   .alarm-hero {
-    display: flex; align-items: center; gap: 11px; min-width: 0;
-    padding: 13px 15px; border-radius: 14px;
-    border: 1px solid var(--line); background: var(--surface-2);
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 10px 13px; border-radius: 12px;
+    border: 1px solid var(--hair); background: var(--surface-2);
     --lamp: var(--ink-3);
   }
-  .alarm-hero.is-watch { background: var(--amber-soft); border-color: var(--amber-line); --lamp: var(--amber-ink); }
+  .alarm-hero.is-watch { background: var(--amber-soft); border-color: var(--amber-line); --lamp: var(--amber); }
   .alarm-hero.is-active { background: var(--rose-soft); border-color: var(--rose-line); --lamp: var(--rose); }
-  .alarm-lamp { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); }
-  .alarm-hero.is-active .alarm-lamp {
-    box-shadow: 0 0 0 4px var(--lamp-glow);
-    animation: alarmPulse 2.4s ease-in-out infinite;
-  }
-  @keyframes alarmPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-  .alarm-now { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .alarm-word { font-size: 17px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.2; }
-  .alarm-hero.is-watch .alarm-word { color: var(--amber-ink); }
+  .alarm-lamp { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lamp); }
+  .alarm-hero.is-active .alarm-lamp { box-shadow: 0 0 0 3px rgba(182, 64, 47, 0.14); animation: alarmPulse 2.4s ease-in-out infinite; }
+  .alarm-now { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  .alarm-word { font-size: 14px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+  .alarm-hero.is-watch .alarm-word { color: var(--amber); }
   .alarm-hero.is-active .alarm-word { color: var(--rose); }
-  .alarm-sub { font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
-  .alarm-tag {
-    margin-left: auto; flex: none; white-space: nowrap;
-    font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-3);
-  }
+  .alarm-sub { font-size: 10px; font-weight: 600; color: var(--ink-2); }
+  .alarm-tag { margin-left: auto; flex: none; white-space: nowrap; font-size: 9px; font-weight: 800; letter-spacing: 0.1em; color: var(--ink-3); }
 
-  .alarm-list { display: flex; flex-direction: column; margin-top: 8px; min-width: 0; }
-  .arow { padding: 9px 1px; min-width: 0; }
-  .arow + .arow { border-top: 1px solid var(--line-2); }
+  .alarm-list { display: flex; flex-direction: column; margin-top: 6px; min-width: 0; }
+  .arow { padding: 8px 1px; min-width: 0; }
+  .arow + .arow { border-top: 1px solid var(--hair-2); }
   .arow-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-  .a-sym { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-2); }
+  .a-sym { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-2); }
   .a-chip {
-    flex: none; white-space: nowrap; font-size: 9.5px; font-weight: 700;
-    padding: 2px 9px; border-radius: 99px;
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-3);
+    flex: none; white-space: nowrap; font-size: 9px; font-weight: 700;
+    padding: 2px 8px; border-radius: 99px;
+    border: 1px solid var(--hair); background: var(--surface-2); color: var(--ink-3);
   }
-  .a-chip.is-watch { color: var(--amber-ink); background: var(--amber-soft); border-color: var(--amber-line); }
+  .a-chip.is-watch { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
   .a-chip.is-active { color: #ffffff; background: var(--rose); border-color: transparent; }
-  @media (prefers-color-scheme: dark) { .a-chip.is-active { color: #2a0b06; background: var(--rose); } }
+  @media (prefers-color-scheme: dark) { .a-chip.is-active { color: #2a0b06; } }
   .a-facts {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px;
-    margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--ink-2);
+    margin-top: 2px; font-size: 10.5px; font-weight: 500; color: var(--ink-2);
   }
   .a-facts b { font-weight: 700; color: var(--ink); }
   .a-facts b.down, .a-facts b.warn { color: var(--rose); }
-  .a-facts b.up { color: var(--emerald); }
+  .a-facts b.up { color: var(--long); }
   .a-facts .dot { color: var(--ink-3); }
+  .alarm-note { margin-top: 8px; padding-top: 9px; border-top: 1px dashed var(--hair); font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
 
-  .alarm-note {
-    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
-    font-size: 10px; line-height: 1.6; color: var(--ink-3);
-  }
-
-  /* ── 분산 자산 시그널 (나스닥·금) ── */
+  /* ── 나스닥·금 ── */
   .dgrid { display: grid; gap: 10px; min-width: 0; }
   @media (min-width: 620px) { .dgrid { grid-template-columns: 1fr 1fr; } }
-  .dcard {
-    background: var(--surface-2); border: 1px solid var(--line);
-    border-radius: 16px; padding: 14px; min-width: 0;
-  }
-  .dcard .state { margin-top: 10px; padding: 10px 12px; border-radius: 12px; }
-  .dcard .state-word { font-size: 16px; }
-  .dcard .state-tag { font-size: 9px; letter-spacing: 0.12em; }
-  .dcard .pos-line { margin-top: 9px; font-size: 12.5px; }
-  .dcard .metrics { margin-top: 10px; padding-top: 10px; }
-  .dcard .m-v { font-size: 19px; }
-  .dcard .m-s { font-size: 9px; }
-  .dcard .trigger { margin-top: 10px; padding-top: 9px; }
-  .dnote {
-    margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line);
-    font-size: 10px; line-height: 1.65; color: var(--ink-3);
-  }
+  .dcard { background: var(--surface-2); border: 1px solid var(--hair); border-radius: 15px; padding: 13px; min-width: 0; }
+  .dcard .state { margin-top: 9px; padding: 8px 12px; border-radius: 11px; }
+  .dcard .state-word { font-size: 15px; }
+  .dcard .state-tag { font-size: 8.5px; letter-spacing: 0.12em; }
+  .dcard .pos-line { margin-top: 8px; font-size: 12px; }
+  .dcard .metrics { margin-top: 9px; padding-top: 9px; }
+  .dcard .m-v { font-size: 17px; }
+  .dcard .m-s { font-size: 8.5px; }
+  .dcard .trigger { margin-top: 9px; padding-top: 8px; }
+  .dnote { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--hair); font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
 
-  /* ── 기록 ── */
-  .stats { display: flex; flex-direction: column; min-width: 0; }
-  .srow { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 13px 0; min-width: 0; }
-  .srow:first-child { padding-top: 0; }
-  .srow:last-child { padding-bottom: 2px; }
-  .srow + .srow { border-top: 1px solid var(--line-2); }
-  .s-k { font-size: 12px; font-weight: 700; letter-spacing: -0.01em; min-width: 0; }
-  .s-k span { display: block; font-size: 9.5px; font-weight: 500; color: var(--ink-3); margin-top: 3px; letter-spacing: 0; }
-  .s-v { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-  .s-pair { display: flex; align-items: baseline; justify-content: flex-end; gap: 7px; }
-  .s-pair em { font-size: 9px; font-weight: 800; letter-spacing: 0.07em; color: var(--ink-3); }
-  .s-big { font-size: 25px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.12; white-space: nowrap; }
-  .s-big.em { color: var(--emerald-ink); }
-  @media (prefers-color-scheme: dark) { .s-big.em { color: var(--emerald); } }
-
-  .stat-foot {
-    font-size: 9.5px; color: var(--ink-3); line-height: 1.5;
-    margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line-2);
+  /* ── 전 역사 검증 ── */
+  .hist-lede { font-size: 11px; line-height: 1.6; color: var(--ink-2); margin: -2px 0 12px; }
+  .hgroup + .hgroup { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--hair-2); }
+  .hgroup-k { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; min-width: 0; }
+  .hgroup-k b { font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .hgroup-k em { font-size: 9px; color: var(--ink-3); font-weight: 600; font-style: normal; white-space: nowrap; }
+  .hrow { padding: 8px 0; min-width: 0; }
+  .hrow + .hrow { border-top: 1px solid var(--hair-2); }
+  .h-id { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .h-id b { font-size: 12px; font-weight: 800; letter-spacing: 0.01em; }
+  .h-id span { font-size: 9px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+  .h-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 5px; }
+  .h-nums > div { min-width: 0; }
+  .h-nums em { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 600; letter-spacing: 0.02em; }
+  .h-nums b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; margin-top: 1px; white-space: nowrap; }
+  .h-nums b.win { color: var(--long); }
+  .h-nums span { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 500; margin-top: 1px; white-space: nowrap; }
+  .crisis { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cr {
+    border: 1px solid var(--hair); background: var(--surface-2); border-radius: 11px;
+    padding: 8px 10px; min-width: 0;
   }
-  .legal { font-size: 10px; line-height: 1.7; color: var(--ink-3); padding: 2px 4px 0; }
+  .cr em { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cr b { display: block; font-size: 13px; font-weight: 800; letter-spacing: -0.03em; margin-top: 2px; color: var(--ink); white-space: nowrap; }
+  .cr b.up { color: var(--long); }
+  .cr b.down { color: var(--rose); }
+  .cr span { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 500; margin-top: 1px; white-space: nowrap; }
+  .hfoot { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--hair-2); font-size: 10px; line-height: 1.65; color: var(--ink-2); }
+  .hfoot b { font-weight: 700; color: var(--ink); }
+  .hspec { margin-top: 7px; font-size: 9px; line-height: 1.55; color: var(--ink-3); }
+
+  .legal { font-size: 9.5px; line-height: 1.7; color: var(--ink-3); padding: 2px 4px 0; }
   .legal b { font-weight: 600; color: var(--ink-2); }
 
   @media (prefers-reduced-motion: reduce) {
     .refresh.loading { animation: none; }
-    .alarm-hero.is-active .alarm-lamp { animation: none; }
+    .alarm-hero.is-active .alarm-lamp, .board-alarm.is-active .ba-dot { animation: none; }
+  }
+  @media (min-width: 720px) {
+    .crisis { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
 </head>
@@ -326,36 +338,20 @@
   <header class="masthead">
     <div style="min-width:0">
       <div class="kicker">Daily Trend Signal</div>
-      <h1>BTC · ETH 추세 시그널</h1>
-      <div class="meta">
-        <span id="asOf">종가 기준</span>
-        <span class="sep"></span>
-        <span>매일 09:05 KST 자동 갱신</span>
-      </div>
+      <h1>자산 추세 시그널</h1>
     </div>
     <button class="refresh" id="refreshBtn" type="button" aria-label="시세 새로고침">↻</button>
   </header>
 
-  <section class="quotes" aria-label="현재 시세">
-    <div class="qrow">
-      <span class="q-sym">BTC</span>
-      <span class="q-px mono" id="pxBTC">—</span>
-      <span class="q-chg mono" id="chgBTC">—</span>
-      <span class="q-usd mono" id="usdBTC">—</span>
+  <section class="board" aria-label="한눈에 보기">
+    <div class="board-head">
+      <span class="board-k">오늘의 신호</span>
+      <span class="board-asof mono" id="boardAsOf">종가 기준</span>
     </div>
-    <div class="qrow">
-      <span class="q-sym">ETH</span>
-      <span class="q-px mono" id="pxETH">—</span>
-      <span class="q-chg mono" id="chgETH">—</span>
-      <span class="q-usd mono" id="usdETH">—</span>
-    </div>
-    <div class="q-cap" id="qCap">원화는 업비트 실시간 · 달러는 환율 환산</div>
+    <div class="board-grid" id="boardCells"></div>
+    <div class="board-alarm is-off" id="boardAlarm"></div>
   </section>
 
-  <div class="sec-head" style="margin-bottom:0">
-    <h2>오늘의 포지션</h2>
-    <span class="sec-note mono" id="posAsOf">—</span>
-  </div>
   <section class="positions" id="positions" aria-label="오늘의 포지션"></section>
 
   <section class="card" aria-label="최근 30일 판단 흐름">
@@ -378,47 +374,81 @@
     </div>
     <div class="alarm-hero" id="alarmHero"></div>
     <div class="alarm-list" id="alarmList"></div>
-    <p class="alarm-note">평소엔 꺼져 있고, 200일선·데드크로스 하락장이 확인될 때만 켜지는 참고용 경보예요.<br>
-      데드크로스는 50일선이 200일선 아래로 내려간 상태를 말해요.</p>
+    <p class="alarm-note">평소엔 꺼져 있고, 200일선 아래로 내려가고 50일선이 200일선을 깬 데드크로스가 확인될 때만 켜지는 참고용 경보예요.</p>
   </section>
 
   <section class="card" aria-label="분산 자산 시그널">
     <div class="sec-head">
-      <h2>분산 자산 시그널 · 나스닥 &amp; 금</h2>
+      <h2>분산 자산 · 나스닥 &amp; 금</h2>
       <span class="sec-note mono" id="tradfiAsOf">—</span>
     </div>
     <div class="dgrid" id="tradfiList"></div>
-    <p class="dnote">코인에 쓰는 것과 똑같은 규칙이에요. 20일선 위에 있고 매수 강도(RSI)가 50을 넘으면 보유,<br>
-      둘 중 하나가 깨지면 현금으로 물러납니다. QQQ는 나스닥 100, GLD는 금을 담은 미국 상장 ETF고,<br>
-      값은 미국 장 마감 종가 기준이에요.</p>
+    <p class="dnote">코인과 똑같은 규칙이에요. 20일선 위에 있고 매수 강도(RSI)가 50을 넘으면 보유, 둘 중 하나가 깨지면 현금으로 물러납니다. QQQ는 나스닥 100, GLD는 금을 담은 미국 상장 ETF로 미국 장 마감 종가 기준이에요.</p>
   </section>
 
   <section class="card" aria-label="왜 이 시그널을 쓰나요">
     <div class="sec-head">
       <h2>왜 이 시그널을 쓰나요?</h2>
-      <span class="sec-note">검증된 3년 기록</span>
+      <span class="sec-note">전 역사 실측 · 15~27년</span>
     </div>
-    <div class="stats">
-      <div class="srow">
-        <div class="s-k">3년 누적 수익<span>2023.08 – 2026.12</span></div>
-        <div class="s-v">
-          <div class="s-pair"><em>BTC</em><b class="mono s-big em">+255%</b></div>
-          <div class="s-pair"><em>ETH</em><b class="mono s-big em">+347%</b></div>
+    <p class="hist-lede">20일선과 RSI 50 하나로 태초부터 2026-12-09까지 그대로 돌려본 결과예요. 추정 없이 실제 일봉에 거래비용을 넣었습니다.</p>
+
+    <div class="hgroup">
+      <div class="hgroup-k"><b>코인</b><em>BTC 2011.08~ · ETH 2015.08~ · 배수 표기</em></div>
+      <div class="hrow">
+        <div class="h-id"><b>BTC</b><span>15년 · 5,593일</span></div>
+        <div class="h-nums">
+          <div><em>총수익</em><b class="win">17,659배</b><span>사고보유 4,618배</span></div>
+          <div><em>CAGR</em><b>89.4%</b><span>보유 73.5%</span></div>
+          <div><em>MDD</em><b>73.2%</b><span>보유 84.9%</span></div>
         </div>
       </div>
-      <div class="srow">
-        <div class="s-k">2026 하락장 방어<span>같은 기간 시장은 −50% 아래로</span></div>
-        <div class="s-v">
-          <div class="s-pair"><em>BTC</em><b class="mono s-big em">+6.4%</b></div>
-          <div class="s-pair"><em>ETH</em><b class="mono s-big em">+3.7%</b></div>
+      <div class="hrow">
+        <div class="h-id"><b>ETH</b><span>11년 · 4,143일</span></div>
+        <div class="h-nums">
+          <div><em>총수익</em><b class="win">18,432배</b><span>사고보유 532배</span></div>
+          <div><em>CAGR</em><b>137.7%</b><span>보유 73.9%</span></div>
+          <div><em>MDD</em><b>54.8%</b><span>보유 94.0%</span></div>
         </div>
       </div>
-      <div class="srow">
-        <div class="s-k">최대 낙폭 (MDD)<span>반토막 폭락은 피했습니다</span></div>
-        <div class="s-v"><b class="mono s-big">22~24%</b></div>
+    </div>
+
+    <div class="hgroup">
+      <div class="hgroup-k"><b>주식 · 금</b><em>같은 규칙, 다른 결론 — 총수익은 보유가 앞섬</em></div>
+      <div class="hrow">
+        <div class="h-id"><b>QQQ</b><span>나스닥 100 · 27년 · 6,982일</span></div>
+        <div class="h-nums">
+          <div><em>총수익</em><b>+415%</b><span>사고보유 +1,418%</span></div>
+          <div><em>CAGR</em><b>6.1%</b><span>보유 10.3%</span></div>
+          <div><em>MDD</em><b class="win">46.7%</b><span>보유 83.0%</span></div>
+        </div>
+      </div>
+      <div class="hrow">
+        <div class="h-id"><b>GLD</b><span>금 · 22년 · 5,549일</span></div>
+        <div class="h-nums">
+          <div><em>총수익</em><b>+230%</b><span>사고보유 +694%</span></div>
+          <div><em>CAGR</em><b>5.6%</b><span>보유 9.9%</span></div>
+          <div><em>MDD</em><b class="win">29.4%</b><span>보유 45.6%</span></div>
+        </div>
       </div>
     </div>
-    <p class="stat-foot">거래 비용 반영 · 매일 나온 신호를 그대로 따라 매매했을 때의 결과</p>
+
+    <div class="hgroup">
+      <div class="hgroup-k"><b>위기 방어</b><em>V7 / 같은 기간 사고보유</em></div>
+      <div class="crisis">
+        <div class="cr"><em>닷컴붕괴 2000~02</em><b class="down">−3.3%</b><span>보유 −52.4%</span></div>
+        <div class="cr"><em>금융위기 2008~09</em><b class="up">+15.7%</b><span>보유 −10.0%</span></div>
+        <div class="cr"><em>2022 약세장</em><b class="down">−12.3%</b><span>보유 −32.8%</span></div>
+        <div class="cr"><em>2026 하락장 BTC</em><b class="up">+1.7%</b><span>보유 −42.5%</span></div>
+        <div class="cr"><em>2026 하락장 ETH</em><b class="up">+3.7%</b><span>보유 −49.2%</span></div>
+        <div class="cr"><em>금 약세 2013~15</em><b class="down">−11.6%</b><span>보유 −38.0%</span></div>
+      </div>
+    </div>
+
+    <p class="hfoot">
+      코인은 태초부터 지금까지 <b>배수·CAGR·낙폭 셋 다 사고보유를 앞섰어요</b>. 주식·금은 반대예요 — 낙폭은 절반으로 줄였지만(QQQ 83%→47%, GLD 46%→29%) 상승장에서 중간 조정마다 이탈해 총수익도 같이 줄었고, 위험조정(Calmar)은 QQQ 0.13 대 0.12, GLD 0.19 대 0.22예요. <b>이 시그널의 값은 '더 버는 것'이 아니라 '덜 잃는 것'에 있습니다.</b>
+    </p>
+    <p class="hspec">규칙 고정(튜닝 0) · 신호는 T일 종가, 체결은 T+1일 시가 · 왕복 비용 코인 0.20% / ETF 0.04% 반영 · 미래참조·체결·비용 위반 0건 · 원자료 Binance·Bitstamp·CoinMarketCap·Yahoo Finance · 2026-12-09 종가 기준</p>
   </section>
 
   <p class="legal">
@@ -458,7 +488,12 @@ const SNAP = (function () {
       coins: { BTC: row("BTC", 47328.08, 56236.6665, 25.4), ETH: row("ETH", 1429.18, 1608.433, 28.2) },
       recent: { BTC: series(30, "CASH", end), ETH: series(30, "CASH", end) }
     },
-    coins: { BTC: { snapshot_price: 65440000 }, ETH: { snapshot_price: 1946000 } },
+    coins: {
+      BTC: { snapshot_price: 65440000, bear_alarm: { as_of: end, bear_alarm_level: "ACTIVE",
+             dist_sma200_pct: -28.3, dead_cross: true } },
+      ETH: { snapshot_price: 1946000, bear_alarm: { as_of: end, bear_alarm_level: "ACTIVE",
+             dist_sma200_pct: -27.0, dead_cross: true } }
+    },
     shadow: { coins: { BTC: { fx: 1347.85 }, ETH: { fx: 1349.03 } } },
     tradfi: {
       QQQ: { symbol: "QQQ", label: "나스닥 100", close: 653.69, sma20: 656.64, dist_sma20_pct: -0.45,
@@ -482,7 +517,7 @@ const coinState = (sym) => (SIG().coins || {})[sym];
 const recentOf = (sym) => (SIG().recent || {})[sym] || [];
 
 function won(n) {
-  return (n == null || !isFinite(n)) ? "—" : Math.round(n).toLocaleString("ko-KR") + "원";
+  return (n == null || !isFinite(n)) ? "—" : "₩" + Math.round(n).toLocaleString("ko-KR");
 }
 function usd(n) {
   return (n == null || !isFinite(n)) ? "—" : "$" + Math.round(n).toLocaleString("en-US");
@@ -517,40 +552,48 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/* ── 시세 ── */
-function renderQuotes() {
-  COINS.forEach(sym => {
-    const tk = (state.tickers || {})[sym];
-    const coin = (state.coins || {})[sym];
-    const c = coinState(sym);
-    const krw = tk && tk.price != null ? tk.price : (coin ? coin.snapshot_price : null);
-    const fx = ((((state.shadow || {}).coins) || {})[sym] || {}).fx;
-    let usdVal = null;
-    if (tk && krw && fx) usdVal = krw / fx;
-    else if (c && c.close_usdt) usdVal = c.close_usdt;
-    else if (krw && fx) usdVal = krw / fx;
+/* ── 한눈에 보기 ── */
+const BOARD = ["BTC", "ETH", "QQQ", "GLD"];
 
-    document.getElementById("px" + sym).textContent = won(krw);
-    document.getElementById("usd" + sym).textContent = usd(usdVal);
+function tradfiOf(sym) {
+  return ((state.tradfi || {})[sym]) || null;
+}
 
-    const chg = document.getElementById("chg" + sym);
-    if (tk && tk.change_rate != null) {
-      chg.textContent = pctStr(tk.change_rate, 2);
-      chg.style.color = tk.change_rate >= 0 ? "var(--emerald)" : "var(--rose)";
-    } else {
-      chg.textContent = "—";
-      chg.style.color = "var(--ink-3)";
-    }
+function boardSignal(sym) {
+  if (sym === "QQQ" || sym === "GLD") {
+    const t = tradfiOf(sym);
+    return t && t.signal ? t.signal : null;
+  }
+  const c = coinState(sym);
+  return c && c.signal ? c.signal : null;
+}
+
+function renderBoard() {
+  document.getElementById("boardCells").innerHTML = BOARD.map(function (sym) {
+    const sig = boardSignal(sym);
+    const cls = sig === "LONG" ? "is-long" : (sig ? "is-cash" : "is-none");
+    const word = sig === "LONG" ? "보유" : (sig ? "현금" : "—");
+    return '<div class="bcell"><span class="b-sym">' + sym + '</span>'
+      + '<span class="b-state ' + cls + '"><i></i>' + word + '</span></div>';
+  }).join("");
+
+  const levels = COINS.map(alarmLevel);
+  let hero = null;
+  levels.forEach(l => {
+    if (l && (hero === null || ALARM_RANK[l] > ALARM_RANK[hero])) hero = l;
   });
+  const m = hero ? ALARM[hero] : { word: "확인 중", cls: "off" };
+  const el = document.getElementById("boardAlarm");
+  el.className = "board-alarm is-" + m.cls;
+  el.innerHTML = '<span class="ba-dot"></span><span class="ba-k">하락장 경보</span>'
+    + '<span class="ba-v">' + m.word + '</span>';
 
-  const live = !!(state.tickers && Object.keys(state.tickers).length);
-  document.getElementById("qCap").textContent = live
-    ? "원화는 업비트 실시간 · 달러는 환율 환산"
-    : "마지막 확인 시세 · 달러는 환율 환산";
-
-  const asOf = SIG().as_of;
-  document.getElementById("asOf").textContent = asOf ? dayLabel(asOf) + " 종가 기준" : "종가 기준";
-  document.getElementById("posAsOf").textContent = asOf ? dotLabel(asOf) + " 종가" : "—";
+  const dates = [];
+  COINS.forEach(s => { const c = coinState(s); if (c && c.day) dates.push(String(c.day).slice(0, 10)); });
+  ["QQQ", "GLD"].forEach(s => { const t = tradfiOf(s); if (t && t.as_of) dates.push(String(t.as_of).slice(0, 10)); });
+  dates.sort();
+  document.getElementById("boardAsOf").textContent =
+    dates.length ? dotLabel(dates[dates.length - 1]) + " 종가" : "종가 기준";
 }
 
 /* ── 오늘의 포지션 ── */
@@ -561,6 +604,19 @@ function trailingRun(rows, signal) {
     else break;
   }
   return n;
+}
+
+function coinPrice(sym) {
+  const tk = (state.tickers || {})[sym];
+  const coin = (state.coins || {})[sym];
+  const c = coinState(sym);
+  const krw = tk && tk.price != null ? tk.price : (coin ? coin.snapshot_price : null);
+  const fx = ((((state.shadow || {}).coins) || {})[sym] || {}).fx;
+  let usdVal = null;
+  if (tk && krw && fx) usdVal = krw / fx;
+  else if (c && c.close_usdt) usdVal = c.close_usdt;
+  else if (krw && fx) usdVal = krw / fx;
+  return { krw: krw, usd: usdVal, chg: (tk && tk.change_rate != null) ? tk.change_rate : null };
 }
 
 function summaryText(c, rows) {
@@ -615,11 +671,21 @@ function triggerBlock(c) {
     + '</div>';
 }
 
+function posPrice(sym) {
+  const p = coinPrice(sym);
+  const chg = p.chg;
+  const chgCls = chg == null ? "flat" : (chg >= 0 ? "up" : "down");
+  return '<div class="pos-px">'
+    + '<b class="mono">' + won(p.krw) + '</b>'
+    + '<span class="mono ' + chgCls + '">' + (chg == null ? (p.usd == null ? "—" : usd(p.usd)) : pctStr(chg, 2)) + '</span>'
+    + '</div>';
+}
+
 function posCard(sym) {
   const c = coinState(sym);
   if (!c) {
     return '<article class="pos is-cash">'
-      + '<div class="pos-top"><div class="pos-id"><b>' + sym + '</b><span>' + KR[sym] + '</span></div></div>'
+      + '<div class="pos-head"><div class="pos-id"><b>' + sym + '</b><span>' + KR[sym] + '</span></div>' + posPrice(sym) + '</div>'
       + '<div class="state"><span class="state-word">집계 대기</span><span class="state-tag"><i></i>WAIT</span></div>'
       + '<p class="pos-line">다음 자동 갱신 후 표시됩니다<span>매일 09:05 KST에 새로 계산합니다</span></p>'
       + '<div class="metrics">'
@@ -640,9 +706,9 @@ function posCard(sym) {
   const rsiW = rsi == null ? 0 : Math.max(0, Math.min(100, rsi));
 
   return '<article class="pos ' + (isLong ? "is-long" : "is-cash") + '">'
-    + '<div class="pos-top">'
+    + '<div class="pos-head">'
     +   '<div class="pos-id"><b>' + sym + '</b><span>' + KR[sym] + '</span></div>'
-    +   '<div class="pos-close"><em>종가</em><b class="mono">' + usd(c.close_usdt) + '</b></div>'
+    +   posPrice(sym)
     + '</div>'
     + '<div class="state">'
     +   '<span class="state-word">' + (isLong ? "상승 추세" : "현금 관망") + '</span>'
@@ -721,8 +787,10 @@ const ALARM = {
 const ALARM_RANK = { OFF: 0, WATCH: 1, ACTIVE: 2 };
 
 function bearOf(sym) {
+  /* 경보는 백엔드가 v7 블록이 아니라 coins 블록에 붙여 준다 — 둘 다 본다 */
   const c = coinState(sym);
-  return (c && c.bear_alarm) || null;
+  const alt = (state.coins || {})[sym];
+  return (c && c.bear_alarm) || (alt && alt.bear_alarm) || null;
 }
 
 function alarmLevel(sym) {
@@ -783,9 +851,6 @@ function usdCents(n) {
   const parts = Number(n).toFixed(2).split(".");
   return "$" + Number(parts[0]).toLocaleString("en-US") + "." + parts[1];
 }
-function tradfiOf(sym) {
-  return ((state.tradfi || {})[sym]) || null;
-}
 
 /* 추세 전환 기준선: 20일선 가격 하나 (RSI 50과 함께 보는 선) */
 function tradfiTrigger(t) {
@@ -808,7 +873,7 @@ function tradfiCard(sym, label) {
   const t = tradfiOf(sym);
   if (!t || t.signal == null) {
     return '<article class="dcard is-cash">'
-      + '<div class="pos-top"><div class="pos-id"><b>' + sym + '</b><span>' + label + '</span></div></div>'
+      + '<div class="pos-head"><div class="pos-id"><b>' + sym + '</b><span>' + label + '</span></div></div>'
       + '<div class="state"><span class="state-word">집계 대기</span><span class="state-tag"><i></i>WAIT</span></div>'
       + '<p class="pos-line">다음 갱신 후 표시됩니다<span>미국 장 마감 종가 기준</span></p></article>';
   }
@@ -831,9 +896,9 @@ function tradfiCard(sym, label) {
   const rsiW = rsi == null ? 0 : Math.max(0, Math.min(100, rsi));
 
   return '<article class="dcard ' + (isLong ? "is-long" : "is-cash") + '">'
-    + '<div class="pos-top">'
+    + '<div class="pos-head">'
     +   '<div class="pos-id"><b>' + sym + '</b><span>' + label + '</span></div>'
-    +   '<div class="pos-close"><em>종가</em><b class="mono">' + usdCents(t.close) + '</b></div>'
+    +   '<div class="pos-px"><b class="mono" style="font-size:14px">' + usdCents(t.close) + '</b></div>'
     + '</div>'
     + '<div class="state">'
     +   '<span class="state-word">' + (isLong ? "상승 추세" : "현금 관망") + '</span>'
@@ -872,7 +937,7 @@ function renderTradfi() {
 }
 
 function render() {
-  renderQuotes();
+  renderBoard();
   renderPositions();
   renderFlow();
   renderAlarm();
