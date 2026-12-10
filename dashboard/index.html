@@ -272,6 +272,26 @@
     font-size: 10px; line-height: 1.6; color: var(--ink-3);
   }
 
+  /* ── 분산 자산 시그널 (나스닥·금) ── */
+  .dgrid { display: grid; gap: 10px; min-width: 0; }
+  @media (min-width: 620px) { .dgrid { grid-template-columns: 1fr 1fr; } }
+  .dcard {
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px; min-width: 0;
+  }
+  .dcard .state { margin-top: 10px; padding: 10px 12px; border-radius: 12px; }
+  .dcard .state-word { font-size: 16px; }
+  .dcard .state-tag { font-size: 9px; letter-spacing: 0.12em; }
+  .dcard .pos-line { margin-top: 9px; font-size: 12.5px; }
+  .dcard .metrics { margin-top: 10px; padding-top: 10px; }
+  .dcard .m-v { font-size: 19px; }
+  .dcard .m-s { font-size: 9px; }
+  .dcard .trigger { margin-top: 10px; padding-top: 9px; }
+  .dnote {
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line);
+    font-size: 10px; line-height: 1.65; color: var(--ink-3);
+  }
+
   /* ── 기록 ── */
   .stats { display: flex; flex-direction: column; min-width: 0; }
   .srow { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 13px 0; min-width: 0; }
@@ -362,6 +382,17 @@
       데드크로스는 50일선이 200일선 아래로 내려간 상태를 말해요.</p>
   </section>
 
+  <section class="card" aria-label="분산 자산 시그널">
+    <div class="sec-head">
+      <h2>분산 자산 시그널 · 나스닥 &amp; 금</h2>
+      <span class="sec-note mono" id="tradfiAsOf">—</span>
+    </div>
+    <div class="dgrid" id="tradfiList"></div>
+    <p class="dnote">코인에 쓰는 것과 똑같은 규칙이에요. 20일선 위에 있고 매수 강도(RSI)가 50을 넘으면 보유,<br>
+      둘 중 하나가 깨지면 현금으로 물러납니다. QQQ는 나스닥 100, GLD는 금을 담은 미국 상장 ETF고,<br>
+      값은 미국 장 마감 종가 기준이에요.</p>
+  </section>
+
   <section class="card" aria-label="왜 이 시그널을 쓰나요">
     <div class="sec-head">
       <h2>왜 이 시그널을 쓰나요?</h2>
@@ -428,13 +459,22 @@ const SNAP = (function () {
       recent: { BTC: series(30, "CASH", end), ETH: series(30, "CASH", end) }
     },
     coins: { BTC: { snapshot_price: 65440000 }, ETH: { snapshot_price: 1946000 } },
-    shadow: { coins: { BTC: { fx: 1347.85 }, ETH: { fx: 1349.03 } } }
+    shadow: { coins: { BTC: { fx: 1347.85 }, ETH: { fx: 1349.03 } } },
+    tradfi: {
+      QQQ: { symbol: "QQQ", label: "나스닥 100", close: 653.69, sma20: 656.64, dist_sma20_pct: -0.45,
+             rsi14: 45.9, signal: "CASH", streak_days: 4, since_date: "2026-12-04",
+             as_of: "2026-12-09", bars: 331, long_share_pct: 48.9 },
+      GLD: { symbol: "GLD", label: "금", close: 352.71, sma20: 341.6, dist_sma20_pct: 3.25,
+             rsi14: 53.1, signal: "LONG", streak_days: 1, since_date: "2026-12-09",
+             as_of: "2026-12-09", bars: 331, long_share_pct: 42.0 }
+    }
   };
 }());
 
 let state = window.initialData || {};
 if (!state.v7_e1) state.v7_e1 = SNAP.v7_e1;
 if (!state.shadow) state.shadow = SNAP.shadow;
+if (!state.tradfi) state.tradfi = SNAP.tradfi;
 if (!state.coins || !Object.keys(state.coins).length) state.coins = SNAP.coins;
 
 const SIG = () => state.v7_e1 || {};
@@ -735,11 +775,108 @@ function renderAlarm() {
   document.getElementById("alarmAsOf").textContent = days.length ? dotLabel(days[days.length - 1]) + " 종가" : "—";
 }
 
+/* ── 분산 자산 시그널 (나스닥·금) ── */
+const TRADFI = [["QQQ", "나스닥 100"], ["GLD", "금"]];
+
+function usdCents(n) {
+  if (n == null || !isFinite(n)) return "—";
+  const parts = Number(n).toFixed(2).split(".");
+  return "$" + Number(parts[0]).toLocaleString("en-US") + "." + parts[1];
+}
+function tradfiOf(sym) {
+  return ((state.tradfi || {})[sym]) || null;
+}
+
+/* 추세 전환 기준선: 20일선 가격 하나 (RSI 50과 함께 보는 선) */
+function tradfiTrigger(t) {
+  if (t.sma20 == null) return "";
+  const isLong = t.signal === "LONG";
+  const label = isLong ? "현금 전환선" : "상승 전환선";
+  const gap = t.dist_sma20_pct;
+  const where = gap == null ? "20일선 부근" : "20일선보다 " + Math.abs(gap).toFixed(1) + "% " + (gap >= 0 ? "위" : "아래");
+  const note = isLong ? "20일선이나 RSI 50을 깨면 현금으로" : "RSI 50까지 넘어서면 진입";
+  return '<div class="trigger ' + (isLong ? "t-long" : "t-cash") + '">'
+    + '<div class="t-head">'
+    +   '<span class="t-k">' + label + ' <em>(20일선)</em></span>'
+    +   '<span class="t-v mono">' + usdCents(t.sma20) + '</span>'
+    + '</div>'
+    + '<div class="t-n">' + where + ' · ' + note + '</div>'
+    + '</div>';
+}
+
+function tradfiCard(sym, label) {
+  const t = tradfiOf(sym);
+  if (!t || t.signal == null) {
+    return '<article class="dcard is-cash">'
+      + '<div class="pos-top"><div class="pos-id"><b>' + sym + '</b><span>' + label + '</span></div></div>'
+      + '<div class="state"><span class="state-word">집계 대기</span><span class="state-tag"><i></i>WAIT</span></div>'
+      + '<p class="pos-line">다음 갱신 후 표시됩니다<span>미국 장 마감 종가 기준</span></p></article>';
+  }
+
+  const isLong = t.signal === "LONG";
+  const run = typeof t.streak_days === "number" && t.streak_days > 0 ? t.streak_days : null;
+  let main;
+  if (run === 1) main = isLong ? "상승 추세 전환" : "현금으로 전환";
+  else if (run) main = run + "일째 " + (isLong ? "상승 추세 유지" : "현금 관망 중");
+  else main = isLong ? "상승 추세 유지" : "현금 관망 중";
+  const sub = (t.since_date ? dayLabel(t.since_date) + "부터 · " : "")
+    + "최근 " + (t.bars || 0) + "거래일 중 추세 보유 "
+    + (t.long_share_pct == null ? "—" : Math.round(t.long_share_pct) + "%")
+    + (t.stale ? " · 이전 값" : "");
+
+  const gap = t.dist_sma20_pct;
+  const gapCls = gap == null ? "" : (gap >= 0 ? "up" : "down");
+  const gapWord = gap == null ? "추세선 위치" : (gap >= 0 ? "추세선 위" : "추세선 아래");
+  const rsi = t.rsi14;
+  const rsiW = rsi == null ? 0 : Math.max(0, Math.min(100, rsi));
+
+  return '<article class="dcard ' + (isLong ? "is-long" : "is-cash") + '">'
+    + '<div class="pos-top">'
+    +   '<div class="pos-id"><b>' + sym + '</b><span>' + label + '</span></div>'
+    +   '<div class="pos-close"><em>종가</em><b class="mono">' + usdCents(t.close) + '</b></div>'
+    + '</div>'
+    + '<div class="state">'
+    +   '<span class="state-word">' + (isLong ? "상승 추세" : "현금 관망") + '</span>'
+    +   '<span class="state-tag"><i></i>' + (isLong ? "LONG" : "CASH") + '</span>'
+    + '</div>'
+    + '<p class="pos-line">' + esc(main) + '<span>' + esc(sub) + '</span></p>'
+    + '<div class="metrics">'
+    +   '<div class="metric">'
+    +     '<div class="m-k">20일선 대비</div>'
+    +     '<div class="m-v mono ' + gapCls + '">' + pctStr(gap, 1) + '</div>'
+    +     '<div class="m-s">' + gapWord + '</div>'
+    +   '</div>'
+    +   '<div class="metric">'
+    +     '<div class="m-k">매수 강도 (RSI)</div>'
+    +     '<div class="m-v mono">' + (rsi == null ? "—" : rsi.toFixed(1)) + '</div>'
+    +     '<div class="meter">'
+    +       '<div class="meter-track">'
+    +         '<div class="meter-fill' + (rsiW >= 50 ? " ok" : "") + '" style="width:' + rsiW + '%"></div>'
+    +         '<div class="meter-tick" style="left:50%"></div>'
+    +       '</div>'
+    +       '<div class="meter-lbl">진입선 50</div>'
+    +     '</div>'
+    +     '<div class="m-s">50 이상이면 진입 조건 충족</div>'
+    +   '</div>'
+    + '</div>'
+    + tradfiTrigger(t)
+    + '</article>';
+}
+
+function renderTradfi() {
+  const list = document.getElementById("tradfiList");
+  if (!list) return;
+  list.innerHTML = TRADFI.map(function (a) { return tradfiCard(a[0], a[1]); }).join("");
+  const days = TRADFI.map(function (a) { return (tradfiOf(a[0]) || {}).as_of; }).filter(Boolean).sort();
+  document.getElementById("tradfiAsOf").textContent = days.length ? dotLabel(days[days.length - 1]) + " 종가" : "—";
+}
+
 function render() {
   renderQuotes();
   renderPositions();
   renderFlow();
   renderAlarm();
+  renderTradfi();
 }
 
 /* ── 새로고침 ── */
@@ -753,6 +890,7 @@ async function loadLive(btn) {
       if (d.tickers && Object.keys(d.tickers).length) state.tickers = d.tickers;
       if (d.shadow) state.shadow = d.shadow;
       if (d.v7_e1) state.v7_e1 = d.v7_e1;
+      if (d.tradfi) state.tradfi = d.tradfi;
       render();
     }
   } catch (e) { /* 시세 동기화 실패 시 마지막 값 유지 */ }

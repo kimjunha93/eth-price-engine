@@ -505,6 +505,162 @@ def attach_bear_alarm(coins):
     return coins
 
 
+# ------------------------------------------- 분산 자산 시그널 (나스닥 100 · 금)
+# 코인과 같은 V7 규칙(종가 > 20일선 그리고 RSI14 > 50 → 보유, 하나라도 깨지면 현금)을
+# 미국 ETF QQQ(나스닥 100)·GLD(금)에 그대로 적용한다. 데이터는 Yahoo Finance 공개 chart
+# API의 일봉 종가(분할 조정, 배당 미반영)이고, 아직 끝나지 않은 장중 봉은 버린다.
+
+TRADFI_CACHE = os.path.join(DATA_DIR, "tradfi_v7_cache.json")
+TRADFI_TTL_SEC = 3600
+TRADFI_DAYS = 480
+TRADFI_MIN_BARS = 60
+TRADFI_ASSETS = (("QQQ", "나스닥 100"), ("GLD", "금"))
+YAHOO_CHART = ("https://query1.finance.yahoo.com/v8/finance/chart/%s"
+               "?period1=%d&period2=%d&interval=1d")
+
+
+def yahoo_daily_closes(symbol, days=TRADFI_DAYS, timeout=4):
+    """Yahoo 일봉 종가 중 마감이 끝난 봉만 [(YYYY-MM-DD, close)] 로 돌려준다.
+
+    마지막 봉이 오늘 장중 봉이면(세션 종료 시각이 아직 지나지 않았으면) 버린다.
+    Yahoo가 marketState를 비워 두는 경우가 있어 시각 비교를 기본으로 하고,
+    currentTradingPeriod.regular.end가 그 봉의 세션이면 그 종료 시각(조기 마감 포함)을 쓴다.
+    """
+    t2 = int(datetime.now(timezone.utc).timestamp())
+    t1 = t2 - days * 86400
+    chart = fetch_json(YAHOO_CHART % (symbol, t1, t2), timeout=timeout)["chart"]["result"][0]
+    meta = chart.get("meta") or {}
+    off = int(meta.get("gmtoffset") or 0)
+    reg_end = ((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end")
+    quotes = ((chart.get("indicators") or {}).get("quote") or [{}])[0]
+    closes = quotes.get("close") or []
+    now = datetime.now(timezone.utc).timestamp()
+    rows = []
+    for i, t in enumerate(chart.get("timestamp") or []):
+        if i >= len(closes) or closes[i] is None:
+            continue
+        day = datetime.fromtimestamp(t + off, timezone.utc).date()
+        if reg_end and datetime.fromtimestamp(reg_end + off, timezone.utc).date() == day:
+            session_end = int(reg_end)
+        else:
+            session_end = int(datetime.combine(day, datetime.min.time())
+                              .replace(tzinfo=timezone.utc).timestamp()) + 16 * 3600 - off
+        if now < session_end:
+            continue  # 장중 미마감 봉 → 마감된 전일 봉까지만
+        rows.append((day.isoformat(), float(closes[i])))
+    return rows, meta
+
+
+def tradfi_v7_one(symbol, label, timeout=4):
+    """QQQ·GLD 한 종목의 V7 상태: 종가, 20일선, 괴리, RSI14, 신호, 연속 일수."""
+    rows, meta = yahoo_daily_closes(symbol, timeout=timeout)
+    if len(rows) < TRADFI_MIN_BARS:
+        raise RuntimeError("only %d daily bars" % len(rows))
+    days = [r[0] for r in rows]
+    closes = [r[1] for r in rows]
+    m20 = sma_series(closes, 20)
+    r14 = rsi_series(closes, 14)
+    if m20[-1] is None or r14[-1] is None:
+        raise RuntimeError("not enough history for SMA20/RSI14")
+    sig = [("LONG" if m20[i] is not None and r14[i] is not None
+            and closes[i] > m20[i] and r14[i] > 50 else "CASH") for i in range(len(closes))]
+    streak = 0
+    for s in reversed(sig):
+        if s == sig[-1]:
+            streak += 1
+        else:
+            break
+    longs = sum(1 for s in sig if s == "LONG")
+    prev_signal = sig[-2] if len(sig) > 1 else None
+    return {
+        "symbol": symbol,
+        "label": label,
+        "close": round(closes[-1], 2),
+        "sma20": round(m20[-1], 2),
+        "dist_sma20_pct": round((closes[-1] / m20[-1] - 1) * 100, 2),
+        "rsi14": round(r14[-1], 1),
+        "signal": sig[-1],
+        "streak_days": streak,
+        "since_date": days[len(days) - streak] if 0 < streak < len(days) else None,
+        "prev_signal": prev_signal,
+        "action": v7_action(prev_signal, sig[-1]),
+        "as_of": days[-1],
+        "bars": len(days),
+        "long_share_pct": round(100.0 * longs / len(days), 1),
+        "long_name": meta.get("longName") or meta.get("shortName") or symbol,
+        "currency": meta.get("currency") or "USD",
+        "source": "yahoo_daily",
+    }
+
+
+def _read_tradfi_cache():
+    try:
+        with open(TRADFI_CACHE, "r", encoding="utf-8") as f:
+            return json.load(f) or {}
+    except Exception:
+        return {}
+
+
+def _tradfi_age_sec(cached):
+    try:
+        at = datetime.fromisoformat(cached.get("fetched_at"))
+        if at.tzinfo is None:
+            at = at.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - at).total_seconds()
+    except Exception:
+        return None
+
+
+def _write_tradfi_cache(assets):
+    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        tmp = TRADFI_CACHE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"fetched_at": fetched_at, "assets": assets}, f, ensure_ascii=False)
+        os.replace(tmp, TRADFI_CACHE)
+        return fetched_at, True
+    except Exception:
+        return fetched_at, False
+
+
+def tradfi_v7_cached():
+    """QQQ·GLD V7 세트 — 한 시간 캐시, 읽기 실패 시 지난 값을 stale로 그대로.
+
+    돌려주는 두 번째 값은 캐시 상태이고, 매번 바뀌는 값(경과 초)은 넣지 않는다
+    (`api/load`의 응답이 매번 달라지면 열려 있는 화면이 새로고침을 계속 제안한다).
+    """
+    cached = _read_tradfi_cache()
+    assets = dict(cached.get("assets") or {})
+    age = _tradfi_age_sec(cached)
+    if age is not None and 0 <= age < TRADFI_TTL_SEC and assets.get("QQQ") and assets.get("GLD"):
+        return assets, {"cache": "fresh", "fetched_at": cached.get("fetched_at")}
+
+    fresh, errors = {}, {}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {sym: pool.submit(tradfi_v7_one, sym, label) for sym, label in TRADFI_ASSETS}
+        for sym, fut in futures.items():
+            try:
+                fresh[sym] = fut.result()
+            except Exception as exc:
+                errors[sym] = type(exc).__name__
+
+    if not errors:
+        fetched_at, wrote = _write_tradfi_cache(fresh)
+        return fresh, {"cache": "refreshed" if wrote else "refreshed_uncached",
+                       "fetched_at": fetched_at}
+
+    for sym, label in TRADFI_ASSETS:
+        if sym in fresh:
+            continue
+        if assets.get(sym):
+            fresh[sym] = dict(assets[sym], stale=True)
+        else:
+            fresh[sym] = {"symbol": sym, "label": label, "signal": None,
+                          "source": "unavailable", "error": errors.get(sym)}
+    return fresh, {"cache": "stale", "fetched_at": cached.get("fetched_at"), "errors": errors}
+
+
 # ------------------------------------------------------------------- summaries
 
 def summarize_coin(raw):
@@ -730,6 +886,7 @@ def load():
             if k in latest_raw:
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
+    tradfi, tradfi_meta = tradfi_v7_cached()
     return jsonify(
         source=src,
         coins=coins,
@@ -737,6 +894,8 @@ def load():
         shadow=summarize_shadow(sh_raw),
         v7_e1=v7_payload(sh_raw),
         eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
+        tradfi=tradfi,
+        tradfi_meta=tradfi_meta,
     )
 
 
@@ -762,6 +921,7 @@ def live():
             if k in latest_raw:
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
+    tradfi, tradfi_meta = tradfi_v7_cached()
 
     return jsonify(
         source=src,
@@ -770,4 +930,6 @@ def live():
         shadow=summarize_shadow(sh_raw),
         v7_e1=v7_payload(sh_raw),
         eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
+        tradfi=tradfi,
+        tradfi_meta=tradfi_meta,
     )
