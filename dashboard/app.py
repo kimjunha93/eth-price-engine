@@ -1027,8 +1027,10 @@ def load():
             if k in latest_raw:
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
-    tradfi_raw, tradfi_meta = tradfi_v7_cached()
-    tradfi, tradfi_meta = attach_tradfi_live(tradfi_raw, tradfi_meta)
+    # api/load은 열려 있는 화면이 계속 새로고침을 제안하지 않도록 안정적인 응답을 유지한다:
+    # tradfi의 live_price는 한 시간 캐시를 만들 때 읽은 값 그대로 싣고, 실시간 현재가의
+    # 최신화는 /api/live가 맡는다.
+    tradfi, tradfi_meta = tradfi_v7_cached()
     return jsonify(
         source=src,
         coins=coins,
