@@ -24,16 +24,16 @@
   },
   "markets": {
     "Upbit_ETHKRW": {
-      "rows": 3359,
+      "rows": 3360,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 1,
       "first": "2017-09-25T00:00:00.000Z",
-      "last": "2026-12-08T00:00:00.000Z",
+      "last": "2026-12-09T00:00:00.000Z",
       "frames": {
         "daily": {
-          "bars": 3359,
-          "last_closed": "2026-12-09T00:00:00.000Z",
+          "bars": 3360,
+          "last_closed": "2026-12-10T00:00:00.000Z",
           "scales": {
             "0.2": {
               "pivots": 95,
@@ -86,7 +86,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796428800000,
-                "last": 1796774400000
+                "last": 1796860800000
               },
               "latest_pivots": [
                 {
@@ -267,7 +267,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796428800000,
-                "last": 1796774400000
+                "last": 1796860800000
               },
               "latest_pivots": [
                 {
@@ -448,7 +448,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796428800000,
-                "last": 1796774400000
+                "last": 1796860800000
               },
               "latest_pivots": [
                 {
@@ -624,7 +624,7 @@
                 "type": "L",
                 "price": 1829000,
                 "t": 1796515200000,
-                "last": 1796774400000
+                "last": 1796860800000
               },
               "latest_pivots": [
                 {
@@ -2204,21 +2204,21 @@
       }
     },
     "Bitstamp_ETHUSD": {
-      "rows": 3317,
+      "rows": 3318,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 0,
       "first": "2017-11-09T00:00:00.000Z",
-      "last": "2026-12-08T00:00:00.000Z",
+      "last": "2026-12-09T00:00:00.000Z",
       "frames": {
         "daily": {
-          "bars": 3317,
-          "last_closed": "2026-12-09T00:00:00.000Z",
+          "bars": 3318,
+          "last_closed": "2026-12-10T00:00:00.000Z",
           "scales": {
             "0.2": {
-              "pivots": 109,
+              "pivots": 110,
               "complete": 53,
-              "censored": 1,
+              "censored": 2,
               "held": 22,
               "recovered": 25,
               "extension_quantiles": [
@@ -2263,20 +2263,12 @@
               },
               "active": {
                 "seg": 1,
-                "type": "L",
-                "price": 1241.95,
-                "t": 1796428800000,
-                "last": 1796774400000
+                "type": "H",
+                "price": 1509.52,
+                "t": 1796774400000,
+                "last": 1796860800000
               },
               "latest_pivots": [
-                {
-                  "seg": 1,
-                  "type": "L",
-                  "price": 1741.79,
-                  "t": 1770336000000,
-                  "known": 1770681600000,
-                  "confirm_close": 2103.86
-                },
                 {
                   "seg": 1,
                   "type": "H",
@@ -2300,9 +2292,45 @@
                   "t": 1789948800000,
                   "known": 1793404800000,
                   "confirm_close": 2241.12
+                },
+                {
+                  "seg": 1,
+                  "type": "L",
+                  "price": 1241.95,
+                  "t": 1796428800000,
+                  "known": 1796860800000,
+                  "confirm_close": 1509.52
                 }
               ],
-              "reference": null,
+              "reference": {
+                "base_low": 1241.95,
+                "prior_peak": 2806.89,
+                "asof": "2026-12-10T00:00:00.000Z",
+                "n": 27,
+                "conditional_paths": {
+                  "B0_close": [
+                    1509.52,
+                    1509.52,
+                    1509.52
+                  ],
+                  "B1_marginal": [
+                    1766.765533851865,
+                    1155.7224483559467,
+                    2014.1337733156663
+                  ],
+                  "M1_joint_medoid": [
+                    1758.2271154961277,
+                    1073.1969893041066,
+                    2001.399155753564
+                  ],
+                  "M2_drawdown_medoid": [
+                    1559.6846345938234,
+                    1024.0929059219245,
+                    2014.1337733156663
+                  ]
+                },
+                "status": "historical confirmation snapshot only; current observed high and elapsed age not conditioned"
+              },
               "examples": [
                 {
                   "dates": [
@@ -2447,7 +2475,7 @@
                 "type": "L",
                 "price": 1241.95,
                 "t": 1796428800000,
-                "last": 1796774400000
+                "last": 1796860800000
               },
               "latest_pivots": [
                 {
@@ -2628,7 +2656,7 @@
                 "type": "L",
                 "price": 1241.95,
                 "t": 1796428800000,
-                "last": 1796774400000
+                "last": 1796860800000
               },
               "latest_pivots": [
                 {
@@ -2804,7 +2832,7 @@
                 "type": "L",
                 "price": 1325.59,
                 "t": 1796515200000,
-                "last": 1796774400000
+                "last": 1796860800000
               },
               "latest_pivots": [
                 {
@@ -4348,16 +4376,16 @@
       }
     },
     "Bithumb_ETHKRW": {
-      "rows": 3678,
+      "rows": 3679,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 406,
       "first": "2017-05-22T00:00:00.000Z",
-      "last": "2026-12-07T15:00:00.000Z",
+      "last": "2026-12-08T15:00:00.000Z",
       "frames": {
         "daily": {
-          "bars": 3678,
-          "last_closed": "2026-12-08T15:00:00.000Z",
+          "bars": 3679,
+          "last_closed": "2026-12-09T15:00:00.000Z",
           "scales": {
             "0.2": {
               "pivots": 86,
@@ -4410,7 +4438,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796396400000,
-                "last": 1796742000000
+                "last": 1796828400000
               },
               "latest_pivots": [
                 {
@@ -4591,7 +4619,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796396400000,
-                "last": 1796742000000
+                "last": 1796828400000
               },
               "latest_pivots": [
                 {
@@ -4772,7 +4800,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796396400000,
-                "last": 1796742000000
+                "last": 1796828400000
               },
               "latest_pivots": [
                 {
@@ -4948,7 +4976,7 @@
                 "type": "L",
                 "price": 1760000,
                 "t": 1796482800000,
-                "last": 1796742000000
+                "last": 1796828400000
               },
               "latest_pivots": [
                 {

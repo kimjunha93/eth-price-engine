@@ -1,6 +1,6 @@
 {
   "version": "v43-prospective-monitor-1",
-  "generated_utc": "2026-12-09T11:08:22.523Z",
+  "generated_utc": "2026-12-10T01:29:01.306Z",
   "activated_at": "2026-11-27T05:57:38.268Z",
   "registered": 1,
   "primary": {
@@ -20,24 +20,24 @@
     "promotion": "blocked"
   },
   "statuses": {
-    "Upbit_ETHKRW|0.05": "no_new_eligible_pivot",
+    "Upbit_ETHKRW|0.05": "late_or_nonlatest_pivot_not_registered",
     "Upbit_ETHKRW|0.1": "no_new_eligible_pivot",
-    "Upbit_ETHKRW|0.15": "no_new_eligible_pivot",
+    "Upbit_ETHKRW|0.15": "late_or_nonlatest_pivot_not_registered",
     "Upbit_ETHKRW|0.2": "no_new_eligible_pivot",
     "Upbit_ETHKRW|0.3": "no_new_eligible_pivot",
     "Upbit_ETHKRW|0.4": "no_new_eligible_pivot",
     "Upbit_ETHKRW|0.5": "no_new_eligible_pivot",
-    "Bithumb_ETHKRW|0.05": "no_new_eligible_pivot",
+    "Bithumb_ETHKRW|0.05": "late_or_nonlatest_pivot_not_registered",
     "Bithumb_ETHKRW|0.1": "no_new_eligible_pivot",
-    "Bithumb_ETHKRW|0.15": "no_new_eligible_pivot",
+    "Bithumb_ETHKRW|0.15": "late_or_nonlatest_pivot_not_registered",
     "Bithumb_ETHKRW|0.2": "no_new_eligible_pivot",
     "Bithumb_ETHKRW|0.3": "no_new_eligible_pivot",
     "Bithumb_ETHKRW|0.4": "no_new_eligible_pivot",
     "Bithumb_ETHKRW|0.5": "no_new_eligible_pivot",
-    "Bitstamp_ETHUSD|0.05": "no_new_eligible_pivot",
+    "Bitstamp_ETHUSD|0.05": "late_or_nonlatest_pivot_not_registered",
     "Bitstamp_ETHUSD|0.1": "no_new_eligible_pivot",
     "Bitstamp_ETHUSD|0.15": "no_new_eligible_pivot",
-    "Bitstamp_ETHUSD|0.2": "no_new_eligible_pivot",
+    "Bitstamp_ETHUSD|0.2": "late_or_nonlatest_pivot_not_registered",
     "Bitstamp_ETHUSD|0.3": "no_new_eligible_pivot",
     "Bitstamp_ETHUSD|0.4": "no_new_eligible_pivot",
     "Bitstamp_ETHUSD|0.5": "no_new_eligible_pivot"
@@ -47,7 +47,49 @@
       "id": "Bitstamp_ETHUSD|0.05|2026-12-09T00:00:00.000Z",
       "market": "Bitstamp_ETHUSD",
       "threshold": 0.05,
-      "status": "pending"
+      "status": "confirmed",
+      "asof": "2026-12-09T00:00:00.000Z",
+      "issued_at": "2026-12-09T00:02:53.316Z",
+      "end": "2026-12-10T00:00:00.000Z",
+      "actual_extreme": 1401.51,
+      "metrics": {
+        "B0": {
+          "mae": 1.866724549598442,
+          "pin": 0.9333622747992212,
+          "cover": 0,
+          "width": 0
+        },
+        "B1": {
+          "mae": 3.199659616607964,
+          "pin": 1.1081684947499235,
+          "cover": 0,
+          "width": 8.506411201355114
+        },
+        "M_swing": {
+          "mae": 3.3813707437457152,
+          "pin": 0.9389702237160091,
+          "cover": 1,
+          "width": 6.4883981977223115
+        },
+        "M_volatility": {
+          "mae": 3.3092118862698805,
+          "pin": 1.1593846623422646,
+          "cover": 0,
+          "width": 8.059127854992576
+        },
+        "M_price": {
+          "mae": 3.989651562909202,
+          "pin": 0.8175138070576806,
+          "cover": 1,
+          "width": 4.77985358473404
+        },
+        "M_all": {
+          "mae": 2.648836387084641,
+          "pin": 0.907514498968819,
+          "cover": 1,
+          "width": 7.960453046571825
+        }
+      }
     }
   ],
   "policy": "Daily close features only; issuance within one hour of confirmation, entire following daily bar included in statistical label, not executable trading P/L. No historical forecast backfill; no path or first-touch promotion; gap/open separately reported."
