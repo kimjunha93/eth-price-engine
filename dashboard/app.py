@@ -409,7 +409,7 @@ def _sma_last(vals, k):
     return sum(vals[-k:]) / k
 
 
-def bear_alarm_from_rows(rows):
+def bear_alarm_from_rows(rows, source="binance_daily"):
     """Latest closed daily bar -> SMA20/50/200, RSI14, and the alarm level."""
     if len(rows) < BEAR_MIN_BARS:
         raise RuntimeError(f"only {len(rows)} daily bars")
@@ -442,7 +442,7 @@ def bear_alarm_from_rows(rows):
         "bear_alarm_level": level,
         "sh1_active": bool(below and close < m50 and close < m20 and r14 < 45),
         "bars": len(rows),
-        "source": "binance_daily",
+        "source": source,
     }
 
 
@@ -511,8 +511,11 @@ def attach_bear_alarm(coins):
 # API의 일봉 종가(분할 조정, 배당 미반영)이고, 아직 끝나지 않은 장중 봉은 버린다.
 
 TRADFI_CACHE = os.path.join(DATA_DIR, "tradfi_v7_cache.json")
+TRADFI_LIVE_CACHE = os.path.join(DATA_DIR, "tradfi_live_cache.json")
+TRADFI_SCHEMA = 2          # 2 = 2y bars, SMA50/200 + 하락경보 + 30거래일 흐름 + 실시간 현재가
 TRADFI_TTL_SEC = 3600
-TRADFI_DAYS = 480
+TRADFI_LIVE_TTL_SEC = 45   # 실시간 현재가만 따로, 새로고침이 반복돼도 야후는 45초에 한 번
+TRADFI_DAYS = 760          # 약 2년 (≥500거래일) — SMA200과 30거래일 리본에 필요
 TRADFI_MIN_BARS = 60
 TRADFI_ASSETS = (("QQQ", "나스닥 100"), ("GLD", "금"))
 YAHOO_CHART = ("https://query1.finance.yahoo.com/v8/finance/chart/%s"
@@ -551,8 +554,46 @@ def yahoo_daily_closes(symbol, days=TRADFI_DAYS, timeout=4):
     return rows, meta
 
 
+def _yahoo_prev_close(closes, live):
+    """실시간가의 전일 종가: 마지막 확정 봉이 지금 사는 세션이면 그 전 봉."""
+    if not closes:
+        return None
+    if len(closes) >= 2 and live and abs(live / closes[-1] - 1) < 0.01:
+        return closes[-2]
+    return closes[-1]
+
+
+def _yahoo_live_fields(meta, closes, source="yahoo_regularMarketPrice"):
+    """Yahoo 메타의 실시간(최근 거래) 가격 → live_price / live_change_pct / live_as_of.
+
+    meta.regularMarketPrice가 없으면 None을 돌려주고, 부르는 쪽이 마감 종가로 대신한다.
+    """
+    live = _num(meta.get("regularMarketPrice"), 2)
+    if live is None:
+        return {"live_price": None, "live_change_pct": None, "live_as_of": None,
+                "live_source": "unavailable"}
+    prev = _yahoo_prev_close(closes, live)
+    stamps = meta.get("regularMarketTime")
+    as_of = None
+    try:
+        if stamps:
+            as_of = datetime.fromtimestamp(int(stamps), timezone.utc).isoformat(timespec="seconds")
+    except Exception:
+        as_of = None
+    return {
+        "live_price": round(live, 2),
+        "live_change_pct": _num((live / prev - 1) * 100, 2) if prev else None,
+        "live_as_of": as_of,
+        "live_source": source,
+    }
+
+
 def tradfi_v7_one(symbol, label, timeout=4):
-    """QQQ·GLD 한 종목의 V7 상태: 종가, 20일선, 괴리, RSI14, 신호, 연속 일수."""
+    """QQQ·GLD 한 종목: 확정 일봉 약 2년치로 V7 상태·30거래일 흐름·200일선 경보·현재가.
+
+    모든 계산은 마감이 끝난 일봉만 쓰고(장중 미마감 봉 제외), 현재가는 따로 live_price로
+    같이 내려보낸다. 신호·경보는 언제나 마감 종가 기준이다.
+    """
     rows, meta = yahoo_daily_closes(symbol, timeout=timeout)
     if len(rows) < TRADFI_MIN_BARS:
         raise RuntimeError("only %d daily bars" % len(rows))
@@ -572,10 +613,21 @@ def tradfi_v7_one(symbol, label, timeout=4):
             break
     longs = sum(1 for s in sig if s == "LONG")
     prev_signal = sig[-2] if len(sig) > 1 else None
-    return {
+
+    # 하락장 경보 — 코인과 같은 로직을 야후 일봉에 그대로 (SMA50·SMA200·데드크로스).
+    try:
+        bear = bear_alarm_from_rows(rows, source="yahoo_daily")
+    except Exception as exc:
+        bear = {"as_of": days[-1], "close": round(closes[-1], 2),
+                "bear_alarm_level": None, "source": "unavailable",
+                "error": type(exc).__name__}
+
+    live = _yahoo_live_fields(meta, closes)
+    out = {
         "symbol": symbol,
         "label": label,
         "close": round(closes[-1], 2),
+        "close_date": days[-1],
         "sma20": round(m20[-1], 2),
         "dist_sma20_pct": round((closes[-1] / m20[-1] - 1) * 100, 2),
         "rsi14": round(r14[-1], 1),
@@ -589,8 +641,91 @@ def tradfi_v7_one(symbol, label, timeout=4):
         "long_share_pct": round(100.0 * longs / len(days), 1),
         "long_name": meta.get("longName") or meta.get("shortName") or symbol,
         "currency": meta.get("currency") or "USD",
+        "recent_30d": [{"date": days[i], "signal": sig[i]}
+                       for i in range(max(0, len(days) - 30), len(days))],
+        "bear_alarm": bear,
         "source": "yahoo_daily",
     }
+    out.update(live)
+    if out.get("live_price") is None:
+        # 실시간가를 못 받았을 때는 화면이 비지 않도록 마감 종가로 대신한다.
+        out["live_price"] = out["close"]
+        out["live_change_pct"] = None
+        out["live_source"] = "close_fallback"
+    return out
+
+
+def yahoo_live_quote(symbol, timeout=4):
+    """한 종목의 실시간(최근 거래) 가격만 가볍게 — 5~7일 일봉 + 메타."""
+    t2 = int(datetime.now(timezone.utc).timestamp())
+    t1 = t2 - 7 * 86400
+    chart = fetch_json(YAHOO_CHART % (symbol, t1, t2), timeout=timeout)["chart"]["result"][0]
+    meta = chart.get("meta") or {}
+    quotes = ((chart.get("indicators") or {}).get("quote") or [{}])[0]
+    closes = [float(c) for c in (quotes.get("close") or []) if c is not None]
+    fields = _yahoo_live_fields(meta, closes, source="yahoo_live")
+    if fields.get("live_price") is None:
+        raise RuntimeError("no regularMarketPrice")
+    fields["live_checked"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return fields
+
+
+def _read_tradfi_live_cache():
+    try:
+        with open(TRADFI_LIVE_CACHE, "r", encoding="utf-8") as f:
+            return json.load(f) or {}
+    except Exception:
+        return {}
+
+
+def tradfi_live_quotes():
+    """QQQ·GLD 실시간 현재가 — 45초 캐시. 실패한 종목은 빼고 돌려준다(화면은 종가 유지)."""
+    cached = _read_tradfi_live_cache()
+    age = _tradfi_age_sec(cached)
+    if age is not None and 0 <= age < TRADFI_LIVE_TTL_SEC and cached.get("quotes"):
+        return cached["quotes"]
+
+    fresh, got_any = {}, False
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {sym: pool.submit(yahoo_live_quote, sym) for sym, _ in TRADFI_ASSETS}
+        for sym, fut in futures.items():
+            try:
+                fresh[sym] = fut.result()
+                got_any = True
+            except Exception:
+                prev = (cached.get("quotes") or {}).get(sym)
+                if prev:
+                    fresh[sym] = prev
+    if got_any:
+        try:
+            os.makedirs(DATA_DIR, exist_ok=True)
+            tmp = TRADFI_LIVE_CACHE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                           "quotes": fresh}, f)
+            os.replace(tmp, TRADFI_LIVE_CACHE)
+        except Exception:
+            pass
+    return fresh
+
+
+def attach_tradfi_live(tradfi, tradfi_meta):
+    """tradfi 세트에 실시간 현재가를 얹는다 — 실패한 종목은 마감 종가로 대신."""
+    quotes = tradfi_live_quotes()
+    merged = {}
+    for sym, t in (tradfi or {}).items():
+        row = dict(t)
+        q = quotes.get(sym) or {}
+        if q.get("live_price") is not None:
+            row.update(q)
+        if row.get("live_price") is None and row.get("close") is not None:
+            row["live_price"] = row["close"]
+            row["live_source"] = "close_fallback"
+        merged[sym] = row
+    meta = dict(tradfi_meta or {})
+    if quotes:
+        meta["live"] = "yahoo_live"
+    return merged, meta
 
 
 def _read_tradfi_cache():
@@ -617,7 +752,8 @@ def _write_tradfi_cache(assets):
         os.makedirs(DATA_DIR, exist_ok=True)
         tmp = TRADFI_CACHE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"fetched_at": fetched_at, "assets": assets}, f, ensure_ascii=False)
+            json.dump({"schema": TRADFI_SCHEMA, "fetched_at": fetched_at, "assets": assets},
+                      f, ensure_ascii=False)
         os.replace(tmp, TRADFI_CACHE)
         return fetched_at, True
     except Exception:
@@ -633,7 +769,8 @@ def tradfi_v7_cached():
     cached = _read_tradfi_cache()
     assets = dict(cached.get("assets") or {})
     age = _tradfi_age_sec(cached)
-    if age is not None and 0 <= age < TRADFI_TTL_SEC and assets.get("QQQ") and assets.get("GLD"):
+    if (cached.get("schema") == TRADFI_SCHEMA and age is not None
+            and 0 <= age < TRADFI_TTL_SEC and assets.get("QQQ") and assets.get("GLD")):
         return assets, {"cache": "fresh", "fetched_at": cached.get("fetched_at")}
 
     fresh, errors = {}, {}
@@ -749,12 +886,17 @@ def summarize_v7(raw, streaks=None, fx_map=None):
     for sym, c in (raw.get("coins") or {}).items():
         close_usdt = _num(c.get("close_usdt"), 2)
         sma20 = _num(c.get("sma20_usdt"), 2)
+        fx = fx_map.get(sym) or _fx_for(raw, sym)
         gap = None
         if close_usdt and sma20:
             gap = round((close_usdt / sma20 - 1) * 100, 2)
         coins_out[sym] = {
             "day": c.get("day"),
+            "as_of": c.get("day"),
             "close_usdt": close_usdt,
+            "close_usd": close_usdt,          # 직전 마감 일봉 종가 (USD)
+            "close_krw": round(close_usdt * fx) if close_usdt and fx else None,
+            "fx": fx,
             "sma20_usdt": sma20,
             "gap_pct": gap,
             "rsi14": _num(c.get("rsi14_usdt"), 1),
@@ -785,7 +927,6 @@ def summarize_v7(raw, streaks=None, fx_map=None):
         coins_out[sym]["streak_source"] = st.get("source")
 
         # ── trend-switch price: the SMA20 line itself, in USD and KRW ──
-        fx = fx_map.get(sym) or _fx_for(raw, sym)
         basis = None
         trig_usd = sma20
         if trig_usd:
@@ -886,7 +1027,8 @@ def load():
             if k in latest_raw:
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
-    tradfi, tradfi_meta = tradfi_v7_cached()
+    tradfi_raw, tradfi_meta = tradfi_v7_cached()
+    tradfi, tradfi_meta = attach_tradfi_live(tradfi_raw, tradfi_meta)
     return jsonify(
         source=src,
         coins=coins,
@@ -921,7 +1063,8 @@ def live():
             if k in latest_raw:
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
-    tradfi, tradfi_meta = tradfi_v7_cached()
+    tradfi_raw, tradfi_meta = tradfi_v7_cached()
+    tradfi, tradfi_meta = attach_tradfi_live(tradfi_raw, tradfi_meta)
 
     return jsonify(
         source=src,
