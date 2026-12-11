@@ -79,7 +79,13 @@ render Markdown from those JSONs. Raw data, result JSONs and charts are **not** 
 `v7_proto.py` / `v71_split_tp.py` / `v7_confluence_target.py` additionally expect the
 point-in-time `signals.json` intermediate from the local workspace.
 
-## 4. Reproduction check (2026-12-11)
+## 4. Cross-check audit (report: `chatgpt_crosscheck_audit.md`)
+
+| script | what it does | output |
+|---|---|---|
+| `audit_crosscheck.py` | independent re-derivation of every number in the ChatGPT cross-check report: V7(E1) with the original (mark-before-entry, cost-on-exit) vs fixed (entry-day fee + same-day close) ordering for alltime BTC/ETH and Upbit KRW, the E2 entry-day stop/trail correction, 2018/2020/2023 start points vs buy & hold, round-trip cost 0.2/0.5/1.0%, and the 45-combination adjacent grid. Prints PASS/FAIL per reported cell (136 checks) | `audit_crosscheck_results.json` |
+
+## 5. Reproduction check (2026-12-11)
 
 These copies were re-run in place against the same frozen data:
 
@@ -96,7 +102,7 @@ These copies were re-run in place against the same frozen data:
   numbers identical; only the `integrity` hash block differs because those scripts hash their
   own file and record input paths, which this copy changes.
 
-## 5. Not in this folder
+## 6. Not in this folder
 
 `v61`, mean-reversion, short-side, expansion, factor-audit, walk-forward, ETH-adaptive and
 tradfi studies also have reports in `../reports/`; their scripts stayed in the local workspace
