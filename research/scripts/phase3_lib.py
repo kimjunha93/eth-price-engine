@@ -21,7 +21,7 @@ import statistics as st
 
 import wave_prediction_lib as W
 
-LIB_VERSION = "phase3-v1"
+LIB_VERSION = "phase3-v2-integrity"
 
 # ---------------------------------------------------------------- constants
 REGIMES = {1: "STRONG_UP", 2: "WEAK_UP", 3: "RANGE", 4: "WEAK_DOWN", 5: "STRONG_DOWN"}
@@ -166,6 +166,13 @@ class Market3(W.Market):
                 self.atr_mad90[i] = st.median([abs(x - med_) for x in w]) or 1e-12
         self.pivots = {}
         self._price_by_day = {d: self.c[self.idx[d]] for d in days}
+
+    def mvrv_at(self, i, lag=1):
+        """Conservative publication-delay proxy; use only values 1–3 days old."""
+        for k in range(max(1, lag), 4):
+            if i >= k and self.days[i-k] in self.mvrv:
+                return self.mvrv[self.days[i-k]], k
+        return None, None
 
     # --- R1: MA arrangement + ATR-normalised slope -----------------------
     def _regimes_r1(self):
@@ -366,7 +373,7 @@ def trainer3_for(mkt, feat, origin_i):
     if origin_i < W.MIN_TRAIN_DAYS:
         return None
     b = W.MIN_TRAIN_DAYS + ((origin_i - W.MIN_TRAIN_DAYS) // W.RETRAIN_DAYS) * W.RETRAIN_DAYS
-    key = (mkt.coin, feat.pname, b)
+    key = (mkt, feat, b)
     if key not in TRAIN_CACHE3:
         TRAIN_CACHE3[key] = Trainer3(mkt, feat, b)
     return TRAIN_CACHE3[key]
@@ -543,7 +550,7 @@ def run_spot(bars, days, sig, ex, weight, cost):
                        w=weight[j - 1])
         if pos is not None:
             in_market.add(d)
-            mark = eq * (1.0 + pos["w"] * (b["c"] / pos["entry_px"] - 1.0))
+            mark = eq * (1.0 + pos["w"] * ((1.0 - cost) * b["c"] / pos["entry_px"] - 1.0))
         else:
             mark = eq
         curve[d] = mark
@@ -559,6 +566,8 @@ def run_spot(bars, days, sig, ex, weight, cost):
                            held=n - 1 - pos["entry_i"], gross_pct=gross * 100.0,
                            ret_pct=net * 100.0, w=pos["w"]))
         curve[days[-1]] = eq
+        peak = max(peak, eq)
+        mdd = max(mdd, 1.0 - eq / peak)
     return dict(curve=curve, trades=trades, final=eq, mdd=mdd,
                 exposure=len(in_market) / max(1, n), in_market=in_market)
 

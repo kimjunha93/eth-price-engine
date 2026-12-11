@@ -42,6 +42,17 @@ PIVOT_DEFS = {
 BINANCE_START = "2017-08-17"
 
 
+def configure_live_end(end):
+    """Explicit opt-in for live runs; historical research keeps its frozen default."""
+    global END
+    END = end
+    for coin, segments in SEGMENTS.items():
+        name, start, _ = segments[-1]
+        SEGMENTS[coin] = segments[:-1] + [(name, start, end)]
+    RATIO_CACHE.clear()
+    TRAIN_CACHE.clear()
+
+
 # ------------------------------------------------------------------ data
 def find_data_dir():
     import os

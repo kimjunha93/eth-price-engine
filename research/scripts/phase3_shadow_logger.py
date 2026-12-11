@@ -24,13 +24,14 @@ import math
 import pathlib
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 
 import phase3_lib as P
 import wave_prediction_lib as W
 
 HERE = pathlib.Path(__file__).resolve().parent
 LOG = HERE.parent / "shadow_logs" / "phase3_daily_log.jsonl"
-MODEL_VERSION = "phase3-v1/ATR2.5"
+MODEL_VERSION = "phase3-v2-integrity/ATR2.5"
 PIVOT_DEF = "ATR2.5"
 
 
@@ -89,6 +90,8 @@ def build_prediction(coin, asof, bars=None, days=None):
     """Frozen forecast from data up to `asof`. Returns a prediction record dict."""
     if bars is None:
         bars, days = bars_window(coin, asof)
+    days = [d for d in days if d <= asof]
+    bars = {d: bars[d] for d in days}
     mkt = P.Market3(coin, bars, days)
     i = mkt.idx[asof]
     feat = P.Features3(mkt, PIVOT_DEF)
@@ -101,7 +104,7 @@ def build_prediction(coin, asof, bars=None, days=None):
     piv = feat.piv
     # the target is the NEXT turn, which by construction is not in the data yet
     s = 1 if piv[k]["type"] == "low" else -1
-    want = "high" if s < 0 else "low"      # the next pivot alternates
+    want = "high" if s > 0 else "low"      # the next pivot alternates
     last_same = None
     for j in range(k, -1, -1):
         if piv[j]["type"] == want:
@@ -144,7 +147,10 @@ def build_prediction(coin, asof, bars=None, days=None):
         target_m_knn=(mkt.c[i] * math.exp(kn[0]) if kn else None),
         target_m_ens=levels.get("m_ens"),
         atr=mkt.atr[i],
-        data_hash=P.data_hash(coin, asof_rows, asof),
+        data_hash=sha(dict(ohlcv=P.data_hash(coin, asof_rows, asof),
+                           mvrv={d: v for d, v in mkt.mvrv.items() if d < asof},
+                           ratio={d: v for d, v in W.ratio_series().items() if d <= asof},
+                           model=MODEL_VERSION)),
         bars_used=len(days),
     )
     return pred
@@ -161,6 +167,8 @@ def grade_predictions(coin, bars, days, preds, grades, only_missing=True):
         if p["coin"] != coin:
             continue
         if only_missing and pid in grades:
+            continue
+        if p["data_asof"] not in mkt.idx:
             continue
         i = mkt.idx[p["data_asof"]]
         tgt = next((q for q in piv if q["ci"] > i), None)
@@ -209,11 +217,18 @@ def run(coins=("BTC", "ETH"), asof=None, path=LOG, grade_only=False, status=Fals
                     invalid=len(invalid), amendments=sum(len(v) for v in amendments.values()) - 0,
                     lines=len(rows))
     new = []
+    latest_closed = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+    if asof is None:
+        W.configure_live_end(latest_closed)
+    elif asof > latest_closed:
+        raise SystemExit("Requested candle is not closed")
     for coin in coins:
-        bars, days = bars_window(coin, asof or "9999-12-31")
+        bars, days = bars_window(coin, asof or latest_closed)
         if not days:
             continue
         last = days[-1]
+        if asof is None and last != latest_closed:
+            raise SystemExit(f'Stale {coin} data: {last}; expected {latest_closed}. Refresh data first.')
         if not grade_only:
             pid_guess = "%s-%s-%s" % (MODEL_VERSION.replace("/", "_"), coin, last)
             if pid_guess in preds:
@@ -224,7 +239,9 @@ def run(coins=("BTC", "ETH"), asof=None, path=LOG, grade_only=False, status=Fals
                 pred = build_prediction(coin, last, bars, days)
                 new.append(pred)
                 preds[pred["pred_id"]] = pred
-        new += grade_predictions(coin, bars, days, preds, grades)
+        eligible = {pid: p for pid, p in preds.items()
+                    if pid not in invalid and p.get('model_version') == MODEL_VERSION}
+        new += grade_predictions(coin, bars, days, eligible, grades)
     if new:
         append(new, path)
     return dict(appended=len(new),
