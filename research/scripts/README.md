@@ -113,7 +113,52 @@ These copies were re-run in place against the same frozen data:
   numbers identical; only the `integrity` hash block differs because those scripts hash their
   own file and record input paths, which this copy changes.
 
-## 7. Not in this folder
+
+## 7. Phase 3 — regime-conditional study, direction/price split, shadow logger (2026-12-12)
+
+Report `../reports/phase3_deep_research.md` · pre-registration `../reports/phase3_prereg.md` ·
+results `../results/phase3_results.json` · live log `../shadow_logs/phase3_daily_log.jsonl`.
+Frozen engine (`market_engine_v43.py`, `market_confluence_v50.py`, `dashboard/`) is untouched.
+
+| script | what it does | output |
+|---|---|---|
+| `phase3_lib.py` | 5-regime classifier R1/R2/R3 (causal, MA arrangement + ATR-normalised slope + ADX + confirmed pivot structure), ADX14/realised-vol, `Features3` (12 wave features + 7 regime features), `Trainer3` (base rates, subset-KNN for ablation, run-rule calibration), expanding gap→probability calibration, long-only spot engine, `predict_live()` for open waves, truncation/poison integrity checks | — |
+| `phase3_run.py` | full grid: 2 coins × 4 pivot definitions × 5 regimes × 11 methods + 4 baselines on E1 (E2 secondary), direction targets `d_abs`/`d_ext` with Brier + 10-bin calibration, paired block bootstrap (1,200) + BH FDR per family, ablation (feature LOO, correlated groups, regime on/off, regime-separated training), two combination models, 12 spot-trading candidates × 3 cost levels on two samples | `../results/phase3_results.json` |
+| `phase3_report.py` | renders every table and number of the report from that JSON | `../reports/phase3_deep_research.md` |
+| `phase3_shadow_logger.py` | append-only daily shadow log: `prediction` (regime, `p_up`/`p_ext` for 3 direction models, 4 target prices, data hash) → `grade` once the next ZigZag turn is confirmed, plus `amendment`/`invalidation`/`noop` events; never rewrites a line | `../shadow_logs/phase3_daily_log.jsonl` |
+| `phase3_shadow_logger_test.py` | 8 unit tests: append-only, idempotent rerun, grade-once, amendment/invalidation history, hash stability, causality (poisoned future bars) | — |
+
+### Run
+
+```
+cd research/scripts
+python3 phase3_run.py --integrity          # truncation + poison checks
+python3 phase3_run.py                      # full study, ~2 min (pure stdlib)
+python3 phase3_report.py                   # re-render the report from the JSON
+python3 phase3_shadow_logger.py            # log today's closed bar (idempotent)
+python3 phase3_shadow_logger.py --grade-only
+python3 phase3_shadow_logger.py --status
+python3 -m unittest phase3_shadow_logger_test -v
+```
+
+Data comes from `data/alltime` (or `EPE_DATA_DIR`) plus `market-data-v42/*_mvrv_verified.json`.
+
+### Scheduling the shadow logger (no workflow file)
+
+The Pickle GitHub App has no `workflows` permission, so `.github/workflows/` cannot be pushed.
+Run it after the daily close (Binance 00:00 UTC bar closes at 09:00 KST) from any machine that has
+the repo and a GitHub credential, e.g. via cron:
+
+```
+# 09:20 KST every day: append the prediction for yesterday's closed bar, then grade
+20 0 * * *  cd /path/to/eth-price-engine/research/scripts && /usr/bin/python3 phase3_shadow_logger.py >> /var/log/p3_shadow.log 2>&1 && git -C /path/to/eth-price-engine add research/shadow_logs && git -C /path/to/eth-price-engine commit -m "phase3 shadow log" && git -C /path/to/eth-price-engine push
+```
+
+If the repo owner later grants the `workflows` scope, the same two commands can live in a
+scheduled GitHub Actions job; nothing else changes. The logger is idempotent, so a missed day is
+safe — rerunning it never duplicates a `prediction` row.
+
+## 8. Not in this folder
 
 `v61`, mean-reversion, short-side, expansion, factor-audit, walk-forward, ETH-adaptive and
 tradfi studies also have reports in `../reports/`; their scripts stayed in the local workspace
