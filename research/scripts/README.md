@@ -75,6 +75,9 @@ render Markdown from those JSONs. Raw data, result JSONs and charts are **not** 
 3. `vm_vol.py`, `vm_macro.py`, `vm_extra.py`, `vm_integrity.py`.
 4. `vm2_axis1.py` → `vm2_axis1_stats.py`; `vm2_axis2.py` → `vm2_axis2_diag.py`; `vm2_axis3.py`;
    `vm2_combo2.py`; `vm2_deployable.py`; `vm2_integrity.py`; `vm2_tables.py`.
+5. Wave study: `wave_prediction_run.py BTC`, `wave_prediction_run.py ETH` (each ~2–4 min),
+   then `wave_prediction_run.py --merge` (BH FDR + verdict) and `wave_prediction_report.py`.
+   `audit_crosscheck.py` is standalone (no data prep beyond `data/alltime`).
 
 `v7_proto.py` / `v71_split_tp.py` / `v7_confluence_target.py` additionally expect the
 point-in-time `signals.json` intermediate from the local workspace.
@@ -85,7 +88,15 @@ point-in-time `signals.json` intermediate from the local workspace.
 |---|---|---|
 | `audit_crosscheck.py` | independent re-derivation of every number in the ChatGPT cross-check report: V7(E1) with the original (mark-before-entry, cost-on-exit) vs fixed (entry-day fee + same-day close) ordering for alltime BTC/ETH and Upbit KRW, the E2 entry-day stop/trail correction, 2018/2020/2023 start points vs buy & hold, round-trip cost 0.2/0.5/1.0%, and the 45-combination adjacent grid. Prints PASS/FAIL per reported cell (136 checks) | `audit_crosscheck_results.json` |
 
-## 5. Reproduction check (2026-12-11)
+## 5. Wave turning-point prediction (report: `wave_turning_point_prediction.md`)
+
+| script | what it does | output |
+|---|---|---|
+| `wave_prediction_lib.py` | causal ZigZag pivots (ATR 2.5/3.5, 10%/15%) with confirmation strictly after the pivot, causal feature matrix, walk-forward trainer (k̂, ẑ, ĥ, progress buckets, KNN set, MVRV medians), 15 predictors, block bootstrap / McNemar / BH FDR helpers | — |
+| `wave_prediction_run.py` | runs every method on every pivot definition and coin: E1 (one origin per wave, independent) and E2 (weekly, overlapping), damping 1.00 vs 0.25, paired tests vs the running-extreme baseline, look-ahead truncation/poison checks. `--merge` combines the per-coin runs into the final JSON | `wave_prediction_results.json` |
+| `wave_prediction_report.py` | renders the whole report (tables + every count in the prose) from that JSON | `../reports/wave_turning_point_prediction.md` |
+
+## 6. Reproduction check (2026-12-11)
 
 These copies were re-run in place against the same frozen data:
 
@@ -102,7 +113,7 @@ These copies were re-run in place against the same frozen data:
   numbers identical; only the `integrity` hash block differs because those scripts hash their
   own file and record input paths, which this copy changes.
 
-## 6. Not in this folder
+## 7. Not in this folder
 
 `v61`, mean-reversion, short-side, expansion, factor-audit, walk-forward, ETH-adaptive and
 tradfi studies also have reports in `../reports/`; their scripts stayed in the local workspace
