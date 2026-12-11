@@ -1,0 +1,58 @@
+name: Phase 3 integrity and shadow
+on:
+  pull_request:
+    paths:
+      - 'research/scripts/phase3*'
+      - 'research/scripts/wave_prediction_lib.py'
+      - 'research/scripts/alltime_fetch.py'
+      - '.github/workflows/phase3-shadow.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '20 0 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: phase3-shadow-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Data-free regression tests
+        working-directory: research/scripts
+        run: python3 -m unittest phase3_integrity_test -v
+  shadow:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Refresh closed candles
+        working-directory: research/scripts
+        run: python3 alltime_fetch.py
+      - name: Verify logger
+        working-directory: research/scripts
+        run: python3 -m unittest phase3_shadow_logger_test -v
+      - name: Append current forecast and grades
+        working-directory: research/scripts
+        run: python3 phase3_shadow_logger.py
+      - name: Commit only the research shadow log
+        run: |
+          git config user.name phase3-shadow-bot
+          git config user.email phase3-shadow-bot@users.noreply.github.com
+          git add research/shadow_logs/phase3_daily_log.jsonl
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Append Phase 3 v2 shadow record"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || exit 1
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
