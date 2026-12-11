@@ -19,13 +19,24 @@ import phase3_lib as P
 import wave_prediction_lib as W
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parent / "results" / "phase3_results.json"
+OUT = HERE.parent / "results" / "phase3_results_v2.json"
 BOOT = 1200
 BOOT_BLOCK = 5
 COSTS = (0.0010, 0.0025, 0.0050)          # per side: 0.1 / 0.25 / 0.5 %
 
 
 # ------------------------------------------------------------------ walk
+def release_confirmed(cal, pending, i):
+    """Do not learn an outcome until the target pivot is confirmed."""
+    remaining = []
+    for ci, key, gap, y in pending:
+        if ci <= i:
+            cal.add(key, gap, y)
+        else:
+            remaining.append((ci, key, gap, y))
+    return remaining
+
+
 def walk(feat, items, with_dir_models=True):
     """Walk every origin once. Returns price rows per method and direction rows per model."""
     mkt = feat.mkt
@@ -33,7 +44,9 @@ def walk(feat, items, with_dir_models=True):
     dirs = {m: [] for m in P.DIR_MODELS}
     reasons = {m: {} for m in P.PRICE_METHODS}
     cal = P.DirCal()
-    for i, k in items:
+    pending = []
+    for i, k in sorted(items):
+        pending = release_confirmed(cal, pending, i)
         ctx = P.origin_ctx(mkt, feat, i, k)
         tr = P.trainer3_for(mkt, feat, i)
         levels = {}
@@ -112,10 +125,10 @@ def walk(feat, items, with_dir_models=True):
                                        p_abs=cal.p(("abs", m), gap, base["p_abs"]),
                                        p_ext=cal.p(("ext", m), gap, base["p_ext"])
                                        if y_ext is not None else None))
-        for m, gap in new_cal:                # outcomes become available only after this origin
-            cal.add(("abs", m), gap, y_abs)
+        for m, gap in new_cal:
+            pending.append((ctx['target_ci'], ('abs', m), gap, y_abs))
             if y_ext is not None:
-                cal.add(("ext", m), gap, y_ext)
+                pending.append((ctx['target_ci'], ('ext', m), gap, y_ext))
     return price, dirs, reasons
 
 
@@ -146,7 +159,7 @@ def summarize_d(rows, key="pred25"):
 
 
 def dir_summary(rows, label="abs"):
-    r = [x for x in rows if (x["y_ext"] is not None if label == "ext" else True)]
+    r = [x for x in rows if x.get("p_" + label) is not None and x.get("y_" + label) is not None]
     if not r:
         return dict(n=0)
     if label == "abs":
@@ -169,7 +182,7 @@ def paired_p(rows_m, rows_b, label="price"):
         pairs = [(x, bm[x["i"]]) for x in rows_for(rows_m) if x["i"] in bm]
     else:
         bm = {x["i"]: x for x in rows_b}
-        pairs = [(x, bm[x["i"]]) for x in rows_m if x["i"] in bm]
+        pairs = [(x, bm[x["i"]]) for x in rows_m if x["i"] in bm and x.get("p_abs") is not None and bm[x["i"]].get("p_abs") is not None]
     if len(pairs) < 10:
         return None, len(pairs), None, None
     if label == "price":
@@ -356,7 +369,7 @@ def p_ext_series(mkt, feat, step=1):
         if tr is None:
             continue
         k = feat.last_pivot(i)
-        if k is None or k + 1 >= len(feat.piv):
+        if k is None:
             continue
         s = 1 if feat.piv[k]["type"] == "low" else -1
         r = tr.knn_variants(s, feat.at(i), {"base": (tuple(W.FEATS), None)}).get("base")
@@ -382,7 +395,7 @@ def pooled_tests(defs):
                 cells = []
                 for m in P.DIR_MODELS:
                     d = pd["pooled_dir"].get(m) or {}
-                    cells.append((m, d))
+                    cells.append((m, dict(d.get('abs' if metric == 'brier_abs' else 'ext', {}), judgeable=d.get('abs', {}).get('judgeable', False))))
             for m, c in cells:
                 p = c.get(src)
                 if p is None or not c.get("judgeable", True):
@@ -566,7 +579,7 @@ def run_coin(coin, quick=False, do_ablation=True, do_trading=True):
 
 def _paired_brier_ext(dsub, dbase):
     bm = {x["i"]: x for x in dbase if x["y_ext"] is not None}
-    pairs = [(x, bm[x["i"]]) for x in dsub if x["y_ext"] is not None and x["i"] in bm]
+    pairs = [(x, bm[x["i"]]) for x in dsub if x["y_ext"] is not None and x["i"] in bm and x.get("p_ext") is not None and bm[x["i"]].get("p_ext") is not None]
     if len(pairs) < 10:
         return None, 0, None, None
     me = [(a["p_ext"] - a["y_ext"]) ** 2 if a["p_ext"] is not None else 0.0 for a, _ in pairs]
@@ -586,14 +599,16 @@ def combined_models(price, dirs):
     sel = []
     wgt = []
     for i, d in by_i.items():
-        cand = [(x["p_abs"], m, x) for m, x in d.items()
-                if x["p_abs"] is not None]
+        cand = [(x["p_abs"] if x["pred"] >= x["P"] else 1.0 - x["p_abs"], m, x)
+                for m, x in d.items() if x["p_abs"] is not None]
         if not cand:
             continue
         cand.sort(key=lambda t: -t[0])
         sel.append(dict(cand[0][2], pred=cand[0][2]["pred"]))
-        parts = sorted((x["pred"], x["p_abs"]) for x in d.values() if x["p_abs"] is not None)
+        parts = sorted((x["pred"], confidence) for confidence, _, x in cand)
         tot = sum(w for _, w in parts)
+        if tot <= 0:
+            continue
         acc, lev = 0.0, None
         for lv, w in parts:
             acc += w
@@ -625,6 +640,8 @@ def main():
     coins = a.coins or ["BTC", "ETH"]
     path = pathlib.Path(a.out)
     data = json.loads(path.read_text()) if path.exists() else {}
+    if data and data.get("meta", {}).get("lib_version") != P.LIB_VERSION:
+        raise SystemExit("Refusing to mix results from different engine versions; use a new --out")
     data.setdefault("meta", dict(lib_version=P.LIB_VERSION, prereg="phase3_prereg.md",
                                  end=W.END, boot=BOOT))
     if a.integrity:

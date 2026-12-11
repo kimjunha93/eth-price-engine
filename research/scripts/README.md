@@ -134,7 +134,7 @@ Frozen engine (`market_engine_v43.py`, `market_confluence_v50.py`, `dashboard/`)
 cd research/scripts
 python3 phase3_run.py --integrity          # truncation + poison checks
 python3 phase3_run.py                      # full study, ~2 min (pure stdlib)
-python3 phase3_report.py                   # re-render the report from the JSON
+python3 phase3_report.py --results ../results/phase3_results_v2.json --out ../reports/phase3_deep_research_v2.md
 python3 phase3_shadow_logger.py            # log today's closed bar (idempotent)
 python3 phase3_shadow_logger.py --grade-only
 python3 phase3_shadow_logger.py --status
@@ -143,8 +143,10 @@ python3 -m unittest phase3_shadow_logger_test -v
 
 Data comes from `data/alltime` (or `EPE_DATA_DIR`) plus `market-data-v42/*_mvrv_verified.json`.
 Refresh it **before** the logger runs (`python3 alltime_fetch.py` pulls Bitstamp/CMC/Binance daily
-history); the logger itself never fetches, so a stale `data/alltime` simply logs the same bar again
-and the idempotency check turns it into a `noop`.
+history). The v2 logger rejects stale default runs instead of silently logging an old candle.
+Research still defaults to the frozen 2026-12-09 cutoff; live runs explicitly extend it to the last closed UTC day.
+Corrected Phase 3 results use `../results/phase3_results_v2.json`; the v1 report/JSON are preserved, not certified as v2.
+V1 log records are preserved and excluded from v2 grading. Historical `--asof` runs must use a separate `--log` file for testing.
 
 ### Scheduling the shadow logger (no workflow file)
 
@@ -154,7 +156,7 @@ the repo and a GitHub credential, e.g. via cron:
 
 ```
 # 09:20 KST every day: append the prediction for yesterday's closed bar, then grade
-20 0 * * *  cd /path/to/eth-price-engine/research/scripts && /usr/bin/python3 phase3_shadow_logger.py >> /var/log/p3_shadow.log 2>&1 && git -C /path/to/eth-price-engine add research/shadow_logs && git -C /path/to/eth-price-engine commit -m "phase3 shadow log" && git -C /path/to/eth-price-engine push
+20 0 * * *  cd /path/to/eth-price-engine/research/scripts && /usr/bin/python3 alltime_fetch.py && /usr/bin/python3 phase3_shadow_logger.py >> /var/log/p3_shadow.log 2>&1 && git -C /path/to/eth-price-engine add research/shadow_logs && git -C /path/to/eth-price-engine commit -m "phase3 shadow log" && git -C /path/to/eth-price-engine push
 ```
 
 If the repo owner later grants the `workflows` scope, the same two commands can live in a

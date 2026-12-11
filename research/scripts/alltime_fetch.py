@@ -47,7 +47,7 @@ def iso(ts):
 # ------------------------------------------------------------------ Binance
 def binance(sym):
     rows, start = [], int(datetime(2017, 8, 1, tzinfo=timezone.utc).timestamp() * 1000)
-    end = int(datetime(2026, 12, 10, tzinfo=timezone.utc).timestamp() * 1000)
+    end = int(datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
     while start < end:
         url = ("https://data-api.binance.vision/api/v3/klines?symbol=%s&interval=1d"
                "&startTime=%d&limit=1000" % (sym, start))
