@@ -134,7 +134,7 @@ Frozen engine (`market_engine_v43.py`, `market_confluence_v50.py`, `dashboard/`)
 cd research/scripts
 python3 phase3_run.py --integrity          # truncation + poison checks
 python3 phase3_run.py                      # full study, ~2 min (pure stdlib)
-python3 phase3_report.py                   # re-render the report from the JSON
+python3 phase3_report.py --results ../results/phase3_results_v2.json --out ../reports/phase3_deep_research_v2.md
 python3 phase3_shadow_logger.py            # log today's closed bar (idempotent)
 python3 phase3_shadow_logger.py --grade-only
 python3 phase3_shadow_logger.py --status

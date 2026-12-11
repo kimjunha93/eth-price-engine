@@ -599,14 +599,16 @@ def combined_models(price, dirs):
     sel = []
     wgt = []
     for i, d in by_i.items():
-        cand = [(x["p_abs"], m, x) for m, x in d.items()
-                if x["p_abs"] is not None]
+        cand = [(x["p_abs"] if x["pred"] >= x["P"] else 1.0 - x["p_abs"], m, x)
+                for m, x in d.items() if x["p_abs"] is not None]
         if not cand:
             continue
         cand.sort(key=lambda t: -t[0])
         sel.append(dict(cand[0][2], pred=cand[0][2]["pred"]))
-        parts = sorted((x["pred"], x["p_abs"]) for x in d.values() if x["p_abs"] is not None)
+        parts = sorted((x["pred"], confidence) for confidence, _, x in cand)
         tot = sum(w for _, w in parts)
+        if tot <= 0:
+            continue
         acc, lev = 0.0, None
         for lv, w in parts:
             acc += w

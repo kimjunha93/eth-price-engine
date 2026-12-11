@@ -98,13 +98,15 @@ class ShadowLoggerTest(unittest.TestCase):
     def test_06_causality_future_bars_do_not_change_the_record(self):
         # poison every bar after asof with a 40x shift; the frozen record must be identical
         asof = self.days[-1]
+        bars, days = L.bars_window("ETH", "2021-12-31")
+        self.assertTrue(any(d > asof for d in days))
         pb = {}
-        for d in self.days:
-            r = self.bars[d]
+        for d in days:
+            r = bars[d]
             pb[d] = dict(r) if d <= asof else dict(o=r["o"] * 40, h=r["h"] * 40,
                                                    l=r["l"] * 40, c=r["c"] * 40, v=1.0)
-        a = L.build_prediction("ETH", asof, {d: self.bars[d] for d in self.days}, self.days)
-        b = L.build_prediction("ETH", asof, pb, self.days)
+        a = L.build_prediction("ETH", asof, bars, days)
+        b = L.build_prediction("ETH", asof, pb, days)
         for key in ("price", "regime", "p_up_d_state", "p_up_d_knn", "target_b_run",
                     "target_m_atr", "target_m_knn", "target_m_ens", "data_hash"):
             self.assertEqual(a[key], b[key], key)

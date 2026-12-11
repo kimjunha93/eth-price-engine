@@ -86,6 +86,16 @@ def bars_window(coin, asof):
 
 
 # --------------------------------------------------------------- prediction
+def previous_same_type(piv, k, s):
+    want = 'high' if s > 0 else 'low'
+    return next((piv[j]['price'] for j in range(k, -1, -1) if piv[j]['type'] == want), None)
+
+
+def eligible_predictions(preds, invalid):
+    return {pid: row for pid, row in preds.items()
+            if pid not in invalid and row.get('model_version') == MODEL_VERSION}
+
+
 def build_prediction(coin, asof, bars=None, days=None):
     """Frozen forecast from data up to `asof`. Returns a prediction record dict."""
     if bars is None:
@@ -104,12 +114,7 @@ def build_prediction(coin, asof, bars=None, days=None):
     piv = feat.piv
     # the target is the NEXT turn, which by construction is not in the data yet
     s = 1 if piv[k]["type"] == "low" else -1
-    want = "high" if s > 0 else "low"      # the next pivot alternates
-    last_same = None
-    for j in range(k, -1, -1):
-        if piv[j]["type"] == want:
-            last_same = piv[j]["price"]
-            break
+    last_same = previous_same_type(piv, k, s)
     tr = P.trainer3_for(mkt, feat, i)
     levels = {}
     for m in P.METHODS:
@@ -213,22 +218,23 @@ def run(coins=("BTC", "ETH"), asof=None, path=LOG, grade_only=False, status=Fals
     preds, grades, amendments, invalid = state(rows)
     if status:
         return dict(predictions=len(preds), graded=len(grades),
-                    pending=len([p for p in preds if p not in grades and p not in invalid]),
+                    pending=len([p for p in eligible_predictions(preds, invalid) if p not in grades]),
                     invalid=len(invalid), amendments=sum(len(v) for v in amendments.values()) - 0,
                     lines=len(rows))
     new = []
     latest_closed = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
-    if asof is None:
-        W.configure_live_end(latest_closed)
-    elif asof > latest_closed:
+    if asof is not None and asof > latest_closed:
         raise SystemExit("Requested candle is not closed")
+    if asof is not None and not grade_only and pathlib.Path(path).resolve() == LOG.resolve():
+        raise SystemExit("Historical replay requires a separate --log path")
+    W.configure_live_end(asof or latest_closed)
     for coin in coins:
         bars, days = bars_window(coin, asof or latest_closed)
         if not days:
             continue
         last = days[-1]
-        if asof is None and last != latest_closed:
-            raise SystemExit(f'Stale {coin} data: {last}; expected {latest_closed}. Refresh data first.')
+        if last != (asof or latest_closed):
+            raise SystemExit(f'Stale {coin} data: {last}; expected {asof or latest_closed}. Refresh data first.')
         if not grade_only:
             pid_guess = "%s-%s-%s" % (MODEL_VERSION.replace("/", "_"), coin, last)
             if pid_guess in preds:
@@ -239,9 +245,7 @@ def run(coins=("BTC", "ETH"), asof=None, path=LOG, grade_only=False, status=Fals
                 pred = build_prediction(coin, last, bars, days)
                 new.append(pred)
                 preds[pred["pred_id"]] = pred
-        eligible = {pid: p for pid, p in preds.items()
-                    if pid not in invalid and p.get('model_version') == MODEL_VERSION}
-        new += grade_predictions(coin, bars, days, eligible, grades)
+        new += grade_predictions(coin, bars, days, eligible_predictions(preds, invalid), grades)
     if new:
         append(new, path)
     return dict(appended=len(new),
