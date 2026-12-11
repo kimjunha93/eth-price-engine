@@ -227,7 +227,7 @@ def run(coins=("BTC", "ETH"), asof=None, path=LOG, grade_only=False, status=Fals
         raise SystemExit("Requested candle is not closed")
     if asof is not None and not grade_only and pathlib.Path(path).resolve() == LOG.resolve():
         raise SystemExit("Historical replay requires a separate --log path")
-    W.configure_live_end(asof or latest_closed)
+    W.configure_live_end(latest_closed)
     for coin in coins:
         bars, days = bars_window(coin, asof or latest_closed)
         if not days:
