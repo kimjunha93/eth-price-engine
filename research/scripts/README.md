@@ -142,6 +142,9 @@ python3 -m unittest phase3_shadow_logger_test -v
 ```
 
 Data comes from `data/alltime` (or `EPE_DATA_DIR`) plus `market-data-v42/*_mvrv_verified.json`.
+Refresh it **before** the logger runs (`python3 alltime_fetch.py` pulls Bitstamp/CMC/Binance daily
+history); the logger itself never fetches, so a stale `data/alltime` simply logs the same bar again
+and the idempotency check turns it into a `noop`.
 
 ### Scheduling the shadow logger (no workflow file)
 
