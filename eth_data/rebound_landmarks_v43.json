@@ -43,19 +43,19 @@
   },
   "markets": {
     "Upbit_ETHKRW": {
-      "rows": 3361,
+      "rows": 3362,
       "invalid": 0,
       "duplicate": 0,
       "gaps": 1,
       "first": "2017-09-25T00:00:00.000Z",
-      "last": "2026-12-10T00:00:00.000Z",
+      "last": "2026-12-11T00:00:00.000Z",
       "scales": {
         "0.05": {
           "completed": 358,
           "censored": 2,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 2039000,
             "confirmed_low": 1892000,
             "reference": {
@@ -311,7 +311,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 4,
+            "age": 5,
             "observed_high": 2069000,
             "confirmed_low": 1744000,
             "reference": {
@@ -603,7 +603,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 2039000,
             "confirmed_low": 1744000,
             "reference": {
@@ -1509,19 +1509,19 @@
       }
     },
     "Bitstamp_ETHUSD": {
-      "rows": 3319,
+      "rows": 3320,
       "invalid": 0,
       "duplicate": 0,
       "gaps": 0,
       "first": "2017-11-09T00:00:00.000Z",
-      "last": "2026-12-10T00:00:00.000Z",
+      "last": "2026-12-11T00:00:00.000Z",
       "scales": {
         "0.05": {
           "completed": 435,
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 1510.57,
             "confirmed_low": 1401.51,
             "reference": {
@@ -1741,7 +1741,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 4,
+            "age": 5,
             "observed_high": 1541.1,
             "confirmed_low": 1241.95,
             "reference": {
@@ -2033,7 +2033,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 4,
+            "age": 5,
             "observed_high": 1541.1,
             "confirmed_low": 1241.95,
             "reference": {
@@ -2361,7 +2361,7 @@
           "censored": 1,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 1510.57,
             "confirmed_low": 1241.95,
             "reference": {
@@ -3059,108 +3059,60 @@
       }
     },
     "Bithumb_ETHKRW": {
-      "rows": 3680,
+      "rows": 3681,
       "invalid": 0,
       "duplicate": 0,
       "gaps": 406,
       "first": "2017-05-22T00:00:00.000Z",
-      "last": "2026-12-09T15:00:00.000Z",
+      "last": "2026-12-10T15:00:00.000Z",
       "scales": {
         "0.05": {
-          "completed": 337,
-          "censored": 2,
+          "completed": 338,
+          "censored": 1,
           "prefix_ok": true,
-          "live": {
-            "age": 1,
-            "observed_high": 2073000,
-            "confirmed_low": 1893000,
-            "reference": {
-              "landmark_age": 0,
-              "asof": "2026-12-09T15:00:00.000Z",
-              "train": 331,
-              "observed_high": 2045000,
-              "confirmed_low": 1893000,
-              "prices": {
-                "B0_current_close": [
-                  2045000,
-                  2045000,
-                  2045000,
-                  2045000,
-                  2045000
-                ],
-                "B1_observed_high": [
-                  2045000,
-                  2045000,
-                  2045000,
-                  2045000,
-                  2045000
-                ],
-                "B2_historical": [
-                  2063222.19,
-                  2092792.93,
-                  2164873.14,
-                  2295740.19,
-                  2539802.28
-                ],
-                "M3_neighbors": [
-                  2065757.03,
-                  2108959.09,
-                  2132389.1,
-                  2259839.85,
-                  2664613.04
-                ],
-                "M4_drawdown_regime": [
-                  2063220.06,
-                  2092137.36,
-                  2162426.67,
-                  2292981.94,
-                  2540387.28
-                ]
-              }
-            }
-          },
+          "live": null,
           "evaluations": [
             {
               "age": 0,
-              "completed": 331,
-              "censored": 2,
-              "n": 112,
+              "completed": 332,
+              "censored": 1,
+              "n": 113,
               "skipped": 0,
               "metrics": {
                 "B0_current_close": {
-                  "mape": 6.934028129162377,
-                  "coverage50": 0.017857142857142856,
+                  "mape": 6.884618141022604,
+                  "coverage50": 0.017699115044247787,
                   "width50": 0,
-                  "pinball": 4.165986905521018,
-                  "interval_score50": 33.32789524416815
+                  "pinball": 4.135178141551957,
+                  "interval_score50": 33.08142513241565
                 },
                 "B1_observed_high": {
-                  "mape": 6.934028129162377,
-                  "coverage50": 0.017857142857142856,
+                  "mape": 6.884618141022604,
+                  "coverage50": 0.017699115044247787,
                   "width50": 0,
-                  "pinball": 4.165986905521018,
-                  "interval_score50": 33.32789524416815
+                  "pinball": 4.135178141551957,
+                  "interval_score50": 33.08142513241565
                 },
                 "B2_historical": {
-                  "mape": 4.983688024198481,
-                  "coverage50": 0.5892857142857143,
-                  "width50": 10.485227784542612,
-                  "pinball": 2.3811048126154977,
-                  "interval_score50": 21.150878160147936
+                  "mape": 4.9788048819506,
+                  "coverage50": 0.584070796460177,
+                  "width50": 10.479075564767678,
+                  "pinball": 2.37423775973256,
+                  "interval_score50": 21.085786747795282
                 },
                 "M3_neighbors": {
-                  "mape": 5.2901905030835215,
-                  "coverage50": 0.5714285714285714,
-                  "width50": 8.980299484621392,
-                  "pinball": 2.536070643574076,
-                  "interval_score50": 22.68587582051132
+                  "mape": 5.268727638105436,
+                  "coverage50": 0.5663716814159292,
+                  "width50": 8.965238224852788,
+                  "pinball": 2.527757357053217,
+                  "interval_score50": 22.612652098420618
                 },
                 "M4_drawdown_regime": {
-                  "mape": 4.939171425340203,
-                  "coverage50": 0.5982142857142857,
-                  "width50": 10.571843137530673,
-                  "pinball": 2.3779447401998324,
-                  "interval_score50": 21.16443487432282
+                  "mape": 4.933637845911266,
+                  "coverage50": 0.5929203539823009,
+                  "width50": 10.564026786431132,
+                  "pinball": 2.370902630912603,
+                  "interval_score50": 21.097178806623003
                 }
               }
             },
@@ -3327,7 +3279,7 @@
           "censored": 3,
           "prefix_ok": true,
           "live": {
-            "age": 4,
+            "age": 5,
             "observed_high": 2073000,
             "confirmed_low": 1744000,
             "reference": {
@@ -3619,7 +3571,7 @@
           "censored": 2,
           "prefix_ok": true,
           "live": {
-            "age": 1,
+            "age": 2,
             "observed_high": 2073000,
             "confirmed_low": 1744000,
             "reference": {
