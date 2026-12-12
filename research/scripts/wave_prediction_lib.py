@@ -13,13 +13,17 @@ Pieces
 import bisect
 import json
 import math
+import os
 import pathlib
 import random
 import statistics as st
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-END = "2026-12-09"
+# The published study is frozen at 2026-12-09, so its numbers re-render exactly.
+# A live run (the daily shadow logger) widens the window with EPE_END:
+#   EPE_END=2026-12-11 python3 phase3_shadow_logger.py
+END = os.environ.get("EPE_END", "2026-12-09")
 MIN_TRAIN_DAYS = 730          # ~2 years before the first prediction
 RETRAIN_DAYS = 180
 MIN_WAVES = 20                # per direction, before a learned model may speak

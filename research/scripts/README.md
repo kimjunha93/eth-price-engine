@@ -146,6 +146,11 @@ Refresh it **before** the logger runs (`python3 alltime_fetch.py` pulls Bitstamp
 history); the logger itself never fetches, so a stale `data/alltime` simply logs the same bar again
 and the idempotency check turns it into a `noop`.
 
+The study window is frozen at `END = "2026-12-09"` in `wave_prediction_lib.py` so the published
+numbers re-render exactly. A **live** run must widen it: `EPE_END=YYYY-MM-DD python3
+phase3_shadow_logger.py` (or `EPE_END=9999-12-31`). Without it the logger only ever sees the 2026-12-09
+bar and writes `noop` every day.
+
 ### Scheduling the shadow logger (no workflow file)
 
 The Pickle GitHub App has no `workflows` permission, so `.github/workflows/` cannot be pushed.
@@ -154,7 +159,7 @@ the repo and a GitHub credential, e.g. via cron:
 
 ```
 # 09:20 KST every day: append the prediction for yesterday's closed bar, then grade
-20 0 * * *  cd /path/to/eth-price-engine/research/scripts && /usr/bin/python3 phase3_shadow_logger.py >> /var/log/p3_shadow.log 2>&1 && git -C /path/to/eth-price-engine add research/shadow_logs && git -C /path/to/eth-price-engine commit -m "phase3 shadow log" && git -C /path/to/eth-price-engine push
+20 0 * * *  cd /path/to/eth-price-engine/research/scripts && EPE_END=$(date +%F) /usr/bin/python3 phase3_shadow_logger.py >> /var/log/p3_shadow.log 2>&1 && git -C /path/to/eth-price-engine add research/shadow_logs && git -C /path/to/eth-price-engine commit -m "phase3 shadow log" && git -C /path/to/eth-price-engine push
 ```
 
 If the repo owner later grants the `workflows` scope, the same two commands can live in a
