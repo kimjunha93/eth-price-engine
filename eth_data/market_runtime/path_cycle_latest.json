@@ -1,19 +1,24 @@
 {
   "version": "eth-path-cycle-intake-v1",
   "status": "historical_descriptive_only",
-  "asof_utc": "2026-12-14T05:44:51+00:00",
-  "snapshot_sha256": "e3f81de5bda7d437252529f21ee2e9ada2fe942637805ca926eb37c092eadfa0",
+  "asof_utc": "2026-12-15T02:10:20+00:00",
+  "snapshot_sha256": "243dfd03303fcbc659e84a37ce93bb74352d93811b42f0107a905a79e38e6ffe",
   "markets": {
     "Upbit": {
       "status": "historical_reference",
       "base_blob": "fb519ac7781fecc6c113d84c62734e1caba1bb79",
-      "rows": 3364,
-      "last_open": "2026-12-13",
-      "close": 1983000,
+      "rows": 3365,
+      "last_open": "2026-12-14",
+      "close": 1872000,
       "paths": {
         "0.05": {
           "n": 60,
-          "active": null,
+          "active": {
+            "origin": "2026-12-14",
+            "anchor": 1872000,
+            "completed_legs": 0,
+            "origin_is_last_bar": true
+          },
           "ratios_quantiles": [
             [
               0.707655146732285,
@@ -62,7 +67,7 @@
           ],
           "status": "historical_only_daily_order_not_intraday_verified",
           "live_path": null,
-          "reason": "not exact origin or no active path"
+          "reason": "exact origin but no validated full-path edge"
         },
         "0.1": {
           "n": 28,
@@ -353,13 +358,18 @@
     "Bitstamp": {
       "status": "historical_reference",
       "base_blob": "7d2ffeb594abc81f8103b71230cf5677f1faa241",
-      "rows": 3322,
-      "last_open": "2026-12-13",
-      "close": 1469.01,
+      "rows": 3323,
+      "last_open": "2026-12-14",
+      "close": 1383.64,
       "paths": {
         "0.05": {
           "n": 73,
-          "active": null,
+          "active": {
+            "origin": "2026-12-14",
+            "anchor": 1383.64,
+            "completed_legs": 0,
+            "origin_is_last_bar": true
+          },
           "ratios_quantiles": [
             [
               0.7282549848180064,
@@ -408,7 +418,7 @@
           ],
           "status": "historical_only_daily_order_not_intraday_verified",
           "live_path": null,
-          "reason": "not exact origin or no active path"
+          "reason": "exact origin but no validated full-path edge"
         },
         "0.1": {
           "n": 33,
