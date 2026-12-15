@@ -1,16 +1,16 @@
 {
   "version": "v43-hourly-touch-audit-1",
   "market": "Upbit_ETHKRW",
-  "daily_rows": 3364,
-  "hourly_rows": 80567,
-  "daily_last": "2026-12-13 00:00:00+00:00",
-  "hourly_last": "2026-12-14 12:00:00+00:00",
-  "complete_day_overlap": 3296,
-  "exact_ohlc_days": 3296,
+  "daily_rows": 3365,
+  "hourly_rows": 80589,
+  "daily_last": "2026-12-14 00:00:00+00:00",
+  "hourly_last": "2026-12-15 10:00:00+00:00",
+  "complete_day_overlap": 3297,
+  "exact_ohlc_days": 3297,
   "mismatch_days": 0,
   "input_sha256": {
-    "Upbit_ETHKRW_1d.csv": "604fe103f1f4dbde64770864b7bc7d5ecbf6d3ec20e4f82ccdb562c5210f39f3",
-    "Upbit_ETHKRW_1h.csv": "92a16bfdc0e72f0c9a302d3149fcb4773a5aa5532ebd3897d1f6288f7deb2bf0"
+    "Upbit_ETHKRW_1d.csv": "32011e947af6f75752672a244ef38b333bf5d7abf146c4715343629eab6a730c",
+    "Upbit_ETHKRW_1h.csv": "dd5b3cb8e29ee67ae4b8f3f41b7e14b137ce6a1cf920b11d167e454d342c06a5"
   },
   "policy": "Only resolve ambiguous daily hits using complete 24-hour OHLC-matched days; remaining same-hour double touch remains ambiguous; no model promotion; counts across pairs overlap; 30/90/180 caps are for validation, not prediction dates.",
   "results": [
@@ -20,17 +20,85 @@
       "cap": 30,
       "daily": {
         "up": 213,
-        "down": 183,
+        "down": 184,
         "neither": 2,
         "ambiguous": 8,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 217,
-        "down": 187,
+        "down": 188,
         "neither": 2,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
+      },
+      "resolutions": {
+        "up": 4,
+        "down": 4,
+        "same_hour": 0,
+        "unmatched_day": 0
+      },
+      "evaluated_eligible_after_2023": 165,
+      "transitions": [
+        {
+          "day": "2018-01-12 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2018-12-07 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2018-12-21 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        },
+        {
+          "day": "2020-03-13 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        },
+        {
+          "day": "2020-03-20 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        },
+        {
+          "day": "2021-01-08 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2021-01-22 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "down"
+        },
+        {
+          "day": "2021-05-21 00:00:00+00:00",
+          "daily": "ambiguous",
+          "hourly": "up"
+        }
+      ]
+    },
+    {
+      "up": 0.05,
+      "down": 0.05,
+      "cap": 90,
+      "daily": {
+        "up": 214,
+        "down": 184,
+        "neither": 0,
+        "ambiguous": 8,
+        "censored": 0
+      },
+      "hourly": {
+        "up": 218,
+        "down": 188,
+        "neither": 0,
+        "ambiguous": 0,
+        "censored": 0
       },
       "resolutions": {
         "up": 4,
@@ -85,88 +153,20 @@
     {
       "up": 0.05,
       "down": 0.05,
-      "cap": 90,
-      "daily": {
-        "up": 214,
-        "down": 183,
-        "neither": 0,
-        "ambiguous": 8,
-        "censored": 1
-      },
-      "hourly": {
-        "up": 218,
-        "down": 187,
-        "neither": 0,
-        "ambiguous": 0,
-        "censored": 1
-      },
-      "resolutions": {
-        "up": 4,
-        "down": 4,
-        "same_hour": 0,
-        "unmatched_day": 0
-      },
-      "evaluated_eligible_after_2023": 163,
-      "transitions": [
-        {
-          "day": "2018-01-12 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2018-12-07 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2018-12-21 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        },
-        {
-          "day": "2020-03-13 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        },
-        {
-          "day": "2020-03-20 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        },
-        {
-          "day": "2021-01-08 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2021-01-22 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "down"
-        },
-        {
-          "day": "2021-05-21 00:00:00+00:00",
-          "daily": "ambiguous",
-          "hourly": "up"
-        }
-      ]
-    },
-    {
-      "up": 0.05,
-      "down": 0.05,
       "cap": 180,
       "daily": {
         "up": 214,
-        "down": 183,
+        "down": 184,
         "neither": 0,
         "ambiguous": 8,
-        "censored": 1
+        "censored": 0
       },
       "hourly": {
         "up": 218,
-        "down": 187,
+        "down": 188,
         "neither": 0,
         "ambiguous": 0,
-        "censored": 1
+        "censored": 0
       },
       "resolutions": {
         "up": 4,
@@ -174,7 +174,7 @@
         "same_hour": 0,
         "unmatched_day": 0
       },
-      "evaluated_eligible_after_2023": 163,
+      "evaluated_eligible_after_2023": 164,
       "transitions": [
         {
           "day": "2018-01-12 00:00:00+00:00",
