@@ -231,8 +231,20 @@
   .q-vol > span.is-hot b { color: var(--long); }
   .q-vol .v-base b { color: var(--ink-3); font-weight: 700; }
   .q-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; font-size: 9px; font-weight: 600; color: var(--ink-3); min-width: 0; }
-  .q-foot .q-trig { margin-left: auto; white-space: nowrap; color: var(--ink-3); }
-  .q-foot .q-trig b { font-weight: 800; color: var(--ink-2); }
+  /* ── 전환 기준선 (현재가 바로 아래 — 얼마를 넘어야 신호가 바뀌는지 큰 숫자 한 줄) ── */
+  .q-trig-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    min-width: 0; padding: 7px 11px 8px; border-radius: 11px;
+    background: var(--surface-2); border: 1px solid var(--hair-2);
+  }
+  .q-trig-row em {
+    font-style: normal; flex: none; white-space: nowrap;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.01em; color: var(--ink-2);
+  }
+  .q-trig-row b {
+    font-size: 16px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.12;
+    color: var(--ink); white-space: nowrap;
+  }
   .q-foot .sep { color: var(--ink-3); opacity: 0.6; }
   .up { color: var(--long); }
   .down { color: var(--rose); }
@@ -308,18 +320,6 @@
   .a-chip.is-watch { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
   .a-chip.is-active { color: #ffffff; background: var(--rose); border-color: transparent; }
   @media (prefers-color-scheme: dark) { .a-chip.is-active { color: #2a0b06; } }
-
-  /* ── 현금 구간 실측 (BTC·ETH 카드 안, 1~2줄 사실 배지) ── */
-  .cstat {
-    margin-top: 2px; padding: 8px 11px 9px; border-radius: 12px;
-    background: var(--surface-2); border: 1px solid var(--hair-2); min-width: 0;
-  }
-  .cstat-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; font-size: 10px; font-weight: 700; color: var(--ink-2); }
-  .cstat-top b { font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
-  .cstat-top em { font-style: normal; font-size: 8.5px; font-weight: 800; letter-spacing: 0.05em; color: var(--ink-3); }
-  .cstat-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
-  .cstat-nums b { font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
-  .cstat-nums .sep { color: var(--ink-3); }
 
   /* ── 200일 장기 바닥 경보 (현금 배지 아래 1줄) ── */
   .longbot {
@@ -710,7 +710,7 @@ function qCard(sym) {
       + volCell("오늘", vPace, vPace != null && vPace >= VOL_HOT)
       + '<span class="v-base"><em>기준</em><b>' + VOL_HOT.toFixed(1) + '배↑</b></span>'
       + '</div>';
-  const trigLabel = isLong ? "현금 전환선" : "상승 전환선";
+  const trigLabel = isLong ? "현금 전환가" : "상승 전환가";
   const trig = c.sma20_krw != null ? won(c.sma20_krw) : "—";
   const since = c.since_date ? dotLabel(c.since_date) + "부터 " + (isLong ? "보유" : "현금") : "";
   const lk = '<span class="lk">장중</span>';
@@ -731,13 +731,15 @@ function qCard(sym) {
     +   '<div class="q-kv"><em>RSI14</em><b class="mono">'
     +     (rsiVal == null ? "—" : Number(rsiVal).toFixed(1)) + (liveRsi != null ? lk : '') + '</b></div>'
     + '</div>'
+    + '<div class="q-trig-row">'
+    +   '<em>' + trigLabel + '</em>'
+    +   '<b class="mono">' + trig + '</b>'
+    + '</div>'
     + volHtml
     + '<div class="q-foot">'
     +   '<span>' + esc(dotLabel(c.close_date || c.as_of)) + ' 종가 <b class="mono">' + won(c.close_krw) + '</b></span>'
     +   (since ? '<span class="sep">·</span><span>' + esc(since) + '</span>' : '')
-    +   '<span class="q-trig">' + trigLabel + ' <b class="mono">' + trig + '</b></span>'
     + '</div>'
-    + cashStatBlock(sym)
     + longBottomBlock(sym)
     + '</article>';
 }
@@ -874,52 +876,9 @@ function renderAlarm() {
   document.getElementById("alarmAsOf").textContent = days.length ? dotLabel(days[days.length - 1]) + " 종가" : "—";
 }
 
-/* ── 현금 구간 실측 · 200일 장기 바닥 (빗썸 일봉 · api/insights, BTC·ETH만) ── */
-const BUCKET_LABEL = { "1-9": "1~9일", "10-19": "10~19일", "20-29": "20~29일", "30+": "30일 이상" };
-
+/* ── 200일 장기 바닥 (빗썸 일봉 · api/insights, BTC·ETH만) ── */
 function insightsOf(sym) {
   return (((state.insights || {}).coins) || {})[sym] || null;
-}
-
-function bucketOfDays(d) {
-  if (d == null || !isFinite(d) || d <= 0) return null;
-  if (d <= 9) return "1-9";
-  if (d <= 19) return "10-19";
-  if (d <= 29) return "20-29";
-  return "30+";
-}
-
-function statCell(k, v) {
-  return '<span>' + k + ' <b class="mono">' + v + '</b></span>';
-}
-
-/* 카드 안 1~2줄 사실 배지 — 등급·추천 없이 숫자만 */
-function cashStatBlock(sym) {
-  const ins = insightsOf(sym);
-  if (!ins || !ins.stats) return "";
-  const c = coinOf(sym) || {};
-  const isLong = c.signal === "LONG";
-  const exact = c.streak_exact === true && typeof c.streak_days === "number" && c.streak_days > 0;
-  let days = isLong ? ins.prev_cash_days : (exact ? c.streak_days : ins.cash_run_days);
-  if (days == null || !isFinite(days) || days <= 0) return "";
-  const key = bucketOfDays(days) || ins.bucket;
-  const st = key ? (ins.stats || {})[key] : null;
-  if (!st) return "";
-  const head = isLong ? ("직전 현금 " + days + "일 뒤 진입") : ("현금 " + days + "일째");
-  let nums;
-  if (!st.trades) {
-    nums = '<span>과거 같은 구간 표본 없음</span>';
-  } else {
-    nums = statCell("과거", st.trades + "건")
-      + '<span class="sep">·</span>' + statCell("승률", st.win_rate_pct == null ? "—" : st.win_rate_pct.toFixed(1) + "%")
-      + '<span class="sep">·</span>' + statCell("건당", pctStr(st.avg_ret_pct, 2))
-      + '<span class="sep">·</span>' + statCell("성공 시", st.avg_win_pct == null ? "—" : "+" + st.avg_win_pct.toFixed(1) + "%");
-  }
-  return '<div class="cstat">'
-    + '<div class="cstat-top"><b>' + esc(head) + '</b>'
-    +   '<span>· ' + esc(BUCKET_LABEL[key] || "") + ' 구간</span></div>'
-    + '<div class="cstat-nums">' + nums + '</div>'
-    + '</div>';
 }
 
 function manKrw(n) {
