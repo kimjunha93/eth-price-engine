@@ -898,8 +898,27 @@ TOP10_ASSETS = (
     ("TRX", "트론"), ("BCH", "비트코인캐시"),
 )
 TOP10_LONG_BOTTOM = ("BTC", "ETH")
+# 1군 / 2군 — 같은 V7 규칙을 5.5년(상장 이후) 돌린 종목별 연복리 실측으로 나눈 두 그룹.
+#   1군(SOL +62.8 · ETH +52.1 · AVAX +39.1 · BTC +35.8 · XRP +34.0 · DOGE +30.6%)
+#   2군(TRX +22.7 · ADA · BCH · LINK → +13~23%)
+# 배지는 판단(보유/현금)이 아니라 종목의 등급이라 신호 칩과 다른 색으로 둔다.
+TOP10_TIER1 = ("SOL", "ETH", "AVAX", "BTC", "XRP", "DOGE")
+TOP10_TIER2 = ("TRX", "ADA", "BCH", "LINK")
+TOP10_TIER_META = {
+    1: {"label": "1군", "symbols": list(TOP10_TIER1), "cagr_pct": "+30~63%",
+        "note": "에이스 6종목 · 5.5년 V7 연복리 +30~63%"},
+    2: {"label": "2군", "symbols": list(TOP10_TIER2), "cagr_pct": "+13~23%",
+        "note": "보조 4종목 · 5.5년 V7 연복리 +13~23%"},
+}
 TOP10_LIVE_BARS = 60       # 실시간 RSI14를 이어 계산할 종가 수(워밍업)
 RSI_TO_PCT = 0.05          # RSI 1포인트를 가격 0.05%로 환산 → 20포인트 ≈ 1%
+
+
+def top10_tier(sym):
+    """종목의 등급(1 또는 2). 두 그룹 어디에도 없으면 None."""
+    if sym in TOP10_TIER1:
+        return 1
+    return 2 if sym in TOP10_TIER2 else None
 
 
 def bithumb_recent_bars(coin, pages=TOP10_PAGES, timeout=5):
@@ -1101,6 +1120,9 @@ def top10_payload(tickers=None):
         c.update(live_map.get(sym) or {})
         c["rank"] = rank
         c["breakout_distance"] = dist_map.get(sym)
+        tier = top10_tier(sym)
+        c["tier"] = tier
+        c["tier_label"] = (TOP10_TIER_META.get(tier) or {}).get("label")
         out_coins[sym] = c
     longs = [s for s, _l in ordered if out_coins[s].get("signal") == "LONG"]
     cashes = [s for s, _l in ordered if out_coins[s].get("signal") == "CASH"]
@@ -1121,6 +1143,10 @@ def top10_payload(tickers=None):
         },
         "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
         "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(실시간 20일선 이격 + RSI14)",
+        "tiers": {str(k): v for k, v in TOP10_TIER_META.items()},
+        "tier_rule": "1군 = 5.5년 V7 연복리 +30~63%, 2군 = +13~23%",
+        "tier_counts": {"1": sum(1 for s, _l in ordered if top10_tier(s) == 1),
+                        "2": sum(1 for s, _l in ordered if top10_tier(s) == 2)},
         "live": live_used,
         "meta": meta,
     }
