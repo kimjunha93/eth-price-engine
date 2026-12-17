@@ -887,7 +887,7 @@ def bithumb_daily_bars(coin, budget_sec=7.0, max_pages=48):
 # 200일 장기 바닥 배지(insights.long_bottom)는 BTC·ETH 전용이라 이 둘에만 붙는다.
 
 TOP10_CACHE = os.path.join(DATA_DIR, "top10_v7_cache.json")
-TOP10_SCHEMA = 2          # 2 = 1 + 종가 60개(closes_60) — 실시간 RSI14를 이어 계산하려고
+TOP10_SCHEMA = 4          # 4 = 3 + 10종목 전원 하락장 경보(bear_alarm) — 종전엔 BTC·ETH만
 TOP10_PAGE = 200          # 빗썸 v1/candles/days 한 번에 주는 최대 봉 수
 TOP10_PAGES = 2           # 400봉 ≈ 20일선·RSI14·연속 일수에 충분
 TOP10_BARS = TOP10_PAGE * TOP10_PAGES
@@ -897,7 +897,7 @@ TOP10_ASSETS = (
     ("DOGE", "도지코인"), ("ADA", "에이다"), ("AVAX", "아발란체"), ("LINK", "체인링크"),
     ("TRX", "트론"), ("BCH", "비트코인캐시"),
 )
-TOP10_LONG_BOTTOM = ("BTC", "ETH")
+TOP10_LONG_BOTTOM = ("BTC", "ETH")   # 200일 장기 바닥 '매수' 배지는 이 둘만 (하락장 경보는 10종목 전부)
 # 1군 / 2군 — 같은 V7 규칙을 5.5년(상장 이후) 돌린 종목별 연복리 실측으로 나눈 두 그룹.
 #   1군(SOL +62.8 · ETH +52.1 · AVAX +39.1 · BTC +35.8 · XRP +34.0 · DOGE +30.6%)
 #   2군(TRX +22.7 · ADA · BCH · LINK → +13~23%)
@@ -912,6 +912,55 @@ TOP10_TIER_META = {
 }
 TOP10_LIVE_BARS = 60       # 실시간 RSI14를 이어 계산할 종가 수(워밍업)
 RSI_TO_PCT = 0.05          # RSI 1포인트를 가격 0.05%로 환산 → 20포인트 ≈ 1%
+# 거래량 배수 = 그날 거래량 ÷ 직전 20일 평균 거래량(그날 제외, sum(v[i-20:i])/20).
+# Top 10 907건 V7 진입일 검증: 1.2배↑ 342건 승률 33.6%·건당 +6.26% vs 1.2배 미만 565건 22.8%·+1.07%.
+# 장중에는 오늘 진행봉 누적 거래량이 하루치보다 작으므로, 경과 시간만큼 하루치로 환산한
+# '페이스'(volume_live_pace)를 함께 내려 화면에서 마감 배수와 같은 눈금으로 비교한다.
+VOL_RATIO_LOOKBACK = 20
+VOL_RATIO_HOT = 1.2
+VOL_PACE_MIN_FRAC = 1.0 / 12      # 0시~2시는 표본이 얇아 2시간 경과로 보고 나눈다(페이스 폭주 방지)
+
+
+def _kst_now():
+    return datetime.now(timezone.utc) + timedelta(hours=9)
+
+
+def _kst_day_fraction():
+    """KST 하루 중 지난 비율(0~1). 장중 거래량을 하루치로 환산할 때 쓴다."""
+    now = _kst_now()
+    return (now.hour * 3600 + now.minute * 60 + now.second) / 86400.0
+
+
+def volume_ratio_of(vols, k=VOL_RATIO_LOOKBACK):
+    """마감 일봉 거래량의 20일 평균 대비 배수 — 그날 봉은 평균에서 뺀다(검증과 같은 식).
+
+    돌려주는 값: (배수, 20일 평균 거래량) 또는 계산할 수 없으면 None.
+    """
+    if not vols or len(vols) < k + 1:
+        return None
+    window = vols[-(k + 1):-1]
+    if any(v is None for v in window) or vols[-1] is None:
+        return None
+    avg = sum(float(v) for v in window) / k
+    if avg <= 0:
+        return None
+    return float(vols[-1]) / avg, avg
+
+
+def volume_live(vol_avg20, acc_volume):
+    """장중 거래량 배수 — 오늘 누적 거래량 ÷ 20일 평균(원값)과 경과 시간 환산 페이스."""
+    out = {"volume_live_raw": None, "volume_live_pace": None}
+    try:
+        avg = float(vol_avg20)
+        acc = float(acc_volume)
+    except (TypeError, ValueError):
+        return out
+    if avg <= 0 or acc < 0:
+        return out
+    raw = acc / avg
+    out["volume_live_raw"] = round(raw, 2)
+    out["volume_live_pace"] = round(raw / max(_kst_day_fraction(), VOL_PACE_MIN_FRAC), 2)
+    return out
 
 
 def top10_tier(sym):
@@ -961,6 +1010,8 @@ def top10_one(coin, label):
         raise RuntimeError("not enough history for SMA20/RSI14")
     sig = [("LONG" if m20[i] is not None and r14[i] is not None
             and closes[i] > m20[i] and r14[i] > 50 else "CASH") for i in range(len(closes))]
+    vols = [r[5] if len(r) > 5 else None for r in bars]
+    vr = volume_ratio_of(vols)
     streak = 0
     for s in reversed(sig):
         if s == sig[-1]:
@@ -989,17 +1040,22 @@ def top10_one(coin, label):
         "recent_30d": [{"date": days[i], "signal": sig[i]}
                        for i in range(max(0, len(days) - 30), len(days))],
         "closes_60": [round(c, 4) for c in closes[-TOP10_LIVE_BARS:]],
+        "vol_last": _num(vols[-1], 4) if vols and vols[-1] is not None else None,
+        "vol_avg20": _num(vr[1], 4) if vr else None,
+        "volume_ratio": _num(vr[0], 2) if vr else None,
+        "close_volume_ratio": _num(vr[0], 2) if vr else None,
+        "volume_rule": "volume / 20일 평균(당일 제외) · 빗썸 KRW 일봉",
         "source": "bithumb_daily",
     }
-    if coin in TOP10_LONG_BOTTOM:
-        try:
-            # bear_alarm_from_rows는 (일자, 종가) 쌍을 받는다 — 빗썸 봉은 [일자, 시가, 종가, …]
-            out["bear_alarm"] = bear_alarm_from_rows([(r[0], r[2]) for r in bars],
-                                                     source="bithumb_daily")
-        except Exception as exc:
-            out["bear_alarm"] = {"as_of": days[-1], "close": round(closes[-1], 1),
-                                 "bear_alarm_level": None, "source": "unavailable",
-                                 "error": type(exc).__name__}
+    # 하락장 경보는 10종목 전부 — 카드와 같은 빗썸 일봉(400봉)으로 200일선·50/200 데드크로스·RSI14를 잰다.
+    # (200일 장기 바닥 '매수' 배지는 종전대로 BTC·ETH 전용 — insights.long_bottom에서 붙는다.)
+    try:
+        out["bear_alarm"] = bear_alarm_from_rows([(r[0], r[2]) for r in bars],
+                                                 source="bithumb_daily")
+    except Exception as exc:
+        out["bear_alarm"] = {"as_of": days[-1], "close": round(closes[-1], 1),
+                             "bear_alarm_level": None, "source": "unavailable",
+                             "error": type(exc).__name__}
     return out
 
 
@@ -1056,7 +1112,10 @@ def _coin_live(coin, tk):
     """실시간 현재가로 다시 잰 20일선 이격·RSI14. 마감 종가 기준 공식 신호는 건드리지 않는다."""
     sma = _num((coin or {}).get("sma20_krw"), 6)
     price = _num((tk or {}).get("price"), 6)
-    out = {"live_price": price, "live_gap_pct": None, "live_rsi14": None}
+    out = {"live_price": price, "live_gap_pct": None, "live_rsi14": None,
+           "volume_live_raw": None, "volume_live_pace": None}
+    # 거래량 배수는 현재가가 없어도 오늘 누적 거래량이 있으면 잰다.
+    out.update(volume_live((coin or {}).get("vol_avg20"), (tk or {}).get("acc_volume")))
     if not price:
         return out
     if sma:
@@ -1145,6 +1204,10 @@ def top10_payload(tickers=None):
         "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(실시간 20일선 이격 + RSI14)",
         "tiers": {str(k): v for k, v in TOP10_TIER_META.items()},
         "tier_rule": "1군 = 5.5년 V7 연복리 +30~63%, 2군 = +13~23%",
+        "volume_rule": ("거래량 배수 = 그날 거래량 ÷ 직전 20일 평균(당일 제외). "
+                        "1.2배↑: Top 10 907건 중 342건 승률 33.6%·건당 +6.26% "
+                        "vs 1.2배 미만 565건 22.8%·+1.07%"),
+        "volume_hot": VOL_RATIO_HOT,
         "tier_counts": {"1": sum(1 for s, _l in ordered if top10_tier(s) == 1),
                         "2": sum(1 for s, _l in ordered if top10_tier(s) == 2)},
         "live": live_used,
@@ -1816,6 +1879,8 @@ def live():
             tickers[sym] = {
                 "price": round(float(r["trade_price"])),
                 "change_rate": round(float(r.get("signed_change_rate", 0)) * 100, 2),
+                # acc_trade_volume = 당일(KST) 누적 거래량 — 장중 거래량 배수의 분자
+                "acc_volume": _num(r.get("acc_trade_volume"), 4),
             }
     except Exception:
         pass

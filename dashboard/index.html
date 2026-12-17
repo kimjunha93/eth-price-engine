@@ -192,6 +192,12 @@
     margin: 0 3px 9px; font-size: 9px; font-weight: 600; line-height: 1.55; color: var(--ink-3);
   }
   .q-legend b { font-weight: 800; color: var(--ink-2); }
+  .q-vol-key {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    padding: 1px 4px; border-radius: 4px; font-size: 8.5px; font-weight: 800;
+    line-height: 1.35; white-space: nowrap;
+    color: var(--long); background: var(--long-soft); border: 1px solid transparent;
+  }
   .lk {
     display: inline-block; margin-left: 3px; padding: 0 2px; border-radius: 3px;
     font-size: 6.5px; font-weight: 800; letter-spacing: 0.04em; line-height: 1;
@@ -213,6 +219,23 @@
   .q-kv { min-width: 0; border-left: 1px solid var(--hair-2); padding-left: 9px; }
   .q-kv em { display: block; font-style: normal; font-size: 8.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
   .q-kv b { display: block; margin-top: 1px; font-size: 13px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+  /* ── 거래량 배수 (20일 평균 대비) — 1.2배↑만 에메랄드 배지로 강조 ── */
+  .q-volrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .q-volbadge {
+    flex: none; display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px 2px 6px; border-radius: 99px; white-space: nowrap;
+    font-size: 9px; font-weight: 700; letter-spacing: -0.005em;
+    color: var(--ink-2); background: var(--cash);
+  }
+  .q-volbadge b { font-weight: 800; font-size: 10px; letter-spacing: -0.02em; }
+  .q-volbadge.is-hot { color: var(--long); background: var(--long-soft); box-shadow: inset 0 0 0 1px rgba(10, 138, 94, 0.16); }
+  .q-volbadge.is-hot b { color: var(--long); }
+  .vol-fire { font-style: normal; font-size: 8.5px; }
+  .q-volpace { flex: none; font-size: 8.5px; font-weight: 700; color: var(--ink-3); letter-spacing: -0.01em; white-space: nowrap; }
+  .q-volpace.is-hot { color: var(--long); }
+  @media (prefers-color-scheme: dark) {
+    .q-volbadge.is-hot { box-shadow: inset 0 0 0 1px rgba(46, 215, 163, 0.22); }
+  }
   .q-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; font-size: 9px; font-weight: 600; color: var(--ink-3); min-width: 0; }
   .q-foot .q-trig { margin-left: auto; white-space: nowrap; color: var(--ink-3); }
   .q-foot .q-trig b { font-weight: 800; color: var(--ink-2); }
@@ -271,59 +294,30 @@
   .alarm-tag { margin-left: auto; flex: none; white-space: nowrap; font-size: 9px; font-weight: 800; letter-spacing: 0.1em; color: var(--ink-3); }
 
   .alarm-list { display: flex; flex-direction: column; margin-top: 6px; min-width: 0; }
-  .arow { padding: 8px 1px; min-width: 0; }
+  /* 표 한 줄: 종목 · 200일선 대비 · 데드크로스 · RSI14 · 상태 (10종목) */
+  .arow {
+    display: grid; grid-template-columns: 42px minmax(0, 1fr) 56px 38px 48px;
+    align-items: center; gap: 6px; padding: 7px 1px; min-width: 0;
+  }
   .arow + .arow { border-top: 1px solid var(--hair-2); }
-  .arow-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-  .a-sym { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-2); }
-  .a-sym em { font-style: normal; font-weight: 600; font-size: 9px; letter-spacing: 0; color: var(--ink-3); margin-left: 5px; }
+  .arow.ahead { padding: 0 1px 5px; border-top: none; }
+  .arow.ahead span { font-size: 8px; font-weight: 700; color: var(--ink-3); white-space: nowrap; letter-spacing: 0.01em; }
+  .arow.ahead span:nth-child(n+2) { text-align: right; }
+  .a-sym { font-size: 10px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-2); white-space: nowrap; }
+  .a-gap { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: -0.03em; }
+  .a-dc { text-align: center; font-size: 9px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+  .a-dc.warn { color: var(--rose); }
+  .a-rsi { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink-2); }
+  .a-rsi.warn { color: var(--rose); }
   .a-chip {
-    flex: none; white-space: nowrap; font-size: 9px; font-weight: 700;
-    padding: 2px 8px; border-radius: 99px;
+    justify-self: end; white-space: nowrap; font-size: 9px; font-weight: 700;
+    padding: 2px 7px; border-radius: 99px; text-align: center;
     border: 1px solid var(--hair); background: var(--surface-2); color: var(--ink-3);
   }
   .a-chip.is-watch { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
   .a-chip.is-active { color: #ffffff; background: var(--rose); border-color: transparent; }
   @media (prefers-color-scheme: dark) { .a-chip.is-active { color: #2a0b06; } }
-  .a-facts {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px;
-    margin-top: 2px; font-size: 10.5px; font-weight: 500; color: var(--ink-2);
-  }
-  .a-facts b { font-weight: 700; color: var(--ink); }
-  .a-facts b.down, .a-facts b.warn { color: var(--rose); }
-  .a-facts b.up { color: var(--long); }
-  .a-facts .dot { color: var(--ink-3); }
   .alarm-note { margin-top: 8px; padding-top: 9px; border-top: 1px dashed var(--hair); font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
-
-  /* ── 전 역사 검증 ── */
-  .hist-lede { font-size: 11px; line-height: 1.6; color: var(--ink-2); margin: -2px 0 12px; }
-  .hgroup + .hgroup { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--hair-2); }
-  .hgroup-k { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; min-width: 0; }
-  .hgroup-k b { font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em; }
-  .hgroup-k em { font-size: 9px; color: var(--ink-3); font-weight: 600; font-style: normal; white-space: nowrap; }
-  .hrow { padding: 8px 0; min-width: 0; }
-  .hrow + .hrow { border-top: 1px solid var(--hair-2); }
-  .h-id { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
-  .h-id b { font-size: 12px; font-weight: 800; letter-spacing: 0.01em; }
-  .h-id span { font-size: 9px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
-  .h-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 5px; }
-  .h-nums > div { min-width: 0; }
-  .h-nums em { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 600; letter-spacing: 0.02em; }
-  .h-nums b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; margin-top: 1px; white-space: nowrap; }
-  .h-nums b.win { color: var(--long); }
-  .h-nums span { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 500; margin-top: 1px; white-space: nowrap; }
-  .crisis { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  .cr {
-    border: 1px solid var(--hair); background: var(--surface-2); border-radius: 11px;
-    padding: 8px 10px; min-width: 0;
-  }
-  .cr em { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cr b { display: block; font-size: 13px; font-weight: 800; letter-spacing: -0.03em; margin-top: 2px; color: var(--ink); white-space: nowrap; }
-  .cr b.up { color: var(--long); }
-  .cr b.down { color: var(--rose); }
-  .cr span { display: block; font-size: 8.5px; color: var(--ink-3); font-weight: 500; margin-top: 1px; white-space: nowrap; }
-  .hfoot { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--hair-2); font-size: 10px; line-height: 1.65; color: var(--ink-2); }
-  .hfoot b { font-weight: 700; color: var(--ink); }
-  .hspec { margin-top: 7px; font-size: 9px; line-height: 1.55; color: var(--ink-3); }
 
   /* ── 현금 구간 실측 (BTC·ETH 카드 안, 1~2줄 사실 배지) ── */
   .cstat {
@@ -485,9 +479,10 @@
     <p class="q-legend">
       <span class="q-tier t1">1군</span><span>SOL·ETH·AVAX·BTC·XRP·DOGE <b>V7 연복리 +30~63%</b></span>
       <span class="q-tier t2">2군</span><span>TRX·ADA·BCH·LINK <b>+13~23%</b></span>
+      <span class="q-vol-key">거래량 1.2배↑</span><span>알트 헛발 필터링 <b>907건 검증 +6.26% vs +1.07%</b></span>
     </p>
     <div class="q-list" id="qList"></div>
-    <p class="rule-note">종가가 <b>20일선 위</b>이고 <b>RSI14가 50을 넘으면 보유(LONG)</b>, 둘 중 하나만 깨져도 현금(CASH)으로 물러납니다. 신호는 빗썸 KRW 일봉 마감 종가 기준이고, 카드의 큰 숫자·<b>장중</b> 표시는 지금 시세로 다시 잰 값이에요. 줄은 <b>보유 먼저, 그다음 20일선과 RSI14가 50에 가까운(돌파 임박) 순서</b>로 새로고침할 때마다 다시 세웁니다.</p>
+    <p class="rule-note">종가가 <b>20일선 위</b>이고 <b>RSI14가 50을 넘으면 보유(LONG)</b>, 둘 중 하나만 깨져도 현금(CASH)으로 물러납니다. 신호는 빗썸 KRW 일봉 마감 종가 기준이고, 카드의 큰 숫자·<b>장중</b> 표시는 지금 시세로 다시 잰 값이에요. 줄은 <b>보유 먼저, 그다음 20일선과 RSI14가 50에 가까운(돌파 임박) 순서</b>로 새로고침할 때마다 다시 세웁니다. <b>거래량 X.X배</b>는 그날 거래량을 직전 20일 평균으로 나눈 배수(판정에는 안 쓰고 참고만), 그 아래 작은 <b>장중</b> 값은 오늘 누적 거래량을 경과 시간만큼 하루치로 환산한 페이스예요.</p>
   </section>
 
   <section class="card" aria-label="최근 30일 판단 흐름">
@@ -522,48 +517,7 @@
     </div>
     <div class="alarm-hero" id="alarmHero"></div>
     <div class="alarm-list" id="alarmList"></div>
-    <p class="alarm-note">평소엔 꺼져 있고, BTC·ETH가 200일선 아래로 내려가고 50일선이 200일선을 깬 데드크로스가 확인될 때만 켜지는 참고용 경보예요.</p>
-  </section>
-
-  <section class="card" aria-label="왜 이 시그널을 쓰나요">
-    <div class="sec-head">
-      <h2>왜 이 시그널을 쓰나요?</h2>
-      <span class="sec-note">전 역사 실측 · 11~15년</span>
-    </div>
-    <p class="hist-lede">20일선과 RSI 50 하나로 태초부터 2026-12-09까지 그대로 돌려본 결과예요. 추정 없이 실제 일봉에 거래비용을 넣었습니다.</p>
-
-    <div class="hgroup">
-      <div class="hgroup-k"><b>코인</b><em>BTC 2011.08~ · ETH 2015.08~ · 배수 표기</em></div>
-      <div class="hrow">
-        <div class="h-id"><b>BTC</b><span>15년 · 5,593일</span></div>
-        <div class="h-nums">
-          <div><em>총수익</em><b class="win">17,659배</b><span>사고보유 4,618배</span></div>
-          <div><em>CAGR</em><b>89.4%</b><span>보유 73.5%</span></div>
-          <div><em>MDD</em><b>73.2%</b><span>보유 84.9%</span></div>
-        </div>
-      </div>
-      <div class="hrow">
-        <div class="h-id"><b>ETH</b><span>11년 · 4,143일</span></div>
-        <div class="h-nums">
-          <div><em>총수익</em><b class="win">18,432배</b><span>사고보유 532배</span></div>
-          <div><em>CAGR</em><b>137.7%</b><span>보유 73.9%</span></div>
-          <div><em>MDD</em><b>54.8%</b><span>보유 94.0%</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="hgroup">
-      <div class="hgroup-k"><b>위기 방어</b><em>V7 / 같은 기간 사고보유</em></div>
-      <div class="crisis">
-        <div class="cr"><em>2026 하락장 BTC</em><b class="up">+1.7%</b><span>보유 −42.5%</span></div>
-        <div class="cr"><em>2026 하락장 ETH</em><b class="up">+3.7%</b><span>보유 −49.2%</span></div>
-      </div>
-    </div>
-
-    <p class="hfoot">
-      코인은 태초부터 지금까지 <b>배수·CAGR·낙폭 셋 다 사고보유를 앞섰어요</b>. 이 시그널의 값은 '더 버는 것'보다 <b>크게 잃지 않고 오래 버티는 것</b>에 있습니다 — 2026년 하락장에서 BTC·ETH를 현금으로 비켜 두고 지킨 게 그 증거예요.
-    </p>
-    <p class="hspec">규칙 고정(튜닝 0) · 신호는 T일 종가, 체결은 T+1일 시가 · 왕복 비용 코인 0.20% 반영 · 미래참조·체결·비용 위반 0건 · 원자료 Binance·Bitstamp·CoinMarketCap · 2026-12-09 종가 기준</p>
+    <p class="alarm-note">평소엔 꺼져 있고, 종목이 200일선 아래로 내려가고 50일선이 200일선을 깬 데드크로스까지 확인될 때만 켜지는 참고용 경보예요. Top 10 전종목을 같은 빗썸 일봉으로 계산하고, 경보가 선 종목부터 200일선에서 더 멀어진 순으로 세웁니다. 200일 장기 바닥 '매수' 배지는 종전대로 BTC·ETH 카드 전용이에요.</p>
   </section>
 
   <p class="legal">
@@ -575,30 +529,43 @@
 <script>
 /* 마지막으로 확인된 기록 — 서버 응답이 없을 때(공유 링크 등) 화면이 비지 않도록.
    보유 → 돌파 임박 순서 그대로 적어 둔다(2026-12-16 종가 기준).
-   [심볼, 이름, 신호, 연속일, 시작일, 종가(원), 20일선 이격(%), RSI14, 기준일, 20일선(원)] */
+   [심볼, 이름, 신호, 연속일, 시작일, 종가(원), 20일선 이격(%), RSI14, 기준일, 20일선(원), 거래량 배수] */
 const SNAP_ROWS = [
-  ["AVAX", "아발란체", "CASH", 70, "2026-10-08", 7585, -5.89, 36.0, "2026-12-16", 8060],
-  ["TRX", "트론", "CASH", 47, "2026-10-31", 384, 1.19, 47.4, "2026-12-16", 380],
-  ["ADA", "에이다", "CASH", 67, "2026-10-11", 163, -9.57, 31.4, "2026-12-16", 180],
-  ["BCH", "비트코인캐시", "CASH", 41, "2026-11-06", 245500, -5.66, 38.8, "2026-12-16", 260235],
-  ["ETH", "이더리움", "CASH", 71, "2026-10-07", 1839000, -10.38, 31.8, "2026-12-16", 2051900],
-  ["LINK", "체인링크", "CASH", 71, "2026-10-07", 9395, -12.67, 29.1, "2026-12-16", 10758],
-  ["XRP", "리플", "CASH", 71, "2026-10-07", 1000, -11.31, 29.8, "2026-12-16", 1128],
-  ["SOL", "솔라나", "CASH", 71, "2026-10-07", 74800, -12.43, 32.0, "2026-12-16", 85415],
-  ["DOGE", "도지코인", "CASH", 71, "2026-10-07", 59, -14.49, 30.3, "2026-12-16", 69],
-  ["BTC", "비트코인", "CASH", 71, "2026-10-07", 59660000, -13.76, 29.0, "2026-12-16", 69182200]
+  ["AVAX", "아발란체", "CASH", 70, "2026-10-08", 7585, -5.89, 36.0, "2026-12-16", 8060, 0.6],
+  ["TRX", "트론", "CASH", 47, "2026-10-31", 384, 1.19, 47.4, "2026-12-16", 380, 1.07],
+  ["ADA", "에이다", "CASH", 67, "2026-10-11", 163, -9.57, 31.4, "2026-12-16", 180, 0.45],
+  ["BCH", "비트코인캐시", "CASH", 41, "2026-11-06", 245500, -5.66, 38.8, "2026-12-16", 260235, 0.5],
+  ["ETH", "이더리움", "CASH", 71, "2026-10-07", 1839000, -10.38, 31.8, "2026-12-16", 2051900, 0.81],
+  ["LINK", "체인링크", "CASH", 71, "2026-10-07", 9395, -12.67, 29.1, "2026-12-16", 10758, 0.65],
+  ["XRP", "리플", "CASH", 71, "2026-10-07", 1000, -11.31, 29.8, "2026-12-16", 1128, 0.65],
+  ["SOL", "솔라나", "CASH", 71, "2026-10-07", 74800, -12.43, 32.0, "2026-12-16", 85415, 0.69],
+  ["DOGE", "도지코인", "CASH", 71, "2026-10-07", 59, -14.49, 30.3, "2026-12-16", 69, 1.08],
+  ["BTC", "비트코인", "CASH", 71, "2026-10-07", 59660000, -13.76, 29.0, "2026-12-16", 69182200, 0.74]
 ];
 
 const SNAP = (function () {
+  /* 공유 링크처럼 서버 응답이 없을 때 쓰는 하락장 경보 사본 — 2026-12-16 종가 기준.
+     [등급, 200일선 대비(%), 데드크로스, RSI14] */
+  const SNAP_BEAR = {
+    BTC:  ["ACTIVE", -38.7, true, 29.0], ETH:  ["ACTIVE", -35.9, true, 31.8],
+    XRP:  ["ACTIVE", -39.5, true, 29.8], SOL:  ["ACTIVE", -37.6, true, 32.0],
+    DOGE: ["ACTIVE", -44.5, true, 30.3], ADA:  ["ACTIVE", -37.7, true, 31.4],
+    AVAX: ["ACTIVE", -28.7, true, 36.0], LINK: ["ACTIVE", -32.0, true, 29.1],
+    TRX:  ["WATCH",  -15.6, true, 47.4], BCH:  ["ACTIVE", -26.3, true, 38.8]
+  };
   const coins = {}, assets = [];
   let longs = 0;
   SNAP_ROWS.forEach(function (r, i) {
     assets.push([r[0], r[1]]);
     if (r[2] === "LONG") longs++;
+    const b = SNAP_BEAR[r[0]];
     coins[r[0]] = {
       symbol: r[0], label: r[1], signal: r[2], streak_days: r[3], since_date: r[4],
       streak_exact: true, close_krw: r[5], gap_pct: r[6], rsi14: r[7], as_of: r[8],
-      sma20_krw: r[9], close_date: r[8], recent_30d: [], source: "snapshot",
+      sma20_krw: r[9], close_date: r[8], volume_ratio: r[10], close_volume_ratio: r[10],
+      bear_alarm: b ? { as_of: r[8], bear_alarm_level: b[0], dist_sma200_pct: b[1],
+                        dead_cross: b[2], rsi14: b[3], source: "snapshot" } : null,
+      recent_30d: [], source: "snapshot",
       rank: i + 1, live_gap_pct: null, live_rsi14: null, live_price: null
     };
   });
@@ -625,6 +592,10 @@ const TIER_FALLBACK = { SOL: 1, ETH: 1, AVAX: 1, BTC: 1, XRP: 1, DOGE: 1,
                         TRX: 2, ADA: 2, BCH: 2, LINK: 2 };
 const TIER_LABEL = { 1: "1군", 2: "2군" };
 const TIER_TIP = { 1: "1군 · 5.5년 V7 연복리 +30~63%", 2: "2군 · 5.5년 V7 연복리 +13~23%" };
+
+/* 거래량 배수 강조 기준 — Top 10 907건 V7 진입일 검증에서 1.2배↑가 승률 33.6%·건당 +6.26%
+   (1.2배 미만 565건은 22.8%·+1.07%)로 갈렸다. 서버(top10.volume_hot) 값이 있으면 그쪽을 쓴다. */
+const VOL_HOT = (typeof (TOP().volume_hot) === "number") ? TOP().volume_hot : 1.2;
 
 function tierOf(sym, c) {
   const t = c && (c.tier === 1 || c.tier === 2) ? c.tier : TIER_FALLBACK[sym];
@@ -752,6 +723,25 @@ function qCard(sym) {
 
   const gapCls = clsOf(liveGap != null ? liveGap : c.gap_pct);
   const chgCls = clsOf(p.chg);
+  /* 거래량 배수 = 마감 종가 기준(카드 숫자) · 장중 페이스는 그 아래 작게 */
+  const vr = (typeof c.volume_ratio === "number") ? c.volume_ratio : null;
+  const vPace = (typeof c.volume_live_pace === "number") ? c.volume_live_pace : null;
+  const volHot = vr != null && vr >= VOL_HOT;
+  const volTip = vr == null
+    ? "거래량 기록 대기 — 20일 평균 대비 배수를 계산하는 중"
+    : "20일 평균 대비 " + vr.toFixed(2) + "배"
+      + (volHot
+        ? " — 1.2배↑: Top 10 907건 중 342건 승률 33.6%·건당 +6.26%"
+        : " — 1.2배 미만: 565건 승률 22.8%·건당 +1.07%, 가짜 돌파 빈도 높음")
+      + (vPace != null ? " · 장중 페이스 " + vPace.toFixed(2) + "배(오늘 경과 시간만큼 하루치 환산)" : "");
+  const volHtml = (vr == null && vPace == null) ? ""
+    : '<div class="q-volrow" title="' + esc(volTip) + '">'
+      + '<span class="q-volbadge' + (volHot ? " is-hot" : "") + '">거래량 <b class="mono">'
+      + (vr == null ? "—" : vr.toFixed(2) + "배") + '</b>'
+      + (volHot ? '<span class="vol-fire">🔥</span>' : "") + '</span>'
+      + (vPace == null ? "" : '<span class="q-volpace mono' + (vPace >= VOL_HOT ? " is-hot" : "") + '">장중 '
+          + vPace.toFixed(1) + '배</span>')
+      + '</div>';
   const trigLabel = isLong ? "현금 전환선" : "상승 전환선";
   const trig = c.sma20_krw != null ? won(c.sma20_krw) : "—";
   const since = c.since_date ? dotLabel(c.since_date) + "부터 " + (isLong ? "보유" : "현금") : "";
@@ -773,6 +763,7 @@ function qCard(sym) {
     +   '<div class="q-kv"><em>RSI14</em><b class="mono">'
     +     (rsiVal == null ? "—" : Number(rsiVal).toFixed(1)) + (liveRsi != null ? lk : '') + '</b></div>'
     + '</div>'
+    + volHtml
     + '<div class="q-foot">'
     +   '<span>' + esc(dotLabel(c.close_date || c.as_of)) + ' 종가 <b class="mono">' + won(c.close_krw) + '</b></span>'
     +   (since ? '<span class="sep">·</span><span>' + esc(since) + '</span>' : '')
@@ -829,14 +820,21 @@ function renderFlow() {
     : "—";
 }
 
-/* ── 하락장 경보 (BTC·ETH) ── */
+/* ── 하락장 경보 (Top 10 전종목 — 200일선 · 50/200 데드크로스 · RSI14) ── */
 const ALARM = {
   OFF:    { word: "꺼짐",      sub: "평상시",         cls: "off",    tag: "OFF" },
   WATCH:  { word: "주의",      sub: "장기 추세 하회",  cls: "watch",  tag: "WATCH" },
   ACTIVE: { word: "경보 켜짐",  sub: "하락장 진입",     cls: "active", tag: "ALARM" }
 };
 const ALARM_RANK = { OFF: 0, WATCH: 1, ACTIVE: 2 };
-const ALARM_ASSETS = [["BTC", "비트코인"], ["ETH", "이더리움"]];
+/* 서버(top10.assets)가 10종목을 다 주면 그 순서를, 공유 링크 스냅샷이면 아래 사본을 쓴다. */
+const ALARM_FALLBACK = [["BTC", "비트코인"], ["ETH", "이더리움"], ["XRP", "리플"], ["SOL", "솔라나"],
+                        ["DOGE", "도지코인"], ["ADA", "에이다"], ["AVAX", "아발란체"],
+                        ["LINK", "체인링크"], ["TRX", "트론"], ["BCH", "비트코인캐시"]];
+function alarmAssets() {
+  const a = TOP_ASSETS();
+  return (a && a.length >= ALARM_FALLBACK.length) ? a : ALARM_FALLBACK;
+}
 
 function bearOf(sym) {
   const c = coinOf(sym);
@@ -849,44 +847,43 @@ function alarmLevel(sym) {
 }
 
 function renderBoardAlarm(assets) {
-  const levels = ALARM_ASSETS.map(a => alarmLevel(a[0]));
+  const list = alarmAssets();
+  const levels = list.map(a => alarmLevel(a[0]));
   let hero = null;
   levels.forEach(l => { if (l && (hero === null || ALARM_RANK[l] > ALARM_RANK[hero])) hero = l; });
   const m = hero ? ALARM[hero] : { word: "확인 중", cls: "off" };
-  const lit = hero ? ALARM_ASSETS.filter((a, i) => levels[i] === hero).map(a => a[0]) : [];
+  const lit = hero ? list.filter((a, i) => levels[i] === hero).map(a => a[0]) : [];
   const el = document.getElementById("boardAlarm");
   if (!el) return;
   el.className = "board-alarm is-" + m.cls;
-  el.innerHTML = '<span class="ba-dot"></span><span class="ba-k">하락장 경보 · BTC·ETH</span>'
+  el.innerHTML = '<span class="ba-dot"></span><span class="ba-k">하락장 경보 · ' + list.length + '종목</span>'
     + '<span class="ba-v">' + m.word + (lit.length ? " " + lit.length + "자산" : "") + '</span>';
 }
 
-function alarmRow(sym, note) {
-  const b = bearOf(sym);
-  const lvl = alarmLevel(sym);
+/* 표 한 줄: 종목 · 200일선 대비 · 데드크로스 · RSI14 · 상태 */
+function alarmRow(r) {
+  const b = r.b, lvl = r.lvl;
   const meta = lvl ? ALARM[lvl] : { word: "확인 중", cls: "off" };
   const gap = b ? b.dist_sma200_pct : null;
-  const gapCls = clsOf(gap);
   const cross = !b ? "—" : (b.dead_cross ? "발생" : "없음");
-  const crossCls = b && b.dead_cross ? ' class="warn"' : "";
+  const rsi = b && typeof b.rsi14 === "number" ? Number(b.rsi14).toFixed(1) : "—";
+  const rsiLow = b && typeof b.rsi14 === "number" && b.rsi14 < 50;
   return '<div class="arow">'
-    + '<div class="arow-top">'
-    +   '<span class="a-sym">' + sym + (note ? '<em>' + note + '</em>' : '') + '</span>'
-    +   '<span class="a-chip is-' + meta.cls + '">' + meta.word + '</span>'
-    + '</div>'
-    + '<div class="a-facts">'
-    +   '<span>200일선 대비</span> <b class="mono ' + gapCls + '">' + pctStr(gap, 1) + '</b>'
-    +   '<span class="dot">·</span><span>데드크로스</span> <b' + crossCls + '>' + cross + '</b>'
-    + '</div>'
+    + '<span class="a-sym mono" title="' + esc(r.label) + '">' + esc(r.sym) + '</span>'
+    + '<b class="a-gap mono ' + clsOf(gap) + '">' + pctStr(gap, 1) + '</b>'
+    + '<span class="a-dc' + (b && b.dead_cross ? " warn" : "") + '">' + cross + '</span>'
+    + '<b class="a-rsi mono' + (rsiLow ? " warn" : "") + '">' + rsi + '</b>'
+    + '<span class="a-chip is-' + meta.cls + '">' + (lvl === "ACTIVE" ? "경보" : meta.word) + '</span>'
     + '</div>';
 }
 
 function renderAlarm() {
-  const levels = ALARM_ASSETS.map(a => alarmLevel(a[0]));
+  const list = alarmAssets();
+  const levels = list.map(a => alarmLevel(a[0]));
   let hero = null;
   levels.forEach(l => { if (l && (hero === null || ALARM_RANK[l] > ALARM_RANK[hero])) hero = l; });
   const m = hero ? ALARM[hero] : { word: "확인 중", sub: "다음 갱신 후 표시", cls: "off", tag: "—" };
-  const lit = hero ? ALARM_ASSETS.filter((a, i) => levels[i] === hero).map(a => a[0]) : [];
+  const lit = hero ? list.filter((a, i) => levels[i] === hero) : [];
   const heroEl = document.getElementById("alarmHero");
   if (!heroEl) return;
   heroEl.className = "alarm-hero is-" + m.cls;
@@ -895,12 +892,17 @@ function renderAlarm() {
     +   '<b class="alarm-word">' + m.word + '</b>'
     +   '<span class="alarm-sub">' + m.sub + '</span>'
     + '</div>'
-    + '<span class="alarm-tag mono">' + (lit.length ? lit.join(" · ") : m.tag) + '</span>';
+    + '<span class="alarm-tag mono">' + (lit.length ? lit.length + "/" + list.length : m.tag) + '</span>';
 
+  /* 경보가 선 종목부터, 같은 등급끼리는 200일선에서 더 멀어진 순 */
+  const rows = list.map(a => ({ sym: a[0], label: a[1], b: bearOf(a[0]), lvl: alarmLevel(a[0]) }));
+  rows.sort((x, y) => (ALARM_RANK[y.lvl || "OFF"] - ALARM_RANK[x.lvl || "OFF"])
+    || ((x.b ? x.b.dist_sma200_pct : 0) - (y.b ? y.b.dist_sma200_pct : 0)));
   document.getElementById("alarmList").innerHTML =
-    ALARM_ASSETS.map(a => alarmRow(a[0], a[1])).join("");
+    '<div class="arow ahead"><span>종목</span><span>200일선 대비</span><span>데드크로스</span><span>RSI14</span><span>상태</span></div>'
+    + rows.map(alarmRow).join("");
 
-  const days = ALARM_ASSETS.map(a => (bearOf(a[0]) || {}).as_of).filter(Boolean).sort();
+  const days = list.map(a => (bearOf(a[0]) || {}).as_of).filter(Boolean).sort();
   document.getElementById("alarmAsOf").textContent = days.length ? dotLabel(days[days.length - 1]) + " 종가" : "—";
 }
 
