@@ -187,11 +187,6 @@
     }
     .q-tier.t2 { color: #98a1ac; background: #1b2129; border-color: #2b333d; }
   }
-  .lk {
-    display: inline-block; margin-left: 3px; padding: 0 2px; border-radius: 3px;
-    font-size: 6.5px; font-weight: 800; letter-spacing: 0.04em; line-height: 1;
-    background: var(--hair-2); color: var(--ink-3); vertical-align: 1px;
-  }
   .q-chip {
     flex: none; display: inline-flex; align-items: center; gap: 5px;
     padding: 3px 8px; border-radius: 99px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.01em;
@@ -459,7 +454,7 @@
   </section>
 
   <section id="positions" aria-label="메이저 10 시그널" style="min-width:0">
-    <div class="q-cap"><b>보유 → 돌파 임박 순</b><span id="qCapNote">실시간 현재가 기준</span></div>
+    <div class="q-cap"><b>보유 → 돌파 임박 순</b><span id="qCapNote">마감 종가 기준 · 현재가만 실시간</span></div>
     <div class="q-list" id="qList"></div>
   </section>
 
@@ -537,7 +532,7 @@ const SNAP = (function () {
       bear_alarm: b ? { as_of: r[8], bear_alarm_level: b[0], dist_sma200_pct: b[1],
                         dead_cross: b[2], rsi14: b[3], source: "snapshot" } : null,
       recent_30d: [], source: "snapshot",
-      rank: i + 1, live_gap_pct: null, live_rsi14: null, live_price: null
+      rank: i + 1, live_price: null
     };
   });
   return {
@@ -631,7 +626,7 @@ function renderBoard() {
     const s = cd.signal;
     const k = assets.length > 1 ? (assets.length - 1 - i) / (assets.length - 1) : 1;
     const bg = s === "LONG" ? "var(--b-long)" : "rgba(255,255,255," + (0.16 + 0.42 * k).toFixed(3) + ")";
-    const g = (typeof cd.live_gap_pct === "number") ? cd.live_gap_pct : cd.gap_pct;
+    const g = cd.gap_pct;
     const tip = (i + 1) + "위 " + a[0] + " · " + (s === "LONG" ? "보유" : (s === "CASH" ? "현금" : "대기"))
       + (g == null ? "" : " · 20일선 " + pctStr(g, 1));
     return '<i class="' + (s === "LONG" ? "long" : (s === "CASH" ? "" : "unknown"))
@@ -640,13 +635,12 @@ function renderBoard() {
 
   const lbl = document.getElementById("tallyLbl");
   const first = assets.length ? (coins[assets[0][0]] || {}) : {};
-  const firstGap = (typeof first.live_gap_pct === "number") ? first.live_gap_pct : first.gap_pct;
+  const firstGap = first.gap_pct;
   if (!assets.length || unknown === assets.length) {
     lbl.textContent = "불러오는 중";
   } else if (!longs.length) {
     lbl.textContent = "돌파 임박 순 · 1위 " + assets[0][0]
-      + (firstGap == null ? "" : " 20일선 " + pctStr(firstGap, 2)
-        + (typeof first.live_gap_pct === "number" ? " (장중)" : ""));
+      + (firstGap == null ? "" : " 20일선 " + pctStr(firstGap, 2));
   } else if (!cash.length) {
     lbl.textContent = "10종목 모두 상승 추세 · " + longs.join(" · ");
   } else {
@@ -687,12 +681,11 @@ function qCard(sym) {
   const streak = (typeof c.streak_days === "number" && c.streak_days > 0) ? c.streak_days : null;
   const chip = (isLong ? "보유" : "현금")
     + (streak ? " · " + streak + (c.streak_exact === false ? "일+" : "일째") : "");
-  // 실시간으로 다시 잰 값(장중)이 오면 그걸 보여 주고, 없으면 마감 종가 값 그대로.
-  const liveGap = (typeof c.live_gap_pct === "number") ? c.live_gap_pct : null;
-  const liveRsi = (typeof c.live_rsi14 === "number") ? c.live_rsi14 : null;
-  const rsiVal = liveRsi != null ? liveRsi : c.rsi14;
+  // 20일선 대비·RSI14는 09시 마감 종가 기준 값 그대로. 실시간은 현재가와 오늘 거래량 페이스만.
+  const gapVal = (typeof c.gap_pct === "number") ? c.gap_pct : null;
+  const rsiVal = (typeof c.rsi14 === "number") ? c.rsi14 : null;
 
-  const gapCls = clsOf(liveGap != null ? liveGap : c.gap_pct);
+  const gapCls = clsOf(gapVal);
   const chgCls = clsOf(p.chg);
   /* 거래량 = 20일 평균 대비 세 칸: 어제(마감 봉) · 오늘(장중 하루 환산) · 기준(1.2배↑) */
   const vr = (typeof c.volume_ratio === "number") ? c.volume_ratio : null;
@@ -714,7 +707,6 @@ function qCard(sym) {
   const trigLabel = isLong ? "현금 전환가" : "상승 전환가";
   const trig = c.sma20_krw != null ? won(c.sma20_krw) : "—";
   const since = c.since_date ? dotLabel(c.since_date) + "부터 " + (isLong ? "보유" : "현금") : "";
-  const lk = '<span class="lk">장중</span>';
   const rankHtml = c.rank ? '<span class="q-rank mono">' + c.rank + '</span>' : "";
 
   return '<article class="q ' + (isLong ? "is-long" : "is-cash") + '">'
@@ -728,9 +720,9 @@ function qCard(sym) {
     +     '<span class="mono ' + chgCls + '">' + (p.chg == null ? (p.live ? "현재가" : "종가 기준") : pctStr(p.chg, 2)) + '</span>'
     +   '</div>'
     +   '<div class="q-kv"><em>20일선 대비</em><b class="mono ' + gapCls + '">'
-    +     pctStr(liveGap != null ? liveGap : c.gap_pct, 1) + (liveGap != null ? lk : '') + '</b></div>'
+    +     pctStr(gapVal, 1) + '</b></div>'
     +   '<div class="q-kv"><em>RSI14</em><b class="mono">'
-    +     (rsiVal == null ? "—" : Number(rsiVal).toFixed(1)) + (liveRsi != null ? lk : '') + '</b></div>'
+    +     (rsiVal == null ? "—" : Number(rsiVal).toFixed(1)) + '</b></div>'
     + '</div>'
     + '<div class="q-trig-row">'
     +   '<em>' + trigLabel + '</em>'
@@ -752,7 +744,7 @@ function renderPositions() {
   const note = document.getElementById("qCapNote");
   if (note) {
     const live = Object.keys(state.tickers || {}).length > 0 || (TOP().live === true);
-    note.textContent = live ? "실시간 현재가 기준 · 새로고침마다" : "마감 종가 기준";
+    note.textContent = live ? "마감 종가 기준 · 현재가만 실시간" : "마감 종가 기준";
   }
 }
 

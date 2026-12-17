@@ -1099,32 +1099,24 @@ def top10_cached():
 
 
 # ------------------------------------------- 보유 → 돌파 임박 순 자동 정렬
-# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)은 마감 종가 그대로 두고, '줄 세우기'만
-# 실시간 현재가로 다시 잰 20일선 이격과 RSI14로 한다. 그래서 화면을 새로고침할 때마다
-# LONG으로 갈 것 같은 종목이 위로 올라온다.
+# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)과 마찬가지로, '줄 세우기'도 09시 마감 종가
+# 기준 20일선 이격과 RSI14로 한다. 지표와 정렬이 같은 종가를 쓰므로 화면의 20일선 대비·RSI14와
+# 카드 순서가 어긺없이 맞는다. 실시간 시세는 현재가와 오늘 거래량 페이스에만 쓴다.
 #   1순위  이미 LONG (그 안에서는 20일선 위 이격이 큰 순 = 추세가 센 순)
-#   2순위  CASH지만 장중에 두 조건을 이미 넘은 종목(이격이 큰 순)
+#   2순위  CASH지만 종가 기준으로 두 조건을 이미 넘은 종목(이격이 큰 순)
 #   3순위  나머지 CASH — LONG까지 남은 거리가 짧은 순
 #          거리 = max(0, -이격%) + max(0, 50 - RSI14) × 0.05   (RSI 1포인트 ≈ 0.05%)
 #   4순위  집계 대기(신호 없음)
 
 def _coin_live(coin, tk):
-    """실시간 현재가로 다시 잰 20일선 이격·RSI14. 마감 종가 기준 공식 신호는 건드리지 않는다."""
-    sma = _num((coin or {}).get("sma20_krw"), 6)
+    """실시간 값 중 화면이 쓰는 것만: 현재가와 오늘 거래량 페이스.
+
+    20일선 이격·RSI14는 마감 종가 값(coin['gap_pct'] / coin['rsi14'])을 그대로 쓴다.
+    """
     price = _num((tk or {}).get("price"), 6)
-    out = {"live_price": price, "live_gap_pct": None, "live_rsi14": None,
-           "volume_live_raw": None, "volume_live_pace": None}
+    out = {"live_price": price, "volume_live_raw": None, "volume_live_pace": None}
     # 거래량 배수는 현재가가 없어도 오늘 누적 거래량이 있으면 잰다.
     out.update(volume_live((coin or {}).get("vol_avg20"), (tk or {}).get("acc_volume")))
-    if not price:
-        return out
-    if sma:
-        out["live_gap_pct"] = round((price / sma - 1) * 100, 2)
-    closes = [float(c) for c in ((coin or {}).get("closes_60") or []) if c is not None]
-    if len(closes) >= 20:
-        r14 = rsi_series(closes + [price], 14)[-1]
-        if r14 is not None:
-            out["live_rsi14"] = round(r14, 1)
     return out
 
 
@@ -1144,14 +1136,15 @@ def top10_ranked(coins, tickers=None):
     for idx, (sym, label) in enumerate(TOP10_ASSETS):
         c = coins.get(sym) or {}
         live = _coin_live(c, tickers.get(sym))
-        gap = live["live_gap_pct"] if live["live_gap_pct"] is not None else _num(c.get("gap_pct"), 2)
-        rsi = live["live_rsi14"] if live["live_rsi14"] is not None else _num(c.get("rsi14"), 1)
+        # 정렬도 09시 마감 종가 기준 지표로 — 화면에 보이는 값과 같은 잣대
+        gap = _num(c.get("gap_pct"), 2)
+        rsi = _num(c.get("rsi14"), 1)
         dist = _breakout_distance(gap, rsi)
         sig = c.get("signal")
         if sig == "LONG":
             key = (0, 0.0, -(gap if gap is not None else -99.0), idx)
         elif sig == "CASH" and gap is not None and gap >= 0 and rsi is not None and rsi >= 50:
-            key = (1, 0.0, -gap, idx)          # 장중에 이미 두 조건 충족
+            key = (1, 0.0, -gap, idx)          # 종가 기준으로 이미 두 조건 충족
         elif sig == "CASH" and dist is not None:
             key = (2, dist, 0.0, idx)
         elif sig is None:
@@ -1201,7 +1194,8 @@ def top10_payload(tickers=None):
             "as_of": days[0] if days else None,
         },
         "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
-        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(실시간 20일선 이격 + RSI14)",
+        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(09시 마감 종가 기준 20일선 이격 + RSI14)",
+        "live_rule": "현재가와 오늘 거래량 페이스만 실시간", 
         "tiers": {str(k): v for k, v in TOP10_TIER_META.items()},
         "tier_rule": "1군 = 5.5년 V7 연복리 +30~63%, 2군 = +13~23%",
         "volume_rule": ("거래량 배수 = 그날 거래량 ÷ 직전 20일 평균(당일 제외). "
