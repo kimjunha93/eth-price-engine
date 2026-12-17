@@ -187,17 +187,6 @@
     }
     .q-tier.t2 { color: #98a1ac; background: #1b2129; border-color: #2b333d; }
   }
-  .q-legend {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px;
-    margin: 0 3px 9px; font-size: 9px; font-weight: 600; line-height: 1.55; color: var(--ink-3);
-  }
-  .q-legend b { font-weight: 800; color: var(--ink-2); }
-  .q-vol-key {
-    flex: none; display: inline-flex; align-items: center; justify-content: center;
-    padding: 1px 4px; border-radius: 4px; font-size: 8.5px; font-weight: 800;
-    line-height: 1.35; white-space: nowrap;
-    color: var(--long); background: var(--long-soft); border: 1px solid transparent;
-  }
   .lk {
     display: inline-block; margin-left: 3px; padding: 0 2px; border-radius: 3px;
     font-size: 6.5px; font-weight: 800; letter-spacing: 0.04em; line-height: 1;
@@ -244,8 +233,6 @@
   .down { color: var(--rose); }
   .flat { color: var(--ink-3); }
 
-  .rule-note { margin-top: 10px; padding: 0 3px; font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
-  .rule-note b { font-weight: 700; color: var(--ink-2); }
   .q-cap {
     display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
     padding: 0 4px 7px; min-width: 0;
@@ -476,13 +463,7 @@
 
   <section id="positions" aria-label="메이저 10 시그널" style="min-width:0">
     <div class="q-cap"><b>보유 → 돌파 임박 순</b><span id="qCapNote">실시간 현재가 기준</span></div>
-    <p class="q-legend">
-      <span class="q-tier t1">1군</span><span>SOL·ETH·AVAX·BTC·XRP·DOGE <b>V7 연복리 +30~63%</b></span>
-      <span class="q-tier t2">2군</span><span>TRX·ADA·BCH·LINK <b>+13~23%</b></span>
-      <span class="q-vol-key">거래량 1.2배↑</span><span>알트 헛발 필터링 <b>907건 검증 +6.26% vs +1.07%</b></span>
-    </p>
     <div class="q-list" id="qList"></div>
-    <p class="rule-note">종가가 <b>20일선 위</b>이고 <b>RSI14가 50을 넘으면 보유(LONG)</b>, 둘 중 하나만 깨져도 현금(CASH)으로 물러납니다. 신호는 빗썸 KRW 일봉 마감 종가 기준이고, 카드의 큰 숫자·<b>장중</b> 표시는 지금 시세로 다시 잰 값이에요. 줄은 <b>보유 먼저, 그다음 20일선과 RSI14가 50에 가까운(돌파 임박) 순서</b>로 새로고침할 때마다 다시 세웁니다. <b>거래량 X.X배</b>는 그날 거래량을 직전 20일 평균으로 나눈 배수(판정에는 안 쓰고 참고만), 그 아래 작은 <b>장중</b> 값은 오늘 누적 거래량을 경과 시간만큼 하루치로 환산한 페이스예요.</p>
   </section>
 
   <section class="card" aria-label="최근 30일 판단 흐름">
