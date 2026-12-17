@@ -210,13 +210,14 @@
   .q-kv b { display: block; margin-top: 1px; font-size: 13px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
   /* ── 거래량 3칸: 어제 · 오늘 · 기준 (20일 평균 대비, 1.2배↑만 에메랄드 + 🔥) ── */
   .q-vol {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch; min-width: 0; overflow: hidden;
     border: 1px solid var(--hair-2); border-radius: 9px; background: var(--surface-2);
   }
   .q-vol > span {
     display: flex; align-items: baseline; justify-content: center; gap: 3px;
-    padding: 4px 6px 5px; min-width: 0; white-space: nowrap; overflow: hidden;
+    padding: 4px 4px 5px; min-width: 0; white-space: nowrap; overflow: hidden;
+    text-align: center;
     font-size: 8.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-3);
   }
   .q-vol > span + span { border-left: 1px solid var(--hair-2); }
