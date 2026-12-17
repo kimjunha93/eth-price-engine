@@ -507,299 +507,6 @@ def attach_bear_alarm(coins):
     return coins
 
 
-# ------------------------------------------- 분산 자산 시그널 (나스닥 100 · 금)
-# 코인과 같은 V7 규칙(종가 > 20일선 그리고 RSI14 > 50 → 보유, 하나라도 깨지면 현금)을
-# 미국 ETF QQQ(나스닥 100)·GLD(금)에 그대로 적용한다. 데이터는 Yahoo Finance 공개 chart
-# API의 일봉 종가(분할 조정, 배당 미반영)이고, 아직 끝나지 않은 장중 봉은 버린다.
-
-TRADFI_CACHE = os.path.join(DATA_DIR, "tradfi_v7_cache.json")
-TRADFI_LIVE_CACHE = os.path.join(DATA_DIR, "tradfi_live_cache.json")
-TRADFI_SCHEMA = 2          # 2 = 2y bars, SMA50/200 + 하락경보 + 30거래일 흐름 + 실시간 현재가
-TRADFI_TTL_SEC = 3600
-TRADFI_LIVE_TTL_SEC = 45   # 실시간 현재가만 따로, 새로고침이 반복돼도 야후는 45초에 한 번
-TRADFI_DAYS = 760          # 약 2년 (≥500거래일) — SMA200과 30거래일 리본에 필요
-TRADFI_MIN_BARS = 60
-TRADFI_ASSETS = (("QQQ", "나스닥 100"), ("GLD", "금"))
-YAHOO_CHART = ("https://query1.finance.yahoo.com/v8/finance/chart/%s"
-               "?period1=%d&period2=%d&interval=1d")
-
-
-def yahoo_daily_closes(symbol, days=TRADFI_DAYS, timeout=4):
-    """Yahoo 일봉 종가 중 마감이 끝난 봉만 [(YYYY-MM-DD, close)] 로 돌려준다.
-
-    마지막 봉이 오늘 장중 봉이면(세션 종료 시각이 아직 지나지 않았으면) 버린다.
-    Yahoo가 marketState를 비워 두는 경우가 있어 시각 비교를 기본으로 하고,
-    currentTradingPeriod.regular.end가 그 봉의 세션이면 그 종료 시각(조기 마감 포함)을 쓴다.
-    """
-    t2 = int(datetime.now(timezone.utc).timestamp())
-    t1 = t2 - days * 86400
-    chart = fetch_json(YAHOO_CHART % (symbol, t1, t2), timeout=timeout)["chart"]["result"][0]
-    meta = chart.get("meta") or {}
-    off = int(meta.get("gmtoffset") or 0)
-    reg_end = ((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end")
-    quotes = ((chart.get("indicators") or {}).get("quote") or [{}])[0]
-    closes = quotes.get("close") or []
-    now = datetime.now(timezone.utc).timestamp()
-    rows = []
-    for i, t in enumerate(chart.get("timestamp") or []):
-        if i >= len(closes) or closes[i] is None:
-            continue
-        day = datetime.fromtimestamp(t + off, timezone.utc).date()
-        if reg_end and datetime.fromtimestamp(reg_end + off, timezone.utc).date() == day:
-            session_end = int(reg_end)
-        else:
-            session_end = int(datetime.combine(day, datetime.min.time())
-                              .replace(tzinfo=timezone.utc).timestamp()) + 16 * 3600 - off
-        if now < session_end:
-            continue  # 장중 미마감 봉 → 마감된 전일 봉까지만
-        rows.append((day.isoformat(), float(closes[i])))
-    return rows, meta
-
-
-def _yahoo_prev_close(closes, live):
-    """실시간가의 전일 종가: 마지막 확정 봉이 지금 사는 세션이면 그 전 봉."""
-    if not closes:
-        return None
-    if len(closes) >= 2 and live and abs(live / closes[-1] - 1) < 0.01:
-        return closes[-2]
-    return closes[-1]
-
-
-def _yahoo_live_fields(meta, closes, source="yahoo_regularMarketPrice"):
-    """Yahoo 메타의 실시간(최근 거래) 가격 → live_price / live_change_pct / live_as_of.
-
-    meta.regularMarketPrice가 없으면 None을 돌려주고, 부르는 쪽이 마감 종가로 대신한다.
-    """
-    live = _num(meta.get("regularMarketPrice"), 2)
-    if live is None:
-        return {"live_price": None, "live_change_pct": None, "live_as_of": None,
-                "live_source": "unavailable"}
-    prev = _yahoo_prev_close(closes, live)
-    stamps = meta.get("regularMarketTime")
-    as_of = None
-    try:
-        if stamps:
-            as_of = datetime.fromtimestamp(int(stamps), timezone.utc).isoformat(timespec="seconds")
-    except Exception:
-        as_of = None
-    return {
-        "live_price": round(live, 2),
-        "live_change_pct": _num((live / prev - 1) * 100, 2) if prev else None,
-        "live_as_of": as_of,
-        "live_source": source,
-    }
-
-
-def tradfi_v7_one(symbol, label, timeout=4):
-    """QQQ·GLD 한 종목: 확정 일봉 약 2년치로 V7 상태·30거래일 흐름·200일선 경보·현재가.
-
-    모든 계산은 마감이 끝난 일봉만 쓰고(장중 미마감 봉 제외), 현재가는 따로 live_price로
-    같이 내려보낸다. 신호·경보는 언제나 마감 종가 기준이다.
-    """
-    rows, meta = yahoo_daily_closes(symbol, timeout=timeout)
-    if len(rows) < TRADFI_MIN_BARS:
-        raise RuntimeError("only %d daily bars" % len(rows))
-    days = [r[0] for r in rows]
-    closes = [r[1] for r in rows]
-    m20 = sma_series(closes, 20)
-    r14 = rsi_series(closes, 14)
-    if m20[-1] is None or r14[-1] is None:
-        raise RuntimeError("not enough history for SMA20/RSI14")
-    sig = [("LONG" if m20[i] is not None and r14[i] is not None
-            and closes[i] > m20[i] and r14[i] > 50 else "CASH") for i in range(len(closes))]
-    streak = 0
-    for s in reversed(sig):
-        if s == sig[-1]:
-            streak += 1
-        else:
-            break
-    longs = sum(1 for s in sig if s == "LONG")
-    prev_signal = sig[-2] if len(sig) > 1 else None
-
-    # 하락장 경보 — 코인과 같은 로직을 야후 일봉에 그대로 (SMA50·SMA200·데드크로스).
-    try:
-        bear = bear_alarm_from_rows(rows, source="yahoo_daily")
-    except Exception as exc:
-        bear = {"as_of": days[-1], "close": round(closes[-1], 2),
-                "bear_alarm_level": None, "source": "unavailable",
-                "error": type(exc).__name__}
-
-    live = _yahoo_live_fields(meta, closes)
-    out = {
-        "symbol": symbol,
-        "label": label,
-        "close": round(closes[-1], 2),
-        "close_date": days[-1],
-        "sma20": round(m20[-1], 2),
-        "dist_sma20_pct": round((closes[-1] / m20[-1] - 1) * 100, 2),
-        "rsi14": round(r14[-1], 1),
-        "signal": sig[-1],
-        "streak_days": streak,
-        "since_date": days[len(days) - streak] if 0 < streak < len(days) else None,
-        "prev_signal": prev_signal,
-        "action": v7_action(prev_signal, sig[-1]),
-        "as_of": days[-1],
-        "bars": len(days),
-        "long_share_pct": round(100.0 * longs / len(days), 1),
-        "long_name": meta.get("longName") or meta.get("shortName") or symbol,
-        "currency": meta.get("currency") or "USD",
-        "recent_30d": [{"date": days[i], "signal": sig[i]}
-                       for i in range(max(0, len(days) - 30), len(days))],
-        "bear_alarm": bear,
-        "source": "yahoo_daily",
-    }
-    out.update(live)
-    if out.get("live_price") is None:
-        # 실시간가를 못 받았을 때는 화면이 비지 않도록 마감 종가로 대신한다.
-        out["live_price"] = out["close"]
-        out["live_change_pct"] = None
-        out["live_source"] = "close_fallback"
-    return out
-
-
-def yahoo_live_quote(symbol, timeout=4):
-    """한 종목의 실시간(최근 거래) 가격만 가볍게 — 5~7일 일봉 + 메타."""
-    t2 = int(datetime.now(timezone.utc).timestamp())
-    t1 = t2 - 7 * 86400
-    chart = fetch_json(YAHOO_CHART % (symbol, t1, t2), timeout=timeout)["chart"]["result"][0]
-    meta = chart.get("meta") or {}
-    quotes = ((chart.get("indicators") or {}).get("quote") or [{}])[0]
-    closes = [float(c) for c in (quotes.get("close") or []) if c is not None]
-    fields = _yahoo_live_fields(meta, closes, source="yahoo_live")
-    if fields.get("live_price") is None:
-        raise RuntimeError("no regularMarketPrice")
-    fields["live_checked"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    return fields
-
-
-def _read_tradfi_live_cache():
-    try:
-        with open(TRADFI_LIVE_CACHE, "r", encoding="utf-8") as f:
-            return json.load(f) or {}
-    except Exception:
-        return {}
-
-
-def tradfi_live_quotes():
-    """QQQ·GLD 실시간 현재가 — 45초 캐시. 실패한 종목은 빼고 돌려준다(화면은 종가 유지)."""
-    cached = _read_tradfi_live_cache()
-    age = _tradfi_age_sec(cached)
-    if age is not None and 0 <= age < TRADFI_LIVE_TTL_SEC and cached.get("quotes"):
-        return cached["quotes"]
-
-    fresh, got_any = {}, False
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = {sym: pool.submit(yahoo_live_quote, sym) for sym, _ in TRADFI_ASSETS}
-        for sym, fut in futures.items():
-            try:
-                fresh[sym] = fut.result()
-                got_any = True
-            except Exception:
-                prev = (cached.get("quotes") or {}).get(sym)
-                if prev:
-                    fresh[sym] = prev
-    if got_any:
-        try:
-            os.makedirs(DATA_DIR, exist_ok=True)
-            tmp = TRADFI_LIVE_CACHE + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                           "quotes": fresh}, f)
-            os.replace(tmp, TRADFI_LIVE_CACHE)
-        except Exception:
-            pass
-    return fresh
-
-
-def attach_tradfi_live(tradfi, tradfi_meta):
-    """tradfi 세트에 실시간 현재가를 얹는다 — 실패한 종목은 마감 종가로 대신."""
-    quotes = tradfi_live_quotes()
-    merged = {}
-    for sym, t in (tradfi or {}).items():
-        row = dict(t)
-        q = quotes.get(sym) or {}
-        if q.get("live_price") is not None:
-            row.update(q)
-        if row.get("live_price") is None and row.get("close") is not None:
-            row["live_price"] = row["close"]
-            row["live_source"] = "close_fallback"
-        merged[sym] = row
-    meta = dict(tradfi_meta or {})
-    if quotes:
-        meta["live"] = "yahoo_live"
-    return merged, meta
-
-
-def _read_tradfi_cache():
-    try:
-        with open(TRADFI_CACHE, "r", encoding="utf-8") as f:
-            return json.load(f) or {}
-    except Exception:
-        return {}
-
-
-def _tradfi_age_sec(cached):
-    try:
-        at = datetime.fromisoformat(cached.get("fetched_at"))
-        if at.tzinfo is None:
-            at = at.replace(tzinfo=timezone.utc)
-        return (datetime.now(timezone.utc) - at).total_seconds()
-    except Exception:
-        return None
-
-
-def _write_tradfi_cache(assets):
-    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    try:
-        os.makedirs(DATA_DIR, exist_ok=True)
-        tmp = TRADFI_CACHE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"schema": TRADFI_SCHEMA, "fetched_at": fetched_at, "assets": assets},
-                      f, ensure_ascii=False)
-        os.replace(tmp, TRADFI_CACHE)
-        return fetched_at, True
-    except Exception:
-        return fetched_at, False
-
-
-def tradfi_v7_cached():
-    """QQQ·GLD V7 세트 — 한 시간 캐시, 읽기 실패 시 지난 값을 stale로 그대로.
-
-    돌려주는 두 번째 값은 캐시 상태이고, 매번 바뀌는 값(경과 초)은 넣지 않는다
-    (`api/load`의 응답이 매번 달라지면 열려 있는 화면이 새로고침을 계속 제안한다).
-    """
-    cached = _read_tradfi_cache()
-    assets = dict(cached.get("assets") or {})
-    age = _tradfi_age_sec(cached)
-    if (cached.get("schema") == TRADFI_SCHEMA and age is not None
-            and 0 <= age < TRADFI_TTL_SEC and assets.get("QQQ") and assets.get("GLD")):
-        return assets, {"cache": "fresh", "fetched_at": cached.get("fetched_at")}
-
-    fresh, errors = {}, {}
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = {sym: pool.submit(tradfi_v7_one, sym, label) for sym, label in TRADFI_ASSETS}
-        for sym, fut in futures.items():
-            try:
-                fresh[sym] = fut.result()
-            except Exception as exc:
-                errors[sym] = type(exc).__name__
-
-    if not errors:
-        fetched_at, wrote = _write_tradfi_cache(fresh)
-        return fresh, {"cache": "refreshed" if wrote else "refreshed_uncached",
-                       "fetched_at": fetched_at}
-
-    for sym, label in TRADFI_ASSETS:
-        if sym in fresh:
-            continue
-        if assets.get(sym):
-            fresh[sym] = dict(assets[sym], stale=True)
-        else:
-            fresh[sym] = {"symbol": sym, "label": label, "signal": None,
-                          "source": "unavailable", "error": errors.get(sym)}
-    return fresh, {"cache": "stale", "fetched_at": cached.get("fetched_at"), "errors": errors}
-
-
 # ------------------------------------------------------------------- summaries
 
 def summarize_coin(raw):
@@ -1171,6 +878,168 @@ def bithumb_daily_bars(coin, budget_sec=7.0, max_pages=48):
     return bars, {"refreshed": bool(pages), "fetched_day": entry.get("fetched_day"),
                   "pages": pages, "errors": errors, "volume": _bars_have_volume(bars),
                   "complete": complete, "bars": len(bars)}
+
+
+# ------------------------------------- 메이저 Top 10 V7 시그널 (빗썸 KRW 일봉)
+# 코인과 같은 V7 규칙(종가 > 20일선 그리고 RSI14 > 50 → 보유, 하나라도 깨지면 현금)을
+# 빗썸 원화마켓 메이저 10종목에 그대로 적용한다. 데이터는 빗썸 공개 일봉(v1/candles/days)의
+# 마감된 봉이고, 마감된 일봉은 다시 바뀌지 않으므로 한 KST 일에 한 번만 새로 읽는다.
+# 200일 장기 바닥 배지(insights.long_bottom)는 BTC·ETH 전용이라 이 둘에만 붙는다.
+
+TOP10_CACHE = os.path.join(DATA_DIR, "top10_v7_cache.json")
+TOP10_SCHEMA = 1
+TOP10_PAGE = 200          # 빗썸 v1/candles/days 한 번에 주는 최대 봉 수
+TOP10_PAGES = 2           # 400봉 ≈ 20일선·RSI14·연속 일수에 충분
+TOP10_BARS = TOP10_PAGE * TOP10_PAGES
+TOP10_MIN_BARS = 60
+TOP10_ASSETS = (
+    ("BTC", "비트코인"), ("ETH", "이더리움"), ("XRP", "리플"), ("SOL", "솔라나"),
+    ("DOGE", "도지코인"), ("ADA", "에이다"), ("AVAX", "아발란체"), ("LINK", "체인링크"),
+    ("TRX", "트론"), ("BCH", "비트코인캐시"),
+)
+TOP10_LONG_BOTTOM = ("BTC", "ETH")
+
+
+def bithumb_recent_bars(coin, pages=TOP10_PAGES, timeout=5):
+    """빗썸 일봉 최근 `pages`×200봉 (마감된 봉만, 오래된 순).
+
+    빗썸은 최신 봉부터 돌려주고 `to`로 그 앞 구간을 이어 받는다. 페이지마다 최신→과거
+    순서라 날짜로 모아 정렬한 뒤 필요한 만큼만 남긴다.
+    """
+    by_day, to = {}, None
+    for _ in range(pages):
+        url = "%s?market=KRW-%s&count=%d" % (BITHUMB_DAYS_API, coin, TOP10_PAGE)
+        if to:
+            url += "&to=" + to
+        try:
+            raw = fetch_json(url, timeout=timeout)
+        except Exception:
+            break
+        if not isinstance(raw, list) or not raw:
+            break
+        page, oldest = _bithumb_closed_rows(raw, _kst_today())
+        for r in page:
+            by_day[r[0]] = r
+        if len(raw) < TOP10_PAGE or not oldest:
+            break
+        to = oldest
+        time.sleep(0.05)
+    return [by_day[d] for d in sorted(by_day)][-TOP10_BARS:]
+
+
+def top10_one(coin, label):
+    """한 종목: 빗썸 일봉으로 V7 상태·연속 일수·20일선 이격·RSI14 (BTC·ETH는 하락장 경보까지)."""
+    bars = bithumb_recent_bars(coin)
+    if len(bars) < TOP10_MIN_BARS:
+        raise RuntimeError("only %d bars" % len(bars))
+    days = [r[0] for r in bars]
+    closes = [r[2] for r in bars]
+    m20 = sma_series(closes, 20)
+    r14 = rsi_series(closes, 14)
+    if m20[-1] is None or r14[-1] is None:
+        raise RuntimeError("not enough history for SMA20/RSI14")
+    sig = [("LONG" if m20[i] is not None and r14[i] is not None
+            and closes[i] > m20[i] and r14[i] > 50 else "CASH") for i in range(len(closes))]
+    streak = 0
+    for s in reversed(sig):
+        if s == sig[-1]:
+            streak += 1
+        else:
+            break
+    longs = sum(1 for s in sig if s == "LONG")
+    prev_signal = sig[-2] if len(sig) > 1 else None
+    out = {
+        "symbol": coin,
+        "label": label,
+        "signal": sig[-1],
+        "close_krw": int(round(closes[-1])),
+        "close_date": days[-1],
+        "sma20_krw": int(round(m20[-1])),
+        "gap_pct": round((closes[-1] / m20[-1] - 1) * 100, 2),
+        "rsi14": round(r14[-1], 1),
+        "streak_days": streak,
+        "since_date": days[len(days) - streak] if 0 < streak < len(days) else None,
+        "streak_exact": bool(streak < len(days) - 25),
+        "prev_signal": prev_signal,
+        "action": v7_action(prev_signal, sig[-1]),
+        "as_of": days[-1],
+        "bars": len(days),
+        "long_share_pct": round(100.0 * longs / len(days), 1),
+        "recent_30d": [{"date": days[i], "signal": sig[i]}
+                       for i in range(max(0, len(days) - 30), len(days))],
+        "source": "bithumb_daily",
+    }
+    if coin in TOP10_LONG_BOTTOM:
+        try:
+            # bear_alarm_from_rows는 (일자, 종가) 쌍을 받는다 — 빗썸 봉은 [일자, 시가, 종가, …]
+            out["bear_alarm"] = bear_alarm_from_rows([(r[0], r[2]) for r in bars],
+                                                     source="bithumb_daily")
+        except Exception as exc:
+            out["bear_alarm"] = {"as_of": days[-1], "close": round(closes[-1], 1),
+                                 "bear_alarm_level": None, "source": "unavailable",
+                                 "error": type(exc).__name__}
+    return out
+
+
+def top10_cached():
+    """10종목 V7 세트 — 한 KST 일 한 번 새로 읽고, 실패한 종목은 지난 값을 stale로 그대로."""
+    today = _kst_today()
+    cached = _read_json(TOP10_CACHE, {})
+    coins = dict(cached.get("coins") or {})
+    if (cached.get("schema") == TOP10_SCHEMA and cached.get("day") == today
+            and all((coins.get(c) or {}).get("signal") in ("LONG", "CASH")
+                    for c, _l in TOP10_ASSETS)):
+        return coins, {"cache": "fresh", "day": today}
+
+    fresh, errors = {}, {}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futures = {c: pool.submit(top10_one, c, label) for c, label in TOP10_ASSETS}
+        for c, fut in futures.items():
+            try:
+                fresh[c] = fut.result()
+            except Exception as exc:
+                errors[c] = type(exc).__name__
+
+    if not errors:
+        _write_json(TOP10_CACHE, {"schema": TOP10_SCHEMA, "day": today, "coins": fresh})
+        return fresh, {"cache": "refreshed", "day": today}
+
+    merged = {}
+    for c, label in TOP10_ASSETS:
+        if c in fresh:
+            merged[c] = fresh[c]
+        elif coins.get(c):
+            merged[c] = dict(coins[c], stale=True)
+        else:
+            merged[c] = {"symbol": c, "label": label, "signal": None,
+                         "source": "unavailable", "error": errors.get(c)}
+    if fresh and not any((coins.get(x) or {}).get("signal") for x, _l in TOP10_ASSETS):
+        # 첫 수집이 일부만 성공했으면 그 값을 써 두고 다음 호출이 나머지를 채우게 한다.
+        _write_json(TOP10_CACHE, {"schema": TOP10_SCHEMA, "day": today, "coins": merged})
+    return merged, {"cache": "partial" if fresh else "stale",
+                    "day": cached.get("day"), "errors": errors}
+
+
+def top10_payload():
+    """10종목 카드 + 상단 요약(현재 LONG 몇 / CASH 몇)."""
+    coins, meta = top10_cached()
+    longs = [c for c, _l in TOP10_ASSETS if (coins.get(c) or {}).get("signal") == "LONG"]
+    cashes = [c for c, _l in TOP10_ASSETS if (coins.get(c) or {}).get("signal") == "CASH"]
+    days = sorted({(coins.get(c) or {}).get("as_of") for c, _l in TOP10_ASSETS if (coins.get(c) or {}).get("as_of")})
+    return {
+        "assets": [[c, label] for c, label in TOP10_ASSETS],
+        "coins": coins,
+        "summary": {
+            "total": len(TOP10_ASSETS),
+            "long": len(longs),
+            "cash": len(cashes),
+            "long_symbols": longs,
+            "cash_symbols": cashes,
+            "as_of": days[0] if days else None,
+        },
+        "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
+        "meta": meta,
+    }
 
 
 def _bucket_of(days):
@@ -1813,9 +1682,8 @@ def load():
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
     # api/load은 열려 있는 화면이 계속 새로고침을 제안하지 않도록 안정적인 응답을 유지한다:
-    # tradfi의 live_price는 한 시간 캐시를 만들 때 읽은 값 그대로 싣고, 실시간 현재가의
-    # 최신화는 /api/live가 맡는다.
-    tradfi, tradfi_meta = tradfi_v7_cached()
+    # top10은 마감된 빗썸 일봉만 쓰고 한 KST 일에 한 번만 새로 읽으며, 실시간 현재가는
+    # /api/live가 맡는다.
     return jsonify(
         source=src,
         coins=coins,
@@ -1823,8 +1691,7 @@ def load():
         shadow=summarize_shadow(sh_raw),
         v7_e1=v7_payload(sh_raw),
         eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
-        tradfi=tradfi,
-        tradfi_meta=tradfi_meta,
+        top10=top10_payload(),
     )
 
 
@@ -1832,7 +1699,8 @@ def load():
 def live():
     tickers = {}
     try:
-        rows = fetch_json("https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH", timeout=3)
+        markets = ",".join("KRW-" + c for c, _l in TOP10_ASSETS)
+        rows = fetch_json(f"https://api.bithumb.com/v1/ticker?markets={markets}", timeout=3)
         for r in rows:
             sym = r.get("market", "").replace("KRW-", "")
             tickers[sym] = {
@@ -1850,8 +1718,6 @@ def live():
             if k in latest_raw:
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
-    tradfi_raw, tradfi_meta = tradfi_v7_cached()
-    tradfi, tradfi_meta = attach_tradfi_live(tradfi_raw, tradfi_meta)
 
     return jsonify(
         source=src,
@@ -1860,6 +1726,5 @@ def live():
         shadow=summarize_shadow(sh_raw),
         v7_e1=v7_payload(sh_raw),
         eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
-        tradfi=tradfi,
-        tradfi_meta=tradfi_meta,
+        top10=top10_payload(),
     )
