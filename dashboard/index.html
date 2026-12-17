@@ -347,6 +347,22 @@
   .cstat-nums .sep { color: var(--ink-3); }
   .cstat-src { margin-top: 3px; font-size: 8.5px; color: var(--ink-3); font-weight: 500; }
 
+  /* ── 200일 장기 바닥 경보 (현금 배지 아래 1줄) ── */
+  .longbot {
+    margin-top: 6px; padding: 7px 11px 8px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--hair-2);
+    font-size: 10px; font-weight: 600; line-height: 1.45; color: var(--ink-3); min-width: 0;
+  }
+  .longbot .mono { font-weight: 700; color: var(--ink-2); }
+  .longbot .lb-sub { font-weight: 600; color: var(--ink-3); }
+  .longbot.is-on {
+    background: var(--long-soft); border-color: var(--long); color: var(--ink);
+    font-weight: 700; box-shadow: inset 3px 0 0 var(--long);
+  }
+  .longbot.is-on b { font-weight: 800; color: var(--long); }
+  .longbot.is-on .mono { font-weight: 800; color: var(--ink); }
+  .longbot.is-on .lb-sub { color: var(--ink-2); }
+
   /* ── 유사 프랙탈 (BTC·ETH 동시 결합 단일 뷰) ── */
   .fx-now {
     display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px;
@@ -903,6 +919,7 @@ function posCard(sym) {
     + '</div>'
     + triggerBlock(c)
     + cashStatBlock(sym)
+    + longBottomBlock(sym)
     + '</article>';
 }
 
@@ -1196,6 +1213,40 @@ function cashStatBlock(sym) {
     + '<div class="cstat-nums">' + nums + '</div>'
     + '<div class="cstat-src">빗썸 일봉 ' + esc(from) + '~ · V7 진입 매매 실측(종가, 왕복 0.08% 차감)</div>'
     + '</div>';
+}
+
+/* 200일 장기 바닥 경보 — 켜지면 강조 배지, 아니면 현재 이격만 회색 1줄 (insights coins[sym].long_bottom) */
+function manKrw(n) {
+  if (n == null || !isFinite(n)) return "—";
+  return Math.round(n / 1e4).toLocaleString("ko-KR") + "만";
+}
+
+function longBottomBlock(sym) {
+  const ins = insightsOf(sym);
+  const lb = ins && ins.long_bottom;
+  if (!lb) return "";
+  const st = lb.stats || {};
+  const statTxt = (st.events > 0 && st.win_rate_pct != null)
+    ? "과거 " + st.events + "건 60일 승률 " + Math.round(st.win_rate_pct) + "%"
+    : "과거 표본 없음";
+  const thr = Math.round(lb.threshold_pct == null ? -35 : lb.threshold_pct);
+  if (lb.triggered) {
+    if (sym === "BTC") {
+      return '<div class="longbot is-on"><b>🟢 200일 장기 바닥권</b> · 200일선 대비 '
+        + '<span class="mono">' + pctStr(lb.dev_ma200_pct, 1) + '</span>'
+        + ' <span class="lb-sub">(' + thr + '%↓ 진입 · ' + esc(statTxt) + ')</span></div>';
+    }
+    return '<div class="longbot is-on"><b>🟢 200일 볼밴 하단 이탈</b> · '
+      + '<span class="mono">' + esc(manKrw(lb.close)) + '</span> ≤ 하단 '
+      + '<span class="mono">' + esc(manKrw(lb.bb200_lower)) + '</span>'
+      + ' <span class="lb-sub">(' + esc(statTxt) + ')</span></div>';
+  }
+  if (sym === "BTC") {
+    return '<div class="longbot">200일선 대비 <span class="mono">' + pctStr(lb.dev_ma200_pct, 1)
+      + '</span> (기준 ' + thr + '%↓)</div>';
+  }
+  return '<div class="longbot">200일 볼밴 하단 대비 <span class="mono">'
+    + pctStr(lb.dev_bb200_pct, 1) + '</span></div>';
 }
 
 let insightsState = "loading";

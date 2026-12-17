@@ -1042,8 +1042,12 @@ JOINT_DEV_SCALE = 12.0     # 20일선 이격도 %p 차이 → exp(-d/12)
 JOINT_RSI_SCALE = 15.0     # RSI 끝값 차이 → exp(-d/15)
 JOINT_VOL_SCALE = 0.8      # 거래량 배율(20일 평균 대비) 차이 → exp(-d/0.8)
 VOLUME_BACKFILL_SEC = 15.0 # 거래량 없는 옛 캐시를 한 번 채울 때 쓰는 예산
-INSIGHTS_SCHEMA = 6        # 6 = 5 + TOP 3 실제 경로의 점수 가중 예상 날짜·원화 가격 범위(projection)
+INSIGHTS_SCHEMA = 7        # 7 = 6 + 200일 장기 바닥 경보(long_bottom: BTC 200일선 괴리 · ETH 200일 볼밴 하단)
 INSIGHTS_TTL_SEC = 3600
+LONG_BOTTOM_FWD = 60       # 경보 후 승률을 재는 지평(일봉)
+LONG_BOTTOM_COOLDOWN = 30  # 경보 사이 최소 간격(일봉) — 같은 바닥 구간을 반복해서 세지 않는다
+BTC_LONG_BOTTOM_PCT = -35.0  # BTC: 200일선 대비 종가 괴리율이 이 값 이하이면 경보
+ETH_BB200_MULT = 2.0         # ETH: 200일 볼린저밴드 하단 = MA200 - 2 × std200
 V7_FEE_PCT = 0.08          # 왕복 수수료(%)
 CASH_BUCKETS = (("1-9", "1~9일", 1, 9), ("10-19", "10~19일", 10, 19),
                 ("20-29", "20~29일", 20, 29), ("30+", "30일 이상", 30, 10 ** 9))
@@ -1624,6 +1628,94 @@ def similar_fractals(days, closes, top_n=3):
     }
 
 
+# ------------------------------------- 200일 장기 바닥 경보 (전 역사 빗썸 일봉)
+# BTC: 200일선 대비 종가 괴리율 -35% 이하 / ETH: 200일 볼린저밴드 하단(MA200 - 2σ200) 이하.
+# 경보일 종가 진입 가정으로 전 역사를 30일 쿨다운으로 추려 이후 60일 실제 승률·건수·평균을 낸다.
+
+def _sma200_series(closes):
+    n = len(closes)
+    out = [None] * n
+    run = 0.0
+    for i, c in enumerate(closes):
+        run += c
+        if i >= 200:
+            run -= closes[i - 200]
+        if i >= 199:
+            out[i] = run / 200.0
+    return out
+
+
+def long_bottom_stats(days, closes, trig_idx, cooldown=LONG_BOTTOM_COOLDOWN, fwd=LONG_BOTTOM_FWD):
+    """경보가 켜진 날을 쿨다운으로 추려 이후 fwd일 종가 수익률을 실측한다.
+
+    경보일 종가로 진입했다고 보고 fwd일 뒤 종가와 비교한다. fwd일 뒤 봉이 아직 없는
+    최근 경보는 건수에서 뺀다. 한 번 잡은 날부터 cooldown일 안의 경보는 같은 바닥
+    구간으로 보고 건너뛴다.
+    """
+    events, last = [], None
+    for i in trig_idx:
+        if last is not None and i - last < cooldown:
+            continue
+        last = i
+        if i + fwd < len(closes):
+            events.append((days[i], (closes[i + fwd] / closes[i] - 1.0) * 100.0))
+    rets = [r for _d, r in events]
+    wins = [r for r in rets if r > 0]
+    return {
+        "horizon_days": fwd,
+        "cooldown_days": cooldown,
+        "events": len(rets),
+        "wins": len(wins),
+        "win_rate_pct": round(100.0 * len(wins) / len(rets), 1) if rets else None,
+        "avg_ret_pct": round(sum(rets) / len(rets), 2) if rets else None,
+        "last_event": events[-1][0] if events else None,
+        "event_days": [d for d, _r in events],
+    }
+
+
+def btc_long_bottom(days, closes):
+    """BTC: 200일선 대비 종가 괴리율이 -35% 이하일 때 경보."""
+    ma200 = _sma200_series(closes)
+    if ma200[-1] is None:
+        raise RuntimeError("long_bottom: not enough bars")
+    dev = [((c / m - 1.0) * 100.0 if m else None) for c, m in zip(closes, ma200)]
+    trig = [i for i, d in enumerate(dev) if d is not None and d <= BTC_LONG_BOTTOM_PCT]
+    return {
+        "kind": "ma200",
+        "threshold_pct": BTC_LONG_BOTTOM_PCT,
+        "close": round(closes[-1], 1),
+        "ma200": round(ma200[-1], 1),
+        "dev_ma200_pct": round(dev[-1], 2),
+        "triggered": bool(dev[-1] <= BTC_LONG_BOTTOM_PCT),
+        "stats": long_bottom_stats(days, closes, trig),
+    }
+
+
+def eth_long_bottom(days, closes):
+    """ETH: 200일 볼린저밴드 하단(MA200 - 2σ200, 표본표준편차 n-1) 이하일 때 경보."""
+    n = len(closes)
+    ma200 = _sma200_series(closes)
+    if ma200[-1] is None:
+        raise RuntimeError("long_bottom: not enough bars")
+    lower = [None] * n
+    for i in range(199, n):
+        m = ma200[i]
+        seg = closes[i - 199:i + 1]
+        sd = math.sqrt(sum((x - m) ** 2 for x in seg) / 199.0)
+        lower[i] = m - ETH_BB200_MULT * sd
+    dev = [((c / b - 1.0) * 100.0 if b else None) for c, b in zip(closes, lower)]
+    trig = [i for i in range(n) if lower[i] is not None and closes[i] <= lower[i]]
+    return {
+        "kind": "bb200",
+        "close": round(closes[-1], 1),
+        "ma200": round(ma200[-1], 1),
+        "bb200_lower": round(lower[-1], 1),
+        "dev_bb200_pct": round(dev[-1], 2),
+        "triggered": bool(closes[-1] <= lower[-1]),
+        "stats": long_bottom_stats(days, closes, trig),
+    }
+
+
 def coin_insights(coin, bars):
     days = [r[0] for r in bars]
     closes = [r[2] for r in bars]
@@ -1639,6 +1731,11 @@ def coin_insights(coin, bars):
         out["fractal"] = similar_fractals(days, closes)
     except Exception as exc:
         out["fractal_error"] = type(exc).__name__
+    try:
+        out["long_bottom"] = (btc_long_bottom(days, closes) if coin == "BTC"
+                              else eth_long_bottom(days, closes))
+    except Exception as exc:
+        out["long_bottom_error"] = type(exc).__name__
     return out
 
 
