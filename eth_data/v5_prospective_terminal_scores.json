@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-16T23:26:29.848185+00:00",
-  "observed_records": 33,
+  "generated_utc": "2026-12-17T05:42:27.627209+00:00",
+  "observed_records": 34,
   "policy": "Remote HEAD observation before final hourly candle opens; terminal only, shortened effective horizon; overlapping observations, no trading or full-window extrema evidence",
   "summary": {
     "4": {
@@ -14,9 +14,9 @@
       "flat_anchor_mae_log_pct": 0.8920768795451862
     },
     "12": {
-      "n": 8,
-      "terminal_mae_log_pct": 3.5599210071092564,
-      "flat_anchor_mae_log_pct": 3.8480435161950854
+      "n": 9,
+      "terminal_mae_log_pct": 3.727434498593431,
+      "flat_anchor_mae_log_pct": 3.9766031361498184
     },
     "16": {
       "n": 16,
@@ -24,14 +24,14 @@
       "flat_anchor_mae_log_pct": 4.469517938546293
     },
     "20": {
-      "n": 25,
-      "terminal_mae_log_pct": 3.568435965101068,
-      "flat_anchor_mae_log_pct": 3.260829459659227
+      "n": 26,
+      "terminal_mae_log_pct": 3.5428318465465174,
+      "flat_anchor_mae_log_pct": 3.2329950179108646
     },
     "24": {
-      "n": 28,
-      "terminal_mae_log_pct": 3.496152440345623,
-      "flat_anchor_mae_log_pct": 3.2698560559042176
+      "n": 29,
+      "terminal_mae_log_pct": 3.408846139312746,
+      "flat_anchor_mae_log_pct": 3.1769564366316736
     }
   },
   "scores": [
@@ -844,6 +844,36 @@
       "predicted": 1917874.942572232,
       "absolute_log_error_pct": 3.064128461468606,
       "flat_anchor_error_pct": 2.966319182355891
+    },
+    {
+      "anchor": "2026-12-16T04:00:00+00:00",
+      "observed_utc": "2026-12-16T17:04:41.608269+00:00",
+      "hours": 20,
+      "remaining_hours_at_observation": 6.921775480833333,
+      "actual": 1868000.0,
+      "predicted": 1923017.6186583163,
+      "absolute_log_error_pct": 2.9027288826827493,
+      "flat_anchor_error_pct": 2.5371339742017947
+    },
+    {
+      "anchor": "2026-12-16T04:00:00+00:00",
+      "observed_utc": "2026-12-16T17:04:41.608269+00:00",
+      "hours": 24,
+      "remaining_hours_at_observation": 10.921775480833334,
+      "actual": 1905000.0,
+      "predicted": 1923458.188320053,
+      "absolute_log_error_pct": 0.9642697103921766,
+      "flat_anchor_error_pct": 0.5757670970004468
+    },
+    {
+      "anchor": "2026-12-16T16:00:00+00:00",
+      "observed_utc": "2026-12-16T23:26:29.848185+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 4.558375504166667,
+      "actual": 1905000.0,
+      "predicted": 1810868.5359018466,
+      "absolute_log_error_pct": 5.067542430466829,
+      "flat_anchor_error_pct": 5.0050800957876795
     }
   ]
 }
