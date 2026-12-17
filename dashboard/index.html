@@ -208,23 +208,28 @@
   .q-kv { min-width: 0; border-left: 1px solid var(--hair-2); padding-left: 9px; }
   .q-kv em { display: block; font-style: normal; font-size: 8.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
   .q-kv b { display: block; margin-top: 1px; font-size: 13px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
-  /* ── 거래량 배수 (20일 평균 대비) — 1.2배↑만 에메랄드 배지로 강조 ── */
-  .q-volrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .q-volbadge {
-    flex: none; display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 7px 2px 6px; border-radius: 99px; white-space: nowrap;
-    font-size: 9px; font-weight: 700; letter-spacing: -0.005em;
-    color: var(--ink-2); background: var(--cash);
+  /* ── 거래량 3칸: 어제 · 오늘 · 기준 (20일 평균 대비, 1.2배↑만 에메랄드 + 🔥) ── */
+  .q-vol {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: stretch; min-width: 0; overflow: hidden;
+    border: 1px solid var(--hair-2); border-radius: 9px; background: var(--surface-2);
   }
-  .q-volbadge b { font-weight: 800; font-size: 10px; letter-spacing: -0.02em; }
-  .q-volbadge.is-hot { color: var(--long); background: var(--long-soft); box-shadow: inset 0 0 0 1px rgba(10, 138, 94, 0.16); }
-  .q-volbadge.is-hot b { color: var(--long); }
-  .vol-fire { font-style: normal; font-size: 8.5px; }
-  .q-volpace { flex: none; font-size: 8.5px; font-weight: 700; color: var(--ink-3); letter-spacing: -0.01em; white-space: nowrap; }
-  .q-volpace.is-hot { color: var(--long); }
-  @media (prefers-color-scheme: dark) {
-    .q-volbadge.is-hot { box-shadow: inset 0 0 0 1px rgba(46, 215, 163, 0.22); }
+  .q-vol > span {
+    display: flex; align-items: baseline; justify-content: center; gap: 3px;
+    padding: 4px 6px 5px; min-width: 0; white-space: nowrap; overflow: hidden;
+    font-size: 8.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-3);
   }
+  .q-vol > span + span { border-left: 1px solid var(--hair-2); }
+  .q-vol em { font-style: normal; }
+  .q-vol b {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .q-vol .v-fire { font-style: normal; font-size: 8px; line-height: 1; }
+  .q-vol > span.is-hot { background: var(--long-soft); color: var(--long); }
+  .q-vol > span.is-hot b { color: var(--long); }
+  .q-vol .v-base b { color: var(--ink-3); font-weight: 700; }
   .q-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; font-size: 9px; font-weight: 600; color: var(--ink-3); min-width: 0; }
   .q-foot .q-trig { margin-left: auto; white-space: nowrap; color: var(--ink-3); }
   .q-foot .q-trig b { font-weight: 800; color: var(--ink-2); }
@@ -260,7 +265,6 @@
   .legend i { width: 8px; height: 8px; border-radius: 2px; display: block; }
   .legend .lg-long { background: var(--long); }
   .legend .lg-cash { background: var(--cell-cash); }
-  .legend .grow { margin-left: auto; color: var(--ink-3); font-weight: 500; }
 
   /* ── 하락장 경보 ── */
   .alarm-hero {
@@ -304,7 +308,6 @@
   .a-chip.is-watch { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
   .a-chip.is-active { color: #ffffff; background: var(--rose); border-color: transparent; }
   @media (prefers-color-scheme: dark) { .a-chip.is-active { color: #2a0b06; } }
-  .alarm-note { margin-top: 8px; padding-top: 9px; border-top: 1px dashed var(--hair); font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
 
   /* ── 현금 구간 실측 (BTC·ETH 카드 안, 1~2줄 사실 배지) ── */
   .cstat {
@@ -317,7 +320,6 @@
   .cstat-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
   .cstat-nums b { font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
   .cstat-nums .sep { color: var(--ink-3); }
-  .cstat-src { margin-top: 3px; font-size: 8.5px; color: var(--ink-3); font-weight: 500; }
 
   /* ── 200일 장기 바닥 경보 (현금 배지 아래 1줄) ── */
   .longbot {
@@ -363,12 +365,10 @@
   .fx-mrow b.up { color: var(--long); }
   .fx-mrow b.down { color: var(--rose); }
   .fx-empty { padding: 14px 0 6px; font-size: 10.5px; color: var(--ink-3); text-align: center; }
-  .fx-note { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--hair); font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
 
   /* ── 1위 프랙탈 비교 미니 차트 (다크 보드) ── */
   .fx-chart { margin-top: 10px; min-width: 0; }
   .fx-chart:empty { display: none; }
-  .fx-cap { font-size: 9px; font-weight: 600; line-height: 1.45; color: var(--ink-3); margin: 0 0 6px; }
   .fxc { background: var(--board); border-radius: 14px; padding: 9px 10px 8px; color: var(--board-ink); min-width: 0; }
   .fxc + .fxc { margin-top: 7px; }
   .fxc-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 9px; min-width: 0; font-size: 9px; font-weight: 600; color: var(--board-dim); }
@@ -400,7 +400,6 @@
   .fjr { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 6px; margin-top: 6px; font-size: 9.5px; font-weight: 700; color: var(--board-dim); }
   .fjr-m { font-size: 9px; font-weight: 600; color: rgba(255, 255, 255, 0.42); }
   .fjr-v { margin-left: auto; font-size: 11.5px; font-weight: 800; letter-spacing: -0.03em; color: var(--board-ink); white-space: nowrap; }
-  .fjp-note { margin-top: 7px; font-size: 8.5px; line-height: 1.5; font-weight: 500; color: var(--ink-3); }
 
   /* ── 동시 결합 TOP 3: 두 코인 수익률 나란히 ── */
   .fx-pair { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
@@ -421,9 +420,6 @@
     .fjp-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .fjp + .fjp { margin-top: 0; }
   }
-
-  .legal { font-size: 9.5px; line-height: 1.7; color: var(--ink-3); padding: 2px 4px 0; }
-  .legal b { font-weight: 600; color: var(--ink-2); }
 
   @media (prefers-reduced-motion: reduce) {
     .refresh.loading { animation: none; }
@@ -475,7 +471,6 @@
     <div class="legend">
       <span><i class="lg-long"></i>보유</span>
       <span><i class="lg-cash"></i>현금 방어</span>
-      <span class="grow">매일 자동 기록</span>
     </div>
   </section>
 
@@ -488,7 +483,6 @@
     <div class="fx-chart" id="fxChart"></div>
     <div class="fx-proj" id="fxProj"></div>
     <div class="fx-list" id="fxList"></div>
-    <p class="fx-note"><b>가격 모양 + 낙폭 깊이 + RSI14 + 거래량 4가지 지표 종합 매칭</b>(45·25·20·10 가중)으로, <span id="fxHist">빗썸 일봉 2021.01 ~ 현재 프랙탈 기준</span>에서 <b>BTC·ETH 둘 다</b>와 가장 닮은 60일 구간 3개를 골랐어요. 큰 숫자는 100점 만점 종합 유사도, 그 아래는 지표별 기여 점수(가중치 대비)와 그 당시 실제 값입니다. 구간이 끝난 뒤 실제 7·14·30·60일 수익률을 그대로 적었습니다. 예측이 아니라 참고 기록입니다.</p>
   </section>
 
   <section class="card" aria-label="하락장 경보">
@@ -498,13 +492,8 @@
     </div>
     <div class="alarm-hero" id="alarmHero"></div>
     <div class="alarm-list" id="alarmList"></div>
-    <p class="alarm-note">평소엔 꺼져 있고, 종목이 200일선 아래로 내려가고 50일선이 200일선을 깬 데드크로스까지 확인될 때만 켜지는 참고용 경보예요. Top 10 전종목을 같은 빗썸 일봉으로 계산하고, 경보가 선 종목부터 200일선에서 더 멀어진 순으로 세웁니다. 200일 장기 바닥 '매수' 배지는 종전대로 BTC·ETH 카드 전용이에요.</p>
   </section>
 
-  <p class="legal">
-    ※ 빗썸·업비트·바이낸스 일봉 종가 기반 정량 추세 모델 · 투자 권유가 아닌 참고용 시그널 기록입니다.<br>
-    메이저 10 신호는 빗썸 KRW 일봉 마감 종가로 계산하고, 전환 기준선은 20일선을 원화로 표시한 값이에요.
-  </p>
 </div>
 
 <script>
@@ -704,24 +693,22 @@ function qCard(sym) {
 
   const gapCls = clsOf(liveGap != null ? liveGap : c.gap_pct);
   const chgCls = clsOf(p.chg);
-  /* 거래량 배수 = 마감 종가 기준(카드 숫자) · 장중 페이스는 그 아래 작게 */
+  /* 거래량 = 20일 평균 대비 세 칸: 어제(마감 봉) · 오늘(장중 하루 환산) · 기준(1.2배↑) */
   const vr = (typeof c.volume_ratio === "number") ? c.volume_ratio : null;
   const vPace = (typeof c.volume_live_pace === "number") ? c.volume_live_pace : null;
-  const volHot = vr != null && vr >= VOL_HOT;
-  const volTip = vr == null
-    ? "거래량 기록 대기 — 20일 평균 대비 배수를 계산하는 중"
-    : "20일 평균 대비 " + vr.toFixed(2) + "배"
-      + (volHot
-        ? " — 1.2배↑: Top 10 907건 중 342건 승률 33.6%·건당 +6.26%"
-        : " — 1.2배 미만: 565건 승률 22.8%·건당 +1.07%, 가짜 돌파 빈도 높음")
-      + (vPace != null ? " · 장중 페이스 " + vPace.toFixed(2) + "배(오늘 경과 시간만큼 하루치 환산)" : "");
+  const volTip = "20일 평균 대비 배수 — 어제 " + (vr == null ? "—" : vr.toFixed(2) + "배")
+    + " · 오늘 " + (vPace == null ? "—" : vPace.toFixed(2) + "배(경과 시간만큼 하루치 환산)")
+    + " · 기준 " + VOL_HOT.toFixed(1) + "배↑";
+  const volCell = function (lb, v, hot) {
+    return '<span class="' + (hot ? "is-hot" : "") + '"><em>' + lb + '</em>'
+      + '<b>' + (v == null ? "—" : v.toFixed(2) + "배") + '</b>'
+      + (hot ? '<i class="v-fire">🔥</i>' : '') + '</span>';
+  };
   const volHtml = (vr == null && vPace == null) ? ""
-    : '<div class="q-volrow" title="' + esc(volTip) + '">'
-      + '<span class="q-volbadge' + (volHot ? " is-hot" : "") + '">거래량 <b class="mono">'
-      + (vr == null ? "—" : vr.toFixed(2) + "배") + '</b>'
-      + (volHot ? '<span class="vol-fire">🔥</span>' : "") + '</span>'
-      + (vPace == null ? "" : '<span class="q-volpace mono' + (vPace >= VOL_HOT ? " is-hot" : "") + '">장중 '
-          + vPace.toFixed(1) + '배</span>')
+    : '<div class="q-vol" title="' + esc(volTip) + '">'
+      + volCell("어제", vr, vr != null && vr >= VOL_HOT)
+      + volCell("오늘", vPace, vPace != null && vPace >= VOL_HOT)
+      + '<span class="v-base"><em>기준</em><b>' + VOL_HOT.toFixed(1) + '배↑</b></span>'
       + '</div>';
   const trigLabel = isLong ? "현금 전환선" : "상승 전환선";
   const trig = c.sma20_krw != null ? won(c.sma20_krw) : "—";
@@ -928,12 +915,10 @@ function cashStatBlock(sym) {
       + '<span class="sep">·</span>' + statCell("건당", pctStr(st.avg_ret_pct, 2))
       + '<span class="sep">·</span>' + statCell("성공 시", st.avg_win_pct == null ? "—" : "+" + st.avg_win_pct.toFixed(1) + "%");
   }
-  const from = String(ins.from || "").slice(0, 7).replace("-", ".");
   return '<div class="cstat">'
     + '<div class="cstat-top"><b>' + esc(head) + '</b>'
-    +   '<span>· ' + esc(BUCKET_LABEL[key] || "") + ' 구간</span><em>과거 실측</em></div>'
+    +   '<span>· ' + esc(BUCKET_LABEL[key] || "") + ' 구간</span></div>'
     + '<div class="cstat-nums">' + nums + '</div>'
-    + '<div class="cstat-src">빗썸 일봉 ' + esc(from) + '~ · V7 진입 매매 실측(종가, 왕복 0.08% 차감)</div>'
     + '</div>';
 }
 
@@ -1086,9 +1071,7 @@ function renderFxChart() {
   const pj = j.projection || {};
   const p1 = (j.top || [])[0];
   if (!p1 || !s.BTC || !s.ETH) { box.innerHTML = ""; return; }
-  box.innerHTML = '<p class="fx-cap"><b>1위</b> ' + esc(spanLabel(p1.start, p1.end))
-    + ' 구간과 지금을 끝점(100) 기준으로 겹쳤어요. 오른쪽은 TOP 3가 그 구간 뒤 실제로 지나간 60일 — 밴드가 최소~최대, 굵은 점선이 점수 가중 평균 경로입니다.</p>'
-    + '<div class="fxc-wrap">' + fxPanel("BTC", s.BTC, 112, "", pj.BTC)
+  box.innerHTML = '<div class="fxc-wrap">' + fxPanel("BTC", s.BTC, 112, "", pj.BTC)
     + fxPanel("ETH", s.ETH, 112, FX_LEGEND, pj.ETH) + '</div>';
 }
 
@@ -1139,8 +1122,7 @@ function renderProj() {
   if (!box) return;
   const pj = ((state.insights || {}).joint || {}).projection;
   if (!pj || !pj.BTC || !pj.ETH) { box.innerHTML = ""; return; }
-  box.innerHTML = '<div class="fjp-wrap">' + fjPanel("BTC", pj.BTC) + fjPanel("ETH", pj.ETH) + '</div>'
-    + '<p class="fjp-note">과거 유사 TOP 3의 실제 경로를 현재가에 대입한 참고 범위이며 확정 예측이 아닙니다.</p>';
+  box.innerHTML = '<div class="fjp-wrap">' + fjPanel("BTC", pj.BTC) + fjPanel("ETH", pj.ETH) + '</div>';
 }
 
 /* ── 동시 결합 TOP 3 ── */
@@ -1202,15 +1184,6 @@ function renderFractal() {
   if (asOf) {
     const d = (state.insights || {}).as_of;
     asOf.textContent = d ? dotLabel(d) + " 종가" : "—";
-  }
-  const hist = document.getElementById("fxHist");
-  if (hist) {
-    const h = ((state.insights || {}).joint || {}).history || {};
-    if (h.from) {
-      const from = String(h.from).slice(0, 4) + "." + String(h.from).slice(5, 7);
-      hist.textContent = "빗썸 일봉 " + from + " ~ 현재("
-        + Number(h.bars || 0).toLocaleString("ko-KR") + "봉) 프랙탈 기준";
-    }
   }
   const now = document.getElementById("fxNow");
   const list = document.getElementById("fxList");
