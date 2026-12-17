@@ -887,7 +887,7 @@ def bithumb_daily_bars(coin, budget_sec=7.0, max_pages=48):
 # 200일 장기 바닥 배지(insights.long_bottom)는 BTC·ETH 전용이라 이 둘에만 붙는다.
 
 TOP10_CACHE = os.path.join(DATA_DIR, "top10_v7_cache.json")
-TOP10_SCHEMA = 1
+TOP10_SCHEMA = 2          # 2 = 1 + 종가 60개(closes_60) — 실시간 RSI14를 이어 계산하려고
 TOP10_PAGE = 200          # 빗썸 v1/candles/days 한 번에 주는 최대 봉 수
 TOP10_PAGES = 2           # 400봉 ≈ 20일선·RSI14·연속 일수에 충분
 TOP10_BARS = TOP10_PAGE * TOP10_PAGES
@@ -898,6 +898,8 @@ TOP10_ASSETS = (
     ("TRX", "트론"), ("BCH", "비트코인캐시"),
 )
 TOP10_LONG_BOTTOM = ("BTC", "ETH")
+TOP10_LIVE_BARS = 60       # 실시간 RSI14를 이어 계산할 종가 수(워밍업)
+RSI_TO_PCT = 0.05          # RSI 1포인트를 가격 0.05%로 환산 → 20포인트 ≈ 1%
 
 
 def bithumb_recent_bars(coin, pages=TOP10_PAGES, timeout=5):
@@ -967,6 +969,7 @@ def top10_one(coin, label):
         "long_share_pct": round(100.0 * longs / len(days), 1),
         "recent_30d": [{"date": days[i], "signal": sig[i]}
                        for i in range(max(0, len(days) - 30), len(days))],
+        "closes_60": [round(c, 4) for c in closes[-TOP10_LIVE_BARS:]],
         "source": "bithumb_daily",
     }
     if coin in TOP10_LONG_BOTTOM:
@@ -1020,24 +1023,105 @@ def top10_cached():
                     "day": cached.get("day"), "errors": errors}
 
 
-def top10_payload():
-    """10종목 카드 + 상단 요약(현재 LONG 몇 / CASH 몇)."""
+# ------------------------------------------- 보유 → 돌파 임박 순 자동 정렬
+# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)은 마감 종가 그대로 두고, '줄 세우기'만
+# 실시간 현재가로 다시 잰 20일선 이격과 RSI14로 한다. 그래서 화면을 새로고침할 때마다
+# LONG으로 갈 것 같은 종목이 위로 올라온다.
+#   1순위  이미 LONG (그 안에서는 20일선 위 이격이 큰 순 = 추세가 센 순)
+#   2순위  CASH지만 장중에 두 조건을 이미 넘은 종목(이격이 큰 순)
+#   3순위  나머지 CASH — LONG까지 남은 거리가 짧은 순
+#          거리 = max(0, -이격%) + max(0, 50 - RSI14) × 0.05   (RSI 1포인트 ≈ 0.05%)
+#   4순위  집계 대기(신호 없음)
+
+def _coin_live(coin, tk):
+    """실시간 현재가로 다시 잰 20일선 이격·RSI14. 마감 종가 기준 공식 신호는 건드리지 않는다."""
+    sma = _num((coin or {}).get("sma20_krw"), 6)
+    price = _num((tk or {}).get("price"), 6)
+    out = {"live_price": price, "live_gap_pct": None, "live_rsi14": None}
+    if not price:
+        return out
+    if sma:
+        out["live_gap_pct"] = round((price / sma - 1) * 100, 2)
+    closes = [float(c) for c in ((coin or {}).get("closes_60") or []) if c is not None]
+    if len(closes) >= 20:
+        r14 = rsi_series(closes + [price], 14)[-1]
+        if r14 is not None:
+            out["live_rsi14"] = round(r14, 1)
+    return out
+
+
+def _breakout_distance(gap, rsi):
+    """LONG 조건까지 남은 거리를 % 하나로 환산. 작을수록 돌파에 가깝다."""
+    if gap is None:
+        return None
+    below = max(0.0, -float(gap))
+    rsi_below = max(0.0, 50.0 - (float(rsi) if rsi is not None else 50.0))
+    return round(below + rsi_below * RSI_TO_PCT, 3)
+
+
+def top10_ranked(coins, tickers=None):
+    """10종목을 보유 → 돌파 임박 순으로. 코인별 실시간 값과 남은 거리도 함께 돌려준다."""
+    tickers = tickers or {}
+    rows = []
+    for idx, (sym, label) in enumerate(TOP10_ASSETS):
+        c = coins.get(sym) or {}
+        live = _coin_live(c, tickers.get(sym))
+        gap = live["live_gap_pct"] if live["live_gap_pct"] is not None else _num(c.get("gap_pct"), 2)
+        rsi = live["live_rsi14"] if live["live_rsi14"] is not None else _num(c.get("rsi14"), 1)
+        dist = _breakout_distance(gap, rsi)
+        sig = c.get("signal")
+        if sig == "LONG":
+            key = (0, 0.0, -(gap if gap is not None else -99.0), idx)
+        elif sig == "CASH" and gap is not None and gap >= 0 and rsi is not None and rsi >= 50:
+            key = (1, 0.0, -gap, idx)          # 장중에 이미 두 조건 충족
+        elif sig == "CASH" and dist is not None:
+            key = (2, dist, 0.0, idx)
+        elif sig is None:
+            key = (4, 0.0, 0.0, idx)
+        else:
+            key = (3, 0.0, 0.0, idx)
+        rows.append((key, sym, label, live, dist))
+    rows.sort(key=lambda r: r[0])
+    ordered, live_map, dist_map = [], {}, {}
+    for _key, sym, label, live, dist in rows:
+        ordered.append((sym, label))
+        live_map[sym] = live
+        dist_map[sym] = dist
+    return ordered, live_map, dist_map
+
+
+def top10_payload(tickers=None):
+    """10종목 카드 + 상단 요약 — 보유 → 돌파 임박 순으로 세워서 내려준다."""
     coins, meta = top10_cached()
-    longs = [c for c, _l in TOP10_ASSETS if (coins.get(c) or {}).get("signal") == "LONG"]
-    cashes = [c for c, _l in TOP10_ASSETS if (coins.get(c) or {}).get("signal") == "CASH"]
-    days = sorted({(coins.get(c) or {}).get("as_of") for c, _l in TOP10_ASSETS if (coins.get(c) or {}).get("as_of")})
+    ordered, live_map, dist_map = top10_ranked(coins, tickers or {})
+    out_coins = {}
+    for rank, (sym, _label) in enumerate(ordered, 1):
+        c = dict(coins.get(sym) or {"symbol": sym})
+        c.pop("closes_60", None)          # 실시간 재계산용 워밍업 값은 화면에 내보내지 않는다
+        c.update(live_map.get(sym) or {})
+        c["rank"] = rank
+        c["breakout_distance"] = dist_map.get(sym)
+        out_coins[sym] = c
+    longs = [s for s, _l in ordered if out_coins[s].get("signal") == "LONG"]
+    cashes = [s for s, _l in ordered if out_coins[s].get("signal") == "CASH"]
+    days = sorted({out_coins[s].get("as_of") for s, _l in ordered if out_coins[s].get("as_of")})
+    live_used = any((live_map.get(s) or {}).get("live_price") for s, _l in ordered)
     return {
-        "assets": [[c, label] for c, label in TOP10_ASSETS],
-        "coins": coins,
+        "assets": [[s, l] for s, l in ordered],
+        "coins": out_coins,
         "summary": {
             "total": len(TOP10_ASSETS),
             "long": len(longs),
             "cash": len(cashes),
             "long_symbols": longs,
             "cash_symbols": cashes,
+            "order": [s for s, _l in ordered],
+            "first": ordered[0][0] if ordered else None,
             "as_of": days[0] if days else None,
         },
         "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
+        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(실시간 20일선 이격 + RSI14)",
+        "live": live_used,
         "meta": meta,
     }
 
@@ -1726,5 +1810,5 @@ def live():
         shadow=summarize_shadow(sh_raw),
         v7_e1=v7_payload(sh_raw),
         eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
-        top10=top10_payload(),
+        top10=top10_payload(tickers),
     )

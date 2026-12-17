@@ -160,6 +160,18 @@
   .q-id { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .q-id b { font-size: 14px; font-weight: 800; letter-spacing: 0.01em; }
   .q-id em { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-rank {
+    flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 16px; height: 16px; padding: 0 3px; border-radius: 5px;
+    background: var(--surface-2); border: 1px solid var(--hair);
+    font-size: 8.5px; font-weight: 800; color: var(--ink-3); letter-spacing: 0;
+  }
+  .q.is-long .q-rank { background: var(--long-soft); border-color: transparent; color: var(--long); }
+  .lk {
+    display: inline-block; margin-left: 3px; padding: 0 2px; border-radius: 3px;
+    font-size: 6.5px; font-weight: 800; letter-spacing: 0.04em; line-height: 1;
+    background: var(--hair-2); color: var(--ink-3); vertical-align: 1px;
+  }
   .q-chip {
     flex: none; display: inline-flex; align-items: center; gap: 5px;
     padding: 3px 8px; border-radius: 99px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.01em;
@@ -186,6 +198,13 @@
 
   .rule-note { margin-top: 10px; padding: 0 3px; font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
   .rule-note b { font-weight: 700; color: var(--ink-2); }
+  .q-cap {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    padding: 0 4px 7px; min-width: 0;
+    font-size: 9.5px; font-weight: 600; color: var(--ink-3);
+  }
+  .q-cap b { font-size: 10px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink-2); }
+  .q-cap span { white-space: nowrap; }
 
   /* ── 30일 흐름 ── */
   .flow-rows { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -437,8 +456,9 @@
   </section>
 
   <section id="positions" aria-label="메이저 10 시그널" style="min-width:0">
+    <div class="q-cap"><b>보유 → 돌파 임박 순</b><span id="qCapNote">실시간 현재가 기준</span></div>
     <div class="q-list" id="qList"></div>
-    <p class="rule-note">종가가 <b>20일선 위</b>이고 <b>RSI14가 50을 넘으면 보유(LONG)</b>, 둘 중 하나만 깨져도 현금(CASH)으로 물러납니다. 신호는 빗썸 KRW 일봉 마감 종가 기준이고, 카드의 큰 숫자는 현재가예요.</p>
+    <p class="rule-note">종가가 <b>20일선 위</b>이고 <b>RSI14가 50을 넘으면 보유(LONG)</b>, 둘 중 하나만 깨져도 현금(CASH)으로 물러납니다. 신호는 빗썸 KRW 일봉 마감 종가 기준이고, 카드의 큰 숫자·<b>장중</b> 표시는 지금 시세로 다시 잰 값이에요. 줄은 <b>보유 먼저, 그다음 20일선과 RSI14가 50에 가까운(돌파 임박) 순서</b>로 새로고침할 때마다 다시 세웁니다.</p>
   </section>
 
   <section class="card" aria-label="최근 30일 판단 흐름">
@@ -525,30 +545,32 @@
 
 <script>
 /* 마지막으로 확인된 기록 — 서버 응답이 없을 때(공유 링크 등) 화면이 비지 않도록.
+   보유 → 돌파 임박 순서 그대로 적어 둔다(2026-12-16 종가 기준).
    [심볼, 이름, 신호, 연속일, 시작일, 종가(원), 20일선 이격(%), RSI14, 기준일, 20일선(원)] */
 const SNAP_ROWS = [
-  ["BTC", "비트코인", "CASH", 71, "2026-10-07", 59660000, -13.76, 29.0, "2026-12-16", 69182200],
+  ["AVAX", "아발란체", "CASH", 70, "2026-10-08", 7585, -5.89, 36.0, "2026-12-16", 8060],
+  ["TRX", "트론", "CASH", 47, "2026-10-31", 384, 1.19, 47.4, "2026-12-16", 380],
+  ["ADA", "에이다", "CASH", 67, "2026-10-11", 163, -9.57, 31.4, "2026-12-16", 180],
+  ["BCH", "비트코인캐시", "CASH", 41, "2026-11-06", 245500, -5.66, 38.8, "2026-12-16", 260235],
   ["ETH", "이더리움", "CASH", 71, "2026-10-07", 1839000, -10.38, 31.8, "2026-12-16", 2051900],
+  ["LINK", "체인링크", "CASH", 71, "2026-10-07", 9395, -12.67, 29.1, "2026-12-16", 10758],
   ["XRP", "리플", "CASH", 71, "2026-10-07", 1000, -11.31, 29.8, "2026-12-16", 1128],
   ["SOL", "솔라나", "CASH", 71, "2026-10-07", 74800, -12.43, 32.0, "2026-12-16", 85415],
   ["DOGE", "도지코인", "CASH", 71, "2026-10-07", 59, -14.49, 30.3, "2026-12-16", 69],
-  ["ADA", "에이다", "CASH", 67, "2026-10-11", 163, -9.57, 31.4, "2026-12-16", 180],
-  ["AVAX", "아발란체", "CASH", 70, "2026-10-08", 7585, -5.89, 36.0, "2026-12-16", 8060],
-  ["LINK", "체인링크", "CASH", 71, "2026-10-07", 9395, -12.67, 29.1, "2026-12-16", 10758],
-  ["TRX", "트론", "CASH", 47, "2026-10-31", 384, 1.19, 47.4, "2026-12-16", 380],
-  ["BCH", "비트코인캐시", "CASH", 41, "2026-11-06", 245500, -5.66, 38.8, "2026-12-16", 260235]
+  ["BTC", "비트코인", "CASH", 71, "2026-10-07", 59660000, -13.76, 29.0, "2026-12-16", 69182200]
 ];
 
 const SNAP = (function () {
   const coins = {}, assets = [];
   let longs = 0;
-  SNAP_ROWS.forEach(function (r) {
+  SNAP_ROWS.forEach(function (r, i) {
     assets.push([r[0], r[1]]);
     if (r[2] === "LONG") longs++;
     coins[r[0]] = {
       symbol: r[0], label: r[1], signal: r[2], streak_days: r[3], since_date: r[4],
       streak_exact: true, close_krw: r[5], gap_pct: r[6], rsi14: r[7], as_of: r[8],
-      sma20_krw: r[9], close_date: r[8], recent_30d: [], source: "snapshot"
+      sma20_krw: r[9], close_date: r[8], recent_30d: [], source: "snapshot",
+      rank: i + 1, live_gap_pct: null, live_rsi14: null, live_price: null
     };
   });
   return {
@@ -616,21 +638,31 @@ function renderBoard() {
 
   document.getElementById("tallyLong").textContent = assets.length ? longs.length : "—";
   document.getElementById("tallyCash").textContent = assets.length ? cash.length : "—";
-  document.getElementById("tallyStrip").innerHTML = assets.map(function (a) {
-    const s = (coins[a[0]] || {}).signal;
-    return '<i class="' + (s === "LONG" ? "long" : (s === "CASH" ? "" : "unknown")) + '" title="'
-      + esc(a[0]) + " " + (s === "LONG" ? "보유" : (s === "CASH" ? "현금" : "대기")) + '"></i>';
+  document.getElementById("tallyStrip").innerHTML = assets.map(function (a, i) {
+    const cd = coins[a[0]] || {};
+    const s = cd.signal;
+    const k = assets.length > 1 ? (assets.length - 1 - i) / (assets.length - 1) : 1;
+    const bg = s === "LONG" ? "var(--b-long)" : "rgba(255,255,255," + (0.16 + 0.42 * k).toFixed(3) + ")";
+    const g = (typeof cd.live_gap_pct === "number") ? cd.live_gap_pct : cd.gap_pct;
+    const tip = (i + 1) + "위 " + a[0] + " · " + (s === "LONG" ? "보유" : (s === "CASH" ? "현금" : "대기"))
+      + (g == null ? "" : " · 20일선 " + pctStr(g, 1));
+    return '<i class="' + (s === "LONG" ? "long" : (s === "CASH" ? "" : "unknown"))
+      + '" style="background:' + bg + '" title="' + esc(tip) + '"></i>';
   }).join("");
 
   const lbl = document.getElementById("tallyLbl");
+  const first = assets.length ? (coins[assets[0][0]] || {}) : {};
+  const firstGap = (typeof first.live_gap_pct === "number") ? first.live_gap_pct : first.gap_pct;
   if (!assets.length || unknown === assets.length) {
     lbl.textContent = "불러오는 중";
   } else if (!longs.length) {
-    lbl.textContent = assets.length + "종목 모두 현금 방어 중";
+    lbl.textContent = "돌파 임박 순 · 1위 " + assets[0][0]
+      + (firstGap == null ? "" : " 20일선 " + pctStr(firstGap, 2)
+        + (typeof first.live_gap_pct === "number" ? " (장중)" : ""));
   } else if (!cash.length) {
     lbl.textContent = "10종목 모두 상승 추세 · " + longs.join(" · ");
   } else {
-    lbl.textContent = "돌파 " + longs.join(" · ");
+    lbl.textContent = "보유 " + longs.join(" · ") + " → 돌파 임박 순";
   }
 
   const asOf = (TOP().summary || {}).as_of
@@ -667,16 +699,22 @@ function qCard(sym) {
   const streak = (typeof c.streak_days === "number" && c.streak_days > 0) ? c.streak_days : null;
   const chip = (isLong ? "보유" : "현금")
     + (streak ? " · " + streak + (c.streak_exact === false ? "일+" : "일째") : "");
+  // 실시간으로 다시 잰 값(장중)이 오면 그걸 보여 주고, 없으면 마감 종가 값 그대로.
+  const liveGap = (typeof c.live_gap_pct === "number") ? c.live_gap_pct : null;
+  const liveRsi = (typeof c.live_rsi14 === "number") ? c.live_rsi14 : null;
+  const rsiVal = liveRsi != null ? liveRsi : c.rsi14;
 
-  const gapCls = clsOf(c.gap_pct);
+  const gapCls = clsOf(liveGap != null ? liveGap : c.gap_pct);
   const chgCls = clsOf(p.chg);
   const trigLabel = isLong ? "현금 전환선" : "상승 전환선";
   const trig = c.sma20_krw != null ? won(c.sma20_krw) : "—";
   const since = c.since_date ? dotLabel(c.since_date) + "부터 " + (isLong ? "보유" : "현금") : "";
+  const lk = '<span class="lk">장중</span>';
+  const rankHtml = c.rank ? '<span class="q-rank mono">' + c.rank + '</span>' : "";
 
   return '<article class="q ' + (isLong ? "is-long" : "is-cash") + '">'
     + '<div class="q-top">'
-    +   '<span class="q-id"><b>' + esc(sym) + '</b><em>' + esc(label) + '</em></span>'
+    +   '<span class="q-id">' + rankHtml + '<b>' + esc(sym) + '</b><em>' + esc(label) + '</em></span>'
     +   '<span class="q-chip"><i></i>' + esc(chip) + '</span>'
     + '</div>'
     + '<div class="q-nums">'
@@ -684,8 +722,10 @@ function qCard(sym) {
     +     '<b class="mono">' + won(p.krw) + '</b>'
     +     '<span class="mono ' + chgCls + '">' + (p.chg == null ? (p.live ? "현재가" : "종가 기준") : pctStr(p.chg, 2)) + '</span>'
     +   '</div>'
-    +   '<div class="q-kv"><em>20일선 대비</em><b class="mono ' + gapCls + '">' + pctStr(c.gap_pct, 1) + '</b></div>'
-    +   '<div class="q-kv"><em>RSI14</em><b class="mono">' + (c.rsi14 == null ? "—" : Number(c.rsi14).toFixed(1)) + '</b></div>'
+    +   '<div class="q-kv"><em>20일선 대비</em><b class="mono ' + gapCls + '">'
+    +     pctStr(liveGap != null ? liveGap : c.gap_pct, 1) + (liveGap != null ? lk : '') + '</b></div>'
+    +   '<div class="q-kv"><em>RSI14</em><b class="mono">'
+    +     (rsiVal == null ? "—" : Number(rsiVal).toFixed(1)) + (liveRsi != null ? lk : '') + '</b></div>'
     + '</div>'
     + '<div class="q-foot">'
     +   '<span>' + esc(dotLabel(c.close_date || c.as_of)) + ' 종가 <b class="mono">' + won(c.close_krw) + '</b></span>'
@@ -701,6 +741,11 @@ function renderPositions() {
   const list = document.getElementById("qList");
   if (!list) return;
   list.innerHTML = TOP_ASSETS().map(a => qCard(a[0])).join("");
+  const note = document.getElementById("qCapNote");
+  if (note) {
+    const live = Object.keys(state.tickers || {}).length > 0 || (TOP().live === true);
+    note.textContent = live ? "실시간 현재가 기준 · 새로고침마다" : "마감 종가 기준";
+  }
 }
 
 /* ── 30일 흐름 ── */
