@@ -4,7 +4,7 @@ import os
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from flask import Flask, jsonify
 
 app = Flask(__name__)
@@ -1042,7 +1042,7 @@ JOINT_DEV_SCALE = 12.0     # 20일선 이격도 %p 차이 → exp(-d/12)
 JOINT_RSI_SCALE = 15.0     # RSI 끝값 차이 → exp(-d/15)
 JOINT_VOL_SCALE = 0.8      # 거래량 배율(20일 평균 대비) 차이 → exp(-d/0.8)
 VOLUME_BACKFILL_SEC = 15.0 # 거래량 없는 옛 캐시를 한 번 채울 때 쓰는 예산
-INSIGHTS_SCHEMA = 5        # 5 = CASH 통계는 전 역사 유지 · 프랙탈(joint_fractals) 후보만 2021.01~ + 4지표 결합 + 비겹침 60봉
+INSIGHTS_SCHEMA = 6        # 6 = 5 + TOP 3 실제 경로의 점수 가중 예상 날짜·원화 가격 범위(projection)
 INSIGHTS_TTL_SEC = 3600
 V7_FEE_PCT = 0.08          # 왕복 수수료(%)
 CASH_BUCKETS = (("1-9", "1~9일", 1, 9), ("10-19", "10~19일", 10, 19),
@@ -1379,6 +1379,104 @@ def _joint_combine(btc_m, eth_m):
     return score, parts, maxes, {k: (round(v, 3) if v is not None else None) for k, v in sims.items()}
 
 
+# ------------------------------- TOP 3 예상 경로 (점수 가중 평균 · 날짜 · 원화 범위)
+# 고른 TOP 3 구간이 끝난 뒤 실제로 지나간 60일을 'day 0 = 100'으로 맞춰 두고, 종합 점수에
+# 비례한 가중치(w_k = score_k / Σscore)로 평균 경로와 범위 밴드를 만든다. 지금 가격(빗썸
+# 마지막 마감 종가)에 그 상대 경로를 곱하면 원화 예상 범위가 된다 — 확정 예측이 아니라
+# 과거 실제 경로를 현재가에 대입한 참고 범위다.
+
+def _proj_pct(v):
+    return round(v - 100.0, 1)
+
+
+def _proj_krw(cur_krw, v):
+    return int(round(cur_krw * v / 100.0))
+
+
+def _mmdd(base_day, offset):
+    return (base_day + timedelta(days=int(offset))).strftime("%m.%d")
+
+
+def _iso_offset(base_day, offset):
+    return (base_day + timedelta(days=int(offset))).isoformat()
+
+
+def _proj_extreme(paths, wts, cur_krw, as_of, span, pick):
+    """1~span일 안의 저점(trough) 또는 고점(peak) — 후보별 도달일과 그때 가격."""
+    days_k, vals_k, per = [], [], []
+    for k, path in enumerate(paths):
+        seg = path[:span]
+        target = min(seg) if pick == "min" else max(seg)
+        d = seg.index(target) + 1          # 같은 값이면 가장 이른 날
+        days_k.append(d)
+        vals_k.append(target)
+        per.append({"rank": k + 1, "day": d, "pct": _proj_pct(target),
+                    "price_krw": _proj_krw(cur_krw, target)})
+    w_mean = sum(wt * v for wt, v in zip(wts, vals_k))
+    lo_d, hi_d = min(days_k), max(days_k)
+    return {
+        "days": span, "day_min": lo_d, "day_max": hi_d,
+        "avg_day": int(round(sum(wt * d for wt, d in zip(wts, days_k)))),
+        "date_min": _mmdd(as_of, lo_d), "date_max": _mmdd(as_of, hi_d),
+        "date_from": _iso_offset(as_of, lo_d), "date_to": _iso_offset(as_of, hi_d),
+        "w_mean_pct": _proj_pct(w_mean),
+        "min_pct": _proj_pct(min(vals_k)), "max_pct": _proj_pct(max(vals_k)),
+        "w_mean_krw": _proj_krw(cur_krw, w_mean),
+        "min_krw": _proj_krw(cur_krw, min(vals_k)),
+        "max_krw": _proj_krw(cur_krw, max(vals_k)),
+        "candidates": per,
+    }
+
+
+def fractal_projection(days, closes, picked, wts, w=FRACTAL_WINDOW, fwd=JOINT_FWD):
+    """선정된 TOP 3의 실제 향후 60일 경로 → 가중 평균 경로·범위 밴드·구간별 예상 날짜.
+
+    모든 금액은 빗썸 마지막 마감 종가(cur_price_krw)에 상대 경로를 곱해 산출하고,
+    날짜는 as_of(KST 마감일) + timedelta(days=D)로 정확히 센다.
+    """
+    cur_krw = closes[-1]
+    as_of = date.fromisoformat(days[-1])
+    paths = []
+    for c in picked:
+        i = c["_i"]
+        base = closes[i + w - 1]                  # day 0 = 그 구간의 마지막 종가
+        paths.append([closes[i + w - 1 + d] / base * 100.0 for d in range(1, fwd + 1)])
+
+    series = []
+    for d in range(1, fwd + 1):
+        vals = [p[d - 1] for p in paths]
+        series.append({
+            "d": d,
+            "w_mean": round(sum(wt * v for wt, v in zip(wts, vals)), 2),
+            "band_min": round(min(vals), 2),
+            "band_max": round(max(vals), 2),
+        })
+
+    ends = [p[fwd - 1] for p in paths]
+    w_end = sum(wt * v for wt, v in zip(wts, ends))
+    horizon = {
+        "days": fwd, "date": _mmdd(as_of, fwd), "date_iso": _iso_offset(as_of, fwd),
+        "w_mean_pct": _proj_pct(w_end),
+        "min_pct": _proj_pct(min(ends)), "max_pct": _proj_pct(max(ends)),
+        "w_mean_krw": _proj_krw(cur_krw, w_end),
+        "min_krw": _proj_krw(cur_krw, min(ends)),
+        "max_krw": _proj_krw(cur_krw, max(ends)),
+        "candidates": [{"rank": k + 1, "pct": _proj_pct(v), "price_krw": _proj_krw(cur_krw, v)}
+                       for k, v in enumerate(ends)],
+    }
+    return {
+        "as_of": days[-1],
+        "cur_price_krw": int(round(cur_krw)),
+        "horizon_days": fwd,
+        "weights": [{"rank": k + 1, "score": picked[k]["score"], "weight": round(wt, 4)}
+                    for k, wt in enumerate(wts)],
+        "series": series,
+        "trough_30d": _proj_extreme(paths, wts, cur_krw, as_of, 30, "min"),
+        "horizon_60d": horizon,
+        "peak_60d": _proj_extreme(paths, wts, cur_krw, as_of, fwd, "max"),
+    }
+
+
 def joint_fractals(btc_bars, eth_bars, top_n=3):
     """BTC·ETH를 같은 날짜에 겹쳐 놓고, 두 코인 모두와 닮은 60일 구간 상위 3개.
 
@@ -1444,6 +1542,14 @@ def joint_fractals(btc_bars, eth_bars, top_n=3):
         se = fractal_chart_series(days, ec, i0)
         if sb and se:
             series = {"BTC": sb, "ETH": se}
+    projection = None
+    if picked:
+        scores = [float(c["score"]) for c in picked]
+        total = sum(scores)
+        if total > 0:
+            wts = [s / total for s in scores]
+            projection = {"BTC": fractal_projection(days, bc, picked, wts),
+                          "ETH": fractal_projection(days, ec, picked, wts)}
     for c in picked:
         end = c["_i"] + w - 1
         c["btc"] = _fwd_returns(bc, end)
@@ -1466,6 +1572,7 @@ def joint_fractals(btc_bars, eth_bars, top_n=3):
         "candidates": len(cands),
         "top": picked,
         "series": series,
+        "projection": projection,
     }
 
 

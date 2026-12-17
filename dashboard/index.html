@@ -397,7 +397,22 @@
   .fxc-legend span { display: inline-flex; align-items: center; gap: 5px; }
   .fxc-legend i { display: block; width: 13px; height: 0; border-top: 2px solid var(--board-ink); }
   .fxc-legend .l-p1 { border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.45); }
-  .fxc-legend .l-fw { border-top-style: dashed; border-top-color: var(--b-watch); }
+  .fxc-legend .l-fw { border-top-style: dashed; border-top-color: rgba(255, 255, 255, 0.45); }
+  .fxc-legend .l-band { height: 9px; border-top: 0; border-radius: 2px; background: rgba(243, 200, 119, 0.24); }
+  .fxc-legend .l-wm { border-top-width: 2px; border-top-style: dashed; border-top-color: var(--b-watch); }
+
+  /* ── TOP 3 예상 날짜·원화 가격 범위 (가중 평균) ── */
+  .fx-proj { margin-top: 7px; min-width: 0; }
+  .fx-proj:empty { display: none; }
+  .fjp { background: var(--board); border-radius: 14px; padding: 9px 11px 10px; color: var(--board-ink); min-width: 0; }
+  .fjp + .fjp { margin-top: 7px; }
+  .fjp-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; font-size: 9px; font-weight: 600; color: var(--board-dim); }
+  .fjp-head .mono { color: var(--board-ink); font-weight: 800; }
+  .fjp-lb { margin-left: auto; font-size: 8.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--board-dim); }
+  .fjr { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 6px; margin-top: 6px; font-size: 9.5px; font-weight: 700; color: var(--board-dim); }
+  .fjr-m { font-size: 9px; font-weight: 600; color: rgba(255, 255, 255, 0.42); }
+  .fjr-v { margin-left: auto; font-size: 11.5px; font-weight: 800; letter-spacing: -0.03em; color: var(--board-ink); white-space: nowrap; }
+  .fjp-note { margin-top: 7px; font-size: 8.5px; line-height: 1.5; font-weight: 500; color: var(--ink-3); }
 
   /* ── 동시 결합 TOP 3: 두 코인 수익률 나란히 ── */
   .fx-pair { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
@@ -415,6 +430,8 @@
     .fx-pn b { font-size: 10.5px; }
     .fxc-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .fxc-wrap .fxc + .fxc { margin-top: 0; }
+    .fjp-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .fjp + .fjp { margin-top: 0; }
   }
 
   .legal { font-size: 9.5px; line-height: 1.7; color: var(--ink-3); padding: 2px 4px 0; }
@@ -471,6 +488,7 @@
     </div>
     <div class="fx-now" id="fxNow"></div>
     <div class="fx-chart" id="fxChart"></div>
+    <div class="fx-proj" id="fxProj"></div>
     <div class="fx-list" id="fxList"></div>
     <p class="fx-note"><b>가격 모양 + 낙폭 깊이 + RSI14 + 거래량 4가지 지표 종합 매칭</b>(45·25·20·10 가중)으로, <span id="fxHist">빗썸 일봉 2021.01 ~ 현재 프랙탈 기준</span>에서 <b>BTC·ETH 둘 다</b>와 가장 닮은 60일 구간 3개를 골랐어요. 큰 숫자는 100점 만점 종합 유사도, 그 아래는 지표별 기여 점수(가중치 대비)와 그 당시 실제 값입니다. 구간이 끝난 뒤 실제 7·14·30·60일 수익률을 그대로 적었습니다. 예측이 아니라 참고 기록입니다.</p>
   </section>
@@ -1193,20 +1211,33 @@ function clsOf(v) {
   return v == null ? "flat" : (v > 0 ? "up" : (v < 0 ? "down" : "flat"));
 }
 
-/* ── 1위 프랙탈 비교 미니 차트 ──
-   가로축: 왼쪽 60일(과거 프랙탈과 현재가 같은 0선 위에서 겹침) → 가운데 수직선 '현재' → 오른쪽 60일(그때 실제 경로) */
-const FX_LINE = { cur: "#f3f6f5", past: "rgba(255,255,255,0.5)", fwd: "#f3c877", axis: "rgba(255,255,255,0.11)" };
+/* ── TOP 3 프랙탈 비교 미니 차트 ──
+   가로축: 왼쪽 60일(1위 과거 구간과 현재를 같은 0선 위에서 겹침) → 가운데 수직선 '현재' → 오른쪽 60일(TOP 3가 실제로 지나간 뒤)
+   오른쪽: 밴드 = TOP 3 최소~최대, 굵은 점선 = 점수 가중 평균 경로, 얇은 점선 = 1위 경로 */
+const FX_LINE = {
+  cur: "#f3f6f5", past: "rgba(255,255,255,0.5)", fwd: "rgba(255,255,255,0.45)",
+  wm: "#f3c877", axis: "rgba(255,255,255,0.11)",
+  band: "rgba(243,200,119,0.15)", bandEdge: "rgba(243,200,119,0.34)"
+};
 
-function fxSvg(s, height) {
+function fxColor(v) {
+  const c = clsOf(v);
+  return c === "up" ? "#4bdfa4" : (c === "down" ? "#ff9d89" : "rgba(255,255,255,0.62)");
+}
+
+function fxSvg(s, height, proj) {
   if (!s || !(s.cur_60 || []).length || !(s.p1_60 || []).length) return "";
   const W = 360, H = height || 130;
-  const pl = 9, pr = 9, pt = 17, pb = 15;
+  const pl = 9, pr = 12, pt = 20, pb = 15;
   const pw = W - pl - pr, ph = H - pt - pb;
   const cur = s.cur_60, p1 = s.p1_60, fwd = s.p1_fwd_60 || [];
+  const band = (proj && proj.series) || [];
+  const hz = (proj && proj.horizon_60d) || {};
   const vals = cur.concat(p1, fwd, [100]);
+  band.forEach(function (p) { vals.push(p.band_min, p.band_max, p.w_mean); });
   let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
   if (!(hi > lo)) hi = lo + 1;
-  const room = (hi - lo) * 0.2;
+  const room = (hi - lo) * 0.16;
   lo -= room; hi += room;
   const X = d => pl + (d + 60) / 120 * pw;
   const Y = v => pt + (hi - v) / (hi - lo) * ph;
@@ -1215,45 +1246,68 @@ function fxSvg(s, height) {
   const curPts = cur.map((v, i) => [-59 + i, v]);
   const p1Pts = p1.map((v, i) => [-59 + i, v]);
   const fwdPts = [[0, 100]].concat(fwd.map((v, i) => [i + 1, v]));
-  const endV = fwd.length ? fwd[fwd.length - 1] : 100;
-  const yEnd = Y(endV);
+  const wPts = band.length ? [[0, 100]].concat(band.map(p => [p.d, p.w_mean])) : [];
+  const areaPts = band.length
+    ? [[0, 100]].concat(band.map(p => [p.d, p.band_max]))
+        .concat(band.slice().reverse().map(p => [p.d, p.band_min]))
+    : [];
   const y100 = Y(100);
-  const lblY = (yEnd - pt >= 14) ? yEnd - 7 : yEnd + 13;
-  const rc = clsOf(s.p1_fwd_ret_pct);
-  const retColor = rc === "up" ? "#4bdfa4" : (rc === "down" ? "#ff9d89" : "rgba(255,255,255,0.55)");
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="현재 60일과 1위 프랙탈 비교">'
-    + '<line x1="' + pl + '" y1="' + r1(y100) + '" x2="' + (W - pr) + '" y2="' + r1(y100)
+  const pEnd = fwd.length ? fwd[fwd.length - 1] : 100;
+  const wEnd = wPts.length ? wPts[wPts.length - 1][1] : 100;
+  const wPct = hz.w_mean_pct == null ? s.p1_fwd_ret_pct : hz.w_mean_pct;
+  /* 끝점 라벨: 가중 평균(굵게)을 먼저 두고, 1위 라벨은 겹치면 반대편으로 밀어낸다 */
+  let lyW = (Y(wEnd) - pt >= 15) ? Y(wEnd) - 7 : Y(wEnd) + 12;
+  lyW = Math.max(pt + 5, Math.min(H - pb - 2, lyW));
+  let lyP = (Y(pEnd) - pt >= 14) ? Y(pEnd) - 7 : Y(pEnd) + 12;
+  if (Math.abs(lyP - lyW) < 9.5) lyP = (Y(pEnd) < Y(wEnd)) ? lyW - 10 : lyW + 10;
+  lyP = Math.max(pt + 4, Math.min(H - pb - 2, lyP));
+  let g = '<line x1="' + pl + '" y1="' + r1(y100) + '" x2="' + (W - pr) + '" y2="' + r1(y100)
     +   '" stroke="' + FX_LINE.axis + '" stroke-width="1" stroke-dasharray="2 3"/>'
     + '<line x1="' + r1(X(0)) + '" y1="' + r1(pt - 4) + '" x2="' + r1(X(0)) + '" y2="' + r1(H - pb + 3)
-    +   '" stroke="' + FX_LINE.axis + '" stroke-width="1"/>'
-    + '<path d="' + line(p1Pts) + '" fill="none" stroke="' + FX_LINE.past + '" stroke-width="1.2" stroke-linejoin="round"/>'
-    + '<path d="' + line(fwdPts) + '" fill="none" stroke="' + FX_LINE.fwd + '" stroke-width="1.4" stroke-dasharray="3.5 2.4" stroke-linejoin="round"/>'
-    + '<path d="' + line(curPts) + '" fill="none" stroke="' + FX_LINE.cur + '" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'
-    + '<circle cx="' + r1(X(0)) + '" cy="' + r1(y100) + '" r="2.2" fill="' + FX_LINE.cur + '"/>'
-    + '<circle cx="' + r1(X(60)) + '" cy="' + r1(yEnd) + '" r="1.9" fill="' + FX_LINE.fwd + '"/>'
+    +   '" stroke="' + FX_LINE.axis + '" stroke-width="1"/>';
+  if (areaPts.length) {
+    g += '<path d="' + line(areaPts) + ' Z" fill="' + FX_LINE.band + '" stroke="' + FX_LINE.bandEdge
+      +   '" stroke-width="0.8" stroke-linejoin="round"/>';
+  }
+  g += '<path d="' + line(p1Pts) + '" fill="none" stroke="' + FX_LINE.past + '" stroke-width="1.1" stroke-linejoin="round"/>'
+    + '<path d="' + line(fwdPts) + '" fill="none" stroke="' + FX_LINE.fwd + '" stroke-width="1.15" stroke-dasharray="1.9 2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  if (wPts.length) {
+    g += '<path d="' + line(wPts) + '" fill="none" stroke="' + FX_LINE.wm + '" stroke-width="2.1" stroke-dasharray="4.2 2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  g += '<path d="' + line(curPts) + '" fill="none" stroke="' + FX_LINE.cur + '" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<circle cx="' + r1(X(0)) + '" cy="' + r1(y100) + '" r="2.2" fill="' + FX_LINE.cur + '"/>';
+  if (wPts.length) {
+    g += '<circle cx="' + r1(X(60)) + '" cy="' + r1(Y(wEnd)) + '" r="2.1" fill="' + FX_LINE.wm + '"/>';
+  }
+  g += '<circle cx="' + r1(X(60)) + '" cy="' + r1(Y(pEnd)) + '" r="1.5" fill="' + FX_LINE.fwd + '"/>'
+    + '<text x="' + (W - 1) + '" y="' + r1(lyW) + '" text-anchor="end" font-size="9.5" font-weight="800" fill="' + fxColor(wPct) + '"'
+      + ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">' + pctStr(wPct, 1) + '</text>'
+    + '<text x="' + (W - 1) + '" y="' + r1(lyP) + '" text-anchor="end" font-size="7.5" font-weight="700" fill="rgba(255,255,255,0.5)"'
+      + ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">' + pctStr(s.p1_fwd_ret_pct, 1) + '</text>'
     + '<text x="' + r1(X(0)) + '" y="' + r1(H - 3) + '" text-anchor="middle" font-size="7.5" font-weight="800" fill="rgba(255,255,255,0.55)"'
-    +   ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">현재</text>'
+      + ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">현재</text>'
     + '<text x="' + pl + '" y="' + r1(H - 3) + '" font-size="7" font-weight="600" fill="rgba(255,255,255,0.38)"'
-    +   ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">' + esc(dotLabel(s.cur_from)) + '</text>'
-    + '<text x="' + (W - pr) + '" y="' + r1(lblY) + '" text-anchor="end" font-size="9" font-weight="800" fill="' + retColor + '"'
-    +   ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">'
-    +   pctStr(s.p1_fwd_ret_pct, 1) + '</text>'
-    + '</svg>';
+      + ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">' + esc(dotLabel(s.cur_from)) + '</text>'
+    + '<text x="' + (W - pr) + '" y="' + r1(H - 3) + '" text-anchor="end" font-size="7" font-weight="600" fill="rgba(255,255,255,0.38)"'
+      + ' paint-order="stroke" stroke="#121820" stroke-width="3" stroke-linejoin="round">' + esc(hz.date || '') + '</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="현재 60일과 TOP 3 유사 프랙탈 범위 비교">' + g + '</svg>';
 }
 
 const FX_LEGEND = '<div class="fxc-legend">'
   + '<span><i class="l-cur"></i>현재 60일</span>'
-  + '<span><i class="l-p1"></i>과거 같은 모양</span>'
-  + '<span><i class="l-fw"></i>그 뒤 실제 60일</span></div>';
+  + '<span><i class="l-p1"></i>1위 과거 모양</span>'
+  + '<span><i class="l-fw"></i>1위 그 뒤 60일</span>'
+  + '<span><i class="l-band"></i>TOP 3 범위</span>'
+  + '<span><i class="l-wm"></i>TOP 3 가중 평균</span></div>';
 
-function fxPanel(sym, s, height, tail) {
+function fxPanel(sym, s, height, tail, proj) {
   if (!s) return "";
   const head = '<div class="fxc-head">'
     + '<span class="fxc-sym">' + sym + '</span>'
     + '<span>현재 60일 <b class="mono ' + clsOf(s.cur_ret_pct) + '">' + pctStr(s.cur_ret_pct, 1) + '</b></span>'
-    + '<span>과거 이후 60일 <b class="mono ' + clsOf(s.p1_fwd_ret_pct) + '">' + pctStr(s.p1_fwd_ret_pct, 1) + '</b></span>'
+    + '<span>1위 이후 60일 <b class="mono ' + clsOf(s.p1_fwd_ret_pct) + '">' + pctStr(s.p1_fwd_ret_pct, 1) + '</b></span>'
     + '</div>';
-  return '<div class="fxc">' + head + fxSvg(s, height) + (tail || '') + '</div>';
+  return '<div class="fxc">' + head + fxSvg(s, height, proj) + (tail || '') + '</div>';
 }
 
 function renderFxChart() {
@@ -1261,12 +1315,64 @@ function renderFxChart() {
   if (!box) return;
   const j = (state.insights || {}).joint || {};
   const s = j.series || {};
+  const pj = j.projection || {};
   const p1 = (j.top || [])[0];
   if (!p1 || !s.BTC || !s.ETH) { box.innerHTML = ""; return; }
   box.innerHTML = '<p class="fx-cap"><b>1위</b> ' + esc(spanLabel(p1.start, p1.end))
-    + ' 구간과 지금을 끝점(100) 기준으로 겹쳤어요. 오른쪽 점선은 그 구간 뒤 60일 실제 흐름입니다.</p>'
-    + '<div class="fxc-wrap">' + fxPanel("BTC", s.BTC, 96)
-    + fxPanel("ETH", s.ETH, 96, FX_LEGEND) + '</div>';
+    + ' 구간과 지금을 끝점(100) 기준으로 겹쳤어요. 오른쪽은 TOP 3가 그 구간 뒤 실제로 지나간 60일 — 밴드가 최소~최대, 굵은 점선이 점수 가중 평균 경로입니다.</p>'
+    + '<div class="fxc-wrap">' + fxPanel("BTC", s.BTC, 112, "", pj.BTC)
+    + fxPanel("ETH", s.ETH, 112, FX_LEGEND, pj.ETH) + '</div>';
+}
+
+/* ── TOP 3 예상 날짜·원화 가격 범위 (점수 가중 평균) ── */
+function manNum(v) {
+  if (v == null || !isFinite(v)) return "—";
+  const m = Number(v) / 10000;
+  const s = m >= 100 ? String(Math.round(m))
+          : (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  const parts = s.split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return parts.join(".");
+}
+function manwon(v) { return (v == null || !isFinite(v)) ? "—" : manNum(v) + "만"; }
+function manRange(a, b) { return (a == null || !isFinite(a) || b == null || !isFinite(b)) ? "—" : manNum(a) + "~" + manNum(b) + "만"; }
+
+function fxDaySpan(b) {
+  if (!b || b.day_min == null) return "";
+  return b.day_min === b.day_max ? "D+" + b.day_min : "D+" + b.day_min + "~" + b.day_max;
+}
+function fxDateSpan(b) {
+  if (!b || !b.date_min) return "";
+  return b.date_min === b.date_max ? b.date_min : b.date_min + "~" + b.date_max;
+}
+
+function fjRow(k, meta, v) {
+  return '<div class="fjr"><span class="fjr-k">' + esc(k) + '</span>'
+    + '<span class="fjr-m mono">' + esc(meta) + '</span>'
+    + '<b class="fjr-v mono">' + v + '</b></div>';
+}
+
+function fjPanel(sym, p) {
+  if (!p || !p.horizon_60d) return "";
+  const t = p.trough_30d || {}, h = p.horizon_60d, k = p.peak_60d || {};
+  return '<div class="fjp">'
+    + '<div class="fjp-head"><span class="fxc-sym">' + sym + '</span>'
+    +   '<span>빗썸 종가 <b class="mono">' + manwon(p.cur_price_krw) + '</b></span>'
+    +   '<span class="fjp-lb">TOP 3 가중</span></div>'
+    + fjRow("단기 저점·눌림", fxDateSpan(t) + " · " + fxDaySpan(t), manRange(t.min_krw, t.max_krw))
+    + fjRow("60일 뒤 " + h.date, "가중평균 " + manwon(h.w_mean_krw) + " · " + pctStr(h.w_mean_pct, 1),
+            manRange(h.min_krw, h.max_krw))
+    + fjRow("60일 내 고점", fxDateSpan(k) + " · " + fxDaySpan(k), manRange(k.min_krw, k.max_krw))
+    + '</div>';
+}
+
+function renderProj() {
+  const box = document.getElementById("fxProj");
+  if (!box) return;
+  const pj = ((state.insights || {}).joint || {}).projection;
+  if (!pj || !pj.BTC || !pj.ETH) { box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="fjp-wrap">' + fjPanel("BTC", pj.BTC) + fjPanel("ETH", pj.ETH) + '</div>'
+    + '<p class="fjp-note">과거 유사 TOP 3의 실제 경로를 현재가에 대입한 참고 범위이며 확정 예측이 아닙니다.</p>';
 }
 
 /* ── 동시 결합 TOP 3 ── */
@@ -1342,6 +1448,7 @@ function renderFractal() {
   const list = document.getElementById("fxList");
   if (!now || !list) return;
   renderFxChart();
+  renderProj();
 
   const w = ((state.insights || {}).joint || {}).window || {};
   now.innerHTML = w.start
