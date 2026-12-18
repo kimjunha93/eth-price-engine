@@ -333,6 +333,17 @@
   .longbot.is-on .mono { font-weight: 800; color: var(--ink); }
   .longbot.is-on .lb-sub { color: var(--ink-2); }
 
+  /* ── 참고용 안내 — 프랙탈은 V7 매매 신호에 반영하지 않는다 ── */
+  .fx-note {
+    display: flex; align-items: baseline; gap: 5px; min-width: 0;
+    padding: 7px 10px 8px; border-radius: 10px;
+    background: var(--amber-soft); border: 1px solid var(--amber-line);
+    font-size: 10.5px; font-weight: 700; line-height: 1.45; color: var(--amber);
+    letter-spacing: -0.01em;
+  }
+  .fx-note b { flex: none; font-weight: 800; white-space: nowrap; }
+  .fx-note span { min-width: 0; }
+
   /* ── 유사 프랙탈 (BTC·ETH 동시 결합 단일 뷰) ── */
   .fx-now {
     display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px;
@@ -475,6 +486,7 @@
       <h2>최근 60일 BTC·ETH 동시 유사 프랙탈</h2>
       <span class="sec-note mono" id="fxAsOf">—</span>
     </div>
+    <div class="fx-note" role="note"><b>※ 참고용</b><span>과거 60일 비중첩 검증에서 방향성 예측 우위가 없어 V7 매매 신호에는 반영하지 않습니다.</span></div>
     <div class="fx-now" id="fxNow"></div>
     <div class="fx-chart" id="fxChart"></div>
     <div class="fx-proj" id="fxProj"></div>
@@ -681,7 +693,7 @@ function qCard(sym) {
   const streak = (typeof c.streak_days === "number" && c.streak_days > 0) ? c.streak_days : null;
   const chip = (isLong ? "보유" : "현금")
     + (streak ? " · " + streak + (c.streak_exact === false ? "일+" : "일째") : "");
-  // 20일선 대비·RSI14는 09시 마감 종가 기준 값 그대로. 실시간은 현재가와 오늘 거래량 페이스만.
+  // 20일선 대비·RSI14는 빗썸 일봉 마감(00:00 KST) 종가 기준 값 그대로. 실시간은 현재가와 오늘 거래량 페이스만.
   const gapVal = (typeof c.gap_pct === "number") ? c.gap_pct : null;
   const rsiVal = (typeof c.rsi14 === "number") ? c.rsi14 : null;
 

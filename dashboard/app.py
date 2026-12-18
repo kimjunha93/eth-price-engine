@@ -61,14 +61,30 @@ def binance_klines(symbol, limit=1000, timeout=5, end_ms=None):
 
 
 def _closed_daily(raw):
+    """바이낸스 일봉 중 마감된 봉만 (오래된 순).
+
+    - 지금 진행 중인 봉(UTC 일봉 마감 = 09:00 KST)은 버린다: 마감 시각 k[6] >= now.
+    - 일봉 간격(24시간 − 1ms)이 아닌 봉, 시각을 읽을 수 없는 봉은 버린다.
+    - 종가가 0 이하·NaN·inf인 봉은 버린다.
+    - 같은 날짜가 겹치면 마지막 값 하나만 남기고 날짜 오름차순으로 돌려준다.
+    """
     now_ms = datetime.now(timezone.utc).timestamp() * 1000
-    rows = []
+    by_day = {}
     for k in raw:
-        if int(k[6]) >= now_ms:
-            continue  # bar still forming, the engine drops it too
-        day = datetime.fromtimestamp(int(k[0]) / 1000, timezone.utc).date().isoformat()
-        rows.append((day, float(k[4])))
-    return rows
+        try:
+            open_ms, close_ms = int(k[0]), int(k[6])
+            if close_ms >= now_ms:
+                continue  # bar still forming, the engine drops it too
+            if close_ms - open_ms != 86_400_000 - 1:
+                continue  # 24시간 일봉이 아닌 봉(비정상 타임스탬프)
+            close = float(k[4])
+            if not math.isfinite(close) or close <= 0:
+                continue
+            day = datetime.fromtimestamp(open_ms / 1000, timezone.utc).date().isoformat()
+        except Exception:
+            continue
+        by_day[day] = (day, close)
+    return [by_day[d] for d in sorted(by_day)]
 
 
 def binance_daily_closes(symbol, limit=1000, timeout=5, end_ms=None):
@@ -795,24 +811,51 @@ def bithumb_day_page(coin, to_utc=None, count=200, timeout=6):
 
 
 def _bithumb_closed_rows(raw, today_kst):
-    """빗썸 일봉을 [일자(KST), 시가, 종가, 고가, 저가, 거래량]으로. 아직 마감 전인 당일 봉은 버린다."""
-    rows = []
+    """빗썸 일봉을 [일자(KST), 시가, 종가, 고가, 저가, 거래량]으로(오래된 순).
+
+    - 빗썸 KRW 일봉은 KST 00:00 시작 → 다음 날 00:00 KST 마감이다. 오늘(KST) 봉과
+      미래 날짜 봉은 아직 마감되지 않았으므로 버린다.
+    - 일봉 시작 시각이 KST 자정(00:00:00)이 아니거나 날짜를 읽을 수 없는 봉은 버린다
+      (비정상 타임스탬프 · 장중 봉 방어).
+    - 시·고·저·종가가 0 이하·NaN·inf인 봉은 버린다.
+    - 거래량이 없거나 0 이하·NaN이면 None(누락)으로 둔다 — 0배 거래량으로 신호·비율을
+      흔들지 않기 위해서다.
+    - 같은 날짜 봉이 겹치면 마지막 값 하나만 남긴다.
+    """
+    rows = {}
     for c in raw:
         try:
-            day = c["candle_date_time_kst"][:10]
+            ts = str(c["candle_date_time_kst"])
+            dt = datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")
+            if (dt.hour, dt.minute, dt.second) != (0, 0, 0):
+                continue                      # 일봉이 아닌 봉(비정상 타임스탬프)
+            day = dt.date().isoformat()
             if day >= today_kst:
+                continue                      # 아직 마감 전인 당일 봉 · 미래 날짜
+            op = float(c["opening_price"])
+            hi = float(c["high_price"])
+            lo = float(c["low_price"])
+            cl = float(c["trade_price"])
+            if not all(math.isfinite(x) and x > 0 for x in (op, hi, lo, cl)):
                 continue
             vol = c.get("candle_acc_trade_volume")
-            rows.append([day, float(c["opening_price"]), float(c["trade_price"]),
-                         float(c["high_price"]), float(c["low_price"]),
-                         float(vol) if vol not in (None, "") else None])
+            if vol in (None, ""):
+                v = None
+            else:
+                v = float(vol)
+                if not math.isfinite(v) or v <= 0:
+                    v = None                  # 거래량 누락·이상치
+            rows[day] = [day, op, cl, hi, lo, v]
         except Exception:
             continue
-    return rows, (raw[-1].get("candle_date_time_utc") if raw else None)
+    oldest_utc = raw[-1].get("candle_date_time_utc") if raw else None
+    return [rows[d] for d in sorted(rows)], oldest_utc
 
 
 def _bars_have_volume(bars):
-    return bool(bars) and all(len(r) >= 6 and r[5] is not None for r in bars)
+    return bool(bars) and all(
+        len(r) >= 6 and isinstance(r[5], (int, float))
+        and math.isfinite(r[5]) and r[5] > 0 for r in bars)
 
 
 def bithumb_daily_bars(coin, budget_sec=7.0, max_pages=48):
@@ -941,10 +984,16 @@ def volume_ratio_of(vols, k=VOL_RATIO_LOOKBACK):
     window = vols[-(k + 1):-1]
     if any(v is None for v in window) or vols[-1] is None:
         return None
-    avg = sum(float(v) for v in window) / k
+    try:
+        nums = [float(v) for v in window] + [float(vols[-1])]
+    except (TypeError, ValueError):
+        return None
+    if any((not math.isfinite(x)) or x <= 0 for x in nums):
+        return None                       # 누락·0 이하·NaN 거래량 → 비율 없음
+    avg = sum(nums[:-1]) / k
     if avg <= 0:
         return None
-    return float(vols[-1]) / avg, avg
+    return nums[-1] / avg, avg
 
 
 def volume_live(vol_avg20, acc_volume):
@@ -955,7 +1004,7 @@ def volume_live(vol_avg20, acc_volume):
         acc = float(acc_volume)
     except (TypeError, ValueError):
         return out
-    if avg <= 0 or acc < 0:
+    if not (math.isfinite(avg) and math.isfinite(acc)) or avg <= 0 or acc < 0:
         return out
     raw = acc / avg
     out["volume_live_raw"] = round(raw, 2)
@@ -1099,7 +1148,8 @@ def top10_cached():
 
 
 # ------------------------------------------- 보유 → 돌파 임박 순 자동 정렬
-# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)과 마찬가지로, '줄 세우기'도 09시 마감 종가
+# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)과 마찬가지로, '줄 세우기'도 빗썸 KRW 일봉
+# 마감(00:00 KST) 종가
 # 기준 20일선 이격과 RSI14로 한다. 지표와 정렬이 같은 종가를 쓰므로 화면의 20일선 대비·RSI14와
 # 카드 순서가 어긺없이 맞는다. 실시간 시세는 현재가와 오늘 거래량 페이스에만 쓴다.
 #   1순위  이미 LONG (그 안에서는 20일선 위 이격이 큰 순 = 추세가 센 순)
@@ -1136,7 +1186,7 @@ def top10_ranked(coins, tickers=None):
     for idx, (sym, label) in enumerate(TOP10_ASSETS):
         c = coins.get(sym) or {}
         live = _coin_live(c, tickers.get(sym))
-        # 정렬도 09시 마감 종가 기준 지표로 — 화면에 보이는 값과 같은 잣대
+        # 정렬도 빗썸 일봉 마감(00:00 KST) 종가 기준 지표로 — 화면에 보이는 값과 같은 잣대
         gap = _num(c.get("gap_pct"), 2)
         rsi = _num(c.get("rsi14"), 1)
         dist = _breakout_distance(gap, rsi)
@@ -1344,7 +1394,8 @@ def _joint_coin_prep(bars, w):
     vols = [r[5] if len(r) >= 6 else None for r in bars]
     rsi = rsi_series(closes, 14)
     m20 = sma_series(closes, 20)
-    vr = _vol_ratio_series(vols, 20) if all(v is not None for v in vols) else None
+    vols_ok = all(v is not None and math.isfinite(v) and v > 0 for v in vols)
+    vr = _vol_ratio_series(vols, 20) if vols_ok else None
     return {
         "closes": closes, "z": _z_curve(closes[-w:]),
         "rsi": rsi, "rsi_win": rsi[-w:], "rsi_last": rsi[-1],
