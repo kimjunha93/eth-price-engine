@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V7 · 일봉 마감 브리핑</title>
+<style>
+*{box-sizing:border-box}body{background:#101720;color:#eef4fc;margin:0 auto;max-width:920px;padding:32px 18px;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+header,section,article div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1,h2,p{margin:6px 0}h1{font-size:clamp(21px,4vw,32px)}h2{font-size:18px}small,p{color:#b5c3d6;font-size:14px}button{font:inherit;background:#203142;color:#fff;border:1px solid #48627c;border-radius:10px;padding:7px 12px;cursor:pointer}button:disabled{opacity:.5}
+section{margin:18px 0;padding:16px;background:#203142;border-radius:12px;flex-wrap:wrap}strong,.long{color:#60e8c4}.warn{color:#ffbf81}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+article,details{background:#192432;border:1px solid #314155;border-radius:14px;padding:15px}article.changed{border-color:#60e8c4}
+article b{font-size:18px}article div+div{margin-top:9px}details{margin-top:10px}summary{cursor:pointer;font-weight:650}hr{border:none;border-top:1px solid #38485e}
+@media(max-width:650px){main{grid-template-columns:1fr}body{padding:18px 12px;font-size:14px}article{padding:12px}small,p{font-size:13px}}
+</style>
+<header><div><strong>V7 / E1　·　빗썸 KRW</strong><h1>일봉 마감 브리핑</h1></div><button id="refresh">새로고침</button></header>
+<div id="status" role="status"></div><div id="screen"></div>
+<script>
+const statusBox=document.querySelector('#status'), screenBox=document.querySelector('#screen'), button=document.querySelector('button')
+const won=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:6})+'원'
+const changed=c=>c.signal!==c.previous
+const stat=d=>d.n?d.wins+'/'+d.n+'건 · '+d.pct+'% (95% 구간 '+d.interval.join('~')+'%)'+(d.n<30?' · 소표본':''):'완료 사례 없음'
+let expiry=0
+function render({cards,failed,matches,log_error}){
+ const end=cards[0].closed.slice(0,16).replace('T',' ')
+ expiry=Date.parse(cards[0].expires)
+ if(!(expiry>Date.now()))throw Error()
+ const n=cards.filter(c=>c.signal==='LONG').length
+ statusBox.innerHTML='<p>'+end+' KST 마감 · 모의 신호</p>'+(failed.length?'<p class="warn">판단 보류 '+failed.join(', ')+'</p>':'')
+ if(log_error)statusBox.textContent+=" · 검증 기록 저장 실패"
+ cards.sort((a,b)=>Number(changed(b))-Number(changed(a)))
+ let html='<section><b>전환 '+cards.filter(changed).length+'건</b><span>보유 '+n+'　현금 '+(cards.length-n)+'　보류 '+failed.length+'</span></section><p>다음 일봉 종가가 경계 초과면 보유, 이하면 현금입니다. 경계는 반올림한 참고값입니다.</p><main>'
+ for(const c of cards){
+  const hold=c.signal==='LONG', level=c.bear.bear_alarm_level
+  html+='<article class="'+(changed(c)?'changed':'')+'"><div><b>'+c.sym+'</b><b class="'+(hold?'long':'')+'">'+(hold?'보유':'현금')+(changed(c)?' 전환':' 유지')+'</b></div><div><small>마감가</small>'+won(c.close)+'</div><div><small>다음 종가 경계 ≈</small>'+won(c.cutoff)+'</div>'+(level==='OFF'?'':'<small class="warn">'+(level==='ACTIVE'?'하락장 경보':'200일선 아래')+'</small>')+'</article>'
+ }
+ html+='</main><h2>연구 기록</h2><p>신호에 반영하지 않습니다. 95% 구간은 독립 시행을 가정한 윌슨 구간입니다.</p>'
+ for(const c of cards.filter(c=>c.stats)){
+  const d=c.distress
+  html+='<details><summary>'+c.sym+' · 과매도 경보 '+(d.active?'발생 중':'없음')+' / 현금 기간별 성과</summary><p>'+c.first+'부터 · '+(c.sym==='BTC'?'200일선 대비 −35% 이하':'200일 볼린저 하단 이하')+'</p>경보 60일 뒤 종가 상승 '+stat(d)+' · 미결 '+d.pending+'건<hr>현금 대기 후 수익 거래 비율<p>초기 200봉 제외 · 다음 시가 · 편도 수수료 0.04%와 슬리피지 0.05% 가정</p>'
+  for(const [k,v] of Object.entries(c.stats.buckets))html+='<p>'+k+'　'+stat(v)+'</p>'
+  html+='</details>'
+ }
+ html+='<details><summary>BTC · ETH 동시 유사 구간 '+matches.length+'건</summary><p>60일 모양과 이후 60일 등락률입니다. 유사도는 적중 확률로 해석할 수 없습니다.</p>'
+ for(const m of matches)html+='<hr>'+m.start.slice(0,10)+' ~ '+m.end.slice(0,10)+' · '+m.similarity+'점<p>BTC '+m.BTC+'%　ETH '+m.ETH+'%</p>'
+ screenBox.innerHTML=html+'</details>'
+}
+async function load(){
+ if(button.disabled)return
+ button.disabled=true
+ expiry=0
+ screenBox.replaceChildren()
+ statusBox.textContent='마감 시각과 일봉 연속성 확인 중…'
+ try{
+  const r=await fetch('/api/verified',{cache:'no-store',signal:AbortSignal.timeout(60000)})
+  if(!r.ok)throw Error()
+  render(await r.json())
+ }catch{
+  screenBox.replaceChildren()
+  statusBox.textContent='판단 보류 · 마감 데이터를 확인할 수 없습니다. 잠시 후 다시 시도하세요.'
+ }finally{button.disabled=false}
+}
+function check(){if(expiry && Date.now()>=expiry)load()}
+button.onclick=load
+document.addEventListener('visibilitychange',check)
+setInterval(check,1000)
+load()
+</script></html>
