@@ -1,0 +1,22 @@
+name: Bithumb ten asset audit
+on:
+  push:
+    branches: ['codex/bithumb-10-20261218-once']
+    paths: ['.github/workflows/top10-once.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -u research/top10_bithumb.py --end 2026-12-17
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bithumb-10
+          path: bithumb-*/
+          retention-days: 14
