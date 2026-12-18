@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-18T02:10:50.112227+00:00",
-  "observed_records": 38,
+  "generated_utc": "2026-12-18T08:10:31.811149+00:00",
+  "observed_records": 39,
   "policy": "Remote HEAD observation before final hourly candle opens; terminal only, shortened effective horizon; overlapping observations, no trading or full-window extrema evidence",
   "summary": {
     "4": {
@@ -9,29 +9,29 @@
       "flat_anchor_mae_log_pct": 0.9357534068742348
     },
     "8": {
-      "n": 4,
-      "terminal_mae_log_pct": 1.7909940106185616,
-      "flat_anchor_mae_log_pct": 1.8116140671781404
+      "n": 5,
+      "terminal_mae_log_pct": 2.143207731691011,
+      "flat_anchor_mae_log_pct": 2.1880547253908653
     },
     "12": {
-      "n": 12,
-      "terminal_mae_log_pct": 3.3672786004175967,
-      "flat_anchor_mae_log_pct": 3.61877394669246
+      "n": 14,
+      "terminal_mae_log_pct": 3.3872494083719187,
+      "flat_anchor_mae_log_pct": 3.5396981068667586
     },
     "16": {
-      "n": 19,
-      "terminal_mae_log_pct": 4.521530946208399,
-      "flat_anchor_mae_log_pct": 4.599211313366643
+      "n": 21,
+      "terminal_mae_log_pct": 4.2971159544216375,
+      "flat_anchor_mae_log_pct": 4.3017058895995905
     },
     "20": {
-      "n": 29,
-      "terminal_mae_log_pct": 3.7377477880127667,
-      "flat_anchor_mae_log_pct": 3.4702671219758234
+      "n": 30,
+      "terminal_mae_log_pct": 3.6149104181812266,
+      "flat_anchor_mae_log_pct": 3.361436180616103
     },
     "24": {
-      "n": 31,
-      "terminal_mae_log_pct": 3.745165271549612,
-      "flat_anchor_mae_log_pct": 3.5357370628212546
+      "n": 32,
+      "terminal_mae_log_pct": 3.660403962559605,
+      "flat_anchor_mae_log_pct": 3.4821389186598792
     }
   },
   "scores": [
@@ -976,6 +976,16 @@
       "flat_anchor_error_pct": 2.2834411946759414
     },
     {
+      "anchor": "2026-12-17T04:00:00+00:00",
+      "observed_utc": "2026-12-17T12:53:49.122389+00:00",
+      "hours": 24,
+      "remaining_hours_at_observation": 15.103021558611113,
+      "actual": 1940000.0,
+      "predicted": 1920066.7272974444,
+      "absolute_log_error_pct": 1.0328033838693649,
+      "flat_anchor_error_pct": 1.8205964496572518
+    },
+    {
       "anchor": "2026-12-17T12:00:00+00:00",
       "observed_utc": "2026-12-17T18:21:54.650846+00:00",
       "hours": 8,
@@ -996,6 +1006,26 @@
       "flat_anchor_error_pct": 0.051295205023169546
     },
     {
+      "anchor": "2026-12-17T12:00:00+00:00",
+      "observed_utc": "2026-12-17T18:21:54.650846+00:00",
+      "hours": 16,
+      "remaining_hours_at_observation": 9.634819209444446,
+      "actual": 1940000.0,
+      "predicted": 1967383.4660996082,
+      "absolute_log_error_pct": 1.4016497051645063,
+      "flat_anchor_error_pct": 0.5141399500418652
+    },
+    {
+      "anchor": "2026-12-17T12:00:00+00:00",
+      "observed_utc": "2026-12-17T18:21:54.650846+00:00",
+      "hours": 20,
+      "remaining_hours_at_observation": 13.634819209444446,
+      "actual": 1946000.0,
+      "predicted": 1947024.384973401,
+      "absolute_log_error_pct": 0.05262669306658203,
+      "flat_anchor_error_pct": 0.20533888118420845
+    },
+    {
       "anchor": "2026-12-17T16:00:00+00:00",
       "observed_utc": "2026-12-17T22:45:55.845342+00:00",
       "hours": 8,
@@ -1004,6 +1034,46 @@
       "predicted": 1999027.0497842878,
       "absolute_log_error_pct": 2.534416655926006,
       "flat_anchor_error_pct": 2.282625101422283
+    },
+    {
+      "anchor": "2026-12-17T16:00:00+00:00",
+      "observed_utc": "2026-12-17T22:45:55.845342+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 5.234487404999999,
+      "actual": 1940000.0,
+      "predicted": 2001940.2776054738,
+      "absolute_log_error_pct": 3.1428876006930806,
+      "flat_anchor_error_pct": 2.7454698464409826
+    },
+    {
+      "anchor": "2026-12-17T16:00:00+00:00",
+      "observed_utc": "2026-12-17T22:45:55.845342+00:00",
+      "hours": 16,
+      "remaining_hours_at_observation": 9.234487405,
+      "actual": 1946000.0,
+      "predicted": 2003835.2261479786,
+      "absolute_log_error_pct": 2.9286973597302977,
+      "flat_anchor_error_pct": 2.436668777583327
+    },
+    {
+      "anchor": "2026-12-17T20:00:00+00:00",
+      "observed_utc": "2026-12-18T02:10:50.112227+00:00",
+      "hours": 8,
+      "remaining_hours_at_observation": 1.8194132702777779,
+      "actual": 1940000.0,
+      "predicted": 2010148.4985850211,
+      "absolute_log_error_pct": 3.5520626159808084,
+      "flat_anchor_error_pct": 3.693817358241764
+    },
+    {
+      "anchor": "2026-12-17T20:00:00+00:00",
+      "observed_utc": "2026-12-18T02:10:50.112227+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 5.819413270277777,
+      "actual": 1946000.0,
+      "predicted": 2022811.9399260732,
+      "absolute_log_error_pct": 3.8712609115026213,
+      "flat_anchor_error_pct": 3.3850162893841143
     }
   ]
 }
