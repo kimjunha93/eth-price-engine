@@ -4376,21 +4376,21 @@
       }
     },
     "Bithumb_ETHKRW": {
-      "rows": 3688,
+      "rows": 3689,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 406,
       "first": "2017-05-22T00:00:00.000Z",
-      "last": "2026-12-17T15:00:00.000Z",
+      "last": "2026-12-18T15:00:00.000Z",
       "frames": {
         "daily": {
-          "bars": 3688,
-          "last_closed": "2026-12-18T15:00:00.000Z",
+          "bars": 3689,
+          "last_closed": "2026-12-19T15:00:00.000Z",
           "scales": {
             "0.2": {
-              "pivots": 86,
+              "pivots": 87,
               "complete": 38,
-              "censored": 4,
+              "censored": 5,
               "held": 17,
               "recovered": 16,
               "extension_quantiles": [
@@ -4435,20 +4435,12 @@
               },
               "active": {
                 "seg": 407,
-                "type": "L",
-                "price": 1744000,
-                "t": 1796396400000,
-                "last": 1797606000000
+                "type": "H",
+                "price": 2110000,
+                "t": 1797606000000,
+                "last": 1797692400000
               },
               "latest_pivots": [
-                {
-                  "seg": 407,
-                  "type": "L",
-                  "price": 2592000,
-                  "t": 1770303600000,
-                  "known": 1770562800000,
-                  "confirm_close": 3158000
-                },
                 {
                   "seg": 407,
                   "type": "H",
@@ -4472,9 +4464,45 @@
                   "t": 1790002800000,
                   "known": 1793372400000,
                   "confirm_close": 3013000
+                },
+                {
+                  "seg": 407,
+                  "type": "L",
+                  "price": 1744000,
+                  "t": 1796396400000,
+                  "known": 1797692400000,
+                  "confirm_close": 2110000
                 }
               ],
-              "reference": null,
+              "reference": {
+                "base_low": 1744000,
+                "prior_peak": 3780000,
+                "asof": "2026-12-19T15:00:00.000Z",
+                "n": 20,
+                "conditional_paths": {
+                  "B0_close": [
+                    2110000,
+                    2110000,
+                    2110000
+                  ],
+                  "B1_marginal": [
+                    2864068.8040073714,
+                    1539847.9868948602,
+                    2430717.021934922
+                  ],
+                  "M1_joint_medoid": [
+                    2534080.745341615,
+                    1450173.9130434783,
+                    2357378.8819875773
+                  ],
+                  "M2_drawdown_medoid": [
+                    2432314.814814815,
+                    1547530.864197531,
+                    2543333.333333333
+                  ]
+                },
+                "status": "historical confirmation snapshot only; current observed high and elapsed age not conditioned"
+              },
               "examples": [
                 {
                   "dates": [
@@ -4619,7 +4647,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796396400000,
-                "last": 1797606000000
+                "last": 1797692400000
               },
               "latest_pivots": [
                 {
@@ -4800,7 +4828,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796396400000,
-                "last": 1797606000000
+                "last": 1797692400000
               },
               "latest_pivots": [
                 {
@@ -4976,7 +5004,7 @@
                 "type": "L",
                 "price": 1760000,
                 "t": 1796482800000,
-                "last": 1797606000000
+                "last": 1797692400000
               },
               "latest_pivots": [
                 {
