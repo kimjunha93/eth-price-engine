@@ -105,11 +105,12 @@ curl -s localhost:8787/api/live | head -c 300
 | **바이낸스 USDT 일봉** | **00:00 UTC = 09:00 KST** 마감 | v7_e1(레거시), streak/catchup 검증, BTC·ETH 경보 캐시(`attach_bear_alarm`, 레거시) |
 | **업비트 KRW** | 일별 종가 | v7_e1의 원화 환산(레거시) |
 
-> ⚠️ 재현 시 반드시 알아야 할 것: 화면·코드 주석의 **"09시 마감 종가"** 는 V7 규칙의 표준
-> 시각(바이낸스 00:00 UTC 마감 = 09:00 KST)에서 온 표현입니다. 그런데 **현재 카드의 숫자는
-> 빗썸 KST 일봉**에서 나오므로 봉 경계가 9시간 다릅니다. 두 봉 모두 "마지막으로 마감된 일봉"
-> 이라는 규칙은 같고, 표시되는 `close_date`(예: 오늘 12-18 → 카드 12-17)는 빗썸 기준입니다.
-> 이 차이를 없애려면 데이터 소스를 바이낸스로 바꾸거나 문구를 "일봉 마감 종가"로 고쳐야 합니다.
+> ⚠️ 재현 시 반드시 알아야 할 것: V7 규칙의 표준 시각은 바이낸스 00:00 UTC 마감 = 09:00 KST라,
+> 레거시 경로(`v7_e1`, `summarize_v7`, `v7_streak_cache`)는 그대로 바이낸스 09:00 KST 봉을 씁니다.
+> Top10 카드의 숫자는 **빗썸 KST 일봉(00:00 KST 마감)**에서 나오므로, Top10 문구는 `order_rule`·
+> 카드 주석 모두 "00시 마감 종가"로 통일했습니다(2026-12-19 수정. 그 전에는 "09시 마감 종가"라고
+> 잘못 적혀 있었습니다). 두 봉 모두 "마지막으로 마감된 일봉"이라는 규칙은 같고, 표시되는
+> `close_date`(예: 오늘 12-18 → 카드 12-17)는 빗썸 기준입니다.
 
 KST 계산은 서버 시간대와 무관하게 `datetime.now(timezone.utc) + 9h`로 고정합니다
 (`_kst_now()`, `_kst_today()`). 장중 거래량 환산 비율 `_kst_day_fraction()`도 같은 식입니다.
@@ -143,7 +144,7 @@ TOP10_ASSETS = (
 
 ### 4.2 캐시 스키마
 
-`TOP10_SCHEMA = 4` — 3에 "10종목 전원 하락장 경보"가 추가된 버전. 스키마나 `day`(KST)가
+`TOP10_SCHEMA = 5` — 4에 V7 전환가(`switch_krw` 등)가 추가된 버전. 스키마나 `day`(KST)가
 캐시와 다르거나 10종목 중 `signal`이 비어 있으면 새로 수집합니다.
 
 ---
@@ -184,6 +185,9 @@ RSI14  = Wilder RSI, 첫 14개 변화량의 단순평균으로 시드 → 이후
 | `close_krw` | `int(round(closes[-1]))` 마지막 마감봉 종가 |
 | `close_date` / `as_of` | 그 봉의 일자(KST) |
 | `sma20_krw` | `int(round(SMA20[-1]))` |
+| `switch_krw` | `round(max(SMA20 경계, RSI14=50 경계), 4)` — **V7 전환가**(5.4) |
+| `switch_sma_krw` / `switch_rsi_krw` | `round(sum(c[-19:])/19, 4)` / `round(c[-1] − 13·diff, 4)` — 두 경계값 |
+| `switch_binding` | `"sma20"` \| `"rsi50"` — 둘 중 큰 쪽(실제로 LONG을 가르는 조건) |
 | `gap_pct` | `round((close/SMA20 - 1)*100, 2)` — **20일선 대비** |
 | `rsi14` | `round(RSI14[-1], 1)` |
 | `streak_days` | 현재 신호가 연속된 봉 수(현재 봉 포함) |
@@ -196,10 +200,24 @@ RSI14  = Wilder RSI, 첫 14개 변화량의 단순평균으로 시드 → 이후
 
 ### 5.4 상승 전환가 / 현금 전환가
 
-카드의 큰 한 줄 `상승 전환가`(CASH) / `현금 전환가`(LONG)는 **20일선 원화 값(`sma20_krw`)** 입니다.
-RSI 조건(50)은 가격 하나로 표현할 수 없으므로, "가격만 보면 여기"라는 기준선입니다.
+카드의 큰 한 줄 `상승 전환가`(CASH) / `현금 전환가`(LONG)는 **V7 전환가 `switch_krw`** 입니다
+(`v7_switch_price(closes)`, `verified.py` `boundary`와 같은 식). 다음 일봉(00시 마감) 종가 P가
+`종가 > SMA20`과 `RSI14 > 50`을 **동시에** 넘어야 LONG이므로, P가 넘어야 할 경계는 두 경계 중 큰 값입니다.
+
+- SMA20 경계: `(sum(c[-19:]) + P)/20 < P` ⟺ `P > sum(c[-19:])/19` (c[-19:]는 오늘 종가 포함 19개)
+- RSI14=50 경계: Wilder `diff = 평균상승 − 평균하락`이면 다음 `diff' = (13·diff + (P − c[-1]))/14`,
+  `RSI14 > 50` ⟺ `diff' > 0` ⟺ `P > c[-1] − 13·diff`
+- 전환가 `switch_krw = max(SMA20 경계, RSI14=50 경계)` — **이 값 초과면 보유, 이하면 현금**.
+  현재 LONG인 종목도 같은 경계 이하로 내려오면 CASH로 바뀝니다(진입·청산이 같은 경계 하나).
+  그래서 이미 LONG인데 상승 중인 20일선(`c[-20]`이 빠지며 올라가는 경우) 때문에 경계가 현재가보다
+  높을 수도 있습니다. 반대로 `min`을 쓰면 틀립니다(1102개 LONG 상태 중 91개에서 다음 날 신호가 어긋남).
+- 경계는 `closes`(빗썸 KRW 일봉 400봉)로 계산합니다. `verified.py`는 BTC·ETH 2200봉·기타 399봉이라
+  Wilder RSI 초기 시드가 미세하게 다를 수 있지만, 화면의 RSI14·신호와 같은 봉을 쓰기 위해 여기서는 400봉.
+- 화면 표시는 `switchWon()`으로 표시 단위(100원 이상 1원, 그 아래 0.01원)까지 **내림** —
+  표시된 숫자 `초과`면 보유·`이하`면 현금이 실제 V7 판정과 같은 호가에서 정확히 맞는다
+  (1000.4 → ₩1,000, 63.299 → ₩63.29). 툴팁에 두 경계값을 함께 보여줍니다.
 - `trigger_basis`는 `summarize_v7`(레거시 경로)에서 `sma20_usdt` 또는 갭 역산
-  `derived_from_gap`으로 표기합니다. Top10 카드는 `sma20_krw` 하나만 씁니다.
+  `derived_from_gap`으로 표기합니다. Top10 카드는 `switch_krw`를 씁니다.
 
 ### 5.5 정렬 — "보유 → 돌파 임박 순"
 
@@ -448,7 +466,10 @@ BTC·ETH를 **같은 날짜에 겹쳐** 놓고, 두 코인 모두와 닮은 60�
 | `.signal` | `"LONG"\|"CASH"\|null` | null이면 카드가 `집계 대기` |
 | `.close_krw` | int | 마감 종가(원) |
 | `.close_date` / `.as_of` | `YYYY-MM-DD` | 마감봉 일자(KST) |
-| `.sma20_krw` | int | 20일선(원) = 전환 기준선 |
+| `.sma20_krw` | int | 20일선(원) — '20일선 대비' %의 기준 |
+| `.switch_krw` | float | **V7 전환가**(원) — 다음 일봉 종가가 이 값 초과면 보유, 이하면 현금 (5.4) |
+| `.switch_sma_krw` / `.switch_rsi_krw` | float | 20일선 경계 / RSI14=50 경계 |
+| `.switch_binding` | `"sma20"`\|"`rsi50`" | 더 높은(실제로 걸리는) 경계 |
 | `.gap_pct` | float(2) | 20일선 대비 % |
 | `.rsi14` | float(1) | |
 | `.streak_days` / `.since_date` | int / date | 연속 일수·시작일 |
@@ -467,7 +488,7 @@ BTC·ETH를 **같은 날짜에 겹쳐** 놓고, 두 코인 모두와 닮은 60�
 | `.stale` / `.error` | bool / str | 수집 실패 시 지난 값 유지 표시 |
 
 `summary`: `total, long, cash, long_symbols[], cash_symbols[], order[], first, as_of`.
-메타 문자열: `rule`, `order_rule`, `live_rule`, `tiers`, `tier_rule`, `volume_rule`,
+메타 문자열: `rule`, `order_rule`, `live_rule`, `switch_rule`, `tiers`, `tier_rule`, `volume_rule`,
 `volume_hot`, `tier_counts{1,2}`, `live`(bool), `meta{cache,day}`.
 
 주의: 서버는 `closes_60`(실시간 RSI 워밍업용)을 응답에서 **삭제**합니다.
@@ -560,7 +581,7 @@ candidates[{rank,pct,price_krw}]`.
 
 | 파일 | 구조 | 갱신 규칙 |
 |---|---|---|
-| `top10_v7_cache.json` | `{schema:4, day:"YYYY-MM-DD"(KST), coins{...}}` | KST 하루 1회. 스키마/일자 불일치 또는 신호 비면 재수집. 일부 실패 시 성공분+`stale` 병합 |
+| `top10_v7_cache.json` | `{schema:5, day:"YYYY-MM-DD"(KST), coins{...}}` | KST 하루 1회. 스키마/일자 불일치 또는 신호 비면 재수집. 일부 실패 시 성공분+`stale` 병합 |
 | `bithumb_daily_cache.json` | `{written_day(KST), coins{BTC:{bars[[d,o,c,h,l,v]], fetched_day, history_complete, oldest_utc}}}` | 백필 1회 → 이후 일 1회 증분. 예산 초과 시 이어받기 |
 | `insights_cache.json` | `{schema:7, computed_day, coins{...}, joint{...}, computed_at}` | 마감일 변경 또는 TTL 3600초 초과 시 재계산, 성공 시에만 덮어씀 |
 | `bear_alarm_cache.json` | `{written_day(UTC), coins{BTC,ETH}}` | UTC 하루 1회(바이낸스 300봉). 실패 시 지난 값 + `stale:true` |
@@ -643,7 +664,8 @@ body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
    - 현재가는 `tickers[sym].price`가 있으면 그 값, 없으면 `close_krw`. 등락률이 없으면
      `현재가` 또는 `종가 기준`이라는 작은 글자.
 3. **전환 기준선 줄**(`.q-trig-row`, surface-2 배경 radius 11px): 왼쪽 라벨 `상승 전환가`(CASH) /
-   `현금 전환가`(LONG), 오른쪽 **16px 굵은 원화 값**(`sma20_krw`).
+   `현금 전환가`(LONG), 오른쪽 **16px 굵은 원화 값**(`switch_krw`, `switchWon()`으로 표시 단위 내림).
+   툴팁에 20일선 경계·RSI14=50 경계·어느 쪽이 더 높은지(`switch_binding`)를 함께 적는다.
 4. **거래량 3칸**(6장. 값이 둘 다 없으면 생략).
 5. **발치 줄**: `12.17 종가 ₩62,361,000 · 10.07부터 현금`, 9px 회색. 구분점 `·`.
 6. **200일 바닥 줄**: BTC·ETH 카드에만(insights 도착 후) — 7.2.
@@ -795,7 +817,8 @@ body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 
 ## 14. 알려진 한계·주의
 
-1. **"09시 마감" 문구와 실제 봉 경계가 9시간 다르다**(3장). 숫자는 빗썸 KST 일봉 기준.
+1. **"09시 마감" 문구**(3장)는 2026-12-19에 "00시 마감 종가"로 고쳤습니다(빗썸 KST 일봉 기준).
+   레거시 `v7_e1` 경로만 바이낸스 09:00 KST 봉을 씁니다.
 2. `volume_ratio`의 라벨 `어제`는 "마지막 마감봉"이라는 뜻입니다. 캐시가 오래되면 실제 어제가
    아닐 수 있습니다(카드 발치의 `close_date`로 확인).
 3. 장중 페이스는 **경과 시간에 선형 비례**한다고 가정합니다. 실제 거래량은 시간대에 몰리므로
@@ -820,7 +843,7 @@ body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 |---|---|---|
 | `V7_HISTORY_BARS` | 3000 | catchup 재계산에 쓰는 일봉 수 |
 | `BEAR_BARS` / `BEAR_MIN_BARS` | 300 / 210 | 경보 캐시 봉 수 / 최소 |
-| `TOP10_SCHEMA` | 4 | Top10 캐시 스키마 |
+| `TOP10_SCHEMA` | 5 | Top10 캐시 스키마 |
 | `TOP10_PAGE` / `TOP10_PAGES` / `TOP10_BARS` / `TOP10_MIN_BARS` | 200 / 2 / 400 / 60 | 빗썸 페이지·수집량 |
 | `TOP10_LIVE_BARS` | 60 | 실시간 재계산용 워밍업 봉 수(`closes_60`, 응답 전에 제거) |
 | `RSI_TO_PCT` | 0.05 | RSI 1p ≈ 가격 0.05% |

@@ -145,6 +145,28 @@ def v7_signal_series(rows):
     return out
 
 
+def v7_switch_price(closes):
+    """다음 일봉 종가가 이 값 '초과'면 LONG, '이하'면 CASH가 되는 V7 전환 경계.
+
+    verified.py `boundary`와 같은 식. V7 = 종가 > SMA20 그리고 RSI14 > 50이므로 다음 종가 P는
+      · SMA20: (sum(c[-19:]) + P) / 20 < P  ⟺  P > sum(c[-19:]) / 19
+      · RSI14: Wilder (평균 상승 − 평균 하락) = diff 이면 다음 diff' = (13*diff + (P − c[-1])) / 14,
+               RSI14 > 50 ⟺ diff' > 0  ⟺  P > c[-1] − 13*diff
+    둘 다 넘어야 LONG이므로 경계는 둘 중 큰 값(max). 현재 LONG인 종목도 이 값 이하로 내려오면
+    CASH로 바뀌므로 진입·청산에 같은 경계 하나를 쓴다(반대쪽 조건은 '이하' 쪽으로 걸린다).
+    돌려주는 값: (전환 경계, SMA20 경계, RSI14=50 경계).
+    """
+    if len(closes) < 20:
+        return None, None, None
+    delta = [b - a for a, b in zip(closes, closes[1:])]
+    diff = sum(delta[:14]) / 14
+    for d in delta[14:]:
+        diff = (13 * diff + d) / 14
+    sma_bound = sum(closes[-19:]) / 19
+    rsi_bound = closes[-1] - 13 * diff
+    return max(sma_bound, rsi_bound), sma_bound, rsi_bound
+
+
 def read_streak_cache(as_of):
     try:
         with open(STREAK_CACHE, "r", encoding="utf-8") as f:
@@ -930,7 +952,7 @@ def bithumb_daily_bars(coin, budget_sec=7.0, max_pages=48):
 # 200일 장기 바닥 배지(insights.long_bottom)는 BTC·ETH 전용이라 이 둘에만 붙는다.
 
 TOP10_CACHE = os.path.join(DATA_DIR, "top10_v7_cache.json")
-TOP10_SCHEMA = 4          # 4 = 3 + 10종목 전원 하락장 경보(bear_alarm) — 종전엔 BTC·ETH만
+TOP10_SCHEMA = 5          # 5 = 4 + V7 전환가(switch_krw: SMA20·RSI14=50 동시 경계, verified.py boundary와 같은 식)
 TOP10_PAGE = 200          # 빗썸 v1/candles/days 한 번에 주는 최대 봉 수
 TOP10_PAGES = 2           # 400봉 ≈ 20일선·RSI14·연속 일수에 충분
 TOP10_BARS = TOP10_PAGE * TOP10_PAGES
@@ -1069,6 +1091,9 @@ def top10_one(coin, label):
             break
     longs = sum(1 for s in sig if s == "LONG")
     prev_signal = sig[-2] if len(sig) > 1 else None
+    # V7 전환가: 다음 일봉(00시 마감) 종가가 이 값 초과면 보유, 이하면 현금 — SMA20 경계와
+    # RSI14=50 경계 중 높은 쪽(둘 다 넘어야 LONG). 카드의 '상승 전환가/현금 전환가'에 이 값을 쓴다.
+    sw, sw_sma, sw_rsi = v7_switch_price(closes)
     out = {
         "symbol": coin,
         "label": label,
@@ -1076,6 +1101,10 @@ def top10_one(coin, label):
         "close_krw": int(round(closes[-1])),
         "close_date": days[-1],
         "sma20_krw": int(round(m20[-1])),
+        "switch_krw": round(sw, 4),
+        "switch_sma_krw": round(sw_sma, 4),
+        "switch_rsi_krw": round(sw_rsi, 4),
+        "switch_binding": "sma20" if sw_sma >= sw_rsi else "rsi50",
         "gap_pct": round((closes[-1] / m20[-1] - 1) * 100, 2),
         "rsi14": round(r14[-1], 1),
         "streak_days": streak,
@@ -1244,7 +1273,9 @@ def top10_payload(tickers=None):
             "as_of": days[0] if days else None,
         },
         "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
-        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(09시 마감 종가 기준 20일선 이격 + RSI14)",
+        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(00시 마감 종가 기준 20일선 이격 + RSI14)",
+        "switch_rule": ("전환가 = 다음 일봉(00시 마감) 종가가 넘어야 할 V7 경계 = max(SMA20 경계, RSI14=50 경계) "
+                        "· 초과면 보유, 이하면 현금"),
         "live_rule": "현재가와 오늘 거래량 페이스만 실시간", 
         "tiers": {str(k): v for k, v in TOP10_TIER_META.items()},
         "tier_rule": "1군 = 5.5년 V7 연복리 +30~63%, 2군 = +13~23%",
