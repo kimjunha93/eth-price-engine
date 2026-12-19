@@ -1,6 +1,9 @@
+import csv
+import html
 import json
 import math
 import os
+import re
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -1914,6 +1917,313 @@ def insights_payload():
             "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 일봉 · 수수료 왕복 0.08%"}
 
 
+# --------------------------------- 참고용 외부 게이트 (ETF 순유입 · 공포탐욕 지수)
+# V7 매매 신호(LONG/CASH) 계산에는 전혀 쓰지 않는다. 화면 상단에 참고로만 보여 주는
+# 전진검증 후보 2종이다:
+#   1) 미국 현물 BTC·ETH ETF 일간 순유입(Farside) — 마지막 25·30개 일간 관측치 누적 합
+#   2) Alternative.me 공포·탐욕 지수(FNG) — 기준 FNG > 15 (≤15 극단 공포면 진입 차단 후보)
+# 외부 조회가 느리거나 실패해도 대시보드가 그대로 뜨도록 1시간 디스크 캐시를 두고,
+# 실패 시에는 작업 폴더 CSV 최신치 → 내장 시드(2026-12-19 시점) 순으로 떨어진다.
+EG_CACHE = os.path.join(DATA_DIR, "external_gates_cache.json")
+EG_TTL_SEC = 3600
+EG_NOTE = "※ 참고용 (전진검증 후보 — V7 매매 신호에는 미반영)"
+EG_FARSIDE_URL = {"btc": "https://farside.co.uk/btc/", "eth": "https://farside.co.uk/eth/"}
+EG_FNG_URL = "https://api.alternative.me/fng/?limit=5"
+EG_ETF_CSV = "/workspace/work_research/v7-external-filters/data/etf/etf_flows_%s.csv"
+EG_FNG_CSV = "/workspace/work_research/v7-external-filters/data/stable_fng/fng_daily.csv"
+EG_FNG_THRESHOLD = 15
+# CSV를 읽지 못하고 외부 조회도 실패할 때만 쓰는 최후 fallback (2026-12-19 CSV 마지막 45·12개)
+EG_ETF_SEED = {
+    "btc": "2026-10-16,-82.4;2026-10-19,526.7;2026-10-20,23.2;2026-10-21,524.8;2026-10-22,-635.6;2026-10-23,-137.9;2026-10-26,110.3;2026-10-27,176;2026-10-28,137.3;2026-10-29,17.2;2026-10-30,-643.2;2026-11-02,-398.6;2026-11-03,-115.6;2026-11-04,74.6;2026-11-05,-430.2;2026-11-06,-411.9;2026-11-09,-201;2026-11-10,-95;2026-11-11,-299.8;2026-11-12,-284.1;2026-11-13,-185.4;2026-11-16,7.9;2026-11-17,-239.9;2026-11-18,-306.5;2026-11-19,-582.3;2026-11-20,-669.2;2026-11-23,-569.7;2026-11-24,-231.4;2026-11-25,-453;2026-11-27,-389;2026-11-30,-423.5;2026-12-01,-314.4;2026-12-02,190.2;2026-12-03,-715.6;2026-12-04,-535.7;2026-12-07,214;2026-12-08,418.2;2026-12-09,177.1;2026-12-10,-40.8;2026-12-11,-197.2;2026-12-14,-293.2;2026-12-15,-250.8;2026-12-16,-281.6;2026-12-17,-89.4;2026-12-18,12.6",
+    "eth": "2026-10-16,-69.7;2026-10-19,-103.3;2026-10-20,-26.1;2026-10-21,14.9;2026-10-22,-110.6;2026-10-23,4.4;2026-10-26,-88.6;2026-10-27,-60.2;2026-10-28,-21.4;2026-10-29,-105.5;2026-10-30,-155.7;2026-11-02,-139.7;2026-11-03,-85.3;2026-11-04,53;2026-11-05,-99.9;2026-11-06,-93.3;2026-11-09,-184.6;2026-11-10,-1.3;2026-11-11,-144.8;2026-11-12,-70.5;2026-11-13,2.3;2026-11-16,-8.4;2026-11-17,-29.1;2026-11-18,-39.8;2026-11-19,-131.2;2026-11-20,-97.3;2026-11-23,-84.9;2026-11-24,-64.1;2026-11-25,-68.5;2026-11-27,-69.4;2026-11-30,-130.7;2026-12-01,-0.5;2026-12-02,-8.2;2026-12-03,-155.3;2026-12-04,-70;2026-12-07,-33.6;2026-12-08,-10.3;2026-12-09,6.1;2026-12-10,19.1;2026-12-11,-3;2026-12-14,-46.5;2026-12-15,14;2026-12-16,-12;2026-12-17,49.2;2026-12-18,43",
+}
+EG_FNG_SEED = "2026-12-08,7,Extreme Fear;2026-12-09,5,Extreme Fear;2026-12-10,5,Extreme Fear;2026-12-11,5,Extreme Fear;2026-12-12,7,Extreme Fear;2026-12-13,7,Extreme Fear;2026-12-14,6,Extreme Fear;2026-12-15,5,Extreme Fear;2026-12-16,6,Extreme Fear;2026-12-17,8,Extreme Fear;2026-12-18,10,Extreme Fear;2026-12-19,12,Extreme Fear"
+EG_FNG_KR = {"Extreme Fear": "극단 공포", "Fear": "공포", "Neutral": "중립",
+             "Greed": "탐욕", "Extreme Greed": "극단 탐욕"}
+EG_MONTHS = {m: i + 1 for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
+
+
+def _eg_get_text(url, timeout=4):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
+        "Accept": "text/html,application/json;q=0.9,*/*;q=0.8",
+    })
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def _eg_farside_num(s):
+    s = (s or "").strip().replace(",", "").replace("*", "")
+    if s in ("", "-", "N/A"):
+        return None
+    neg = s.startswith("(") and s.endswith(")")
+    if neg:
+        s = s[1:-1]
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    return -v if neg else v
+
+
+def eg_parse_farside(text):
+    """Farside ETF 표(날짜 · 발행사별 · 맨 끝 Total)에서 {날짜: 그날 순유입(백만 달러)}."""
+    try:
+        m = re.search(r'<table[^>]*class="[^"]*etf[^"]*"[^>]*>.*?</table>', text or "", flags=re.S | re.I)
+        if not m:
+            return {}
+        out = {}
+        for tr in re.findall(r"<tr[^>]*>.*?</tr>", m.group(0), flags=re.S | re.I):
+            cells = re.findall(r"<t[dh][^>]*>.*?</t[dh]>", tr, flags=re.S | re.I)
+            if len(cells) < 2:
+                continue
+            first = html.unescape(" ".join(re.sub(r"<[^>]+>", " ", cells[0]).split()))
+            mm = re.match(r"^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$", first)
+            if not mm:
+                continue
+            mon = EG_MONTHS.get(mm.group(2)[:1].upper() + mm.group(2)[1:].lower())
+            if not mon:
+                continue
+            try:
+                iso = date(int(mm.group(3)), mon, int(mm.group(1))).isoformat()
+            except ValueError:
+                continue
+            last = html.unescape(" ".join(re.sub(r"<[^>]+>", " ", cells[-1]).split()))
+            v = _eg_farside_num(last)
+            if v is not None:
+                out[iso] = v
+        return out
+    except Exception:
+        return {}
+
+
+def _eg_etf_csv(name):
+    out = {}
+    try:
+        with open(EG_ETF_CSV % name, "r", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                d = (row.get("date") or "").strip()
+                v = (row.get("total_net_flow_musd") or "").strip()
+                if not d or not v:
+                    continue
+                try:
+                    out[d] = float(v)
+                except ValueError:
+                    continue
+    except Exception:
+        return {}
+    return out
+
+
+def _eg_etf_seed(name):
+    out = {}
+    for part in (EG_ETF_SEED.get(name) or "").split(";"):
+        if "," in part:
+            d, v = part.split(",", 1)
+            try:
+                out[d.strip()] = float(v)
+            except ValueError:
+                continue
+    return out
+
+
+def _eg_fng_live(text):
+    try:
+        payload = json.loads(text or "")
+        rows = []
+        for r in (payload.get("data") or []):
+            try:
+                d = datetime.fromtimestamp(int(r["timestamp"]), timezone.utc).date().isoformat()
+                rows.append({"date": d, "value": int(float(r["value"])),
+                             "classification": r.get("value_classification") or ""})
+            except Exception:
+                continue
+        if not rows:
+            return None
+        rows.sort(key=lambda x: x["date"])
+        return rows[-1]
+    except Exception:
+        return None
+
+
+def _eg_fng_csv():
+    last = None
+    try:
+        with open(EG_FNG_CSV, "r", encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                d = (row.get("date") or "").strip()
+                if not d:
+                    continue
+                try:
+                    last = {"date": d, "value": int(float(row.get("value"))),
+                            "classification": (row.get("classification") or "").strip()}
+                except (TypeError, ValueError):
+                    continue
+    except Exception:
+        return None
+    return last
+
+
+def _eg_fng_seed():
+    last = None
+    for part in EG_FNG_SEED.split(";"):
+        bits = part.split(",")
+        if len(bits) >= 2:
+            try:
+                last = {"date": bits[0].strip(), "value": int(bits[1]),
+                        "classification": bits[2].strip() if len(bits) > 2 else ""}
+            except ValueError:
+                continue
+    return last
+
+
+def _eg_live_texts():
+    """Farside BTC·ETH 최근 표와 Alternative.me FNG를 동시에 읽는다(실패는 None)."""
+    jobs = (("etf_btc", EG_FARSIDE_URL["btc"]), ("etf_eth", EG_FARSIDE_URL["eth"]), ("fng", EG_FNG_URL))
+
+    def one(job):
+        key, url = job
+        try:
+            return key, _eg_get_text(url, timeout=4)
+        except Exception:
+            return key, None
+
+    out = {}
+    try:
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            for key, text in ex.map(one, jobs):
+                out[key] = text
+    except Exception:
+        pass
+    return out
+
+
+def _eg_sum_last(series, n):
+    days = sorted(series)
+    if len(days) < n:
+        return None
+    tail = days[-n:]
+    return round(sum(series[d] for d in tail), 1), tail[0], tail[-1]
+
+
+def _eg_flow_status(v):
+    if v is None:
+        return None
+    return "유입(+)" if v > 0 else "유출(-)"
+
+
+def _eg_etf_side(series):
+    days = sorted(series)
+    rec = {"latest_date": days[-1] if days else None,
+           "latest_flow_musd": round(series[days[-1]], 1) if days else None,
+           "to": days[-1] if days else None}
+    for n in (25, 30):
+        w = _eg_sum_last(series, n)
+        rec["flow_%dd_musd" % n] = w[0] if w else None
+        rec["from_%dd" % n] = w[1] if w else None
+        rec["status_%dd" % n] = _eg_flow_status(w[0]) if w else None
+    return rec
+
+
+def eg_build(live_texts=None):
+    """참고용 외부 게이트 2종을 계산한다. live_texts가 없으면 네트워크 없이 CSV/시드만."""
+    out = {"note": EG_NOTE}
+    live_texts = live_texts or {}
+    # ── 1) 미국 현물 ETF 순유입 ──
+    try:
+        series, src, live = {}, {}, {}
+        for name in ("btc", "eth"):
+            csv_s = _eg_etf_csv(name)
+            if len(csv_s) >= 30:
+                s, base = dict(csv_s), "workspace_csv"
+            else:
+                s, base = _eg_etf_seed(name), "embedded_seed"
+            got = eg_parse_farside(live_texts.get("etf_" + name) or "")
+            if got:
+                s.update(got)
+            series[name] = s
+            src[name] = ("farside_live+" + base) if got else base
+            live[name] = bool(got)
+        btc_rec, eth_rec = _eg_etf_side(series["btc"]), _eg_etf_side(series["eth"])
+        both = sorted(set(series["btc"]) & set(series["eth"]))
+        comb = {d: series["btc"][d] + series["eth"][d] for d in both}
+        comb_rec = _eg_etf_side(comb)
+        latest = [x for x in (eth_rec["latest_date"], btc_rec["latest_date"]) if x]
+        out["etf"] = {
+            "ok": bool(series["eth"] and series["btc"]),
+            "live": bool(live["eth"] or live["btc"]),
+            "source": src["eth"],
+            "latest_date": max(latest) if latest else None,
+            "eth": eth_rec, "btc": btc_rec, "combined": comb_rec,
+        }
+    except Exception as exc:
+        out["etf"] = {"ok": False, "error": type(exc).__name__}
+    # ── 2) 공포·탐욕 지수 (FNG) ──
+    try:
+        fng, fsrc, flive = _eg_fng_live(live_texts.get("fng") or ""), "alternative.me", False
+        if fng:
+            flive = True
+        if not fng:
+            fng = _eg_fng_csv()
+            if fng:
+                fsrc = "csv_fallback"
+        if not fng:
+            fng = _eg_fng_seed()
+            if fng:
+                fsrc = "embedded_seed"
+        if fng:
+            v = int(fng["value"])
+            passed = v > EG_FNG_THRESHOLD
+            out["fng"] = {
+                "ok": True, "live": flive, "source": fsrc,
+                "value": v, "classification": fng.get("classification") or "",
+                "classification_kr": EG_FNG_KR.get(fng.get("classification") or "", fng.get("classification") or ""),
+                "date": fng["date"], "threshold": EG_FNG_THRESHOLD,
+                "pass": passed, "status": "통과(>15)" if passed else "극단공포(≤15)",
+            }
+        else:
+            out["fng"] = {"ok": False, "source": "unavailable"}
+    except Exception as exc:
+        out["fng"] = {"ok": False, "error": type(exc).__name__}
+    return out
+
+
+def external_gates_payload():
+    """1시간 디스크 캐시. 어떤 경우에도 예외를 밖으로 내지 않는다(대시보드는 항상 뜬다)."""
+    cached = _eg_cache_read()
+    try:
+        if cached and time.time() - float(cached.get("ts") or 0) < EG_TTL_SEC:
+            return cached["data"]
+    except Exception:
+        pass
+    prev = (cached or {}).get("data") or {}
+    try:
+        fresh = eg_build(_eg_live_texts())
+    except Exception:
+        fresh = {"note": EG_NOTE, "etf": {"ok": False}, "fng": {"ok": False}}
+    for key in ("etf", "fng"):
+        if not (fresh.get(key) or {}).get("ok") and (prev.get(key) or {}).get("ok"):
+            fresh[key] = dict(prev[key], stale=True)
+    if any((fresh.get(k) or {}).get("ok") for k in ("etf", "fng")):
+        _eg_cache_write(fresh)
+        return fresh
+    if prev:
+        return prev
+    return fresh
+
+
+def _eg_cache_read():
+    c = _read_json(EG_CACHE, {})
+    if isinstance(c, dict) and isinstance(c.get("data"), dict):
+        return c
+    return None
+
+
+def _eg_cache_write(data):
+    _write_json(EG_CACHE, {"ts": time.time(), "data": data})
+
+
 @app.get("/api/insights")
 def insights():
     return jsonify(insights_payload())
@@ -1941,6 +2251,7 @@ def load():
         v7_e1=v7_payload(sh_raw),
         eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
         top10=top10_payload(),
+        external_gates=external_gates_payload(),
     )
 
 
@@ -1978,4 +2289,5 @@ def live():
         v7_e1=v7_payload(sh_raw),
         eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
         top10=top10_payload(tickers),
+        external_gates=external_gates_payload(),
     )

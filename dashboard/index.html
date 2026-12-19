@@ -428,6 +428,38 @@
     .fjp + .fjp { margin-top: 0; }
   }
 
+  /* ── 참고용 외부 게이트 (ETF 순유입 · 공포탐욕) — V7 매매 신호 미반영 ── */
+  .eg-note {
+    padding: 7px 10px 8px; border-radius: 10px;
+    background: var(--amber-soft); border: 1px solid var(--amber-line);
+    font-size: 10.5px; font-weight: 700; line-height: 1.45; color: var(--amber);
+    letter-spacing: -0.01em;
+  }
+  .eg-body { margin-top: 10px; min-width: 0; }
+  .eg-block { min-width: 0; }
+  .eg-block + .eg-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair-2); }
+  .eg-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; min-width: 0; }
+  .eg-title { font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+  .eg-sub { font-size: 8.5px; font-weight: 600; color: var(--ink-3); }
+  .eg-when { margin-left: auto; font-size: 9.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  .eg-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; min-width: 0; }
+  .eg-cell { padding: 7px 7px 8px; border: 1px solid var(--hair-2); border-radius: 11px; background: var(--surface-2); min-width: 0; }
+  .eg-cell em { display: block; font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eg-cell b { display: block; margin-top: 1px; font-size: clamp(11px, 3.4vw, 13.5px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .eg-cell b.in, .eg-fng-val b.pass { color: var(--long); }
+  .eg-cell b.out, .eg-fng-val b.block { color: var(--rose); }
+  .eg-cell b.flat { color: var(--ink-3); }
+  .eg-tag { display: inline-block; margin-top: 3px; padding: 1px 6px 2px; border-radius: 99px; font-size: 8.5px; font-weight: 800; white-space: nowrap; letter-spacing: -0.01em; }
+  .eg-tag.in { color: var(--long); background: var(--long-soft); }
+  .eg-tag.out { color: var(--rose); background: var(--rose-soft); }
+  .eg-tag.flat { color: var(--ink-3); background: var(--hair-2); }
+  .eg-fng { display: flex; align-items: center; gap: 8px; margin-top: 7px; min-width: 0; }
+  .eg-fng-val { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .eg-fng-val b { font-size: 24px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .eg-fng-val span { font-size: 11px; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+  .eg-fng .eg-tag { margin-top: 0; margin-left: auto; font-size: 9px; padding: 2px 8px 3px; }
+  .eg-foot { margin-top: 6px; font-size: 8.5px; font-weight: 600; color: var(--ink-3); line-height: 1.45; }
+
   @media (prefers-reduced-motion: reduce) {
     .refresh.loading { animation: none; }
     .alarm-hero.is-active .alarm-lamp, .board-alarm.is-active .ba-dot { animation: none; }
@@ -462,6 +494,15 @@
       <div class="tally-n is-cash"><b id="tallyCash">—</b><span>현금</span></div>
     </div>
     <div class="board-alarm is-off" id="boardAlarm"></div>
+  </section>
+
+  <section class="card" id="egCard" aria-label="참고용 외부 게이트" style="display:none">
+    <div class="sec-head">
+      <h2>시장 참고 게이트</h2>
+      <span class="sec-note">V7 신호 미반영</span>
+    </div>
+    <div class="eg-note" role="note">※ 참고용 (전진검증 후보 — V7 매매 신호에는 미반영)</div>
+    <div class="eg-body" id="egBody"></div>
   </section>
 
   <section id="positions" aria-label="메이저 10 시그널" style="min-width:0">
@@ -1182,8 +1223,64 @@ function renderFractal() {
   list.innerHTML = fxListJoint();
 }
 
+/* ── 참고용 외부 게이트 (ETF 순유입 · 공포탐욕) — V7 매매 신호 미반영 ── */
+function fmtMusd(v) {
+  if (v == null || !isFinite(v)) return "—";
+  const parts = Math.abs(Number(v)).toFixed(1).split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const s = v > 0 ? "+" : (v < 0 ? "−" : "");
+  return s + "$" + parts.join(".") + "M";
+}
+function egTag(status, kind) {
+  const k = kind || (status == null ? "flat" : (String(status).indexOf("유입") === 0 ? "in" : "out"));
+  return '<span class="eg-tag ' + k + '">' + esc(status == null ? "—" : status) + '</span>';
+}
+function egCell(label, v, status) {
+  const k = status == null ? "flat" : (String(status).indexOf("유입") === 0 ? "in" : "out");
+  return '<div class="eg-cell"><em>' + esc(label) + '</em>'
+    + '<b class="mono ' + k + '">' + fmtMusd(v) + '</b>'
+    + egTag(status, k) + '</div>';
+}
+function renderGates() {
+  const card = document.getElementById("egCard");
+  const body = document.getElementById("egBody");
+  if (!card || !body) return;
+  const eg = state.external_gates;
+  const etf = (eg && eg.etf && eg.etf.ok) ? eg.etf : null;
+  const fng = (eg && eg.fng && eg.fng.ok) ? eg.fng : null;
+  if (!etf && !fng) { card.style.display = "none"; return; }
+  card.style.display = "";
+  let html = "";
+  if (etf) {
+    const e = etf.eth || {}, c = etf.combined || {};
+    html += '<div class="eg-block">'
+      + '<div class="eg-head"><span class="eg-title">🇺🇸 미국 현물 ETF 순유입</span>'
+      + '<span class="eg-sub">최근 25·30개 일간 관측치 합 · 단위 $M(백만 달러)</span>'
+      + '<span class="eg-when mono">' + (etf.latest_date ? esc(etf.latest_date) + " 기준" : "—") + '</span></div>'
+      + '<div class="eg-cells">'
+      + egCell("ETH 25일", e.flow_25d_musd, e.status_25d)
+      + egCell("ETH 30일", e.flow_30d_musd, e.status_30d)
+      + egCell("BTC+ETH 25일", c.flow_25d_musd, c.status_25d)
+      + '</div></div>';
+  }
+  if (fng) {
+    const pass = !!fng.pass;
+    html += '<div class="eg-block">'
+      + '<div class="eg-head"><span class="eg-title">😨 공포·탐욕 지수 (FNG)</span>'
+      + '<span class="eg-sub">기준 FNG &gt; ' + esc(fng.threshold == null ? 15 : fng.threshold) + '</span>'
+      + '<span class="eg-when mono">' + (fng.date ? esc(fng.date) + " 기준" : "—") + '</span></div>'
+      + '<div class="eg-fng">'
+      + '<div class="eg-fng-val"><b class="' + (pass ? "pass" : "block") + '">' + esc(fng.value) + '</b>'
+      + '<span>' + esc(fng.classification_kr || fng.classification || "") + '</span></div>'
+      + egTag(fng.status, pass ? "in" : "out")
+      + '</div></div>';
+  }
+  body.innerHTML = html;
+}
+
 function render() {
   renderBoard();
+  renderGates();
   renderPositions();
   renderFlow();
   renderAlarm();
@@ -1226,6 +1323,7 @@ async function loadLive(btn) {
       if (d.coins) state.coins = d.coins;
       if (d.shadow) state.shadow = d.shadow;
       if (d.v7_e1) state.v7_e1 = d.v7_e1;
+      if (d.external_gates) state.external_gates = d.external_gates;
       render();
     }
   } catch (e) { /* 시세 동기화 실패 시 마지막 값 유지 */ }

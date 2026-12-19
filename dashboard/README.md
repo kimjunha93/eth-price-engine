@@ -6,10 +6,12 @@
 > 다른 AI(ChatGPT 등)나 개발자가 **추측 없이** 재현할 수 있도록, 모든 수치는 현재 코드에서
 > 읽은 실제 값입니다. 코드에 없는 것은 "없다"고 적었습니다.
 >
-> - 기준 파일: `dashboard/app.py` (81,594 bytes · MD5 `0cd0bf4a7d5fc1cbfd5ce490f0756f9e`),
->   `dashboard/index.html` (61,562 bytes · MD5 `ee139465bc7f373e27615c786c46f00d`)
+> - 기준 파일: `dashboard/app.py` (99,345 bytes · MD5 `83c3fe1f2aa76aab573b8ea9afd9ad7e`),
+>   `dashboard/index.html` (70,023 bytes · MD5 `2990bde914024016368e8b9799f6ea65`)
 > - 이 두 파일은 운영 소스 `mini-apps/crypto-v50/`과 **바이트 단위로 동일**합니다(부록 B).
 > - 문서 작성일: 2026-12-18 (KST). 기준 데이터: 2026-12-17 마감봉.
+> - 2026-12-19 갱신: 참고용 외부 게이트(`external_gates`, 9.5) 추가 — ETF 순유입 · 공포탐욕 지수,
+>   V7 매매 신호에는 미반영. 헤더의 파일 크기·MD5도 이번 파일 기준으로 맞췄습니다.
 
 ---
 
@@ -18,11 +20,16 @@
 - 이 앱은 **예측 대시보드가 아니라 규칙 대시보드**입니다. 코인별로 하나의 규칙
   `종가 > 20일선 AND RSI14 > 50`(V7(E1))을 빗썸 KRW 일봉에 적용해 **보유(LONG) / 현금(CASH)** 만
   표시하고, 오늘 무엇이 바뀌었는지·얼마나 지났는지·어디를 넘으면 바뀌는지를 한 화면에 모읍니다.
-- 화면의 세로 순서: ① 상단 요약 바(보유 n · 현금 m + 하락장 경보 한 줄) → ② 종목 카드 10장
+- 화면의 세로 순서: ① 상단 요약 바(보유 n · 현금 m + 하락장 경보 한 줄) → ①-2 참고 카드
+  `시장 참고 게이트`(미국 현물 ETF 순유입 · 공포·탐욕 지수, **V7 매매 신호 미반영**) → ② 종목 카드 10장
   (보유 → 돌파 임박 순) → ③ 최근 30일 판단 흐름 → ④ BTC·ETH 동시 유사 프랙탈(미니차트 +
   예상 날짜·원화 범위) → ⑤ 하락장 경보 표(10종목).
 - 백엔드는 Flask 3개 GET 라우트(`/api/live`, `/api/load`, `/api/insights`)뿐이고 쓰기 API는
-  없습니다. 외부는 빗썸 공개 일봉·시세, 바이낸스 일봉, 업비트 일봉/시세만 읽습니다.
+  없습니다. 외부는 빗썸 공개 일봉·시세, 바이낸스 일봉, 업비트 일봉/시세, Farside(ETF 순유입),
+  Alternative.me(FNG)만 읽습니다.
+- `external_gates`(9.5)는 전진검증 후보 2종(ETF 25·30일 누적 순유입, FNG>15)을 참고로만 보여 주는
+  필드입니다. 1시간 디스크 캐시(`external_gates_cache.json`)와 CSV/내장 시드 fallback으로 응답이
+  막히지 않고, V7 `LONG/CASH`·전환가 계산에는 쓰지 않습니다.
 - 모든 판단 값은 **마지막 마감 일봉**으로 계산하고, 실시간(장중)은 **현재가와 오늘 거래량
   페이스 두 가지에만** 씁니다. 이 분리가 이 앱의 설계 핵심입니다.
 - 상태 파일은 전부 JSON 캐시이고, `DATA_DIR` 아래에서 `.tmp` → `os.replace` 원자적 쓰기로
@@ -75,6 +82,9 @@ curl -s localhost:8787/api/live | head -c 300
 | `BINANCE_KLINES` | `https://data-api.binance.vision/api/v3/klines?interval=1d` | USDT 일봉(레거시 v7_e1, streak/catchup, BTC·ETH 경보 캐시) |
 | `UPBIT_CANDLES` | `https://api.upbit.com/v1/candles/days` | KRW/USDT 일별 환율(레거시 v7_e1 원화 환산) |
 | `GITHUB_BASE` | `raw.githubusercontent.com/kimjunha93/eth-price-engine/main/market-data-v42` | V5.0·V6 그림자 JSON(레거시 필드) |
+| `EG_FARSIDE_URL["btc"/"eth"]` | `https://farside.co.uk/btc/`, `https://farside.co.uk/eth/` | 미국 현물 BTC·ETH ETF 최근 일간 순유입 표(15거래일) — 참고 게이트(9.5) |
+| `EG_FNG_URL` | `https://api.alternative.me/fng/?limit=5` | 공포·탐욕 지수 최신 5일 — 참고 게이트(9.5) |
+| `EG_ETF_CSV` / `EG_FNG_CSV` | `/workspace/work_research/v7-external-filters/data/{etf/etf_flows_%s.csv, stable_fng/fng_daily.csv}` | 참고 게이트 이력 CSV(없으면 내장 시드). 둘 다 없어도 대시보드는 뜸 |
 
 ---
 
@@ -86,8 +96,9 @@ curl -s localhost:8787/api/live | head -c 300
 빗썸 일봉(전 역사) ─────► bithumb_daily_bars() ──► bithumb_daily_cache.json
    └ 현금 구간 통계 / BTC·ETH·결합 프랙탈 / 200일 바닥 ──► insights_cache.json (TTL 1h)
 빗썸 시세(ticker) ──────► /api/live 요청 때마다 ──► 현재가·등락률·당일 누적거래량
+Farside ETF · Alt.me FNG ─► eg_build() ──► external_gates_cache.json (TTL 1h) ──► external_gates (참고용)
                                     │
-                        /api/live ──┴──► index.html (state.top10, state.tickers)
+                        /api/live ──┴──► index.html (state.top10, state.tickers, state.external_gates)
                         /api/insights ──► index.html (state.insights)
 ```
 
@@ -453,7 +464,8 @@ BTC·ETH를 **같은 날짜에 겹쳐** 놓고, 두 코인 모두와 닮은 60�
   "coins": { ... 레거시(V5.0) ... },
   "shadow": { ... 레거시(V6-USDT) ... },
   "v7_e1": { ... 레거시(바이낸스 USDT) ... },
-  "eth_funding_90d": { ... 레거시 ... }
+  "eth_funding_90d": { ... 레거시 ... },
+  "external_gates": { ... 9.5 참고용 외부 게이트 ... }
 }
 ```
 
@@ -495,7 +507,7 @@ BTC·ETH를 **같은 날짜에 겹쳐** 놓고, 두 코인 모두와 닮은 60�
 
 ### 9.2 `GET /api/load` — 초기 로드용(레거시 포함)
 
-`source, coins, backtest, shadow, v7_e1, eth_funding_90d, top10`을 모두 담아 돌려줍니다.
+`source, coins, backtest, shadow, v7_e1, eth_funding_90d, top10, external_gates`를 모두 담아 돌려줍니다.
 `top10`은 ticker 없이 조립되므로 `live_price`/`volume_live_pace`가 null입니다.
 현재 프런트는 이 응답을 직접 호출하지 않고(호스트가 `window.initialData`로 주입), `top10`만 씁니다.
 
@@ -573,6 +585,46 @@ candidates[{rank,pct,price_krw}]`.
 이 필드들은 `market-data-v42`(GitHub Actions) JSON이 있어야 채워지고, 없으면 `null`입니다.
 **Top10 카드·경보·프랙탈은 이 필드에 전혀 의존하지 않습니다.** 확장 시 손대지 않아도 됩니다.
 
+### 9.5 `external_gates` — 참고용 외부 게이트 (`/api/load`·`/api/live` 공통, 2026-12-19 추가)
+
+`note` = `"※ 참고용 (전진검증 후보 — V7 매매 신호에는 미반영)"`. V7 `LONG/CASH`·전환가 계산에는
+**전혀 쓰지 않고** 화면 상단 `시장 참고 게이트` 카드에만 그립니다(연구: `work_research/v7-external-filters/`).
+
+```jsonc
+{
+  "note": "※ 참고용 (전진검증 후보 — V7 매매 신호에는 미반영)",
+  "etf": {
+    "ok": true, "live": true, "source": "farside_live+workspace_csv", "latest_date": "2026-12-18",
+    "eth": { "latest_date": "2026-12-18", "latest_flow_musd": 43.0, "to": "2026-12-18",
+             "flow_25d_musd": -929.1, "from_25d": "2026-11-13", "status_25d": "유출(-)",
+             "flow_30d_musd": -1423.6, "from_30d": "2026-11-06", "status_30d": "유출(-)" },
+    "btc": { ... 같은 키 ... },
+    "combined": { ... 같은 키, BTC+ETH 합산 ... }   // 2024-07-23 이후 두 시리즈가 모두 있는 날짜만
+  },
+  "fng": { "ok": true, "live": true, "source": "alternative.me", "value": 12,
+           "classification": "Extreme Fear", "classification_kr": "극단 공포",
+           "date": "2026-12-19", "threshold": 15, "pass": false, "status": "극단공포(≤15)" }
+}
+```
+
+- **ETF (`eg_parse_farside`)** — Farside `https://farside.co.uk/{btc,eth}/` 최근 표(15거래일, 맨 끝 `Total` 열 =
+  그날 순유입 US$M)를 읽어, 작업 폴더 CSV `etf_flows_{btc,eth}.csv`(없으면 내장 시드 `EG_ETF_SEED`
+  45개) 위에 날짜별로 덮어씁니다. **25일·30일 누적 = 마지막 25·30개 일간 관측치의 단순합**
+  (Farside는 주말·휴장일 행이 없어 관측치 수 = 거래일 수. 연구 `ETFFlow.trail_asof_bar(n_obs)`와 같은 정의).
+  단위는 백만 달러($M). `status_*`는 합 > 0 → `유입(+)`, ≤ 0 → `유출(-)`. `combined`는 두 시리즈가 모두
+  있는 날짜(2024-07-23~)만 더한 값입니다.
+- **FNG (`_eg_fng_live`)** — `limit=5` 응답의 최신 행 날짜를 UTC 기준 `YYYY-MM-DD`로 씁니다. `pass` = `value > 15`,
+  `status` = `통과(>15)` / `극단공포(≤15)` (연구 후보 `FNG>15_entry`: FNG ≤ 15 극단 공포에서만 신규 진입 차단).
+- 값은 **최신 확정치 그대로**(lag 없음, 화면 참고용). 시그널 백테스트의 lag 규칙은 이 필드에 적용하지 않았습니다.
+- **캐시·fallback (`external_gates_payload`)** — `external_gates_cache.json` `{ts, data}`를 `ts`로부터
+  `EG_TTL_SEC`(3600초) 동안 재사용합니다. 만료 시 Farside BTC·ETH·FNG를 `ThreadPoolExecutor(3)`로
+  병렬 조회(각 4초 타임아웃)하고, 실패하면 작업 폴더 CSV → 내장 시드(`EG_ETF_SEED`, `EG_FNG_SEED`) 순으로
+  떨어집니다. 한쪽만 실패하면 이전 캐시의 그 쪽 값을 `stale:true`로 유지하고, 실패해도 `ts`는 갱신해
+  1시간에 한 번만 재시도합니다. `eg_build`·`external_gates_payload`는 예외를 밖으로 내지 않으므로
+  이 필드 때문에 `/api/load`·`/api/live`가 실패하는 일은 없습니다.
+- `source` 값: ETF `farside_live+workspace_csv` | `farside_live+embedded_seed` | `workspace_csv` | `embedded_seed`,
+  FNG `alternative.me` | `csv_fallback` | `embedded_seed`.
+
 ---
 
 ## 10. 캐시 파일 사양
@@ -587,6 +639,7 @@ candidates[{rank,pct,price_krw}]`.
 | `bear_alarm_cache.json` | `{written_day(UTC), coins{BTC,ETH}}` | UTC 하루 1회(바이낸스 300봉). 실패 시 지난 값 + `stale:true` |
 | `v7_streak_cache.json` | `{as_of, coins{BTC,ETH}, checked_utc}` | `as_of`(공개 기록 마지막 봉)가 같으면 재사용. 바이낸스 재계산으로 연속일 검증 |
 | `v7_catchup_cache.json` | `{written_day, checked_latest, block, streaks, fx, meta}` | UTC 하루 1회. 공개 기록을 새 마감봉까지 연장하되, 발행분 전부 재현이 맞을 때만 |
+| `external_gates_cache.json` | `{ts(epoch), data:{note, etf{...}, fng{...}}}` | 참고 게이트. `ts`부터 TTL 3600초 재사용, 만료 시 재조회(실패해도 `ts` 갱신 → 1시간에 한 번만 시도). 성공 시에만 `data` 교체 |
 
 - 캐시가 없거나 손상되면 `_read_json`이 `{}`를 돌려주고 다음 호출이 새로 계산합니다(예외 없음).
 - **캐시에 거래량이 없는 옛 버전**은 `VOLUME_BACKFILL_SEC`(15초) 예산으로 한 번 채웁니다.
@@ -633,10 +686,18 @@ body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 
 1. `header.masthead` — kicker `Daily Trend Signal · Top 10`, `h1 자산 추세 시그널`, 원형 새로고침 버튼(↻, 32px)
 2. `section.board` — 상단 요약 바(다크 보드, radius 22px)
-3. `section#positions` — 캡션 `보유 → 돌파 임박 순` + `마감 종가 기준 · 현재가만 실시간`, 종목 카드 10장
-4. `section.card` — `최근 30일 판단 흐름`
-5. `section.card` — `최근 60일 BTC·ETH 동시 유사 프랙탈`
-6. `section.card` — `하락장 경보`
+3. `section#egCard.card` — `시장 참고 게이트`(참고 카드, `style="display:none"`로 시작 → `state.external_gates`가 있을 때만 표시)
+4. `section#positions` — 캡션 `보유 → 돌파 임박 순` + `마감 종가 기준 · 현재가만 실시간`, 종목 카드 10장
+5. `section.card` — `최근 30일 판단 흐름`
+6. `section.card` — `최근 60일 BTC·ETH 동시 유사 프랙탈`
+7. `section.card` — `하락장 경보`
+
+`#egCard` 구성: 헤더 `시장 참고 게이트` + 오른쪽 `V7 신호 미반영` → 앰버 안내줄
+`※ 참고용 (전진검증 후보 — V7 매매 신호에는 미반영)` → ① `🇺🇸 미국 현물 ETF 순유입`
+(오른쪽 `YYYY-MM-DD 기준`, 3칸 `ETH 25일` · `ETH 30일` · `BTC+ETH 25일`, mono 값 `−$929.1M` +
+아래 상태 태그 `유출(-)`/`유입(+)` 로즈/에메랄드) → ② `😨 공포·탐욕 지수 (FNG)`(오른쪽 `기준 FNG > 15`,
+24px 점수 + 등급 `극단 공포` + 오른쪽 상태 태그 `극단공포(≤15)`/`통과(>15)`). `renderGates()`가 `render()`에서
+그리며, `state.external_gates`가 없으면(스냅샷·구 응답) 카드를 숨깁니다.
 
 ### 11.4 상단 요약 바 `.board`
 
@@ -752,6 +813,7 @@ body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 | `manKrw(n)` | 만 단위 정수 + `만` | `1,360만` |
 | `manNum/manwon/manRange` | 100만 이상 정수, 그 아래 소수 1자리(`.0` 제거), `~`로 범위 | `6,236~6,900만` |
 | `clsOf(v)` | `up`/`down`/`flat` | |
+| `fmtMusd(v)` | 부호(`+` / U+2212 `−` / 없음) + `$` + 소수 1자리·천단위 쉼표 + `M` | `+$88.0M`, `−$1,423.6M` |
 | `approxWon` | 정의되어 있으나 **현재 미사용** | |
 
 ### 11.11 폴백과 새로고침
@@ -795,6 +857,8 @@ body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 12. 디자인 토큰·치수(390px, 16px 여백, 12px 간격, 카드 radius 16/20/22, 3칸 1:1:1,
     숫자 폰트 mono, 색 의미)와 폴백 스냅샷이 같다.
 13. API 경로가 상대경로 `api/live`, `api/insights`이고 GET만 존재한다.
+14. `external_gates`는 참고용이며 V7 신호·전환가·Top10·프랙탈·경보 계산에 들어가지 않는다(화면 카드만).
+    외부 조회가 실패하면 CSV → 내장 시드로 떨어지고, 그래도 대시보드는 그대로 뜬다.
 
 ---
 
@@ -861,16 +925,19 @@ body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD G
 | `BTC_LONG_BOTTOM_PCT` / `ETH_BB200_MULT` | -35.0 / 2.0 | 바닥 조건 |
 | `V7_FEE_PCT` | 0.08 | 왕복 수수료(%) |
 | `CASH_BUCKETS` | 1-9 / 10-19 / 20-29 / 30+ | 현금 관망 길이 버킷 |
+| `EG_TTL_SEC` | 3600 | 참고 게이트 디스크 캐시 TTL(초) |
+| `EG_FNG_THRESHOLD` | 15 | FNG 통과 기준(FNG > 15, 이하면 `극단공포(≤15)`) |
+| `EG_NOTE` | `※ 참고용 (전진검증 후보 — V7 매매 신호에는 미반영)` | 참고 카드 안내 문구 |
 
 ## 부록 B. 파일 동일성 검증
 
-운영 소스(`mini-apps/crypto-v50/`)와 이 디렉터리의 사본은 2026-12-18 확인 시 완전히 동일합니다.
+운영 소스(`mini-apps/crypto-v50/`)와 이 디렉터리의 사본은 2026-12-19 확인 시 완전히 동일합니다.
 
 ```
-0cd0bf4a7d5fc1cbfd5ce490f0756f9e  mini-apps/crypto-v50/app.py
-0cd0bf4a7d5fc1cbfd5ce490f0756f9e  dashboard/app.py
-ee139465bc7f373e27615c786c46f00d  mini-apps/crypto-v50/index.html
-ee139465bc7f373e27615c786c46f00d  dashboard/index.html
+83c3fe1f2aa76aab573b8ea9afd9ad7e  mini-apps/crypto-v50/app.py
+83c3fe1f2aa76aab573b8ea9afd9ad7e  dashboard/app.py
+2990bde914024016368e8b9799f6ea65  mini-apps/crypto-v50/index.html
+2990bde914024016368e8b9799f6ea65  dashboard/index.html
 ```
 
 `*_cache.json`은 런타임 산출물이라 저장소에 커밋하지 않습니다(운영 데이터는 앱 워크스페이스에 있음).
