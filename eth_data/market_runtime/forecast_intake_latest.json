@@ -1,8 +1,8 @@
 {
   "version": "eth-forecast-intake-v1",
   "status": "historical_references_only",
-  "asof_utc": "2026-12-18T22:53:22+00:00",
-  "snapshot_sha256": "8173dd643aaf2243d038ed5f36c7eb23b59ebc82c2b67b5c413a4534b7ae116f",
+  "asof_utc": "2026-12-19T02:19:03+00:00",
+  "snapshot_sha256": "8c518a24529a9439a9ed20d5cc76d8491eb0aa7fbf68e99ce0b61650a309983b",
   "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
   "policy": {
     "price": "historical median as reference, not independently validated full path",
@@ -18,24 +18,24 @@
   "markets": {
     "Upbit": {
       "status": "ok_asof_snapshot",
-      "daily_rows": 3368,
-      "anchor": 1949000.0,
-      "daily_close_utc": "2026-12-18T00:00:00+00:00",
+      "daily_rows": 3369,
+      "anchor": 2053000.0,
+      "daily_close_utc": "2026-12-19T00:00:00+00:00",
       "stage_reference": {
         "0.05": {
           "status": "historical_reference_only",
-          "stage": 2,
-          "age": 3,
-          "stage_start_utc": "2026-12-14T00:00:00+00:00",
-          "anchor": 1872000.0,
-          "observed_extreme": 1801000.0,
+          "stage": 3,
+          "age": 0,
+          "stage_start_utc": "2026-12-18T00:00:00+00:00",
+          "anchor": 2053000.0,
+          "observed_extreme": null,
           "reference": {
-            "stage_fixed": 1728487.1625731715,
-            "stage_clip": 1728487.1625731715,
+            "stage_fixed": 2195587.306608613,
+            "stage_clip": 2195587.306608613,
             "training": [
+              89,
               90,
-              90,
-              63
+              90
             ]
           }
         },
@@ -67,9 +67,9 @@
     },
     "Bitstamp": {
       "status": "ok_asof_snapshot",
-      "daily_rows": 3326,
-      "anchor": 1435.39,
-      "daily_close_utc": "2026-12-18T00:00:00+00:00",
+      "daily_rows": 3327,
+      "anchor": 1514.51,
+      "daily_close_utc": "2026-12-19T00:00:00+00:00",
       "stage_reference": {
         "status": "not_enabled_no_market_specific_replay"
       },
