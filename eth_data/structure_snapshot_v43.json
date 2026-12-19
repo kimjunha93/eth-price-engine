@@ -1,31 +1,31 @@
 {
   "version": "v43-structure-1",
-  "generated_utc": "2026-12-18 23:38:17.194530+00:00",
+  "generated_utc": "2026-12-19 04:59:17.819421+00:00",
   "status": "descriptive_only",
   "model_policy": "historical median reference; no calibrated probability or full-cycle path; no live forecast registration",
   "markets": {
     "Upbit_ETHKRW": {
-      "last_hour_close": 2057000.0,
-      "last_hour_closed": "2026-12-18 23:00:00+00:00",
+      "last_hour_close": 2113000.0,
+      "last_hour_closed": "2026-12-19 04:00:00+00:00",
       "fresh_hourly": true,
-      "last_day_close": 1949000.0,
-      "last_day_closed": "2026-12-18 00:00:00+00:00",
+      "last_day_close": 2053000.0,
+      "last_day_closed": "2026-12-19 00:00:00+00:00",
       "fresh_daily": true,
       "scales": {
         "1h": {
-          "last_closed": "2026-12-18 23:00:00+00:00",
-          "data_age_hours": 0.6381095916666667,
+          "last_closed": "2026-12-19 04:00:00+00:00",
+          "data_age_hours": 0.9882831725,
           "states": {
             "0.05": {
               "state": "active_high",
               "start_available": "2026-12-18 16:00:00+00:00",
-              "elapsed_bars": 7,
-              "observed_extreme": 2083000.0,
+              "elapsed_bars": 12,
+              "observed_extreme": 2133000.0,
               "n_history": 741,
               "censored_history": 27,
               "reference_q25_q50_q75": [
-                2083000.0,
-                2116799.9329758715,
+                2133000.0,
+                2133000.0,
                 2212241.395568128
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
@@ -56,12 +56,12 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 15:00:00+00:00",
-              "elapsed_bars": 32,
-              "observed_extreme": 2083000.0,
+              "elapsed_bars": 37,
+              "observed_extreme": 2133000.0,
               "n_history": 176,
               "censored_history": 26,
               "reference_q25_q50_q75": [
-                2089486.762382203,
+                2133000.0,
                 2185772.2671562233,
                 2348198.195516767
               ],
@@ -93,12 +93,12 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-07 03:00:00+00:00",
-              "elapsed_bars": 284,
-              "observed_extreme": 2083000.0,
+              "elapsed_bars": 289,
+              "observed_extreme": 2133000.0,
               "n_history": 63,
               "censored_history": 28,
               "reference_q25_q50_q75": [
-                2106618.899860758,
+                2133000.0,
                 2208069.7490926306,
                 2485749.760338569
               ],
@@ -110,7 +110,23 @@
               }
             },
             "0.2": {
-              "state": "unresolved_after_gap"
+              "state": "active_high",
+              "start_available": "2026-12-19 01:00:00+00:00",
+              "elapsed_bars": 3,
+              "observed_extreme": 2133000.0,
+              "n_history": 21,
+              "censored_history": 20,
+              "reference_q25_q50_q75": [
+                2147312.734082397,
+                2361220.588235294,
+                2583546.875
+              ],
+              "range_status": "descriptive_unvalidated_at_current_age",
+              "path": {
+                "n": 6,
+                "censored": 10,
+                "status": "conditional_reference_only"
+              }
             },
             "0.3": {
               "state": "unresolved_after_gap"
@@ -124,20 +140,20 @@
           }
         },
         "4h": {
-          "last_closed": "2026-12-18 20:00:00+00:00",
-          "data_age_hours": 3.638109591666667,
+          "last_closed": "2026-12-19 04:00:00+00:00",
+          "data_age_hours": 0.9882831725,
           "states": {
             "0.05": {
               "state": "active_high",
               "start_available": "2026-12-17 04:00:00+00:00",
-              "elapsed_bars": 10,
-              "observed_extreme": 2049000.0,
+              "elapsed_bars": 12,
+              "observed_extreme": 2133000.0,
               "n_history": 544,
               "censored_history": 30,
               "reference_q25_q50_q75": [
-                2049000.0,
-                2049000.0,
-                2098203.5370535217
+                2133000.0,
+                2133000.0,
+                2133000.0
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
               "path": {
@@ -167,12 +183,12 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 16:00:00+00:00",
-              "elapsed_bars": 7,
-              "observed_extreme": 2049000.0,
+              "elapsed_bars": 9,
+              "observed_extreme": 2133000.0,
               "n_history": 144,
               "censored_history": 24,
               "reference_q25_q50_q75": [
-                2065657.8303979125,
+                2133000.0,
                 2151435.274248474,
                 2342508.4262572294
               ],
@@ -204,12 +220,12 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-07 04:00:00+00:00",
-              "elapsed_bars": 70,
-              "observed_extreme": 2069000.0,
+              "elapsed_bars": 72,
+              "observed_extreme": 2133000.0,
               "n_history": 51,
               "censored_history": 26,
               "reference_q25_q50_q75": [
-                2095814.7705735485,
+                2133000.0,
                 2197009.9573257472,
                 2545609.52669613
               ],
@@ -221,7 +237,19 @@
               }
             },
             "0.2": {
-              "state": "unresolved_after_gap"
+              "state": "active_high",
+              "start_available": "2026-12-19 04:00:00+00:00",
+              "elapsed_bars": 0,
+              "observed_extreme": 2113000.0,
+              "n_history": 18,
+              "censored_history": 20,
+              "reference_q25_q50_q75": null,
+              "range_status": "insufficient_history",
+              "path": {
+                "n": 5,
+                "censored": 10,
+                "status": "conditional_reference_only"
+              }
             },
             "0.3": {
               "state": "unresolved_after_gap"
@@ -235,19 +263,19 @@
           }
         },
         "1d": {
-          "last_closed": "2026-12-18 00:00:00+00:00",
-          "data_age_hours": 23.638109591666666,
+          "last_closed": "2026-12-19 00:00:00+00:00",
+          "data_age_hours": 4.9882831725,
           "states": {
             "0.05": {
               "state": "active_high",
               "start_available": "2026-12-18 00:00:00+00:00",
-              "elapsed_bars": 0,
-              "observed_extreme": 1949000.0,
+              "elapsed_bars": 1,
+              "observed_extreme": 2083000.0,
               "n_history": 359,
               "censored_history": 1,
               "reference_q25_q50_q75": [
-                1987889.066874028,
-                2064618.6440677966,
+                2083000.0,
+                2083000.0,
                 2213472.129087922
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
@@ -278,12 +306,12 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-07 00:00:00+00:00",
-              "elapsed_bars": 11,
-              "observed_extreme": 2069000.0,
+              "elapsed_bars": 12,
+              "observed_extreme": 2083000.0,
               "n_history": 142,
               "censored_history": 0,
               "reference_q25_q50_q75": [
-                2069000.0,
+                2083000.0,
                 2140769.3738729763,
                 2452221.0843499573
               ],
@@ -315,8 +343,8 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-10 00:00:00+00:00",
-              "elapsed_bars": 8,
-              "observed_extreme": 2041000.0,
+              "elapsed_bars": 9,
+              "observed_extreme": 2083000.0,
               "n_history": 76,
               "censored_history": 0,
               "reference_q25_q50_q75": [
@@ -352,7 +380,7 @@
             "0.2": {
               "state": "active_low",
               "start_available": "2026-10-31 00:00:00+00:00",
-              "elapsed_bars": 48,
+              "elapsed_bars": 49,
               "observed_extreme": 1744000.0,
               "n_history": 47,
               "censored_history": 0,
@@ -389,7 +417,7 @@
             "0.3": {
               "state": "active_low",
               "start_available": "2026-11-14 00:00:00+00:00",
-              "elapsed_bars": 34,
+              "elapsed_bars": 35,
               "observed_extreme": 1744000.0,
               "n_history": 22,
               "censored_history": 0,
@@ -408,7 +436,7 @@
             "0.4": {
               "state": "active_low",
               "start_available": "2026-11-21 00:00:00+00:00",
-              "elapsed_bars": 27,
+              "elapsed_bars": 28,
               "observed_extreme": 1744000.0,
               "n_history": 14,
               "censored_history": 0,
@@ -423,7 +451,7 @@
             "0.5": {
               "state": "active_low",
               "start_available": "2026-12-06 00:00:00+00:00",
-              "elapsed_bars": 12,
+              "elapsed_bars": 13,
               "observed_extreme": 1801000.0,
               "n_history": 9,
               "censored_history": 0,
@@ -439,32 +467,32 @@
         }
       },
       "input_sha256": {
-        "1h": "f8ec35f51ba2c4346a09af84b9d5cc4ae5ff8477c12846314f794f484abf13c1",
-        "1d": "d37e63e1cfeb7a2c1cc9a87384553f226a943bc79f6aea9242275c2213d9ff0a"
+        "1h": "d47f1f448e8c4fdf1e0d72a3b733c56919628dba69a6e1a6cb7c0c114122d98e",
+        "1d": "00faf297b58c6af3ca06b2c02d6d35e16c505965695ca89a2316d5ee74f4699e"
       }
     },
     "Bitstamp_ETHUSD": {
-      "last_hour_close": 1518.81,
-      "last_hour_closed": "2026-12-18 23:00:00+00:00",
+      "last_hour_close": 1557.05,
+      "last_hour_closed": "2026-12-19 04:00:00+00:00",
       "fresh_hourly": true,
-      "last_day_close": 1435.39,
-      "last_day_closed": "2026-12-18 00:00:00+00:00",
+      "last_day_close": 1514.51,
+      "last_day_closed": "2026-12-19 00:00:00+00:00",
       "fresh_daily": true,
       "scales": {
         "1h": {
-          "last_closed": "2026-12-18 23:00:00+00:00",
-          "data_age_hours": 0.6381095916666667,
+          "last_closed": "2026-12-19 04:00:00+00:00",
+          "data_age_hours": 0.9882831725,
           "states": {
             "0.05": {
               "state": "active_high",
               "start_available": "2026-12-18 16:00:00+00:00",
-              "elapsed_bars": 7,
-              "observed_extreme": 1536.53,
+              "elapsed_bars": 12,
+              "observed_extreme": 1572.81,
               "n_history": 808,
               "censored_history": 0,
               "reference_q25_q50_q75": [
-                1536.53,
-                1557.0730563637628,
+                1572.81,
+                1572.81,
                 1622.7257761074807
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
@@ -495,13 +523,13 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 13:00:00+00:00",
-              "elapsed_bars": 34,
-              "observed_extreme": 1536.53,
+              "elapsed_bars": 39,
+              "observed_extreme": 1572.81,
               "n_history": 225,
               "censored_history": 0,
               "reference_q25_q50_q75": [
-                1536.53,
-                1564.9656483394492,
+                1572.81,
+                1572.81,
                 1712.6705364475017
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
@@ -532,12 +560,12 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-06 13:00:00+00:00",
-              "elapsed_bars": 298,
-              "observed_extreme": 1541.1,
+              "elapsed_bars": 303,
+              "observed_extreme": 1572.81,
               "n_history": 107,
               "censored_history": 1,
               "reference_q25_q50_q75": [
-                1541.1,
+                1572.81,
                 1600.5633714618314,
                 1885.8939305247973
               ],
@@ -569,8 +597,8 @@
             "0.2": {
               "state": "active_high",
               "start_available": "2026-12-07 09:00:00+00:00",
-              "elapsed_bars": 278,
-              "observed_extreme": 1541.1,
+              "elapsed_bars": 283,
+              "observed_extreme": 1572.81,
               "n_history": 61,
               "censored_history": 1,
               "reference_q25_q50_q75": [
@@ -606,7 +634,7 @@
             "0.3": {
               "state": "active_low",
               "start_available": "2026-11-13 04:00:00+00:00",
-              "elapsed_bars": 859,
+              "elapsed_bars": 864,
               "observed_extreme": 1241.95,
               "n_history": 21,
               "censored_history": 0,
@@ -631,19 +659,19 @@
           }
         },
         "4h": {
-          "last_closed": "2026-12-18 20:00:00+00:00",
-          "data_age_hours": 3.638109591666667,
+          "last_closed": "2026-12-19 04:00:00+00:00",
+          "data_age_hours": 0.9882831725,
           "states": {
             "0.05": {
               "state": "active_high",
               "start_available": "2026-12-18 16:00:00+00:00",
-              "elapsed_bars": 1,
-              "observed_extreme": 1509.62,
+              "elapsed_bars": 3,
+              "observed_extreme": 1572.81,
               "n_history": 645,
               "censored_history": 0,
               "reference_q25_q50_q75": [
-                1521.7317515150319,
-                1560.552698242606,
+                1572.81,
+                1572.81,
                 1644.5940856849634
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
@@ -674,12 +702,12 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 16:00:00+00:00",
-              "elapsed_bars": 7,
-              "observed_extreme": 1509.62,
+              "elapsed_bars": 9,
+              "observed_extreme": 1572.81,
               "n_history": 198,
               "censored_history": 0,
               "reference_q25_q50_q75": [
-                1535.024965307903,
+                1572.81,
                 1607.3826945054211,
                 1750.5422441023668
               ],
@@ -711,12 +739,12 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-06 16:00:00+00:00",
-              "elapsed_bars": 73,
-              "observed_extreme": 1541.1,
+              "elapsed_bars": 75,
+              "observed_extreme": 1572.81,
               "n_history": 100,
               "censored_history": 1,
               "reference_q25_q50_q75": [
-                1541.1,
+                1572.81,
                 1592.8888995860254,
                 1900.8175931868107
               ],
@@ -748,8 +776,8 @@
             "0.2": {
               "state": "active_high",
               "start_available": "2026-12-09 16:00:00+00:00",
-              "elapsed_bars": 55,
-              "observed_extreme": 1527.03,
+              "elapsed_bars": 57,
+              "observed_extreme": 1572.81,
               "n_history": 55,
               "censored_history": 1,
               "reference_q25_q50_q75": [
@@ -785,7 +813,7 @@
             "0.3": {
               "state": "active_low",
               "start_available": "2026-11-13 04:00:00+00:00",
-              "elapsed_bars": 214,
+              "elapsed_bars": 216,
               "observed_extreme": 1241.95,
               "n_history": 20,
               "censored_history": 0,
@@ -804,7 +832,7 @@
             "0.4": {
               "state": "active_low",
               "start_available": "2026-11-20 16:00:00+00:00",
-              "elapsed_bars": 169,
+              "elapsed_bars": 171,
               "observed_extreme": 1241.95,
               "n_history": 10,
               "censored_history": 1,
@@ -822,19 +850,19 @@
           }
         },
         "1d": {
-          "last_closed": "2026-12-18 00:00:00+00:00",
-          "data_age_hours": 23.638109591666666,
+          "last_closed": "2026-12-19 00:00:00+00:00",
+          "data_age_hours": 4.9882831725,
           "states": {
             "0.05": {
               "state": "active_high",
               "start_available": "2026-12-18 00:00:00+00:00",
-              "elapsed_bars": 0,
-              "observed_extreme": 1435.39,
+              "elapsed_bars": 1,
+              "observed_extreme": 1536.53,
               "n_history": 437,
               "censored_history": 0,
               "reference_q25_q50_q75": [
-                1466.7727655298418,
-                1509.5535575952488,
+                1536.53,
+                1536.53,
                 1607.853409333224
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
@@ -865,12 +893,12 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-18 00:00:00+00:00",
-              "elapsed_bars": 0,
-              "observed_extreme": 1435.39,
+              "elapsed_bars": 1,
+              "observed_extreme": 1536.53,
               "n_history": 167,
               "censored_history": 0,
               "reference_q25_q50_q75": [
-                1502.2928282495682,
+                1536.53,
                 1572.7027574120052,
                 1747.4473511364138
               ],
@@ -902,7 +930,7 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-07 00:00:00+00:00",
-              "elapsed_bars": 11,
+              "elapsed_bars": 12,
               "observed_extreme": 1541.1,
               "n_history": 91,
               "censored_history": 0,
@@ -939,8 +967,8 @@
             "0.2": {
               "state": "active_high",
               "start_available": "2026-12-10 00:00:00+00:00",
-              "elapsed_bars": 8,
-              "observed_extreme": 1510.57,
+              "elapsed_bars": 9,
+              "observed_extreme": 1536.53,
               "n_history": 54,
               "censored_history": 0,
               "reference_q25_q50_q75": [
@@ -976,7 +1004,7 @@
             "0.3": {
               "state": "active_low",
               "start_available": "2026-11-14 00:00:00+00:00",
-              "elapsed_bars": 34,
+              "elapsed_bars": 35,
               "observed_extreme": 1241.95,
               "n_history": 22,
               "censored_history": 0,
@@ -995,7 +1023,7 @@
             "0.4": {
               "state": "active_low",
               "start_available": "2026-11-21 00:00:00+00:00",
-              "elapsed_bars": 27,
+              "elapsed_bars": 28,
               "observed_extreme": 1241.95,
               "n_history": 13,
               "censored_history": 0,
@@ -1010,7 +1038,7 @@
             "0.5": {
               "state": "active_low",
               "start_available": "2026-12-06 00:00:00+00:00",
-              "elapsed_bars": 12,
+              "elapsed_bars": 13,
               "observed_extreme": 1303.0,
               "n_history": 10,
               "censored_history": 0,
@@ -1026,8 +1054,8 @@
         }
       },
       "input_sha256": {
-        "1h": "b3c55642e46706cc7a801e39ba7f0741c88c8947d4b1cc3dbf793a8df645ee4e",
-        "1d": "51c08a15f6d556873128060568e80d7c897ed36ff4e4c767950fcc8d7079d81e"
+        "1h": "2807f34a30aee05c8c9a1d5f8fb9831c33888e82769789d34f898443ac50faef",
+        "1d": "a6bf2425d06bba2583c81976f0f6481401279a24158d73f01d23fa4acc2d88ef"
       }
     }
   },
