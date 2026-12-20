@@ -119,6 +119,8 @@
   .chip-out { color: var(--rose); background: var(--rose-soft); }
   .chip-off { color: var(--ink-3); background: var(--surface-3); }
   .chip-off i { background: var(--dot-off); }
+  .chip-miss { color: var(--ink-2); background: var(--surface-3); border-color: var(--hair); }
+  .chip-miss i { background: var(--dot-off); }
   .chip-na { color: var(--ink-3); background: var(--surface-3); }
   .chip-na i { display: none; }
   .chip-active { color: #ffffff; background: var(--rose); }
@@ -248,20 +250,20 @@
   .a-gap.down { color: var(--rose); background: var(--rose-soft); }
   .a-gap.flat { color: var(--ink-3); background: var(--surface-3); }
 
-  /* ── 30일 수익률 · 펀딩비 상태 타일 ── */
-  .a-oh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; min-width: 0; }
+  /* ── 30일 수익률 · 펀딩비 · RSI(14) 상태 타일 (3열) ── */
+  .a-oh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
   .m-cell {
-    min-width: 0; padding: 7px 9px 8px; border-radius: 11px;
+    min-width: 0; padding: 7px 8px 7px; border-radius: 11px;
     background: var(--surface-2); border: 1px solid var(--hair-2);
-    display: flex; flex-direction: column; gap: 4px;
+    display: flex; flex-direction: column; gap: 3px;
   }
-  @media (max-width: 340px) { .m-cell { padding: 6px 8px 7px; } }
+  @media (max-width: 340px) { .m-cell { padding: 6px 7px 6px; } }
   .m-cell.is-hot { background: var(--amber-soft); border-color: var(--amber-line); }
   .m-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
   .m-top em { font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--ink-2); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .m-top .chip { height: 17px; padding: 0 6px; }
+  .m-cell .chip { align-self: flex-start; height: 17px; padding: 0 6px; margin-top: 1px; }
   .m-cell.is-hot .m-top em { color: var(--amber); }
-  .m-cell b { font-size: 13px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; }
+  .m-cell b { display: block; font-size: clamp(12px, 3.5vw, 13px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .a-oh .m-cell b.up { color: var(--long); }
   .a-oh .m-cell b.down { color: var(--rose); }
   .a-oh .m-cell b.flat { color: var(--ink-2); }
@@ -754,7 +756,7 @@ function assetCardHtml(a) {
     +   '<b class="mono">' + trig + '</b>'
     +   '<span class="a-gap mono ' + clsOf(swGap) + '">' + gapTxt + '</span>'
     + '</div>'
-    + overheatLineHtml(oh)
+    + overheatLineHtml(oh, c.rsi14)
     + '<div class="a-amt">'
     +   '<div><em>권장 금액</em><b class="mono" data-amt="' + esc(sym) + '">—</b></div>'
     +   '<div><em>실제 보유</em><input class="a-hold" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-sym="'
@@ -1306,28 +1308,49 @@ function overheatLevels(oh) {
   const fr = (o && o.funding_rate_pct != null && isFinite(Number(o.funding_rate_pct))) ? Number(o.funding_rate_pct) : null;
   return { r30: r30, fr: fr, surge: r30 != null && r30 >= SURGE_HOT_PCT, fundHot: fr != null && fr > FUNDING_HOT_PCT };
 }
-function overheatLineHtml(oh) {
-  /* 종목 카드마다 두 수치를 나란히 — 30일 수익률 / 8시간 펀딩비, 수치 각각에 정상·과열 상태 칩 */
+function overheatLineHtml(oh, rsi14) {
+  /* 종목 카드마다 세 수치를 나란히 — 30일 수익률 / 8시간 펀딩비 / RSI(14).
+     수치 각각에 상태 칩: 앞 둘은 정상·과열(참고용), RSI(14)는 V7 기준(> 50) 통과·미달. */
   const lv = overheatLevels(oh);
   const hot = lv.surge || lv.fundHot;
   const r30Txt = ret30Txt(lv.r30);
   const frTxt = fundingTxt(lv.fr);
+  const rl = rsiLevels(rsi14);
+  const rsiT = rl ? rl.v.toFixed(1) : "-";
   const surgeChip = lv.r30 == null ? chipHtml("chip-na", "-")
     : (lv.surge ? chipHtml("chip-hot", "과열") : chipHtml("chip-ok", "정상"));
   const fundChip = lv.fr == null ? chipHtml("chip-na", "-")
     : (lv.fundHot ? chipHtml("chip-hot", "과열") : chipHtml("chip-ok", "정상"));
+  const rsiChip = rl == null ? chipHtml("chip-na", "-")
+    : (rl.pass ? chipHtml("chip-in", "통과") : chipHtml("chip-miss", "미달"));
+  const rsiTip = rl == null ? "RSI(14) 값 없음 · V7 기준 RSI(14) > 50"
+    : ("RSI(14) " + rsiT + (rl.pass ? " > 50 통과" : " ≤ 50 미달")
+       + " · V7 기준 Close > SMA20 그리고 RSI(14) > 50 · 빗썸 KRW 일봉 00시 마감 종가");
   const tip = hot ? overheatTip(oh)
     : "30일 수익률 ≥ +50.0% 또는 8시간 펀딩비 > +0.03%면 과열 (참고용 · V7 신호 미반영)";
   return '<div class="a-oh" title="' + esc(tip) + '">'
     + '<div class="m-cell' + (lv.surge ? " is-hot" : "") + '" data-metric="ret30d">'
-    +   '<div class="m-top"><em>30일 수익률</em>' + surgeChip + '</div>'
+    +   '<div class="m-top"><em>30일 수익률</em></div>'
     +   '<b class="mono ' + (lv.r30 == null ? "flat" : clsOf(lv.r30)) + '">' + esc(r30Txt) + '</b>'
+    +   surgeChip
     + '</div>'
     + '<div class="m-cell' + (lv.fundHot ? " is-hot" : "") + '" data-metric="funding">'
-    +   '<div class="m-top"><em>펀딩비 8h</em>' + fundChip + '</div>'
+    +   '<div class="m-top"><em>펀딩비 8h</em></div>'
     +   '<b class="mono' + (lv.fr == null ? " flat" : "") + '">' + esc(frTxt) + '</b>'
+    +   fundChip
+    + '</div>'
+    + '<div class="m-cell" data-metric="rsi14" title="' + esc(rsiTip) + '">'
+    +   '<div class="m-top"><em>RSI(14)</em></div>'
+    +   '<b class="mono' + (rl ? (rl.pass ? " up" : " flat") : " flat") + '">' + esc(rsiT) + '</b>'
+    +   rsiChip
     + '</div>'
     + '</div>';
+}
+function rsiLevels(v) {
+  /* V7 RSI(14) 기준 — 빗썸 KRW 일봉 00시 마감 종가(서버가 이미 1자리로 반올림) 기준, 50 초과면 통과 */
+  if (v == null || !isFinite(Number(v))) return null;
+  const n = Number(v);
+  return { v: n, pass: n > 50 };
 }
 function overheatTip(oh) {
   if (!oh) return "";
