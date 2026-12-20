@@ -249,6 +249,8 @@
   .a-gap.up { color: var(--long); background: var(--long-soft); }
   .a-gap.down { color: var(--rose); background: var(--rose-soft); }
   .a-gap.flat { color: var(--ink-3); background: var(--surface-3); }
+  /* 상승 전환가 대기(미돌파) — 이격률은 방향 색(초록/빨강) 대신 차분한 슬레이트 톤 */
+  .a-gap.wait { color: var(--ink-2); background: var(--surface-3); }
 
   /* ── 30일 수익률 · 펀딩비 · RSI(14) 상태 타일 (3열) ── */
   .a-oh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
@@ -284,6 +286,7 @@
     font-variant-numeric: tabular-nums;
   }
   .a-hold:focus { outline: none; border-color: var(--long); box-shadow: 0 0 0 2px var(--long-soft); }
+  @media (max-width: 360px) { .a-hold { font-size: 10px; padding: 4px 5px; letter-spacing: -0.05em; } }
 
   /* ── 원장 ── */
   .tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 0; }
@@ -728,6 +731,8 @@ function assetCardHtml(a) {
   const trigLabel = c.signal === "LONG" ? "현금 전환가" : "상승 전환가";
   const trig = sw == null ? "—" : switchWon(sw);
   const gapTxt = swGap == null ? "—" : (Math.abs(swGap) < 1 ? pctStr(swGap, 2) : pctStr(swGap, 1));
+  /* 미돌파(상승 전환가 대기)는 중립 슬레이트 톤, 돌파(현금 전환가) 상태에서만 방향 톤 */
+  const gapCls = swGap == null ? "flat" : (c.signal === "LONG" ? clsOf(swGap) : "wait");
   const swTip = "현재가에서 전환가까지 " + gapTxt
     + " · 다음 일봉(00시 마감) 종가가 전환가를 넘으면 보유, 아니면 현금";
   const oh = c.overheat || null;
@@ -754,13 +759,13 @@ function assetCardHtml(a) {
     + '<div class="a-trig" title="' + esc(swTip) + '">'
     +   '<em>' + trigLabel + '</em>'
     +   '<b class="mono">' + trig + '</b>'
-    +   '<span class="a-gap mono ' + clsOf(swGap) + '">' + gapTxt + '</span>'
+    +   '<span class="a-gap mono ' + gapCls + '">' + gapTxt + '</span>'
     + '</div>'
     + overheatLineHtml(oh, c.rsi14)
     + '<div class="a-amt">'
     +   '<div><em>권장 금액</em><b class="mono" data-amt="' + esc(sym) + '">—</b></div>'
     +   '<div><em>실제 보유</em><input class="a-hold" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-sym="'
-    +     esc(sym) + '" value="' + esc(mlGet("hold:" + sym)) + '"></div>'
+    +     esc(sym) + '" data-raw="' + esc(digitsOf(mlGet("hold:" + sym))) + '" value="' + esc(fmtKrwText(mlGet("hold:" + sym))) + '"></div>'
     +   '<div><em>추가 매수/매도</em><b class="mono" data-diff="' + esc(sym) + '">—</b></div>'
     + '</div>'
     + '</article>';
@@ -787,8 +792,8 @@ function updateModelAmounts() {
     if (diffEl) {
       if (diff == null || (principal <= 0 && hold <= 0)) { diffEl.textContent = "—"; diffEl.className = "mono flat"; }
       else if (Math.abs(diff) < 1) { diffEl.textContent = "변동 없음"; diffEl.className = "mono flat"; }
-      else if (diff > 0) { diffEl.textContent = "매수 " + signedKrw(diff); diffEl.className = "mono up"; }
-      else { diffEl.textContent = "매도 " + signedKrw(diff); diffEl.className = "mono down"; }
+      else if (diff > 0) { diffEl.textContent = "매수 " + krwStr(diff); diffEl.className = "mono up"; }
+      else { diffEl.textContent = "매도 " + krwStr(-diff); diffEl.className = "mono down"; }
     }
   });
   if (tot) {
@@ -819,7 +824,7 @@ function renderModels() {
 
   const badges = [];
   if (m) {
-    badges.push('<span class="s-badge is-main mono">투자 ' + fmtShare(m.total_invested_pct)
+    badges.push('<span class="s-badge is-main mono">목표 투자 ' + fmtShare(m.total_invested_pct)
       + ' · 현금 ' + fmtShare(m.cash_pct) + '</span>');
     const bt = m.btc200 || (d && d.btc200) || null;
     if (bt && bt.btc_close != null) {
@@ -867,7 +872,11 @@ function renderModels() {
   if (list) list.innerHTML = ordered.map(assetCardHtml).join("");
 
   const pin = document.getElementById("modelPrincipal");
-  if (pin) pin.value = mlGet("principal");
+  if (pin) {
+    const pv = fmtKrwText(mlGet("principal"));
+    if (pin.value !== pv) pin.value = pv;
+    if (pin.dataset) pin.dataset.raw = digitsOf(pin.value);
+  }
 
   /* 전진검증 원장 — V8-D 단일 모델의 일자별 기록 (날짜 | 투자 비중 | BTC200) */
   const lbox = document.getElementById("modelLedger");
@@ -1443,6 +1452,67 @@ function parseKrw(s) {
   const n = Number(t);
   return isFinite(n) && n > 0 ? n : 0;
 }
+/* 원화 입력칸 천 단위 콤마 — 저장(localStorage)과 계산은 숫자만 쓴다.
+   예전에 저장된 "20000000" 그대로 호환되고, 화면에는 "20,000,000"으로 보인다. */
+function digitsOf(s) {
+  return String(s == null ? "" : s).split(".")[0].replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+}
+function withCommas(d) { return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : ""; }
+function fmtKrwText(s) { return withCommas(digitsOf(s)); }
+
+let krwDeleteIntent = "";
+document.addEventListener("beforeinput", function (ev) {
+  const t = ev.target;
+  if (t && t.matches && t.matches("#modelPrincipal, .a-hold")) krwDeleteIntent = ev.inputType || "";
+});
+document.addEventListener("keydown", function (ev) {
+  const t = ev.target;
+  if (!t || !t.matches || !t.matches("#modelPrincipal, .a-hold")) return;
+  if (ev.key === "Backspace") krwDeleteIntent = "deleteContentBackward";
+  else if (ev.key === "Delete") krwDeleteIntent = "deleteContentForward";
+});
+
+/* 입력칸 값을 제자리에서 "20,000,000" 꼴로 바꾸고, 커서는 보던 자리(콤마 앞뒤)에 그대로 둔다.
+   콤마만 지워진 경우(백스페이스가 콤마를 먹은 경우)는 콤마 앞 숫자를 하나 지워
+   눈에 보이는 글자가 실제로 줄어들게 한다. */
+function formatKrwField(el) {
+  const prev = (el.dataset && el.dataset.raw != null) ? el.dataset.raw : "";
+  const raw = el.value;
+  const caret = (el.selectionStart == null) ? raw.length : el.selectionStart;
+  let digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g, "").length;
+  let digits = digitsOf(raw);
+  const prevFmt = withCommas(prev);
+  const intent = krwDeleteIntent;
+  krwDeleteIntent = "";
+  if (prev && raw.length === prevFmt.length - 1 && digits === prev) {
+    let di = 0;
+    while (di < prevFmt.length && di < raw.length && prevFmt.charAt(di) === raw.charAt(di)) di++;
+    if (prevFmt.charAt(di) === "," && prevFmt.slice(0, di) + prevFmt.slice(di + 1) === raw) {
+      if (intent === "deleteContentForward") {
+        if (digitsBefore < digits.length) digits = digits.slice(0, digitsBefore) + digits.slice(digitsBefore + 1);
+      } else if (digitsBefore > 0) {
+        digits = digits.slice(0, digitsBefore - 1) + digits.slice(digitsBefore);
+        digitsBefore -= 1;
+      }
+    }
+  }
+  const formatted = withCommas(digits);
+  if (el.dataset) el.dataset.raw = digits;
+  if (raw !== formatted) el.value = formatted;
+  if (digitsBefore > digits.length) digitsBefore = digits.length;
+  let pos = 0;
+  if (digitsBefore > 0) {
+    let c = 0;
+    pos = formatted.length;
+    for (let i = 0; i < formatted.length; i++) {
+      if (formatted.charAt(i) !== ",") {
+        c++;
+        if (c === digitsBefore) { pos = i + 1; break; }
+      }
+    }
+  }
+  try { el.setSelectionRange(pos, pos); } catch (e) {}
+}
 function krwStr(n) { return "₩" + Math.round(n).toLocaleString("ko-KR"); }
 function signedKrw(n) { return (n > 0 ? "+" : (n < 0 ? "−" : "")) + "₩" + Math.round(Math.abs(n)).toLocaleString("ko-KR"); }
 function fmtShare(x) {
@@ -1463,14 +1533,22 @@ async function loadModels(force) {
   } catch (e) { /* 실패 시 마지막 값 유지 */ if (!state.v8d) { state.v8dUnavailable = true; renderModels(); } }
 }
 
-/* 원금 입력(#summaryBoard)과 종목별 실제 보유 입력(.a-hold, #assetList) 모두 문서로 버블링되는 input 이벤트로 받는다 */
+/* 원금 입력(#summaryBoard)과 종목별 실제 보유 입력(.a-hold, #assetList) 모두 문서로 버블링되는 input 이벤트로 받는다.
+   화면에는 천 단위 콤마로 보여 주고, 저장·계산에는 숫자만 쓴다. */
 document.addEventListener("input", function (ev) {
   const t = ev.target;
   if (!t) return;
-  if (t.id === "modelPrincipal") { mlSet("principal", t.value); updateModelAmounts(); }
-  else if (t.classList && t.classList.contains("a-hold")) {
+  if (t.id === "modelPrincipal") {
+    formatKrwField(t);
+    mlSet("principal", digitsOf(t.value));
+    updateModelAmounts();
+  } else if (t.classList && t.classList.contains("a-hold")) {
     const sym = t.getAttribute("data-sym");
-    if (sym) { mlSet("hold:" + sym, t.value); updateModelAmounts(); }
+    if (sym) {
+      formatKrwField(t);
+      mlSet("hold:" + sym, digitsOf(t.value));
+      updateModelAmounts();
+    }
   }
 });
 
