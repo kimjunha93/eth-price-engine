@@ -215,6 +215,29 @@
     font-variant-numeric: tabular-nums;
   }
   .a-hold:focus { outline: none; border-color: var(--long); box-shadow: 0 0 0 2px var(--long-soft); }
+
+  /* ── 종목별 30일 수익률·펀딩비 (참고 지표 · 항상 표시) ── */
+  .a-oh {
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    margin-top: -4px; font-size: 10px; font-weight: 700; color: var(--ink-2);
+    white-space: nowrap; overflow: hidden;
+  }
+  .a-oh em { flex: none; font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--ink-2); }
+  .a-oh b { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+  .a-oh b.up { color: var(--long); }
+  .a-oh b.down { color: var(--rose); }
+  .a-oh b.flat { color: var(--ink-2); }
+  .a-oh-sep { flex: none; color: var(--ink-3); font-weight: 800; }
+  .a-oh .a-hot { margin-left: auto; }
+  .a-oh.is-hot {
+    padding: 3px 6px 3px 8px; border-radius: 8px;
+    background: var(--amber-soft); border: 1px solid var(--amber-line);
+  }
+  .a-oh.is-hot em, .a-oh.is-hot b,
+  .a-oh.is-hot b.up, .a-oh.is-hot b.down, .a-oh.is-hot b.flat { color: var(--amber); }
+  .a-oh.is-hot .a-oh-sep { color: var(--amber-line); }
+  .asset.is-hot { border-color: var(--amber-line); }
+
   .up { color: var(--long); }
   .down { color: var(--rose); }
   .flat { color: var(--ink-3); }
@@ -688,14 +711,13 @@ function assetCardHtml(a) {
   const swTip = "현재가에서 전환가까지 " + gapTxt
     + " · 다음 일봉(00시 마감) 종가가 전환가를 넘으면 보유, 아니면 현금";
   const oh = c.overheat || null;
-  const hotBadge = (oh && oh.active) ? '<span class="a-hot" title="' + esc(overheatTip(oh)) + '">🔥 과열</span>' : "";
-  return '<article class="asset' + ((act.cls === "hold" || act.cls === "buy") ? " is-long" : "") + '" data-row="' + esc(sym) + '">'
+  const ohActive = !!(oh && oh.active);
+  return '<article class="asset' + ((act.cls === "hold" || act.cls === "buy") ? " is-long" : "") + (ohActive ? " is-hot" : "") + '" data-row="' + esc(sym) + '">'
     + '<div class="a-top">'
     +   (c.rank ? '<span class="a-rank mono">' + c.rank + '</span>' : '')
     +   '<b class="a-sym">' + esc(sym) + '</b>'
     +   tierBadge(sym, c)
     +   '<span class="a-label">' + esc(label) + '</span>'
-    +   hotBadge
     +   '<span class="a-chip ' + act.cls + '">' + esc(act.label) + '</span>'
     +   '<span class="a-wt mono' + (w > 0 ? "" : " is-zero") + '"><em>비중</em> ' + fmtShare(w) + '</span>'
     + '</div>'
@@ -703,6 +725,7 @@ function assetCardHtml(a) {
     +   '<b class="a-px mono">' + won(p.krw) + '</b>'
     +   '<span class="a-chg mono ' + clsOf(p.chg) + '">' + (p.chg == null ? (p.live ? "현재가" : "종가") : pctStr(p.chg, 2)) + '</span>'
     + '</div>'
+    + overheatLineHtml(oh)
     + '<div class="a-trig" title="' + esc(swTip) + '">'
     +   '<em>' + trigLabel + '</em>'
     +   '<b class="mono">' + trig + '</b>'
@@ -1222,11 +1245,33 @@ function egCell(label, v, status) {
     + '<b class="mono ' + k + '">' + fmtMusd(v) + '</b>'
     + egTag(status, k) + '</div>';
 }
+function fundingStr(p) {
+  if (p == null || !isFinite(p)) return null;
+  const n = Number(p);
+  return (n > 0 ? "+" : (n < 0 ? "−" : "")) + Math.abs(n).toFixed(3) + "%";
+}
+function overheatLineHtml(oh) {
+  /* 종목 카드마다 항상 한 줄 — 30일 수익률 · 8시간 펀딩비 (참고용, V7 신호 미반영) */
+  const o = oh || null;
+  const hot = !!(o && o.active);
+  const r30 = (o && o.ret30d_pct != null && isFinite(o.ret30d_pct)) ? Number(o.ret30d_pct) : null;
+  const fr = fundingStr(o ? o.funding_rate_pct : null);
+  const tip = hot ? overheatTip(o)
+    : "30일 수익률 · 8시간 펀딩비 (과열 경계: 30일 +50% 이상 또는 펀딩비 +0.03% 초과 · 참고용, V7 신호 미반영)";
+  return '<div class="a-oh' + (hot ? " is-hot" : "") + '" title="' + esc(tip) + '">'
+    + '<em>30일</em>'
+    + '<b class="mono ' + (r30 == null ? "flat" : clsOf(r30)) + '">' + esc(r30 == null ? "-" : pctStr(r30, 1)) + '</b>'
+    + '<span class="a-oh-sep" aria-hidden="true">·</span>'
+    + '<em>펀딩</em>'
+    + '<b class="mono">' + esc(fr == null ? "-" : fr) + '</b>'
+    + (hot ? '<span class="a-hot">🔥 과열</span>' : '')
+    + '</div>';
+}
 function overheatTip(oh) {
   if (!oh) return "";
   const bits = [];
   if (oh.surge) bits.push("30일 " + pctStr(oh.ret30d_pct, 1));
-  if (oh.funding) bits.push("펀딩비 " + (oh.funding_rate_pct == null ? "—" : "+" + Number(oh.funding_rate_pct).toFixed(3) + "%"));
+  if (oh.funding) bits.push("펀딩비 " + (fundingStr(oh.funding_rate_pct) || "—"));
   return "과열 경계" + (bits.length ? " · " + bits.join(" · ") : "") + " (참고용 · V7 신호 미반영)";
 }
 function overheatBadgeHtml() {
