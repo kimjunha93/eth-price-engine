@@ -1,0 +1,2760 @@
+import csv
+import html
+import json
+import math
+import os
+import re
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+GITHUB_BASE = "https://raw.githubusercontent.com/kimjunha93/eth-price-engine/main/market-data-v42"
+LOCAL_BASE = "/workspace/eth-price-engine/market-data-v42"
+BINANCE_KLINES = "https://data-api.binance.vision/api/v3/klines"
+UPBIT_CANDLES = "https://api.upbit.com/v1/candles/days"
+DATA_DIR = os.environ.get("DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
+STREAK_CACHE = os.path.join(DATA_DIR, "v7_streak_cache.json")
+CATCHUP_CACHE = os.path.join(DATA_DIR, "v7_catchup_cache.json")
+# The engine builds v7_e1 on a rolling run of this many daily bars (its KRW days feed),
+# so the catch-up window has to be the same length to reproduce and extend it.
+V7_HISTORY_BARS = 3000
+V7_RULE = ("Close_USDT > SMA20_USDT and RSI14_USDT > 50 "
+           "(exit when either breaks, next-day open, 0 params)")
+
+
+def fetch_json(url, timeout=4):
+    req = urllib.request.Request(url, headers={"User-Agent": "pickle-miniapp/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def load_repo_json(filename):
+    try:
+        return fetch_json(f"{GITHUB_BASE}/{filename}", timeout=4), "github"
+    except Exception:
+        local_path = os.path.join(LOCAL_BASE, filename)
+        if os.path.exists(local_path):
+            with open(local_path, "r", encoding="utf-8") as f:
+                return json.load(f), "local_cache"
+        return None, "unavailable"
+
+
+def _num(v, nd=2):
+    try:
+        return round(float(v), nd)
+    except (TypeError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------- V7 exact streak
+# The engine's V7 rule (Close_USDT > SMA20_USDT and RSI14_USDT > 50) is rebuilt here
+# from the same Binance daily closes market-data-v42 uses, so the trailing run is not
+# cut at the 30 bars the published record carries. Definitions are market_engine_v43's:
+# plain SMA20 and Wilder RSI14 seeded on the first 14 changes.
+
+def binance_klines(symbol, limit=1000, timeout=5, end_ms=None):
+    url = f"{BINANCE_KLINES}?symbol={symbol}&interval=1d&limit={limit}"
+    if end_ms:
+        url += f"&endTime={int(end_ms)}"
+    return fetch_json(url, timeout=timeout)
+
+
+def _closed_daily(raw):
+    """바이낸스 일봉 중 마감된 봉만 (오래된 순).
+
+    - 지금 진행 중인 봉(UTC 일봉 마감 = 09:00 KST)은 버린다: 마감 시각 k[6] >= now.
+    - 일봉 간격(24시간 − 1ms)이 아닌 봉, 시각을 읽을 수 없는 봉은 버린다.
+    - 종가가 0 이하·NaN·inf인 봉은 버린다.
+    - 같은 날짜가 겹치면 마지막 값 하나만 남기고 날짜 오름차순으로 돌려준다.
+    """
+    now_ms = datetime.now(timezone.utc).timestamp() * 1000
+    by_day = {}
+    for k in raw:
+        try:
+            open_ms, close_ms = int(k[0]), int(k[6])
+            if close_ms >= now_ms:
+                continue  # bar still forming, the engine drops it too
+            if close_ms - open_ms != 86_400_000 - 1:
+                continue  # 24시간 일봉이 아닌 봉(비정상 타임스탬프)
+            close = float(k[4])
+            if not math.isfinite(close) or close <= 0:
+                continue
+            day = datetime.fromtimestamp(open_ms / 1000, timezone.utc).date().isoformat()
+        except Exception:
+            continue
+        by_day[day] = (day, close)
+    return [by_day[d] for d in sorted(by_day)]
+
+
+def binance_daily_closes(symbol, limit=1000, timeout=5, end_ms=None):
+    return _closed_daily(binance_klines(symbol, limit=limit, timeout=timeout, end_ms=end_ms))
+
+
+def binance_daily_bars(symbol, need=V7_HISTORY_BARS, timeout=6):
+    """The newest `need` finished daily bars, oldest first, read back page by page."""
+    rows, end_ms = [], None
+    for _ in range(6):
+        if len(rows) >= need:
+            break
+        raw = binance_klines(symbol, limit=1000, timeout=timeout, end_ms=end_ms)
+        if not raw:
+            break
+        page = _closed_daily(raw)
+        if not page:
+            break
+        rows = page + rows
+        end_ms = int(datetime.fromisoformat(page[0][0]).replace(tzinfo=timezone.utc).timestamp() * 1000) - 1
+        if len(raw) < 1000:
+            break
+    return rows[-need:]
+
+
+def sma_series(vals, k=20):
+    return [None] * (k - 1) + [sum(vals[i - k + 1:i + 1]) / k for i in range(k - 1, len(vals))]
+
+
+def rsi_series(vals, k=14):
+    n = len(vals)
+    out = [None] * n
+    if n <= k:
+        return out
+    ch = [vals[i + 1] - vals[i] for i in range(n - 1)]
+
+    def pct(ag, al):
+        return 100.0 - 100.0 / (1.0 + ag / al) if al else (100.0 if ag else 50.0)
+
+    ag = sum(max(c, 0.0) for c in ch[:k]) / k
+    al = sum(max(-c, 0.0) for c in ch[:k]) / k
+    out[k] = pct(ag, al)
+    for i in range(k + 1, n):
+        ag = ((k - 1) * ag + max(ch[i - 1], 0.0)) / k
+        al = ((k - 1) * al + max(-ch[i - 1], 0.0)) / k
+        out[i] = pct(ag, al)
+    return out
+
+
+def v7_signal_series(rows):
+    closes = [r[1] for r in rows]
+    m20 = sma_series(closes, 20)
+    rsi = rsi_series(closes, 14)
+    out = []
+    for i, close in enumerate(closes):
+        long_now = m20[i] is not None and rsi[i] is not None and close > m20[i] and rsi[i] > 50
+        out.append("LONG" if long_now else "CASH")
+    return out
+
+
+def v7_switch_price(closes):
+    """다음 일봉 종가가 이 값 '초과'면 LONG, '이하'면 CASH가 되는 V7 전환 경계.
+
+    verified.py `boundary`와 같은 식. V7 = 종가 > SMA20 그리고 RSI14 > 50이므로 다음 종가 P는
+      · SMA20: (sum(c[-19:]) + P) / 20 < P  ⟺  P > sum(c[-19:]) / 19
+      · RSI14: Wilder (평균 상승 − 평균 하락) = diff 이면 다음 diff' = (13*diff + (P − c[-1])) / 14,
+               RSI14 > 50 ⟺ diff' > 0  ⟺  P > c[-1] − 13*diff
+    둘 다 넘어야 LONG이므로 경계는 둘 중 큰 값(max). 현재 LONG인 종목도 이 값 이하로 내려오면
+    CASH로 바뀌므로 진입·청산에 같은 경계 하나를 쓴다(반대쪽 조건은 '이하' 쪽으로 걸린다).
+    돌려주는 값: (전환 경계, SMA20 경계, RSI14=50 경계).
+    """
+    if len(closes) < 20:
+        return None, None, None
+    delta = [b - a for a, b in zip(closes, closes[1:])]
+    diff = sum(delta[:14]) / 14
+    for d in delta[14:]:
+        diff = (13 * diff + d) / 14
+    sma_bound = sum(closes[-19:]) / 19
+    rsi_bound = closes[-1] - 13 * diff
+    return max(sma_bound, rsi_bound), sma_bound, rsi_bound
+
+
+def read_streak_cache(as_of):
+    try:
+        with open(STREAK_CACHE, "r", encoding="utf-8") as f:
+            cached = json.load(f)
+        if as_of and cached.get("as_of") == as_of and cached.get("coins"):
+            return cached["coins"]
+    except Exception:
+        pass
+    return None
+
+
+def write_streak_cache(as_of, coins):
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(STREAK_CACHE, "w", encoding="utf-8") as f:
+            json.dump({"as_of": as_of, "coins": coins,
+                       "checked_utc": datetime.now(timezone.utc).isoformat()}, f)
+    except Exception:
+        pass
+
+
+def v7_streaks(v7_raw):
+    """How many bars in a row each coin has been in its current state, and since when.
+
+    Only trustworthy when the recomputed last 30 signals agree with the published trail;
+    otherwise the page keeps its old 30-day-bounded wording rather than a wrong number.
+    """
+    as_of = (v7_raw.get("as_of_bar_utc") or "")[:10]
+    cached = read_streak_cache(as_of)
+    if cached:
+        return cached
+
+    out = {}
+    for coin in ("BTC", "ETH"):
+        rec = {"signal": None, "streak_days": None, "since_date": None, "exact": False,
+               "source": "unavailable"}
+        try:
+            rows = binance_daily_closes(coin + "USDT")
+            if not rows:
+                raise RuntimeError("empty klines")
+            # count up to the same bar the card shows, never past it
+            if as_of:
+                cut = [i for i, (d, _) in enumerate(rows) if d == as_of]
+                if not cut:
+                    raise RuntimeError("as_of bar missing")
+                rows = rows[:cut[0] + 1]
+            sig = v7_signal_series(rows)
+            day_index = {d: i for i, (d, _) in enumerate(rows)}
+            published = (v7_raw.get("recent") or {}).get(coin) or []
+            checked = mismatch = 0
+            for row in published:
+                i = day_index.get(row.get("day"))
+                if i is None:
+                    continue
+                checked += 1
+                if sig[i] != row.get("signal"):
+                    mismatch += 1
+
+            streak = 0
+            for s in reversed(sig):
+                if s == sig[-1]:
+                    streak += 1
+                else:
+                    break
+            capped = streak >= len(rows) - 25
+            rec = {
+                "signal": sig[-1],
+                "streak_days": streak,
+                "since_date": rows[len(rows) - streak][0] if 0 < streak < len(rows) else None,
+                "exact": bool(checked >= 20 and mismatch == 0 and not capped),
+                "capped": capped,
+                "checked_bars": checked,
+                "mismatch_bars": mismatch,
+                "scanned_bars": len(rows),
+                "last_day": rows[-1][0],
+                "source": "binance_recompute",
+            }
+        except Exception as exc:
+            rec["error"] = type(exc).__name__
+        out[coin] = rec
+
+    if as_of and any(v.get("source") == "binance_recompute" for v in out.values()):
+        write_streak_cache(as_of, out)
+    return out
+
+
+# ------------------------------------------------------- V7 catch-up to the last close
+# The published shadow record is written by the engine's workflow on its own schedule, so
+# its last bar can be a day behind the market. Everything here rebuilds the very same
+# v7_e1 bars from Binance's own daily closes and carries the block forward to the newest
+# finished bar, but only after every bar the record already published has been re-derived
+# and found identical. If that check fails, the record is left exactly as it is.
+
+def v7_action(prev_signal, signal):
+    """The trade the signal implies against the previous bar (the engine's own wording)."""
+    if prev_signal is None:
+        return "INIT_LONG" if signal == "LONG" else "INIT_CASH"
+    if signal == "LONG":
+        return "HOLD_LONG" if prev_signal == "LONG" else "ENTER_LONG"
+    return "EXIT_TO_CASH" if prev_signal == "LONG" else "STAY_CASH"
+
+
+def upbit_day_fx(coin, day, usdt_close, fallback=None):
+    """KRW per USDT on `day`: Upbit's KRW close over Binance's USDT close, as the engine does."""
+    if not usdt_close:
+        return fallback
+    try:
+        candles = fetch_json(f"{UPBIT_CANDLES}?market=KRW-{coin}&count=8", timeout=3)
+        for c in candles:
+            if (c.get("candle_date_time_utc") or "")[:10] == day:
+                return round(float(c["trade_price"]) / usdt_close, 6)
+    except Exception:
+        pass
+    try:
+        tick = fetch_json(f"https://api.upbit.com/v1/ticker?markets=KRW-{coin}", timeout=3)
+        if tick:
+            return round(float(tick[0]["trade_price"]) / usdt_close, 6)
+    except Exception:
+        pass
+    return fallback
+
+
+def read_catchup_cache():
+    try:
+        with open(CATCHUP_CACHE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def write_catchup_cache(block, streaks, fx_map, meta, latest):
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        tmp = CATCHUP_CACHE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"written_day": datetime.now(timezone.utc).date().isoformat(),
+                       "checked_latest": latest, "block": block,
+                       "streaks": streaks, "fx": fx_map, "meta": meta}, f)
+        os.replace(tmp, CATCHUP_CACHE)
+    except Exception:
+        pass
+
+
+def v7_catchup(v7_raw, fx_fallback):
+    """v7_e1 carried forward to the newest finished Binance daily bar.
+
+    Returns (block, streaks, fx_map, meta); block is None when the record already holds
+    the newest bar. Raises when the re-derivation of the published bars does not agree.
+    """
+    pub_as_of = (v7_raw.get("as_of_bar_utc") or "")[:10]
+    bars = {}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {c: pool.submit(binance_daily_bars, c + "USDT") for c in ("BTC", "ETH")}
+        for c, fut in futures.items():
+            bars[c] = fut.result()
+    for c, rows in bars.items():
+        if not rows:
+            raise RuntimeError(f"{c}: no daily bars")
+    latest = min(rows[-1][0] for rows in bars.values())
+    for c in bars:
+        bars[c] = [r for r in bars[c] if r[0] <= latest]
+    if pub_as_of and latest <= pub_as_of:
+        return None, None, None, {"latest": latest, "published_as_of": pub_as_of}
+
+    rule = v7_raw.get("rule") or V7_RULE
+    coins_out, recent_out, history_out, streaks_out, fx_out = {}, {}, {}, {}, {}
+    checked_all = mismatch_all = 0
+    for coin, rows in bars.items():
+        days = [r[0] for r in rows]
+        closes = [r[1] for r in rows]
+        m20 = sma_series(closes, 20)
+        r14 = rsi_series(closes, 14)
+        sig = [("LONG" if m20[i] is not None and r14[i] is not None
+                and closes[i] > m20[i] and r14[i] > 50 else "CASH") for i in range(len(closes))]
+
+        # The published trail is the yardstick: same bar, same signal, same numbers.
+        index = {d: i for i, d in enumerate(days)}
+        checked = mismatch = 0
+        for row in ((v7_raw.get("recent") or {}).get(coin) or []):
+            i = index.get(row.get("day"))
+            if i is None:
+                continue
+            checked += 1
+            off = sig[i] != row.get("signal")
+            if not off and isinstance(row.get("close_usdt"), (int, float)):
+                off = abs(closes[i] - float(row["close_usdt"])) > 0.02
+            if not off and isinstance(row.get("sma20_usdt"), (int, float)):
+                off = m20[i] is None or abs(m20[i] - float(row["sma20_usdt"])) > 0.05
+            if not off and isinstance(row.get("rsi14_usdt"), (int, float)):
+                off = r14[i] is None or abs(r14[i] - float(row["rsi14_usdt"])) > 1e-6
+            if off:
+                mismatch += 1
+        checked_all += checked
+        mismatch_all += mismatch
+        if checked < 20 or mismatch:
+            raise RuntimeError(f"{coin}: published bars do not re-derive ({mismatch}/{checked} off)")
+
+        n = len(days)
+        entries = []
+        for i in range(max(0, n - 30), n):
+            f2 = m20[i] is not None and closes[i] > m20[i]
+            f4 = r14[i] is not None and r14[i] > 50
+            s = "LONG" if (f2 and f4) else "CASH"
+            prev_sig = sig[i - 1] if i else None
+            entries.append(dict(
+                day=days[i], close_usdt=closes[i], sma20_usdt=m20[i], rsi14_usdt=r14[i],
+                f2_above_sma20=bool(f2), f4_rsi_above_50=bool(f4), signal=s,
+                action_vs_prev_day=v7_action(prev_sig, s),
+                prev_day=days[i - 1] if i else None, prev_signal=prev_sig, rule=rule))
+        coins_out[coin] = entries[-1]
+        recent_out[coin] = entries
+
+        streak = 0
+        for s in reversed(sig):
+            if s == sig[-1]:
+                streak += 1
+            else:
+                break
+        streaks_out[coin] = dict(
+            signal=sig[-1], streak_days=streak,
+            since_date=days[n - streak] if 0 < streak < n else None,
+            exact=True, capped=streak >= n - 25, checked_bars=checked, mismatch_bars=mismatch,
+            scanned_bars=n, last_day=days[-1], source="binance_realtime_catchup")
+
+        longs = sum(1 for s in sig if s == "LONG")
+        history_out[coin] = dict(bars=n, first_day=days[0], last_day=days[-1], long_bars=longs,
+                                 long_share_pct=round(100.0 * longs / n, 2))
+        fx_out[coin] = upbit_day_fx(coin, days[-1], closes[-1], (fx_fallback or {}).get(coin))
+
+    added = sum(1 for d in [bars[c][-1][0] for c in bars] if not pub_as_of or d > pub_as_of)
+    new_days = sorted({d for c in bars for d, _ in bars[c] if not pub_as_of or d > pub_as_of})
+    meta = dict(data_source="binance_realtime_catchup", published_as_of=pub_as_of, as_of=latest,
+                latest=latest, days_added=len(new_days), verified_bars=checked_all,
+                mismatch_bars=mismatch_all, fx={c: fx_out.get(c) for c in fx_out},
+                checked_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    block = dict(v7_raw)
+    block.update(as_of_bar_utc=latest + "T00:00:00+00:00", status="ok", coins=coins_out,
+                 recent=recent_out, history=history_out, data_source="binance_realtime_catchup")
+    return block, streaks_out, fx_out, meta
+
+
+def v7_catchup_cached(v7_raw, fx_fallback):
+    """One Binance read per UTC day: a finished bar cannot change once it has closed."""
+    pub_as_of = (v7_raw.get("as_of_bar_utc") or "")[:10]
+    today = datetime.now(timezone.utc).date().isoformat()
+    cached = read_catchup_cache() or {}
+    checked = (cached.get("checked_latest") or "")[:10]
+    fresh = cached.get("written_day") == today
+    if fresh and checked and checked <= (pub_as_of or ""):
+        return None, None, None, {"latest": checked, "published_as_of": pub_as_of}
+    if fresh and cached.get("block"):
+        return (cached["block"], cached.get("streaks") or {}, cached.get("fx") or {},
+                cached.get("meta") or {})
+    try:
+        result = v7_catchup(v7_raw, fx_fallback)
+    except Exception:
+        # A read that fails now is no reason to drop back to an older record than the one
+        # already verified: keep the last block while it is ahead of the published one.
+        if cached.get("block") and checked > (pub_as_of or ""):
+            meta = dict(cached.get("meta") or {}, live_check="failed")
+            return (cached["block"], cached.get("streaks") or {}, cached.get("fx") or {}, meta)
+        raise
+    block, streaks, fx_map, meta = result
+    write_catchup_cache(block, streaks, fx_map, meta, meta.get("latest") or "")
+    return result
+
+
+# ------------------------------------------------------------- 하락장 경보 (bear alarm)
+# 참고용 화재경보기. 평소엔 꺼져 있고, 장기 추세(200일선) 아래로 내려가고 50/200일선
+# 데드크로스가 확인될 때만 켜진다. 계산은 페이지가 이미 쓰는 바이낸스 일봉 그대로.
+
+BEAR_CACHE = os.path.join(DATA_DIR, "bear_alarm_cache.json")
+BEAR_BARS = 300
+BEAR_MIN_BARS = 210
+
+
+def _sma_last(vals, k):
+    if len(vals) < k:
+        return None
+    return sum(vals[-k:]) / k
+
+
+def bear_alarm_from_rows(rows, source="binance_daily"):
+    """Latest closed daily bar -> SMA20/50/200, RSI14, and the alarm level."""
+    if len(rows) < BEAR_MIN_BARS:
+        raise RuntimeError(f"only {len(rows)} daily bars")
+    closes = [r[1] for r in rows]
+    close = closes[-1]
+    m20 = _sma_last(closes, 20)
+    m50 = _sma_last(closes, 50)
+    m200 = _sma_last(closes, 200)
+    r14 = rsi_series(closes, 14)[-1]
+    if m20 is None or m50 is None or m200 is None or r14 is None:
+        raise RuntimeError("not enough history for SMA200/RSI14")
+    dead_cross = m50 < m200
+    below = close < m200
+    if dead_cross and close < m20 and r14 < 50:
+        level = "ACTIVE"          # 경보 켜짐 (하락장 진입)
+    elif below:
+        level = "WATCH"           # 주의 (200일선 아래)
+    else:
+        level = "OFF"             # 꺼짐 (평상시)
+    return {
+        "as_of": rows[-1][0],
+        "close": round(close, 2),
+        "sma20": round(m20, 2),
+        "sma50": round(m50, 2),
+        "sma200": round(m200, 2),
+        "rsi14": round(r14, 1),
+        "dist_sma200_pct": round((close / m200 - 1) * 100, 2),
+        "dead_cross": bool(dead_cross),
+        "below_sma200": bool(below),
+        "bear_alarm_level": level,
+        "sh1_active": bool(below and close < m50 and close < m20 and r14 < 45),
+        "bars": len(rows),
+        "source": source,
+    }
+
+
+def _bear_alarm_coin(coin):
+    rows = binance_daily_bars(coin + "USDT", need=BEAR_BARS, timeout=6)
+    return bear_alarm_from_rows(rows)
+
+
+def _read_bear_cache():
+    try:
+        with open(BEAR_CACHE, "r", encoding="utf-8") as f:
+            return json.load(f) or {}
+    except Exception:
+        return {}
+
+
+def bear_alarm_coins():
+    """BTC·ETH 하락장 경보 — 한 UTC 일에는 한 번만 바이낸스에서 새로 읽는다.
+
+    마감된 일봉은 다시 바뀌지 않으므로 하루 한 번이면 충분하고, 읽기가 실패하면
+    지난번에 확인한 값을 그대로 쓰되 stale 표시만 남긴다.
+    """
+    today = datetime.now(timezone.utc).date().isoformat()
+    cached = _read_bear_cache()
+    coins = dict(cached.get("coins") or {})
+    if cached.get("written_day") == today and any(
+            (v or {}).get("bear_alarm_level") for v in coins.values()):
+        return coins
+
+    fresh, got_any = {}, False
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {c: pool.submit(_bear_alarm_coin, c) for c in ("BTC", "ETH")}
+        for c, fut in futures.items():
+            try:
+                fresh[c] = fut.result()
+                got_any = True
+            except Exception as exc:
+                prev = coins.get(c)
+                fresh[c] = (dict(prev, stale=True) if prev else
+                            {"bear_alarm_level": None, "source": "unavailable",
+                             "error": type(exc).__name__})
+    coins.update(fresh)
+    if got_any:
+        try:
+            os.makedirs(DATA_DIR, exist_ok=True)
+            tmp = BEAR_CACHE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"written_day": today, "coins": coins}, f)
+            os.replace(tmp, BEAR_CACHE)
+        except Exception:
+            pass
+    return coins
+
+
+def attach_bear_alarm(coins):
+    bear = bear_alarm_coins()
+    for k in ("BTC", "ETH"):
+        if coins.get(k) is not None:
+            coins[k]["bear_alarm"] = bear.get(k)
+    return coins
+
+
+# ------------------------------------------------------------------- summaries
+
+def summarize_coin(raw):
+    if not raw:
+        return None
+    fresh = raw.get("fresh_calculation") or {}
+    cands = fresh.get("candidates") or raw.get("candidates") or []
+    cluster = fresh.get("cluster") or []
+    cluster_names = {c.get("name") for c in cluster}
+
+    simplified_cands = []
+    for c in cands:
+        simplified_cands.append({
+            "group": c.get("group"),
+            "name": c.get("name"),
+            "price": round(float(c["price"])) if c.get("price") else None,
+            "eligible": bool(c.get("eligible", False)),
+            "in_cluster": c.get("name") in cluster_names,
+        })
+
+    return {
+        "coin": raw.get("coin"),
+        "daily_utc": raw.get("daily_utc"),
+        "snapshot_price": round(float(raw["current"])) if raw.get("current") else None,
+        "close": round(float(raw["close"])) if raw.get("close") else None,
+        "target": round(float(raw["target"])) if raw.get("target") else None,
+        "direction": raw.get("direction"),
+        "atr": round(float(raw["atr"])) if raw.get("atr") else None,
+        "rsi": round(float(raw["rsi"]), 1) if raw.get("rsi") is not None else None,
+        "support": raw.get("support", 0),
+        "status": raw.get("status"),
+        "invalidation": round(float(raw["invalidation"])) if raw.get("invalidation") else None,
+        "candidates": simplified_cands,
+        "mvrv_status": (raw.get("mvrv_source") or {}).get("status"),
+        "mvrv_value": round(float((raw.get("mvrv_source") or {}).get("latest_value")), 3)
+        if (raw.get("mvrv_source") or {}).get("latest_value") is not None
+        else None,
+    }
+
+
+def summarize_shadow(raw):
+    if not raw:
+        return None
+    policy = raw.get("policy") or {}
+    history = raw.get("history") or {}
+    coins_out = {}
+    for sym, c in (raw.get("coins") or {}).items():
+        v6 = c.get("v6_usdt") or {}
+        coins_out[sym] = {
+            "target": round(float(v6["target"])) if v6.get("target") else None,
+            "direction": v6.get("direction"),
+            "support": v6.get("support", 0),
+            "status": v6.get("status"),
+            "fx": round(float(c["fx_krw_per_usdt"]), 2) if c.get("fx_krw_per_usdt") else None,
+            "cluster_names": [x.get("name") if isinstance(x, dict) else x for x in (v6.get("cluster") or [])],
+        }
+    return {
+        "daily_utc": raw.get("daily_utc"),
+        "obs_count": history.get("observations", history.get("independent_forward_observations", 0)),
+        "obs_min": policy.get("minimum_independent_forward_observations", 20),
+        "eligible_for_review": bool(history.get("eligible_for_review", False)),
+        "coins": coins_out,
+    }
+
+
+def _fx_for(raw, sym):
+    coins = raw.get("coins") or {}
+    fx = _num((coins.get(sym) or {}).get("fx_krw_per_usdt"), 4)
+    if fx:
+        return fx
+    top = raw.get("fx_krw_per_usdt")
+    if isinstance(top, dict):
+        return _num(top.get(sym), 4)
+    return _num(top, 4)
+
+
+def summarize_v7(raw, streaks=None, fx_map=None):
+    """V7(E1) parallel shadow: Close>SMA20 and RSI14>50, next-day action."""
+    if not raw:
+        return None
+    streaks = streaks or {}
+    fx_map = fx_map or {}
+    coins_out = {}
+    recent_out = {}
+    long_share = {}
+    for sym, c in (raw.get("coins") or {}).items():
+        close_usdt = _num(c.get("close_usdt"), 2)
+        sma20 = _num(c.get("sma20_usdt"), 2)
+        fx = fx_map.get(sym) or _fx_for(raw, sym)
+        gap = None
+        if close_usdt and sma20:
+            gap = round((close_usdt / sma20 - 1) * 100, 2)
+        coins_out[sym] = {
+            "day": c.get("day"),
+            "as_of": c.get("day"),
+            "close_usdt": close_usdt,
+            "close_usd": close_usdt,          # 직전 마감 일봉 종가 (USD)
+            "close_krw": round(close_usdt * fx) if close_usdt and fx else None,
+            "fx": fx,
+            "sma20_usdt": sma20,
+            "gap_pct": gap,
+            "rsi14": _num(c.get("rsi14_usdt"), 1),
+            "f2": bool(c.get("f2_above_sma20")),
+            "f4": bool(c.get("f4_rsi_above_50")),
+            "signal": c.get("signal"),
+            "action": c.get("action_vs_prev_day"),
+            "prev_day": c.get("prev_day"),
+            "prev_signal": c.get("prev_signal"),
+        }
+        rows = (raw.get("recent") or {}).get(sym) or []
+        recent_out[sym] = [{"day": r.get("day"), "signal": r.get("signal")} for r in rows]
+        streak = 0
+        for r in reversed(rows):
+            if r.get("signal") == "CASH":
+                streak += 1
+            else:
+                break
+        coins_out[sym]["cash_streak"] = streak
+        coins_out[sym]["recent_bars"] = len(rows)
+        long_share[sym] = _num(((raw.get("history") or {}).get(sym) or {}).get("long_share_pct"), 1)
+
+        # ── exact trailing run (not cut at 30 bars) ──
+        st = streaks.get(sym) or {}
+        coins_out[sym]["streak_days"] = st.get("streak_days")
+        coins_out[sym]["since_date"] = st.get("since_date")
+        coins_out[sym]["streak_exact"] = bool(st.get("exact"))
+        coins_out[sym]["streak_source"] = st.get("source")
+
+        # ── trend-switch price: the SMA20 line itself, in USD and KRW ──
+        basis = None
+        trig_usd = sma20
+        if trig_usd:
+            basis = "sma20_usdt"
+        elif close_usdt and gap is not None:
+            trig_usd = _num(close_usdt / (1 + gap / 100), 2)
+            basis = "derived_from_gap"
+        coins_out[sym]["fx"] = fx
+        coins_out[sym]["trigger_basis"] = basis
+        coins_out[sym]["trigger_price_usd"] = trig_usd
+        coins_out[sym]["trigger_price_krw"] = round(trig_usd * fx) if trig_usd and fx else None
+
+    return {
+        "as_of": raw.get("as_of_bar_utc"),
+        "status": raw.get("status"),
+        "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50",
+        "coins": coins_out,
+        "recent": recent_out,
+        "long_share": long_share,
+    }
+
+
+def summarize_funding(raw):
+    """ETH 90-day relative funding: 3d avg bp/8h vs its own trailing distribution."""
+    if not raw:
+        return None
+    return {
+        "status": raw.get("status"),
+        "symbol": raw.get("symbol"),
+        "interval_hours": raw.get("interval_hours", 8),
+        "avg_bp": _num(raw.get("funding_3d_avg_bp"), 4),
+        "avg_bp_day": _num(raw.get("funding_3d_avg_bp_per_day"), 4),
+        "p80": _num(raw.get("p80_threshold_bp"), 4),
+        "p90": _num(raw.get("p90_threshold_bp"), 4),
+        "mean": _num(raw.get("mean_bp"), 4),
+        "stdev": _num(raw.get("stdev_bp"), 4),
+        "z": _num(raw.get("z_score"), 2),
+        "overheated": raw.get("overheated_q80"),
+        "signal": raw.get("signal"),
+        "sample_days": raw.get("sample_days"),
+        "as_of": raw.get("as_of_utc"),
+        "source": raw.get("source"),
+        "errors": raw.get("errors") or [],
+    }
+
+
+def summarize_backtest(raw):
+    if not raw:
+        return {}
+    out = {}
+    for coin in ("BTC", "ETH"):
+        c = raw.get(coin) or {}
+        val = c.get("validation") or {}
+        ret = c.get("retrospective") or {}
+        out[coin] = {
+            "val_dir_acc": round(float(val.get("day_direction_accuracy_conditional", 0)) * 100, 1),
+            "val_hit": round(float(val.get("day_hit_rate_conditional", 0)) * 100, 1),
+            "val_err": round(float(val.get("wave_log_error", 0)), 4),
+            "ret_hit": round(float(ret.get("day_hit_rate_conditional", 0)) * 100, 1),
+        }
+    return out
+
+
+def v7_payload(sh_raw):
+    v7_raw = (sh_raw or {}).get("v7_e1")
+    if not v7_raw:
+        return None
+    fx_map = {sym: _fx_for(sh_raw, sym) for sym in ("BTC", "ETH")}
+    meta = {"data_source": "github",
+            "published_as_of": (v7_raw.get("as_of_bar_utc") or "")[:10]}
+    try:
+        caught = v7_catchup_cached(v7_raw, fx_map)
+    except Exception as exc:
+        caught = None
+        meta["catchup_error"] = type(exc).__name__
+    if caught and caught[0]:
+        block, streaks, fx_map2, meta = caught
+        fx_map.update({k: v for k, v in (fx_map2 or {}).items() if v})
+        out = summarize_v7(block, streaks, fx_map)
+        out["data_source"] = "binance_realtime_catchup"
+        out["catchup"] = meta
+        return out
+    out = summarize_v7(v7_raw, v7_streaks(v7_raw), fx_map)
+    out["data_source"] = "github"
+    if meta.get("catchup_error"):
+        out["catchup"] = meta
+    return out
+
+
+# ------------------------------------- 빗썸 일봉 참고 통계 (현금 구간 · 유사 프랙탈)
+# 아래 두 기능은 빗썸 원화마켓 일봉 전 역사(2013.12~, BTC 4,4xx봉 · ETH 3,3xx봉)만 쓴다. 규칙은 V7 그대로
+# (종가 > 20일선 그리고 RSI14 > 50), 매매는 이 앱의 실측 관례대로 신호일 종가 진입·청산에
+# 왕복 0.08%를 뺀 값이다. 기존 api/load·api/live 응답은 손대지 않고 별도 엔드포인트로만 낸다.
+
+BITHUMB_DAYS_API = "https://api.bithumb.com/v1/candles/days"
+BITHUMB_CACHE = os.path.join(DATA_DIR, "bithumb_daily_cache.json")
+INSIGHTS_CACHE = os.path.join(DATA_DIR, "insights_cache.json")
+BITHUMB_BARS = 6000        # 빗썸 일봉 전 역사(2013.12~ ≈ 4,500봉) — 저장 상한
+BITHUMB_MIN_BARS = 400     # 이보다 적으면 통계를 내지 않는다
+FRACTAL_WINDOW = 60        # 최근 60봉 종가 모양
+FRACTAL_FWD = 30           # 이후 7·14·30일 수익률
+FRACTAL_GAP = 60           # 고른 구간끼리 최소 60봉 비겹침(같은 사건 중복 방지)
+FRACTAL_FROM = "2021-01-01"  # 동시 결합 프랙탈 후보 탐색 시작일(이 날짜 이후에 시작하는 60일 구간만)
+FRACTAL_SKIP = 90          # 현재 구간과 겹치지 않도록 최근 90봉은 후보에서 뺀다
+FRACTAL_CHART_FWD = 60     # 미니 차트: 고른 구간 이후 60일 실제 경로
+JOINT_FWD = 60             # 동시 결합: 이후 60일까지 마감된 구간만 후보
+# 동시 결합 4지표 가중치 — 가격 모양 45% · 낙폭 깊이 25% · RSI14 흐름 20% · 거래량 변화 10%
+JOINT_WEIGHTS = (("price", 0.45), ("dd", 0.25), ("rsi", 0.20), ("vol", 0.10))
+JOINT_DD_SCALE = 15.0      # 낙폭 %p 차이 → exp(-d/15)
+JOINT_DEV_SCALE = 12.0     # 20일선 이격도 %p 차이 → exp(-d/12)
+JOINT_RSI_SCALE = 15.0     # RSI 끝값 차이 → exp(-d/15)
+JOINT_VOL_SCALE = 0.8      # 거래량 배율(20일 평균 대비) 차이 → exp(-d/0.8)
+VOLUME_BACKFILL_SEC = 15.0 # 거래량 없는 옛 캐시를 한 번 채울 때 쓰는 예산
+INSIGHTS_SCHEMA = 7        # 7 = 6 + 200일 장기 바닥 경보(long_bottom: BTC 200일선 괴리 · ETH 200일 볼밴 하단)
+INSIGHTS_TTL_SEC = 3600
+LONG_BOTTOM_FWD = 60       # 경보 후 승률을 재는 지평(일봉)
+LONG_BOTTOM_COOLDOWN = 30  # 경보 사이 최소 간격(일봉) — 같은 바닥 구간을 반복해서 세지 않는다
+BTC_LONG_BOTTOM_PCT = -35.0  # BTC: 200일선 대비 종가 괴리율이 이 값 이하이면 경보
+ETH_BB200_MULT = 2.0         # ETH: 200일 볼린저밴드 하단 = MA200 - 2 × std200
+V7_FEE_PCT = 0.08          # 왕복 수수료(%)
+CASH_BUCKETS = (("1-9", "1~9일", 1, 9), ("10-19", "10~19일", 10, 19),
+                ("20-29", "20~29일", 20, 29), ("30+", "30일 이상", 30, 10 ** 9))
+
+
+def _read_json(path, default=None):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default if default is not None else {}
+
+
+def _write_json(path, payload):
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(payload, f)
+        os.replace(tmp, path)
+        return True
+    except Exception:
+        return False
+
+
+def _kst_today():
+    return (datetime.now(timezone.utc) + timedelta(hours=9)).date().isoformat()
+
+
+def bithumb_day_page(coin, to_utc=None, count=200, timeout=6):
+    url = "%s?market=KRW-%s&count=%d" % (BITHUMB_DAYS_API, coin, count)
+    if to_utc:
+        url += "&to=" + to_utc
+    raw = fetch_json(url, timeout=timeout)
+    if not isinstance(raw, list):
+        raise RuntimeError("bithumb_candles_error")
+    return raw
+
+
+def _bithumb_closed_rows(raw, today_kst):
+    """빗썸 일봉을 [일자(KST), 시가, 종가, 고가, 저가, 거래량]으로(오래된 순).
+
+    - 빗썸 KRW 일봉은 KST 00:00 시작 → 다음 날 00:00 KST 마감이다. 오늘(KST) 봉과
+      미래 날짜 봉은 아직 마감되지 않았으므로 버린다.
+    - 일봉 시작 시각이 KST 자정(00:00:00)이 아니거나 날짜를 읽을 수 없는 봉은 버린다
+      (비정상 타임스탬프 · 장중 봉 방어).
+    - 시·고·저·종가가 0 이하·NaN·inf인 봉은 버린다.
+    - 거래량이 없거나 0 이하·NaN이면 None(누락)으로 둔다 — 0배 거래량으로 신호·비율을
+      흔들지 않기 위해서다.
+    - 같은 날짜 봉이 겹치면 마지막 값 하나만 남긴다.
+    """
+    rows = {}
+    for c in raw:
+        try:
+            ts = str(c["candle_date_time_kst"])
+            dt = datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")
+            if (dt.hour, dt.minute, dt.second) != (0, 0, 0):
+                continue                      # 일봉이 아닌 봉(비정상 타임스탬프)
+            day = dt.date().isoformat()
+            if day >= today_kst:
+                continue                      # 아직 마감 전인 당일 봉 · 미래 날짜
+            op = float(c["opening_price"])
+            hi = float(c["high_price"])
+            lo = float(c["low_price"])
+            cl = float(c["trade_price"])
+            if not all(math.isfinite(x) and x > 0 for x in (op, hi, lo, cl)):
+                continue
+            vol = c.get("candle_acc_trade_volume")
+            if vol in (None, ""):
+                v = None
+            else:
+                v = float(vol)
+                if not math.isfinite(v) or v <= 0:
+                    v = None                  # 거래량 누락·이상치
+            rows[day] = [day, op, cl, hi, lo, v]
+        except Exception:
+            continue
+    oldest_utc = raw[-1].get("candle_date_time_utc") if raw else None
+    return [rows[d] for d in sorted(rows)], oldest_utc
+
+
+def _bars_have_volume(bars):
+    return bool(bars) and all(
+        len(r) >= 6 and isinstance(r[5], (int, float))
+        and math.isfinite(r[5]) and r[5] > 0 for r in bars)
+
+
+def bithumb_daily_bars(coin, budget_sec=7.0, max_pages=48):
+    """마감된 빗썸 일봉 전 역사 — 처음 한 번은 2013.12(빗썸 최초 봉)까지 백필, 이후 하루 1회 증분.
+
+    v1/candles/days 를 to= 페이지네이션으로 내려가며 len(raw) < 200(마지막 페이지)이 될 때까지
+    받아 캐시에 저장한다. 전 역사가 채워진 뒤에는 하루 한 번 첫 페이지(최신 200봉)만 읽어
+    새로 마감된 봉을 앞에 붙이고, 그 페이지가 이미 아는 날과 겹치면 바로 멈춘다.
+    요청 하나의 10초 제한 안에 다 못 받으면 history_complete=False 로 저장하고, 다음 호출이
+    oldest_utc 부터 이어서 받는다.
+    """
+    cache = _read_json(BITHUMB_CACHE, {})
+    coins = dict(cache.get("coins") or {})
+    entry = dict(coins.get(coin) or {})
+    bars = [list(r) for r in (entry.get("bars") or [])]
+    today = _kst_today()
+    have_vol = _bars_have_volume(bars)
+    complete = bool(entry.get("history_complete")) and bool(bars)
+    if entry.get("fetched_day") == today and complete and have_vol:
+        return bars, {"refreshed": False, "fetched_day": today, "complete": True,
+                      "bars": len(bars)}
+
+    by_day = {r[0]: r for r in bars}
+    known = set(by_day)
+    known_oldest = bars[0][0] if bars else None
+    resume_utc = entry.get("oldest_utc") if (bars and not complete) else None
+    oldest_seen = entry.get("oldest_utc")
+    deadline = time.time() + (VOLUME_BACKFILL_SEC if (not have_vol and not complete) else budget_sec)
+    to_utc = None
+    pages = errors = 0
+    while pages < max_pages and time.time() < deadline:
+        try:
+            raw = bithumb_day_page(coin, to_utc, timeout=4)
+        except Exception:
+            errors += 1
+            break
+        page, oldest_utc = _bithumb_closed_rows(raw, today)
+        if raw and oldest_utc and (not oldest_seen or oldest_utc < oldest_seen):
+            oldest_seen = oldest_utc
+        if not page:
+            break
+        for r in page:
+            by_day[r[0]] = r
+        pages += 1
+        if len(raw) < 200:
+            complete = True          # 빗썸이 주는 가장 오래된 봉까지 내려옴
+            break
+        if complete and (any(r[0] in known for r in page)
+                         or (known_oldest and page[0][0] <= known_oldest)):
+            break                    # 증분: 최신 페이지가 캐시와 겹치면 끝
+        if not complete and resume_utc and to_utc is None:
+            to_utc = resume_utc      # 지난번 백필이 멈춘 지점부터 이어서
+        else:
+            to_utc = oldest_utc
+        time.sleep(0.2)          # 빗썸이 연속 요청을 막지 않도록
+    if pages:
+        bars = [by_day[d] for d in sorted(by_day)][-BITHUMB_BARS:]
+        coins[coin] = {"bars": bars, "fetched_day": today, "history_complete": complete,
+                       "oldest_utc": oldest_seen}
+        cache["coins"] = coins
+        cache["written_day"] = today
+        _write_json(BITHUMB_CACHE, cache)
+    return bars, {"refreshed": bool(pages), "fetched_day": entry.get("fetched_day"),
+                  "pages": pages, "errors": errors, "volume": _bars_have_volume(bars),
+                  "complete": complete, "bars": len(bars)}
+
+
+# ------------------------------------- 메이저 Top 10 V7 시그널 (빗썸 KRW 일봉)
+# 코인과 같은 V7 규칙(종가 > 20일선 그리고 RSI14 > 50 → 보유, 하나라도 깨지면 현금)을
+# 빗썸 원화마켓 메이저 10종목에 그대로 적용한다. 데이터는 빗썸 공개 일봉(v1/candles/days)의
+# 마감된 봉이고, 마감된 일봉은 다시 바뀌지 않으므로 한 KST 일에 한 번만 새로 읽는다.
+# 200일 장기 바닥 배지(insights.long_bottom)는 BTC·ETH 전용이라 이 둘에만 붙는다.
+
+TOP10_CACHE = os.path.join(DATA_DIR, "top10_v7_cache.json")
+TOP10_SCHEMA = 6          # 6 = 5 + closes_hist(모델 레이어 V8-D/FZ2027-1용 최근 종가 260개, 응답에는 안 내보냄)
+TOP10_PAGE = 200          # 빗썸 v1/candles/days 한 번에 주는 최대 봉 수
+TOP10_PAGES = 2           # 400봉 ≈ 20일선·RSI14·연속 일수에 충분
+TOP10_BARS = TOP10_PAGE * TOP10_PAGES
+TOP10_MIN_BARS = 60
+TOP10_ASSETS = (
+    ("BTC", "비트코인"), ("ETH", "이더리움"), ("XRP", "리플"), ("SOL", "솔라나"),
+    ("DOGE", "도지코인"), ("ADA", "에이다"), ("AVAX", "아발란체"), ("LINK", "체인링크"),
+    ("TRX", "트론"), ("BCH", "비트코인캐시"),
+)
+TOP10_LONG_BOTTOM = ("BTC", "ETH")   # 200일 장기 바닥 '매수' 배지는 이 둘만 (하락장 경보는 10종목 전부)
+# 1군 / 2군 — 같은 V7 규칙을 5.5년(상장 이후) 돌린 종목별 연복리 실측으로 나눈 두 그룹.
+#   1군(SOL +62.8 · ETH +52.1 · AVAX +39.1 · BTC +35.8 · XRP +34.0 · DOGE +30.6%)
+#   2군(TRX +22.7 · ADA · BCH · LINK → +13~23%)
+# 배지는 판단(보유/현금)이 아니라 종목의 등급이라 신호 칩과 다른 색으로 둔다.
+TOP10_TIER1 = ("SOL", "ETH", "AVAX", "BTC", "XRP", "DOGE")
+TOP10_TIER2 = ("TRX", "ADA", "BCH", "LINK")
+TOP10_TIER_META = {
+    1: {"label": "1군", "symbols": list(TOP10_TIER1), "cagr_pct": "+30~63%",
+        "note": "에이스 6종목 · 5.5년 V7 연복리 +30~63%"},
+    2: {"label": "2군", "symbols": list(TOP10_TIER2), "cagr_pct": "+13~23%",
+        "note": "보조 4종목 · 5.5년 V7 연복리 +13~23%"},
+}
+TOP10_LIVE_BARS = 60       # 실시간 RSI14를 이어 계산할 종가 수(워밍업)
+MODEL_HIST_BARS = 260      # 모델 레이어용 종가 이력: BTC SMA200(200) + 20일 수익률 워밍업
+RSI_TO_PCT = 0.05          # RSI 1포인트를 가격 0.05%로 환산 → 20포인트 ≈ 1%
+# 거래량 배수 = 그날 거래량 ÷ 직전 20일 평균 거래량(그날 제외, sum(v[i-20:i])/20).
+# Top 10 907건 V7 진입일 검증: 1.2배↑ 342건 승률 33.6%·건당 +6.26% vs 1.2배 미만 565건 22.8%·+1.07%.
+# 장중에는 오늘 진행봉 누적 거래량이 하루치보다 작으므로, 경과 시간만큼 하루치로 환산한
+# '페이스'(volume_live_pace)를 함께 내려 화면에서 마감 배수와 같은 눈금으로 비교한다.
+VOL_RATIO_LOOKBACK = 20
+VOL_RATIO_HOT = 1.2
+VOL_PACE_MIN_FRAC = 1.0 / 12      # 0시~2시는 표본이 얇아 2시간 경과로 보고 나눈다(페이스 폭주 방지)
+
+
+def _kst_now():
+    return datetime.now(timezone.utc) + timedelta(hours=9)
+
+
+def _kst_day_fraction():
+    """KST 하루 중 지난 비율(0~1). 장중 거래량을 하루치로 환산할 때 쓴다."""
+    now = _kst_now()
+    return (now.hour * 3600 + now.minute * 60 + now.second) / 86400.0
+
+
+def volume_ratio_of(vols, k=VOL_RATIO_LOOKBACK):
+    """마감 일봉 거래량의 20일 평균 대비 배수 — 그날 봉은 평균에서 뺀다(검증과 같은 식).
+
+    돌려주는 값: (배수, 20일 평균 거래량) 또는 계산할 수 없으면 None.
+    """
+    if not vols or len(vols) < k + 1:
+        return None
+    window = vols[-(k + 1):-1]
+    if any(v is None for v in window) or vols[-1] is None:
+        return None
+    try:
+        nums = [float(v) for v in window] + [float(vols[-1])]
+    except (TypeError, ValueError):
+        return None
+    if any((not math.isfinite(x)) or x <= 0 for x in nums):
+        return None                       # 누락·0 이하·NaN 거래량 → 비율 없음
+    avg = sum(nums[:-1]) / k
+    if avg <= 0:
+        return None
+    return nums[-1] / avg, avg
+
+
+def volume_live(vol_avg20, acc_volume):
+    """장중 거래량 배수 — 오늘 누적 거래량 ÷ 20일 평균(원값)과 경과 시간 환산 페이스."""
+    out = {"volume_live_raw": None, "volume_live_pace": None}
+    try:
+        avg = float(vol_avg20)
+        acc = float(acc_volume)
+    except (TypeError, ValueError):
+        return out
+    if not (math.isfinite(avg) and math.isfinite(acc)) or avg <= 0 or acc < 0:
+        return out
+    raw = acc / avg
+    out["volume_live_raw"] = round(raw, 2)
+    out["volume_live_pace"] = round(raw / max(_kst_day_fraction(), VOL_PACE_MIN_FRAC), 2)
+    return out
+
+
+def top10_tier(sym):
+    """종목의 등급(1 또는 2). 두 그룹 어디에도 없으면 None."""
+    if sym in TOP10_TIER1:
+        return 1
+    return 2 if sym in TOP10_TIER2 else None
+
+
+def bithumb_recent_bars(coin, pages=TOP10_PAGES, timeout=5):
+    """빗썸 일봉 최근 `pages`×200봉 (마감된 봉만, 오래된 순).
+
+    빗썸은 최신 봉부터 돌려주고 `to`로 그 앞 구간을 이어 받는다. 페이지마다 최신→과거
+    순서라 날짜로 모아 정렬한 뒤 필요한 만큼만 남긴다.
+    """
+    by_day, to = {}, None
+    for _ in range(pages):
+        url = "%s?market=KRW-%s&count=%d" % (BITHUMB_DAYS_API, coin, TOP10_PAGE)
+        if to:
+            url += "&to=" + to
+        try:
+            raw = fetch_json(url, timeout=timeout)
+        except Exception:
+            break
+        if not isinstance(raw, list) or not raw:
+            break
+        page, oldest = _bithumb_closed_rows(raw, _kst_today())
+        for r in page:
+            by_day[r[0]] = r
+        if len(raw) < TOP10_PAGE or not oldest:
+            break
+        to = oldest
+        time.sleep(0.05)
+    return [by_day[d] for d in sorted(by_day)][-TOP10_BARS:]
+
+
+def top10_one(coin, label):
+    """한 종목: 빗썸 일봉으로 V7 상태·연속 일수·20일선 이격·RSI14 (BTC·ETH는 하락장 경보까지)."""
+    bars = bithumb_recent_bars(coin)
+    if len(bars) < TOP10_MIN_BARS:
+        raise RuntimeError("only %d bars" % len(bars))
+    days = [r[0] for r in bars]
+    closes = [r[2] for r in bars]
+    m20 = sma_series(closes, 20)
+    r14 = rsi_series(closes, 14)
+    if m20[-1] is None or r14[-1] is None:
+        raise RuntimeError("not enough history for SMA20/RSI14")
+    sig = [("LONG" if m20[i] is not None and r14[i] is not None
+            and closes[i] > m20[i] and r14[i] > 50 else "CASH") for i in range(len(closes))]
+    vols = [r[5] if len(r) > 5 else None for r in bars]
+    vr = volume_ratio_of(vols)
+    streak = 0
+    for s in reversed(sig):
+        if s == sig[-1]:
+            streak += 1
+        else:
+            break
+    longs = sum(1 for s in sig if s == "LONG")
+    prev_signal = sig[-2] if len(sig) > 1 else None
+    # V7 전환가: 다음 일봉(00시 마감) 종가가 이 값 초과면 보유, 이하면 현금 — SMA20 경계와
+    # RSI14=50 경계 중 높은 쪽(둘 다 넘어야 LONG). 카드의 '상승 전환가/현금 전환가'에 이 값을 쓴다.
+    sw, sw_sma, sw_rsi = v7_switch_price(closes)
+    out = {
+        "symbol": coin,
+        "label": label,
+        "signal": sig[-1],
+        "close_krw": int(round(closes[-1])),
+        "close_date": days[-1],
+        "sma20_krw": int(round(m20[-1])),
+        "switch_krw": round(sw, 4),
+        "switch_sma_krw": round(sw_sma, 4),
+        "switch_rsi_krw": round(sw_rsi, 4),
+        "switch_binding": "sma20" if sw_sma >= sw_rsi else "rsi50",
+        "gap_pct": round((closes[-1] / m20[-1] - 1) * 100, 2),
+        "rsi14": round(r14[-1], 1),
+        "streak_days": streak,
+        "since_date": days[len(days) - streak] if 0 < streak < len(days) else None,
+        "streak_exact": bool(streak < len(days) - 25),
+        "prev_signal": prev_signal,
+        "action": v7_action(prev_signal, sig[-1]),
+        "as_of": days[-1],
+        "bars": len(days),
+        "long_share_pct": round(100.0 * longs / len(days), 1),
+        "recent_30d": [{"date": days[i], "signal": sig[i]}
+                       for i in range(max(0, len(days) - 30), len(days))],
+        "closes_60": [round(c, 4) for c in closes[-TOP10_LIVE_BARS:]],
+        "closes_hist": [round(c, 4) for c in closes[-MODEL_HIST_BARS:]],
+        "vol_last": _num(vols[-1], 4) if vols and vols[-1] is not None else None,
+        "vol_avg20": _num(vr[1], 4) if vr else None,
+        "volume_ratio": _num(vr[0], 2) if vr else None,
+        "close_volume_ratio": _num(vr[0], 2) if vr else None,
+        "volume_rule": "volume / 20일 평균(당일 제외) · 빗썸 KRW 일봉",
+        "source": "bithumb_daily",
+    }
+    # 하락장 경보는 10종목 전부 — 카드와 같은 빗썸 일봉(400봉)으로 200일선·50/200 데드크로스·RSI14를 잰다.
+    # (200일 장기 바닥 '매수' 배지는 종전대로 BTC·ETH 전용 — insights.long_bottom에서 붙는다.)
+    try:
+        out["bear_alarm"] = bear_alarm_from_rows([(r[0], r[2]) for r in bars],
+                                                 source="bithumb_daily")
+    except Exception as exc:
+        out["bear_alarm"] = {"as_of": days[-1], "close": round(closes[-1], 1),
+                             "bear_alarm_level": None, "source": "unavailable",
+                             "error": type(exc).__name__}
+    return out
+
+
+def top10_cached():
+    """10종목 V7 세트 — 한 KST 일 한 번 새로 읽고, 실패한 종목은 지난 값을 stale로 그대로."""
+    today = _kst_today()
+    cached = _read_json(TOP10_CACHE, {})
+    coins = dict(cached.get("coins") or {})
+    if (cached.get("schema") == TOP10_SCHEMA and cached.get("day") == today
+            and all((coins.get(c) or {}).get("signal") in ("LONG", "CASH")
+                    for c, _l in TOP10_ASSETS)):
+        return coins, {"cache": "fresh", "day": today}
+
+    fresh, errors = {}, {}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futures = {c: pool.submit(top10_one, c, label) for c, label in TOP10_ASSETS}
+        for c, fut in futures.items():
+            try:
+                fresh[c] = fut.result()
+            except Exception as exc:
+                errors[c] = type(exc).__name__
+
+    if not errors:
+        _write_json(TOP10_CACHE, {"schema": TOP10_SCHEMA, "day": today, "coins": fresh})
+        return fresh, {"cache": "refreshed", "day": today}
+
+    merged = {}
+    for c, label in TOP10_ASSETS:
+        if c in fresh:
+            merged[c] = fresh[c]
+        elif coins.get(c):
+            merged[c] = dict(coins[c], stale=True)
+        else:
+            merged[c] = {"symbol": c, "label": label, "signal": None,
+                         "source": "unavailable", "error": errors.get(c)}
+    if fresh and not any((coins.get(x) or {}).get("signal") for x, _l in TOP10_ASSETS):
+        # 첫 수집이 일부만 성공했으면 그 값을 써 두고 다음 호출이 나머지를 채우게 한다.
+        _write_json(TOP10_CACHE, {"schema": TOP10_SCHEMA, "day": today, "coins": merged})
+    return merged, {"cache": "partial" if fresh else "stale",
+                    "day": cached.get("day"), "errors": errors}
+
+
+# ------------------------------------------- 보유 → 돌파 임박 순 자동 정렬
+# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)과 마찬가지로, '줄 세우기'도 빗썸 KRW 일봉
+# 마감(00:00 KST) 종가
+# 기준 20일선 이격과 RSI14로 한다. 지표와 정렬이 같은 종가를 쓰므로 화면의 20일선 대비·RSI14와
+# 카드 순서가 어긺없이 맞는다. 실시간 시세는 현재가와 오늘 거래량 페이스에만 쓴다.
+#   1순위  이미 LONG (그 안에서는 20일선 위 이격이 큰 순 = 추세가 센 순)
+#   2순위  CASH지만 종가 기준으로 두 조건을 이미 넘은 종목(이격이 큰 순)
+#   3순위  나머지 CASH — LONG까지 남은 거리가 짧은 순
+#          거리 = max(0, -이격%) + max(0, 50 - RSI14) × 0.05   (RSI 1포인트 ≈ 0.05%)
+#   4순위  집계 대기(신호 없음)
+
+def _coin_live(coin, tk):
+    """실시간 값 중 화면이 쓰는 것만: 현재가와 오늘 거래량 페이스.
+
+    20일선 이격·RSI14는 마감 종가 값(coin['gap_pct'] / coin['rsi14'])을 그대로 쓴다.
+    """
+    price = _num((tk or {}).get("price"), 6)
+    out = {"live_price": price, "volume_live_raw": None, "volume_live_pace": None}
+    # 거래량 배수는 현재가가 없어도 오늘 누적 거래량이 있으면 잰다.
+    out.update(volume_live((coin or {}).get("vol_avg20"), (tk or {}).get("acc_volume")))
+    return out
+
+
+def _breakout_distance(gap, rsi):
+    """LONG 조건까지 남은 거리를 % 하나로 환산. 작을수록 돌파에 가깝다."""
+    if gap is None:
+        return None
+    below = max(0.0, -float(gap))
+    rsi_below = max(0.0, 50.0 - (float(rsi) if rsi is not None else 50.0))
+    return round(below + rsi_below * RSI_TO_PCT, 3)
+
+
+def top10_ranked(coins, tickers=None):
+    """10종목을 보유 → 돌파 임박 순으로. 코인별 실시간 값과 남은 거리도 함께 돌려준다."""
+    tickers = tickers or {}
+    rows = []
+    for idx, (sym, label) in enumerate(TOP10_ASSETS):
+        c = coins.get(sym) or {}
+        live = _coin_live(c, tickers.get(sym))
+        # 정렬도 빗썸 일봉 마감(00:00 KST) 종가 기준 지표로 — 화면에 보이는 값과 같은 잣대
+        gap = _num(c.get("gap_pct"), 2)
+        rsi = _num(c.get("rsi14"), 1)
+        dist = _breakout_distance(gap, rsi)
+        sig = c.get("signal")
+        if sig == "LONG":
+            key = (0, 0.0, -(gap if gap is not None else -99.0), idx)
+        elif sig == "CASH" and gap is not None and gap >= 0 and rsi is not None and rsi >= 50:
+            key = (1, 0.0, -gap, idx)          # 종가 기준으로 이미 두 조건 충족
+        elif sig == "CASH" and dist is not None:
+            key = (2, dist, 0.0, idx)
+        elif sig is None:
+            key = (4, 0.0, 0.0, idx)
+        else:
+            key = (3, 0.0, 0.0, idx)
+        rows.append((key, sym, label, live, dist))
+    rows.sort(key=lambda r: r[0])
+    ordered, live_map, dist_map = [], {}, {}
+    for _key, sym, label, live, dist in rows:
+        ordered.append((sym, label))
+        live_map[sym] = live
+        dist_map[sym] = dist
+    return ordered, live_map, dist_map
+
+
+def top10_payload(tickers=None):
+    """10종목 카드 + 상단 요약 — 보유 → 돌파 임박 순으로 세워서 내려준다."""
+    coins, meta = top10_cached()
+    ordered, live_map, dist_map = top10_ranked(coins, tickers or {})
+    out_coins = {}
+    for rank, (sym, _label) in enumerate(ordered, 1):
+        c = dict(coins.get(sym) or {"symbol": sym})
+        c.pop("closes_60", None)          # 실시간 재계산용 워밍업 값은 화면에 내보내지 않는다
+        c.pop("closes_hist", None)        # 모델 레이어(V8-D/FZ2027-1)용 종가 이력도 내보내지 않는다
+        c.update(live_map.get(sym) or {})
+        c["rank"] = rank
+        c["breakout_distance"] = dist_map.get(sym)
+        tier = top10_tier(sym)
+        c["tier"] = tier
+        c["tier_label"] = (TOP10_TIER_META.get(tier) or {}).get("label")
+        out_coins[sym] = c
+    longs = [s for s, _l in ordered if out_coins[s].get("signal") == "LONG"]
+    cashes = [s for s, _l in ordered if out_coins[s].get("signal") == "CASH"]
+    days = sorted({out_coins[s].get("as_of") for s, _l in ordered if out_coins[s].get("as_of")})
+    live_used = any((live_map.get(s) or {}).get("live_price") for s, _l in ordered)
+    return {
+        "assets": [[s, l] for s, l in ordered],
+        "coins": out_coins,
+        "summary": {
+            "total": len(TOP10_ASSETS),
+            "long": len(longs),
+            "cash": len(cashes),
+            "long_symbols": longs,
+            "cash_symbols": cashes,
+            "order": [s for s, _l in ordered],
+            "first": ordered[0][0] if ordered else None,
+            "as_of": days[0] if days else None,
+        },
+        "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
+        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(00시 마감 종가 기준 20일선 이격 + RSI14)",
+        "switch_rule": ("전환가 = 다음 일봉(00시 마감) 종가가 넘어야 할 V7 경계 = max(SMA20 경계, RSI14=50 경계) "
+                        "· 초과면 보유, 이하면 현금"),
+        "live_rule": "현재가와 오늘 거래량 페이스만 실시간", 
+        "tiers": {str(k): v for k, v in TOP10_TIER_META.items()},
+        "tier_rule": "1군 = 5.5년 V7 연복리 +30~63%, 2군 = +13~23%",
+        "volume_rule": ("거래량 배수 = 그날 거래량 ÷ 직전 20일 평균(당일 제외). "
+                        "1.2배↑: Top 10 907건 중 342건 승률 33.6%·건당 +6.26% "
+                        "vs 1.2배 미만 565건 22.8%·+1.07%"),
+        "volume_hot": VOL_RATIO_HOT,
+        "tier_counts": {"1": sum(1 for s, _l in ordered if top10_tier(s) == 1),
+                        "2": sum(1 for s, _l in ordered if top10_tier(s) == 2)},
+        "live": live_used,
+        "meta": meta,
+    }
+
+
+def _bucket_of(days):
+    for key, _label, lo, hi in CASH_BUCKETS:
+        if lo <= days <= hi:
+            return key
+    return None
+
+
+def v7_cash_bucket_stats(days, closes):
+    """V7 진입 매매를 '직전 현금 관망 길이'로 나눈 실측 통계.
+
+    entry = 신호가 켜진 날 종가, exit = 신호가 꺼진 날 종가, 수익률에서 왕복 0.08% 차감.
+    아직 청산되지 않은 매매는 통계에서 뺀다(끝난 매매만).
+    """
+    m20 = sma_series(closes, 20)
+    r14 = rsi_series(closes, 14)
+    sig = [("LONG" if m20[i] is not None and r14[i] is not None
+            and closes[i] > m20[i] and r14[i] > 50 else "CASH") for i in range(len(closes))]
+    trades, open_trade = [], None
+    in_pos, entry_i, last_exit = False, 0, 20
+    cash_run = 0
+    for i in range(20, len(closes)):
+        s = sig[i]
+        if not in_pos and s == "LONG":
+            in_pos, entry_i = True, i
+            open_trade = {"cash_days": i - last_exit, "entry_day": days[i]}
+        elif in_pos and s == "CASH":
+            in_pos, last_exit = False, i
+            open_trade.update(ret=(closes[i] / closes[entry_i] - 1) * 100 - V7_FEE_PCT,
+                              exit_day=days[i], hold=i - entry_i)
+            trades.append(open_trade)
+            open_trade = None
+    for s in reversed(sig):
+        if s == "CASH":
+            cash_run += 1
+        else:
+            break
+
+    stats = {}
+    for key, label, lo, hi in CASH_BUCKETS:
+        sub = [t for t in trades if lo <= t["cash_days"] <= hi]
+        wins = [t for t in sub if t["ret"] > 0]
+        stats[key] = {
+            "label": label,
+            "trades": len(sub),
+            "win_rate_pct": round(100.0 * len(wins) / len(sub), 1) if sub else None,
+            "avg_ret_pct": round(sum(t["ret"] for t in sub) / len(sub), 2) if sub else None,
+            "avg_win_pct": (round(sum(t["ret"] for t in wins) / len(wins), 1)
+                            if wins else None),
+        }
+    return {
+        "signal": sig[-1],
+        "cash_run_days": cash_run if sig[-1] == "CASH" else 0,
+        "prev_cash_days": (open_trade or {}).get("cash_days") if in_pos else None,
+        "since_date": days[len(days) - cash_run] if cash_run and cash_run < len(days) else None,
+        "closed_trades": len(trades),
+        "stats": stats,
+    }
+
+
+def _z_curve(vals):
+    n = len(vals)
+    mu = sum(vals) / n
+    sd = math.sqrt(sum((v - mu) ** 2 for v in vals) / n)
+    return [(v - mu) / sd if sd else 0.0 for v in vals]
+
+
+def _norm100(vals, base):
+    if not base:
+        return []
+    return [round(v / base * 100, 2) for v in vals]
+
+
+def fractal_chart_series(days, closes, p1_start, w=FRACTAL_WINDOW, fwd=FRACTAL_CHART_FWD):
+    """미니 차트용 정규화 시계열 — 현재 60일 · 1위 프랙탈의 과거 60일 · 그 이후 60일.
+
+    세 선 모두 '지금(0일차)'을 100으로 맞춘다. 그래서 과거 60일 선은 끝점이, 이후 경로는
+    시작점이 100에서 현재 선의 끝과 만나고, 오른쪽으로 남은 60일은 그때 실제로 벌어진 일이 된다.
+    """
+    n = len(closes)
+    if p1_start is None or p1_start < 0 or p1_start + w + fwd > n:
+        return None
+    cur = closes[n - w:]
+    base = closes[p1_start + w - 1]
+    return {
+        "cur_60": _norm100(cur, cur[-1]),
+        "p1_60": _norm100(closes[p1_start:p1_start + w], base),
+        "p1_fwd_60": _norm100(closes[p1_start + w:p1_start + w + fwd], base),
+        "cur_ret_pct": round((cur[-1] / cur[0] - 1) * 100, 1),
+        "p1_fwd_ret_pct": round((closes[p1_start + w + fwd - 1] / base - 1) * 100, 1),
+        "cur_from": days[n - w], "cur_to": days[n - 1],
+        "p1_from": days[p1_start], "p1_to": days[p1_start + w - 1],
+        "p1_fwd_to": days[p1_start + w + fwd - 1],
+        "window_days": w, "fwd_days": fwd,
+    }
+
+
+def _fwd_returns(closes, end, horizons=(7, 14, 30, 60)):
+    p0 = closes[end]
+    out = {}
+    for h in horizons:
+        out["fwd%d_pct" % h] = (round((closes[end + h] / p0 - 1) * 100, 1)
+                                if end + h < len(closes) else None)
+    return out
+
+
+def _corr(a, b):
+    n = len(a)
+    if n < 3:
+        return 0.0
+    ma = sum(a) / n
+    mb = sum(b) / n
+    va = sum((x - ma) ** 2 for x in a)
+    vb = sum((y - mb) ** 2 for y in b)
+    if va <= 0 or vb <= 0:
+        return 0.0
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb)
+
+
+def _vol_ratio_series(vols, k=20):
+    """거래량 / 직전 k봉 평균거래량 — 1.0이면 평소 수준, 2.0이면 두 배."""
+    out, run = [], 0.0
+    for i, v in enumerate(vols):
+        run += v
+        if i >= k:
+            run -= vols[i - k]
+        out.append(v / (run / min(i + 1, k)) if run > 0 else None)
+    return out
+
+
+def _joint_coin_prep(bars, w):
+    """코인 하나를 4지표 비교에 필요한 시계열로 미리 펼쳐 둔다."""
+    closes = [r[2] for r in bars]
+    vols = [r[5] if len(r) >= 6 else None for r in bars]
+    rsi = rsi_series(closes, 14)
+    m20 = sma_series(closes, 20)
+    vols_ok = all(v is not None and math.isfinite(v) and v > 0 for v in vols)
+    vr = _vol_ratio_series(vols, 20) if vols_ok else None
+    return {
+        "closes": closes, "z": _z_curve(closes[-w:]),
+        "rsi": rsi, "rsi_win": rsi[-w:], "rsi_last": rsi[-1],
+        "m20": m20,
+        "dev_last": (closes[-1] / m20[-1] - 1) * 100 if m20[-1] else 0.0,
+        "dd_last": (closes[-1] / max(closes[-w:]) - 1) * 100,
+        "vr": vr, "vr_win": (vr[-w:] if vr else None), "vr_last": (vr[-1] if vr else None),
+    }
+
+
+def _joint_coin_window(P, i, w):
+    """후보 60봉 하나에 대한 코인별 4지표 유사도(0~1)와 그 당시 값."""
+    closes, rsi, m20, vr = P["closes"], P["rsi"], P["m20"], P["vr"]
+    end = i + w - 1
+    win = closes[i:i + w]
+
+    # 1) 가격 모양: 60일 종가 z-곡선 피어슨 상관계수 (r=-1~1 → 0~1)
+    r = sum(a * b for a, b in zip(P["z"], _z_curve(win))) / w
+    price_sim = (r + 1) / 2
+
+    # 2) 낙폭 깊이: 60일 고점 대비 낙폭 차이 + 20일선 이격도 차이
+    dd = (win[-1] / max(win) - 1) * 100
+    dev = (closes[end] / m20[end] - 1) * 100 if m20[end] else 0.0
+    dd_sim = (0.65 * math.exp(-abs(dd - P["dd_last"]) / JOINT_DD_SCALE)
+              + 0.35 * math.exp(-abs(dev - P["dev_last"]) / JOINT_DEV_SCALE))
+
+    # 3) RSI14 흐름: 60일 RSI 시계열 상관 + 끝점 수치 근접도
+    rsi_end = rsi[end]
+    end_sim = (math.exp(-abs(rsi_end - P["rsi_last"]) / JOINT_RSI_SCALE)
+               if rsi_end is not None and P["rsi_last"] is not None else 0.5)
+    pairs = [(a, b) for a, b in zip(P["rsi_win"], rsi[i:i + w]) if a is not None and b is not None]
+    if len(pairs) >= 30:
+        rsi_sim = 0.5 * ((_corr([p[0] for p in pairs], [p[1] for p in pairs]) + 1) / 2) + 0.5 * end_sim
+    else:
+        rsi_sim = end_sim
+
+    # 4) 거래량 변화: 20일 평균 대비 거래량 배율 시계열 상관 + 끝점 근접도
+    vol_sim = vol_ratio = None
+    if vr is not None:
+        seg = vr[i:i + w]
+        if all(v is not None for v in seg):
+            vol_ratio = seg[-1]
+            vp = [(a, b) for a, b in zip(P["vr_win"], seg) if a is not None and b is not None]
+            if len(vp) >= 30:
+                v_corr = (_corr([p[0] for p in vp], [p[1] for p in vp]) + 1) / 2
+                v_end = (math.exp(-abs(vol_ratio - P["vr_last"]) / JOINT_VOL_SCALE)
+                         if P["vr_last"] else 0.5)
+                vol_sim = 0.7 * v_corr + 0.3 * v_end
+            else:
+                vol_sim = 0.5
+    return {"price_sim": price_sim, "price_r": r, "dd_sim": dd_sim, "dd_pct": dd, "dev_pct": dev,
+            "rsi_sim": rsi_sim, "rsi_value": rsi_end, "vol_sim": vol_sim, "vol_ratio": vol_ratio}
+
+
+def _joint_combine(btc_m, eth_m):
+    """두 코인의 4지표 유사도를 가중 합산 → 종합 점수(0~100)와 항목별 기여 점수.
+
+    거래량이 없는 코인이면 그 항만 빼고 나머지 가중치를 다시 나눠 쓴다.
+    """
+    sims = {}
+    for key, _w in JOINT_WEIGHTS:
+        vals = [m[key + "_sim"] for m in (btc_m, eth_m) if m.get(key + "_sim") is not None]
+        sims[key] = (sum(vals) / len(vals)) if vals else None
+    base = sum(wt for key, wt in JOINT_WEIGHTS if sims[key] is not None)
+    if base <= 0:
+        return 0.0, {}, {}, {}
+    score = 100.0 * sum(wt * sims[key] for key, wt in JOINT_WEIGHTS if sims[key] is not None) / base
+    parts = {key: (round(100.0 * wt * sims[key] / base, 1) if sims[key] is not None else None)
+             for key, wt in JOINT_WEIGHTS}
+    maxes = {key: (round(100.0 * wt / base, 1) if sims[key] is not None else 0.0)
+             for key, wt in JOINT_WEIGHTS}
+    return score, parts, maxes, {k: (round(v, 3) if v is not None else None) for k, v in sims.items()}
+
+
+# ------------------------------- TOP 3 예상 경로 (점수 가중 평균 · 날짜 · 원화 범위)
+# 고른 TOP 3 구간이 끝난 뒤 실제로 지나간 60일을 'day 0 = 100'으로 맞춰 두고, 종합 점수에
+# 비례한 가중치(w_k = score_k / Σscore)로 평균 경로와 범위 밴드를 만든다. 지금 가격(빗썸
+# 마지막 마감 종가)에 그 상대 경로를 곱하면 원화 예상 범위가 된다 — 확정 예측이 아니라
+# 과거 실제 경로를 현재가에 대입한 참고 범위다.
+
+def _proj_pct(v):
+    return round(v - 100.0, 1)
+
+
+def _proj_krw(cur_krw, v):
+    return int(round(cur_krw * v / 100.0))
+
+
+def _mmdd(base_day, offset):
+    return (base_day + timedelta(days=int(offset))).strftime("%m.%d")
+
+
+def _iso_offset(base_day, offset):
+    return (base_day + timedelta(days=int(offset))).isoformat()
+
+
+def _proj_extreme(paths, wts, cur_krw, as_of, span, pick):
+    """1~span일 안의 저점(trough) 또는 고점(peak) — 후보별 도달일과 그때 가격."""
+    days_k, vals_k, per = [], [], []
+    for k, path in enumerate(paths):
+        seg = path[:span]
+        target = min(seg) if pick == "min" else max(seg)
+        d = seg.index(target) + 1          # 같은 값이면 가장 이른 날
+        days_k.append(d)
+        vals_k.append(target)
+        per.append({"rank": k + 1, "day": d, "pct": _proj_pct(target),
+                    "price_krw": _proj_krw(cur_krw, target)})
+    w_mean = sum(wt * v for wt, v in zip(wts, vals_k))
+    lo_d, hi_d = min(days_k), max(days_k)
+    return {
+        "days": span, "day_min": lo_d, "day_max": hi_d,
+        "avg_day": int(round(sum(wt * d for wt, d in zip(wts, days_k)))),
+        "date_min": _mmdd(as_of, lo_d), "date_max": _mmdd(as_of, hi_d),
+        "date_from": _iso_offset(as_of, lo_d), "date_to": _iso_offset(as_of, hi_d),
+        "w_mean_pct": _proj_pct(w_mean),
+        "min_pct": _proj_pct(min(vals_k)), "max_pct": _proj_pct(max(vals_k)),
+        "w_mean_krw": _proj_krw(cur_krw, w_mean),
+        "min_krw": _proj_krw(cur_krw, min(vals_k)),
+        "max_krw": _proj_krw(cur_krw, max(vals_k)),
+        "candidates": per,
+    }
+
+
+def fractal_projection(days, closes, picked, wts, w=FRACTAL_WINDOW, fwd=JOINT_FWD):
+    """선정된 TOP 3의 실제 향후 60일 경로 → 가중 평균 경로·범위 밴드·구간별 예상 날짜.
+
+    모든 금액은 빗썸 마지막 마감 종가(cur_price_krw)에 상대 경로를 곱해 산출하고,
+    날짜는 as_of(KST 마감일) + timedelta(days=D)로 정확히 센다.
+    """
+    cur_krw = closes[-1]
+    as_of = date.fromisoformat(days[-1])
+    paths = []
+    for c in picked:
+        i = c["_i"]
+        base = closes[i + w - 1]                  # day 0 = 그 구간의 마지막 종가
+        paths.append([closes[i + w - 1 + d] / base * 100.0 for d in range(1, fwd + 1)])
+
+    series = []
+    for d in range(1, fwd + 1):
+        vals = [p[d - 1] for p in paths]
+        series.append({
+            "d": d,
+            "w_mean": round(sum(wt * v for wt, v in zip(wts, vals)), 2),
+            "band_min": round(min(vals), 2),
+            "band_max": round(max(vals), 2),
+        })
+
+    ends = [p[fwd - 1] for p in paths]
+    w_end = sum(wt * v for wt, v in zip(wts, ends))
+    horizon = {
+        "days": fwd, "date": _mmdd(as_of, fwd), "date_iso": _iso_offset(as_of, fwd),
+        "w_mean_pct": _proj_pct(w_end),
+        "min_pct": _proj_pct(min(ends)), "max_pct": _proj_pct(max(ends)),
+        "w_mean_krw": _proj_krw(cur_krw, w_end),
+        "min_krw": _proj_krw(cur_krw, min(ends)),
+        "max_krw": _proj_krw(cur_krw, max(ends)),
+        "candidates": [{"rank": k + 1, "pct": _proj_pct(v), "price_krw": _proj_krw(cur_krw, v)}
+                       for k, v in enumerate(ends)],
+    }
+    return {
+        "as_of": days[-1],
+        "cur_price_krw": int(round(cur_krw)),
+        "horizon_days": fwd,
+        "weights": [{"rank": k + 1, "score": picked[k]["score"], "weight": round(wt, 4)}
+                    for k, wt in enumerate(wts)],
+        "series": series,
+        "trough_30d": _proj_extreme(paths, wts, cur_krw, as_of, 30, "min"),
+        "horizon_60d": horizon,
+        "peak_60d": _proj_extreme(paths, wts, cur_krw, as_of, fwd, "max"),
+    }
+
+
+def joint_fractals(btc_bars, eth_bars, top_n=3):
+    """BTC·ETH를 같은 날짜에 겹쳐 놓고, 두 코인 모두와 닮은 60일 구간 상위 3개.
+
+    후보마다 코인별로 4지표를 각각 구해 0~1 유사도로 바꾸고 — ① 60일 종가 z-곡선
+    상관계수(가격 모양) ② 60일 고점 대비 낙폭·20일선 이격도(낙폭 깊이) ③ 60일 RSI14
+    시계열 상관+끝점 근접(RSI 흐름) ④ 20일 평균 대비 거래량 배율 시계열(거래량 변화) —
+    가중치 45/25/20/10으로 합산한 종합 점수(0~100)로 줄을 세운다. BTC·ETH 각각의
+    점수를 평균해 한 코인만 닮은 구간은 밀려난다. 두 코인의 공통 날짜만 쓰되,
+    후보 구간은 2021-01-01 이후에 시작하는 것만 찾는다(지표 계산은 그 앞 전 역사 봉으로
+    워밍업하고, 현재 60일 구간 판정은 그대로 전 역사를 쓴다).
+    """
+    bmap = {r[0]: r for r in btc_bars}
+    emap = {r[0]: r for r in eth_bars}
+    days = sorted(set(bmap) & set(emap))
+    n = len(days)
+    w = FRACTAL_WINDOW
+    fwd = JOINT_FWD
+    if n < w + FRACTAL_SKIP + 10:
+        raise RuntimeError("joint: not enough common bars")
+    i_min = next((k for k, d in enumerate(days) if d >= FRACTAL_FROM), n)
+    if i_min >= n - w - FRACTAL_SKIP + 1:
+        raise RuntimeError("joint: not enough candidate bars since %s" % FRACTAL_FROM)
+    bp = _joint_coin_prep([bmap[d] for d in days], w)
+    ep = _joint_coin_prep([emap[d] for d in days], w)
+    cands = []
+    for i in range(i_min, n - w - FRACTAL_SKIP + 1):
+        end = i + w - 1
+        if end + fwd > n - 1:
+            break
+        bm = _joint_coin_window(bp, i, w)
+        em = _joint_coin_window(ep, i, w)
+        score, parts, maxes, sims = _joint_combine(bm, em)
+        cands.append({
+            "score": round(score, 1),
+            "parts": parts, "parts_max": maxes, "sim": sims,
+            "avg_r": round((bm["price_r"] + em["price_r"]) / 2, 3),
+            "r_btc": round(bm["price_r"], 3), "r_eth": round(em["price_r"], 3),
+            "start": days[i], "end": days[end],
+            "btc_dd_pct": round(bm["dd_pct"], 1), "eth_dd_pct": round(em["dd_pct"], 1),
+            "btc_dev_pct": round(bm["dev_pct"], 1), "eth_dev_pct": round(em["dev_pct"], 1),
+            "btc_rsi": round(bm["rsi_value"], 1) if bm["rsi_value"] is not None else None,
+            "eth_rsi": round(em["rsi_value"], 1) if em["rsi_value"] is not None else None,
+            "btc_vol": round(bm["vol_ratio"], 2) if bm["vol_ratio"] is not None else None,
+            "eth_vol": round(em["vol_ratio"], 2) if em["vol_ratio"] is not None else None,
+            "_i": i,
+        })
+    if not cands:
+        raise RuntimeError("joint: no candidate windows")
+    cands.sort(key=lambda c: c["score"], reverse=True)
+    picked = []
+    for c in cands:
+        if all(abs(c["_i"] - p["_i"]) >= FRACTAL_GAP for p in picked):
+            picked.append(c)
+        if len(picked) >= top_n:
+            break
+
+    bc = bp["closes"]
+    ec = ep["closes"]
+    series = None
+    if picked:
+        i0 = picked[0]["_i"]
+        sb = fractal_chart_series(days, bc, i0)
+        se = fractal_chart_series(days, ec, i0)
+        if sb and se:
+            series = {"BTC": sb, "ETH": se}
+    projection = None
+    if picked:
+        scores = [float(c["score"]) for c in picked]
+        total = sum(scores)
+        if total > 0:
+            wts = [s / total for s in scores]
+            projection = {"BTC": fractal_projection(days, bc, picked, wts),
+                          "ETH": fractal_projection(days, ec, picked, wts)}
+    for c in picked:
+        end = c["_i"] + w - 1
+        c["btc"] = _fwd_returns(bc, end)
+        c["eth"] = _fwd_returns(ec, end)
+        c.pop("_i", None)
+    return {
+        "history": {"from": days[i_min], "to": days[-1], "bars": n - i_min, "gap": FRACTAL_GAP,
+                    "search_from": FRACTAL_FROM, "total_bars": n},
+        "window": {
+            "start": days[-w], "end": days[-1], "bars": n,
+            "btc_dd_pct": round(bp["dd_last"], 1),
+            "eth_dd_pct": round(ep["dd_last"], 1),
+            "btc_rsi": round(bp["rsi_last"], 1) if bp["rsi_last"] is not None else None,
+            "eth_rsi": round(ep["rsi_last"], 1) if ep["rsi_last"] is not None else None,
+            "btc_vol": round(bp["vr_last"], 2) if bp["vr_last"] is not None else None,
+            "eth_vol": round(ep["vr_last"], 2) if ep["vr_last"] is not None else None,
+        },
+        "weights": {k: wt for k, wt in JOINT_WEIGHTS},
+        "volume": {"BTC": bp["vr"] is not None, "ETH": ep["vr"] is not None},
+        "candidates": len(cands),
+        "top": picked,
+        "series": series,
+        "projection": projection,
+    }
+
+
+def similar_fractals(days, closes, top_n=3):
+    """최근 60봉 종가 z-곡선과 과거 구간의 피어슨 상관계수 상위 구간.
+
+    후보는 미래 30봉이 이미 마감된 구간이고, 현재 60봉과 겹치지 않도록 끝이 90봉 전 이전인
+    구간만 쓴다. 고른 구간끼리는 시작이 60봉 이상 떨어지게 한다.
+    """
+    n = len(closes)
+    w = FRACTAL_WINDOW
+    if n < w + FRACTAL_FWD + 10:
+        raise RuntimeError("fractal: not enough bars")
+    cur = closes[-w:]
+    cz = _z_curve(cur)
+    cands = []
+    for i in range(0, n - w - FRACTAL_SKIP + 1):
+        end = i + w - 1
+        win = closes[i:i + w]
+        wz = _z_curve(win)
+        r = sum(a * b for a, b in zip(cz, wz)) / w
+        p0 = closes[end]
+        cands.append({
+            "r": round(r, 3), "start": days[i], "end": days[end],
+            "dd_pct": round((win[-1] / max(win) - 1) * 100, 1),
+            "fwd7_pct": round((closes[end + 7] / p0 - 1) * 100, 1),
+            "fwd14_pct": round((closes[end + 14] / p0 - 1) * 100, 1),
+            "fwd30_pct": round((closes[end + 30] / p0 - 1) * 100, 1),
+            "fwd60_pct": round((closes[end + 60] / p0 - 1) * 100, 1),
+            "_i": i,
+        })
+    cands.sort(key=lambda c: c["r"], reverse=True)
+    picked = []
+    for c in cands:
+        if all(abs(c["_i"] - p["_i"]) >= FRACTAL_GAP for p in picked):
+            picked.append(c)
+        if len(picked) >= top_n:
+            break
+    series = fractal_chart_series(days, closes, picked[0]["_i"]) if picked else None
+    for c in picked:
+        c.pop("_i", None)
+    return {
+        "history": {"from": days[0], "to": days[-1], "bars": n, "gap": FRACTAL_GAP},
+        "window": {"start": days[-w], "end": days[-1],
+                   "dd_pct": round((cur[-1] / max(cur) - 1) * 100, 1)},
+        "candidates": len(cands),
+        "top": picked,
+        "series": series,
+    }
+
+
+# ------------------------------------- 200일 장기 바닥 경보 (전 역사 빗썸 일봉)
+# BTC: 200일선 대비 종가 괴리율 -35% 이하 / ETH: 200일 볼린저밴드 하단(MA200 - 2σ200) 이하.
+# 경보일 종가 진입 가정으로 전 역사를 30일 쿨다운으로 추려 이후 60일 실제 승률·건수·평균을 낸다.
+
+def _sma200_series(closes):
+    n = len(closes)
+    out = [None] * n
+    run = 0.0
+    for i, c in enumerate(closes):
+        run += c
+        if i >= 200:
+            run -= closes[i - 200]
+        if i >= 199:
+            out[i] = run / 200.0
+    return out
+
+
+def long_bottom_stats(days, closes, trig_idx, cooldown=LONG_BOTTOM_COOLDOWN, fwd=LONG_BOTTOM_FWD):
+    """경보가 켜진 날을 쿨다운으로 추려 이후 fwd일 종가 수익률을 실측한다.
+
+    경보일 종가로 진입했다고 보고 fwd일 뒤 종가와 비교한다. fwd일 뒤 봉이 아직 없는
+    최근 경보는 건수에서 뺀다. 한 번 잡은 날부터 cooldown일 안의 경보는 같은 바닥
+    구간으로 보고 건너뛴다.
+    """
+    events, last = [], None
+    for i in trig_idx:
+        if last is not None and i - last < cooldown:
+            continue
+        last = i
+        if i + fwd < len(closes):
+            events.append((days[i], (closes[i + fwd] / closes[i] - 1.0) * 100.0))
+    rets = [r for _d, r in events]
+    wins = [r for r in rets if r > 0]
+    return {
+        "horizon_days": fwd,
+        "cooldown_days": cooldown,
+        "events": len(rets),
+        "wins": len(wins),
+        "win_rate_pct": round(100.0 * len(wins) / len(rets), 1) if rets else None,
+        "avg_ret_pct": round(sum(rets) / len(rets), 2) if rets else None,
+        "last_event": events[-1][0] if events else None,
+        "event_days": [d for d, _r in events],
+    }
+
+
+def btc_long_bottom(days, closes):
+    """BTC: 200일선 대비 종가 괴리율이 -35% 이하일 때 경보."""
+    ma200 = _sma200_series(closes)
+    if ma200[-1] is None:
+        raise RuntimeError("long_bottom: not enough bars")
+    dev = [((c / m - 1.0) * 100.0 if m else None) for c, m in zip(closes, ma200)]
+    trig = [i for i, d in enumerate(dev) if d is not None and d <= BTC_LONG_BOTTOM_PCT]
+    return {
+        "kind": "ma200",
+        "threshold_pct": BTC_LONG_BOTTOM_PCT,
+        "close": round(closes[-1], 1),
+        "ma200": round(ma200[-1], 1),
+        "dev_ma200_pct": round(dev[-1], 2),
+        "triggered": bool(dev[-1] <= BTC_LONG_BOTTOM_PCT),
+        "stats": long_bottom_stats(days, closes, trig),
+    }
+
+
+def eth_long_bottom(days, closes):
+    """ETH: 200일 볼린저밴드 하단(MA200 - 2σ200, 표본표준편차 n-1) 이하일 때 경보."""
+    n = len(closes)
+    ma200 = _sma200_series(closes)
+    if ma200[-1] is None:
+        raise RuntimeError("long_bottom: not enough bars")
+    lower = [None] * n
+    for i in range(199, n):
+        m = ma200[i]
+        seg = closes[i - 199:i + 1]
+        sd = math.sqrt(sum((x - m) ** 2 for x in seg) / 199.0)
+        lower[i] = m - ETH_BB200_MULT * sd
+    dev = [((c / b - 1.0) * 100.0 if b else None) for c, b in zip(closes, lower)]
+    trig = [i for i in range(n) if lower[i] is not None and closes[i] <= lower[i]]
+    return {
+        "kind": "bb200",
+        "close": round(closes[-1], 1),
+        "ma200": round(ma200[-1], 1),
+        "bb200_lower": round(lower[-1], 1),
+        "dev_bb200_pct": round(dev[-1], 2),
+        "triggered": bool(closes[-1] <= lower[-1]),
+        "stats": long_bottom_stats(days, closes, trig),
+    }
+
+
+def coin_insights(coin, bars):
+    days = [r[0] for r in bars]
+    closes = [r[2] for r in bars]
+    out = {"coin": coin, "bars": len(bars), "from": days[0], "to": days[-1]}
+    try:
+        out.update(v7_cash_bucket_stats(days, closes))
+        out["bucket"] = _bucket_of(out.get("cash_run_days") or 0) if out["signal"] == "CASH" else None
+        if out["signal"] == "LONG" and out.get("prev_cash_days"):
+            out["bucket"] = _bucket_of(out["prev_cash_days"])
+    except Exception as exc:
+        out["stats_error"] = type(exc).__name__
+    try:
+        out["fractal"] = similar_fractals(days, closes)
+    except Exception as exc:
+        out["fractal_error"] = type(exc).__name__
+    try:
+        out["long_bottom"] = (btc_long_bottom(days, closes) if coin == "BTC"
+                              else eth_long_bottom(days, closes))
+    except Exception as exc:
+        out["long_bottom_error"] = type(exc).__name__
+    return out
+
+
+def insights_payload():
+    """빗썸 일봉 캐시가 새로 바뀔 때만 다시 계산한다(하루 1회 + 1시간 TTL 안전장치)."""
+    cached = _read_json(INSIGHTS_CACHE, {})
+    coins, meta = {}, {"source": "bithumb_daily", "bars_target": BITHUMB_BARS}
+    fresh_days, bars_by_coin = {}, {}
+    for coin in ("BTC", "ETH"):
+        try:
+            bars, fetch_meta = bithumb_daily_bars(coin)
+            fresh_days[coin] = bars[-1][0] if bars else None
+            meta.setdefault("fetch", {})[coin] = fetch_meta
+            if len(bars) < BITHUMB_MIN_BARS:
+                coins[coin] = {"coin": coin, "source": "unavailable",
+                               "bars": len(bars), "error": "not_enough_bars"}
+                continue
+            bars_by_coin[coin] = bars
+            coins[coin] = coin_insights(coin, bars)
+        except Exception as exc:
+            coins[coin] = {"coin": coin, "source": "unavailable", "error": type(exc).__name__}
+
+    joint = None
+    if len(bars_by_coin) == 2:
+        try:
+            joint = joint_fractals(bars_by_coin["BTC"], bars_by_coin["ETH"])
+        except Exception as exc:
+            joint = {"error": type(exc).__name__}
+
+    computed_day = min([d for d in fresh_days.values() if d] or [""]) or ""
+    have = cached.get("computed_day") or ""
+    age = None
+    try:
+        at = datetime.fromisoformat(cached.get("computed_at"))
+        if at.tzinfo is None:
+            at = at.replace(tzinfo=timezone.utc)
+        age = (datetime.now(timezone.utc) - at).total_seconds()
+    except Exception:
+        age = None
+    if (cached.get("schema") == INSIGHTS_SCHEMA and have == computed_day
+            and cached.get("coins") and cached.get("joint")
+            and age is not None and 0 <= age < INSIGHTS_TTL_SEC):
+        coins = cached["coins"]
+        joint = cached["joint"]
+        meta["cache"] = "fresh"
+    else:
+        meta["cache"] = "recomputed"
+        if (computed_day and joint and not joint.get("error")
+                and not any(c.get("source") == "unavailable" for c in coins.values())):
+            _write_json(INSIGHTS_CACHE, {"schema": INSIGHTS_SCHEMA, "computed_day": computed_day,
+                                         "coins": coins, "joint": joint,
+                                         "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+
+    as_of = min([d for d in fresh_days.values() if d] or [""])
+    return {"ok": True, "as_of": as_of or None, "first_day": (coins.get("BTC") or {}).get("from"),
+            "bars": (coins.get("BTC") or {}).get("bars"), "coins": coins, "joint": joint,
+            "meta": meta, "schema": INSIGHTS_SCHEMA,
+            "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 일봉 · 수수료 왕복 0.08%"}
+
+
+# --------------------------------- 참고용 외부 게이트 (ETF 순유입 · 공포탐욕 지수)
+# V7 매매 신호(LONG/CASH) 계산에는 전혀 쓰지 않는다. 화면 상단에 참고로만 보여 주는
+# 전진검증 후보 2종이다:
+#   1) 미국 현물 BTC·ETH ETF 일간 순유입(Farside) — 마지막 25·30개 일간 관측치 누적 합
+#   2) Alternative.me 공포·탐욕 지수(FNG) — 기준 FNG > 15 (≤15 극단 공포면 진입 차단 후보)
+# 외부 조회가 느리거나 실패해도 대시보드가 그대로 뜨도록 1시간 디스크 캐시를 두고,
+# 실패 시에는 작업 폴더 CSV 최신치 → 내장 시드(2026-12-19 시점) 순으로 떨어진다.
+EG_CACHE = os.path.join(DATA_DIR, "external_gates_cache.json")
+EG_TTL_SEC = 3600
+EG_NOTE = "※ 참고용 (전진검증 후보 — V7 매매 신호에는 미반영)"
+EG_FARSIDE_URL = {"btc": "https://farside.co.uk/btc/", "eth": "https://farside.co.uk/eth/"}
+EG_FNG_URL = "https://api.alternative.me/fng/?limit=5"
+EG_ETF_CSV = "/workspace/work_research/v7-external-filters/data/etf/etf_flows_%s.csv"
+EG_FNG_CSV = "/workspace/work_research/v7-external-filters/data/stable_fng/fng_daily.csv"
+EG_FNG_THRESHOLD = 15
+# CSV를 읽지 못하고 외부 조회도 실패할 때만 쓰는 최후 fallback (2026-12-19 CSV 마지막 45·12개)
+EG_ETF_SEED = {
+    "btc": "2026-10-16,-82.4;2026-10-19,526.7;2026-10-20,23.2;2026-10-21,524.8;2026-10-22,-635.6;2026-10-23,-137.9;2026-10-26,110.3;2026-10-27,176;2026-10-28,137.3;2026-10-29,17.2;2026-10-30,-643.2;2026-11-02,-398.6;2026-11-03,-115.6;2026-11-04,74.6;2026-11-05,-430.2;2026-11-06,-411.9;2026-11-09,-201;2026-11-10,-95;2026-11-11,-299.8;2026-11-12,-284.1;2026-11-13,-185.4;2026-11-16,7.9;2026-11-17,-239.9;2026-11-18,-306.5;2026-11-19,-582.3;2026-11-20,-669.2;2026-11-23,-569.7;2026-11-24,-231.4;2026-11-25,-453;2026-11-27,-389;2026-11-30,-423.5;2026-12-01,-314.4;2026-12-02,190.2;2026-12-03,-715.6;2026-12-04,-535.7;2026-12-07,214;2026-12-08,418.2;2026-12-09,177.1;2026-12-10,-40.8;2026-12-11,-197.2;2026-12-14,-293.2;2026-12-15,-250.8;2026-12-16,-281.6;2026-12-17,-89.4;2026-12-18,12.6",
+    "eth": "2026-10-16,-69.7;2026-10-19,-103.3;2026-10-20,-26.1;2026-10-21,14.9;2026-10-22,-110.6;2026-10-23,4.4;2026-10-26,-88.6;2026-10-27,-60.2;2026-10-28,-21.4;2026-10-29,-105.5;2026-10-30,-155.7;2026-11-02,-139.7;2026-11-03,-85.3;2026-11-04,53;2026-11-05,-99.9;2026-11-06,-93.3;2026-11-09,-184.6;2026-11-10,-1.3;2026-11-11,-144.8;2026-11-12,-70.5;2026-11-13,2.3;2026-11-16,-8.4;2026-11-17,-29.1;2026-11-18,-39.8;2026-11-19,-131.2;2026-11-20,-97.3;2026-11-23,-84.9;2026-11-24,-64.1;2026-11-25,-68.5;2026-11-27,-69.4;2026-11-30,-130.7;2026-12-01,-0.5;2026-12-02,-8.2;2026-12-03,-155.3;2026-12-04,-70;2026-12-07,-33.6;2026-12-08,-10.3;2026-12-09,6.1;2026-12-10,19.1;2026-12-11,-3;2026-12-14,-46.5;2026-12-15,14;2026-12-16,-12;2026-12-17,49.2;2026-12-18,43",
+}
+EG_FNG_SEED = "2026-12-08,7,Extreme Fear;2026-12-09,5,Extreme Fear;2026-12-10,5,Extreme Fear;2026-12-11,5,Extreme Fear;2026-12-12,7,Extreme Fear;2026-12-13,7,Extreme Fear;2026-12-14,6,Extreme Fear;2026-12-15,5,Extreme Fear;2026-12-16,6,Extreme Fear;2026-12-17,8,Extreme Fear;2026-12-18,10,Extreme Fear;2026-12-19,12,Extreme Fear"
+EG_FNG_KR = {"Extreme Fear": "극단 공포", "Fear": "공포", "Neutral": "중립",
+             "Greed": "탐욕", "Extreme Greed": "극단 탐욕"}
+EG_MONTHS = {m: i + 1 for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
+
+
+def _eg_get_text(url, timeout=4):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
+        "Accept": "text/html,application/json;q=0.9,*/*;q=0.8",
+    })
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def _eg_farside_num(s):
+    s = (s or "").strip().replace(",", "").replace("*", "")
+    if s in ("", "-", "N/A"):
+        return None
+    neg = s.startswith("(") and s.endswith(")")
+    if neg:
+        s = s[1:-1]
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    return -v if neg else v
+
+
+def eg_parse_farside(text):
+    """Farside ETF 표(날짜 · 발행사별 · 맨 끝 Total)에서 {날짜: 그날 순유입(백만 달러)}."""
+    try:
+        m = re.search(r'<table[^>]*class="[^"]*etf[^"]*"[^>]*>.*?</table>', text or "", flags=re.S | re.I)
+        if not m:
+            return {}
+        out = {}
+        for tr in re.findall(r"<tr[^>]*>.*?</tr>", m.group(0), flags=re.S | re.I):
+            cells = re.findall(r"<t[dh][^>]*>.*?</t[dh]>", tr, flags=re.S | re.I)
+            if len(cells) < 2:
+                continue
+            first = html.unescape(" ".join(re.sub(r"<[^>]+>", " ", cells[0]).split()))
+            mm = re.match(r"^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$", first)
+            if not mm:
+                continue
+            mon = EG_MONTHS.get(mm.group(2)[:1].upper() + mm.group(2)[1:].lower())
+            if not mon:
+                continue
+            try:
+                iso = date(int(mm.group(3)), mon, int(mm.group(1))).isoformat()
+            except ValueError:
+                continue
+            last = html.unescape(" ".join(re.sub(r"<[^>]+>", " ", cells[-1]).split()))
+            v = _eg_farside_num(last)
+            if v is not None:
+                out[iso] = v
+        return out
+    except Exception:
+        return {}
+
+
+def _eg_etf_csv(name):
+    out = {}
+    try:
+        with open(EG_ETF_CSV % name, "r", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                d = (row.get("date") or "").strip()
+                v = (row.get("total_net_flow_musd") or "").strip()
+                if not d or not v:
+                    continue
+                try:
+                    out[d] = float(v)
+                except ValueError:
+                    continue
+    except Exception:
+        return {}
+    return out
+
+
+def _eg_etf_seed(name):
+    out = {}
+    for part in (EG_ETF_SEED.get(name) or "").split(";"):
+        if "," in part:
+            d, v = part.split(",", 1)
+            try:
+                out[d.strip()] = float(v)
+            except ValueError:
+                continue
+    return out
+
+
+def _eg_fng_live(text):
+    try:
+        payload = json.loads(text or "")
+        rows = []
+        for r in (payload.get("data") or []):
+            try:
+                d = datetime.fromtimestamp(int(r["timestamp"]), timezone.utc).date().isoformat()
+                rows.append({"date": d, "value": int(float(r["value"])),
+                             "classification": r.get("value_classification") or ""})
+            except Exception:
+                continue
+        if not rows:
+            return None
+        rows.sort(key=lambda x: x["date"])
+        return rows[-1]
+    except Exception:
+        return None
+
+
+def _eg_fng_csv():
+    last = None
+    try:
+        with open(EG_FNG_CSV, "r", encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                d = (row.get("date") or "").strip()
+                if not d:
+                    continue
+                try:
+                    last = {"date": d, "value": int(float(row.get("value"))),
+                            "classification": (row.get("classification") or "").strip()}
+                except (TypeError, ValueError):
+                    continue
+    except Exception:
+        return None
+    return last
+
+
+def _eg_fng_seed():
+    last = None
+    for part in EG_FNG_SEED.split(";"):
+        bits = part.split(",")
+        if len(bits) >= 2:
+            try:
+                last = {"date": bits[0].strip(), "value": int(bits[1]),
+                        "classification": bits[2].strip() if len(bits) > 2 else ""}
+            except ValueError:
+                continue
+    return last
+
+
+EG_FZ_ETF_N = 25          # FZ2027-1 게이트①: ETH 현물 ETF 25일 누적 순유입
+EG_FZ_ETF_LAG = 2          # 관측일 u <= 봉 b - 2일 (달력일)
+EG_FZ_FNG_LAG = 1          # FNG: 관측일 u <= 봉 b - 1일
+
+
+def _iso_minus_days(day, n):
+    try:
+        d = datetime.strptime(str(day)[:10], "%Y-%m-%d").date()
+    except Exception:
+        return None
+    return (d - timedelta(days=n)).isoformat()
+
+
+def _eg_fng_rows_from_text(text):
+    """Alternative.me 응답(최근 5일 등)의 모든 행 → {date: value}."""
+    out = {}
+    try:
+        payload = json.loads(text or "")
+        for r in (payload.get("data") or []):
+            try:
+                d = datetime.fromtimestamp(int(r["timestamp"]), timezone.utc).date().isoformat()
+                out[d] = float(r["value"])
+            except Exception:
+                continue
+    except Exception:
+        return {}
+    return out
+
+
+def _eg_fng_series_full(live_text=None):
+    """FNG 전체 시계열 {date: value}: CSV → 임베드 시드 → 라이브 API(최근 5일) 순으로 덮어쓴다."""
+    out = {}
+    try:
+        with open(EG_FNG_CSV, "r", encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                d = (row.get("date") or "").strip()
+                if not d:
+                    continue
+                try:
+                    out[d] = float(row.get("value"))
+                except (TypeError, ValueError):
+                    continue
+    except Exception:
+        pass
+    for part in EG_FNG_SEED.split(";"):
+        bits = part.split(",")
+        if len(bits) >= 2:
+            try:
+                out[bits[0].strip()] = float(bits[1])
+            except ValueError:
+                continue
+    for d, v in (_eg_fng_rows_from_text(live_text) or {}).items():
+        out[d] = v
+    return out
+
+
+def _fz_gate_for_bar(bar, etf_series, fng_series):
+    """FZ2027-1 게이트 상태(신호봉 bar 종가 확정 시점).
+
+    ① ETH 현물 ETF: 관측일 u <= bar-2 인 마지막 25개 순유입 합 > 0 (관측 25개 미만 → 미가용=통과)
+    ② FNG: 관측일 u <= bar-1 인 마지막 값 > 15 (미가용 → 통과)
+    """
+    out = {"bar": bar}
+    cut = _iso_minus_days(bar, EG_FZ_ETF_LAG)
+    days = sorted(d for d in etf_series if cut and d <= cut)
+    if len(days) >= EG_FZ_ETF_N:
+        tail = days[-EG_FZ_ETF_N:]
+        flow = sum(etf_series[d] for d in tail)
+        out["etf"] = {"available": True, "pass": bool(flow > 0), "flow_25d_musd": round(flow, 1),
+                      "from": tail[0], "to": tail[-1], "cutoff": cut}
+    else:
+        out["etf"] = {"available": False, "pass": True, "flow_25d_musd": None,
+                      "from": None, "to": None, "cutoff": cut}
+    cut2 = _iso_minus_days(bar, EG_FZ_FNG_LAG)
+    days2 = sorted(d for d in fng_series if cut2 and d <= cut2)
+    if days2:
+        d = days2[-1]
+        v = fng_series[d]
+        out["fng"] = {"available": True, "pass": bool(v > EG_FNG_THRESHOLD),
+                      "value": int(v) if float(v).is_integer() else v, "date": d, "cutoff": cut2}
+    else:
+        out["fng"] = {"available": False, "pass": True, "value": None, "date": None, "cutoff": cut2}
+    return out
+
+
+def _eg_live_texts():
+    """Farside BTC·ETH 최근 표와 Alternative.me FNG를 동시에 읽는다(실패는 None)."""
+    jobs = (("etf_btc", EG_FARSIDE_URL["btc"]), ("etf_eth", EG_FARSIDE_URL["eth"]), ("fng", EG_FNG_URL))
+
+    def one(job):
+        key, url = job
+        try:
+            return key, _eg_get_text(url, timeout=4)
+        except Exception:
+            return key, None
+
+    out = {}
+    try:
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            for key, text in ex.map(one, jobs):
+                out[key] = text
+    except Exception:
+        pass
+    return out
+
+
+def _eg_sum_last(series, n):
+    days = sorted(series)
+    if len(days) < n:
+        return None
+    tail = days[-n:]
+    return round(sum(series[d] for d in tail), 1), tail[0], tail[-1]
+
+
+def _eg_flow_status(v):
+    if v is None:
+        return None
+    return "유입(+)" if v > 0 else "유출(-)"
+
+
+def _eg_etf_side(series):
+    days = sorted(series)
+    rec = {"latest_date": days[-1] if days else None,
+           "latest_flow_musd": round(series[days[-1]], 1) if days else None,
+           "to": days[-1] if days else None}
+    for n in (25, 30):
+        w = _eg_sum_last(series, n)
+        rec["flow_%dd_musd" % n] = w[0] if w else None
+        rec["from_%dd" % n] = w[1] if w else None
+        rec["status_%dd" % n] = _eg_flow_status(w[0]) if w else None
+    return rec
+
+
+def eg_build(live_texts=None):
+    """참고용 외부 게이트 2종을 계산한다. live_texts가 없으면 네트워크 없이 CSV/시드만."""
+    out = {"note": EG_NOTE}
+    live_texts = live_texts or {}
+    # ── 1) 미국 현물 ETF 순유입 ──
+    try:
+        series, src, live = {}, {}, {}
+        for name in ("btc", "eth"):
+            csv_s = _eg_etf_csv(name)
+            if len(csv_s) >= 30:
+                s, base = dict(csv_s), "workspace_csv"
+            else:
+                s, base = _eg_etf_seed(name), "embedded_seed"
+            got = eg_parse_farside(live_texts.get("etf_" + name) or "")
+            if got:
+                s.update(got)
+            series[name] = s
+            src[name] = ("farside_live+" + base) if got else base
+            live[name] = bool(got)
+        btc_rec, eth_rec = _eg_etf_side(series["btc"]), _eg_etf_side(series["eth"])
+        both = sorted(set(series["btc"]) & set(series["eth"]))
+        comb = {d: series["btc"][d] + series["eth"][d] for d in both}
+        comb_rec = _eg_etf_side(comb)
+        latest = [x for x in (eth_rec["latest_date"], btc_rec["latest_date"]) if x]
+        out["etf"] = {
+            "ok": bool(series["eth"] and series["btc"]),
+            "live": bool(live["eth"] or live["btc"]),
+            "source": src["eth"],
+            "latest_date": max(latest) if latest else None,
+            "eth": eth_rec, "btc": btc_rec, "combined": comb_rec,
+        }
+    except Exception as exc:
+        out["etf"] = {"ok": False, "error": type(exc).__name__}
+    eth_series = None
+    try:
+        eth_series = dict(series["eth"])
+    except Exception:
+        eth_series = None
+    # ── 2) 공포·탐욕 지수 (FNG) ──
+    try:
+        fng, fsrc, flive = _eg_fng_live(live_texts.get("fng") or ""), "alternative.me", False
+        if fng:
+            flive = True
+        if not fng:
+            fng = _eg_fng_csv()
+            if fng:
+                fsrc = "csv_fallback"
+        if not fng:
+            fng = _eg_fng_seed()
+            if fng:
+                fsrc = "embedded_seed"
+        if fng:
+            v = int(fng["value"])
+            passed = v > EG_FNG_THRESHOLD
+            out["fng"] = {
+                "ok": True, "live": flive, "source": fsrc,
+                "value": v, "classification": fng.get("classification") or "",
+                "classification_kr": EG_FNG_KR.get(fng.get("classification") or "", fng.get("classification") or ""),
+                "date": fng["date"], "threshold": EG_FNG_THRESHOLD,
+                "pass": passed, "status": "통과(>15)" if passed else "극단공포(≤15)",
+            }
+        else:
+            out["fng"] = {"ok": False, "source": "unavailable"}
+    except Exception as exc:
+        out["fng"] = {"ok": False, "error": type(exc).__name__}
+    # ── 3) FZ2027-1 게이트 상태 (신호봉 = 직전 마감일봉, KST 기준 어제) ──
+    try:
+        fng_series = _eg_fng_series_full(live_texts.get("fng"))
+        bar = _iso_minus_days(_kst_today(), 1)
+        if eth_series is None:
+            csv_s = _eg_etf_csv("eth")
+            eth_series = dict(csv_s) if len(csv_s) >= 30 else _eg_etf_seed("eth")
+            got = eg_parse_farside(live_texts.get("etf_eth") or "")
+            if got:
+                eth_series.update(got)
+        g0 = _fz_gate_for_bar(bar, eth_series, fng_series)
+        g1 = _fz_gate_for_bar(_iso_minus_days(bar, 1), eth_series, fng_series)
+        g2 = _fz_gate_for_bar(_iso_minus_days(bar, 2), eth_series, fng_series)
+        g0["prev"] = g1
+        g0["prev2"] = g2
+        g0["ok"] = True
+        g0["source"] = {"etf": out.get("etf", {}).get("source"), "fng": out.get("fng", {}).get("source")}
+        out["fz_gate"] = g0
+    except Exception as exc:
+        out["fz_gate"] = {"ok": False, "error": type(exc).__name__}
+    return out
+
+
+def external_gates_payload():
+    """1시간 디스크 캐시. 어떤 경우에도 예외를 밖으로 내지 않는다(대시보드는 항상 뜬다)."""
+    cached = _eg_cache_read()
+    try:
+        cdata = (cached or {}).get("data") or {}
+        # fz_gate(모델 레이어용 FZ2027-1 게이트)가 없는 예전 캐시는 한 번 새로 계산한다
+        if cached and time.time() - float(cached.get("ts") or 0) < EG_TTL_SEC and isinstance(cdata.get("fz_gate"), dict):
+            return cached["data"]
+    except Exception:
+        pass
+    prev = (cached or {}).get("data") or {}
+    try:
+        fresh = eg_build(_eg_live_texts())
+    except Exception:
+        fresh = {"note": EG_NOTE, "etf": {"ok": False}, "fng": {"ok": False}}
+    for key in ("etf", "fng"):
+        if not (fresh.get(key) or {}).get("ok") and (prev.get(key) or {}).get("ok"):
+            fresh[key] = dict(prev[key], stale=True)
+    if any((fresh.get(k) or {}).get("ok") for k in ("etf", "fng")):
+        _eg_cache_write(fresh)
+        return fresh
+    if prev:
+        return prev
+    return fresh
+
+
+def _eg_cache_read():
+    c = _read_json(EG_CACHE, {})
+    if isinstance(c, dict) and isinstance(c.get("data"), dict):
+        return c
+    return None
+
+
+def _eg_cache_write(data):
+    _write_json(EG_CACHE, {"ts": time.time(), "data": data})
+
+
+# ============================================ 모델 레이어 (V7 / FZ2027-1 / V8-D)
+# 기존 V7(메인 운영)은 손대지 않고, 그 옆에 FZ2027-1(2027 전진검증 후보)과
+# V8-D(2026-12-20 독립 재현 검증 통과 · 연구 후보)를 나란히 보여준다.
+# 두 후보는 어디까지나 '검증 중인 연구 후보 · 자동 실거래 미적용'이다.
+V7_SLOT_PCT = 10.0           # V7/FZ2027-1: 종목당 10% 고정 슬롯 (비중 재분배 없음)
+V8D_WINDOW = 20               # 하방 RMS 계산에 쓰는 최근 로그수익률 수
+V8D_ANN_DAYS = 365.0          # 연율화 √365
+V8D_VOL_FLOOR = 0.15          # 연율 하방변동성 최소값
+V8D_GATE_FACTOR = 0.5         # BTC 종가 < SMA200 이면 전체 목표 50% 감액
+V8D_BTC_SMA_LEN = 200         # BTC 200일 단순이동평균
+V8D_FORWARD_START = "2026-12-20"   # 전진검증 원장 시작일 (KST)
+V8D_LEDGER = os.path.join(DATA_DIR, "v8d_ledger.json")
+V8D_LEDGER_SCHEMA = 1
+V8D_LEDGER_SHOW = 24
+V8D_MODEL_IDS = ("v7", "fz2027", "v8d")
+V8D_MODEL_META = {
+    "v7": {"name": "V7", "status": "main", "status_label": "메인 운영 · 그대로 유지",
+           "badge": "운영",
+           "rule": "V7: Close > SMA20 AND Wilder RSI14 > 50 → 보유, 아니면 현금 · 종목당 10% 고정 슬롯"},
+    "fz2027": {"name": "FZ2027-1", "status": "research_candidate",
+               "status_label": "검증 중인 연구 후보 · 자동 실거래 미적용",
+               "badge": "전진검증 후보",
+               "rule": "FZ2027-1: V7 유지 + 미국 현물 ETH ETF 25일 누적 순유입 > 0 (lag 2일, 보유 중 ≤0이면 청산) + FNG > 15 (lag 1일, 신규 진입만)"},
+    "v8d": {"name": "V8-D", "status": "research_candidate",
+            "status_label": "검증 중인 연구 후보 · 자동 실거래 미적용",
+            "badge": "연구 후보",
+            "rule": "V8-D: V7 신호 × 최근 20일 로그수익률 하방 RMS 변동성 역수(연율 √365, 최소 0.15) → 10종목 전체 정규화 → 무신호 현금 유지 · BTC 종가 < SMA200 이면 전체 50% 감액 · 일간 리밸런싱"},
+}
+# 동일 기간·비용·체결·리밸런싱으로 맞춘 모델 비교표 (research/v8d-independent/v8d_repro.py 산출)
+V8D_COMPARISON = json.loads(r'''{"generated_at": "2026-12-20T09:54:19", "period": ["2022-10-01", "2026-12-18"], "cost": "편도 9bp (수수료 4bp + 슬리피지 5bp)", "execution": "신호봉 종가 확정 → 다음 봉 시가 체결", "rebalancing": "일간 목표 비중 리밸런싱 (매도 먼저 · 현금 한도 매수 · 비중 재분배 없음)", "valuation": "일봉 종가 평가", "rows": [{"id": "v7", "name": "V7 (동일가중 10% 슬롯)", "total_return_pct": 395.36, "cagr_pct": 46.193, "mdd_pct": -32.951, "sharpe": 1.4236, "calmar": 1.402, "y2526_cum_pct": -5.68, "y2526_mdd_pct": -32.951, "cagr_50bp": 25.749, "cagr_25bp": 37.851, "annual": {"2023": 133.012, "2024": 137.21, "2025": -2.562, "2026": -3.201}}, {"id": "fz2027", "name": "FZ2027-1 (같은 프레임 + 동결 게이트)", "total_return_pct": 571.23, "cagr_pct": 57.123, "mdd_pct": -21.121, "sharpe": 1.717, "calmar": 2.705, "y2526_cum_pct": 25.32, "y2526_mdd_pct": -17.474, "cagr_50bp": 39.081, "cagr_25bp": 49.823, "annual": {"2023": 133.012, "2024": 141.917, "2025": 7.979, "2026": 16.058}}, {"id": "v8d", "name": "V8-D", "total_return_pct": 393.82, "cagr_pct": 46.084, "mdd_pct": -24.806, "sharpe": 1.6032, "calmar": 1.858, "y2526_cum_pct": 1.4, "y2526_mdd_pct": -21.964, "cagr_50bp": 26.578, "cagr_25bp": 38.141, "annual": {"2023": 108.608, "2024": 136.254, "2025": 1.949, "2026": -0.538}}], "reference": {"book_a_note": "동결 규격(FZ2027-1)·운영 규격(V7)의 원 포트폴리오는 Book A(10% 고정 슬롯·보유 중 리밸런싱 없음). 아래 book_a 값은 2024-09-01~2026-12-18 공통 구간의 원 규격 수치다.", "book_a": {"common_2024-09-01": {"v7": {"got": [90.52, 32.437, -33.969, 1.0223], "expected": [90.52, 32.44, -33.97, 1.022]}, "fz": {"got": [160.23, 51.718, -22.517, 1.5047], "expected": [160.23, 51.72, -22.52, 1.505]}}, "oos_2025-01-01": {"v7": {"got": [-7.6, -3.953, -33.969, -0.033], "expected": [-7.6, -3.95, -33.97, -0.033]}, "fz": {"got": [23.72, 11.468, -18.195, 0.5815], "expected": [23.72, 11.47, -18.19, 0.581]}}}}}''')
+
+V7_ACTION_KR = {
+    "ENTER_LONG": ("BUY", "매수"), "EXIT_TO_CASH": ("SELL", "매도"),
+    "HOLD_LONG": ("HOLD", "보유 유지"), "STAY_CASH": ("WATCH", "관망"),
+    "INIT_LONG": ("BUY", "매수"), "INIT_CASH": ("WATCH", "관망"),
+}
+
+
+def _kst_now_iso():
+    return (datetime.now(timezone.utc) + timedelta(hours=9)).strftime("%Y-%m-%dT%H:%M:%S+09:00")
+
+
+def v8d_downvol(closes):
+    """최근 20개 로그수익률의 하방 RMS × √365 (연율), 최소 0.15.
+
+    하방 RMS = sqrt(mean(min(r, 0)^2)) — 양의 수익률은 0으로 두고 20개 전체 평균.
+    """
+    if not closes or len(closes) < V8D_WINDOW + 1:
+        return None
+    n = V8D_WINDOW
+    s = 0.0
+    for k in range(n):
+        a = closes[len(closes) - 1 - k]
+        b = closes[len(closes) - 2 - k]
+        if not (a > 0 and b > 0):
+            return None
+        r = math.log(a / b)
+        if r < 0:
+            s += r * r
+    return max(V8D_VOL_FLOOR, math.sqrt(s / n) * math.sqrt(V8D_ANN_DAYS))
+
+
+def btc200_state(coins):
+    """BTC 종가 vs SMA200. V8-D의 50% 감액 게이트 판정에 쓴다."""
+    c = coins.get("BTC") or {}
+    hist = [float(x) for x in (c.get("closes_hist") or []) if x is not None]
+    out = {"applies": True, "sma_len": V8D_BTC_SMA_LEN, "btc_close": None, "sma200": None,
+           "below": None, "cut": None, "factor": 1.0, "gap_pct": None,
+           "as_of": c.get("close_date") or c.get("as_of")}
+    if len(hist) >= V8D_BTC_SMA_LEN:
+        sma200 = sum(hist[-V8D_BTC_SMA_LEN:]) / V8D_BTC_SMA_LEN
+        close = hist[-1]
+        below = close < sma200 - 1e-9 * max(1.0, sma200)   # 동률이면 '<' 아님
+        out.update({"btc_close": round(close, 4), "sma200": round(sma200, 4),
+                    "below": bool(below), "cut": bool(below),
+                    "factor": V8D_GATE_FACTOR if below else 1.0,
+                    "gap_pct": round((close / sma200 - 1.0) * 100.0, 2)})
+    return out
+
+
+def model_states(coins, eg):
+    """V7 / FZ2027-1 / V8-D의 현재 신호·권장 비중·게이트 상태를 만든다."""
+    errors = []
+    dates = sorted({(coins.get(s) or {}).get("close_date") or (coins.get(s) or {}).get("as_of")
+                    for s, _l in TOP10_ASSETS} - {None})
+    as_of = dates[-1] if dates else None
+    if len(dates) > 1:
+        errors.append("종목별 기준일 불일치: " + ", ".join(dates))
+    missing = [s for s, _l in TOP10_ASSETS if (coins.get(s) or {}).get("signal") not in ("LONG", "CASH")]
+    if missing:
+        errors.append("신호 없는 종목: " + ", ".join(missing))
+
+    btc200 = btc200_state(coins)
+
+    # ── V8-D 역변동성 원비중(10종목 전체 합으로 정규화 — 신호 마스킹 전) ──
+    vols, inv = {}, {}
+    for sym, _label in TOP10_ASSETS:
+        dv = v8d_downvol((coins.get(sym) or {}).get("closes_hist") or [])
+        vols[sym] = dv
+        inv[sym] = (1.0 / dv) if dv else 0.0
+    tot_inv = sum(inv.values())
+    base_w = {sym: (inv[sym] / tot_inv if tot_inv > 0 else 0.0) for sym, _l in TOP10_ASSETS}
+    if tot_inv <= 0:
+        errors.append("V8-D 변동성 계산 불가 (종가 이력 부족)")
+
+    # ── FZ2027-1 게이트 상태 (신호봉 기준, 게이트 데이터 없으면 미가용=통과) ──
+    fz = (eg or {}).get("fz_gate") or {}
+    fz_ok = bool(fz.get("ok")) and isinstance(fz.get("etf"), dict) and isinstance(fz.get("fng"), dict)
+    if fz_ok and fz.get("bar") != as_of:
+        errors.append("FZ 게이트 기준봉(%s)과 종가 기준일(%s) 불일치" % (fz.get("bar"), as_of))
+    def _gp(node):
+        if not isinstance(node, dict) or not node:
+            return True
+        return bool((node.get("etf") or {}).get("pass", True)) and bool((node.get("fng") or {}).get("pass", True))
+    def _ep(node):
+        if not isinstance(node, dict) or not node:
+            return True
+        return bool((node.get("etf") or {}).get("pass", True))
+    cur_etf = bool(((fz.get("etf") or {}) if fz_ok else {}).get("pass", True))
+    cur_fng = bool(((fz.get("fng") or {}) if fz_ok else {}).get("pass", True))
+    prev_etf = _ep(fz.get("prev")) if fz_ok else True
+    prev_fng = bool((((fz.get("prev") or {}).get("fng") or {}) if fz_ok else {}).get("pass", True))
+    prev2_etf = _ep(fz.get("prev2")) if fz_ok else True
+    prev2_fng = bool((((fz.get("prev2") or {}).get("fng") or {}) if fz_ok else {}).get("pass", True))
+
+    v7_assets, fz_assets, v8d_assets = [], [], []
+    for sym, label in TOP10_ASSETS:
+        c = coins.get(sym) or {}
+        sig = c.get("signal")
+        long_now = sig == "LONG"
+        prev_sig = c.get("prev_signal")
+        rd = c.get("recent_30d") or []
+        def _sig_k(k, fallback=None):
+            if len(rd) > k and isinstance(rd[-1 - k], dict):
+                return rd[-1 - k].get("signal")
+            return fallback
+        prev2_sig = _sig_k(2)
+        prev2_long = (prev2_sig == "LONG")
+        prev_long = (prev_sig == "LONG")
+        base = {
+            "symbol": sym, "label": label, "signal": sig, "prev_signal": prev_sig,
+            "close_krw": c.get("close_krw"), "close_date": c.get("close_date") or c.get("as_of"),
+            "gap_pct": c.get("gap_pct"), "rsi14": c.get("rsi14"),
+        }
+        # V7
+        code, kr = V7_ACTION_KR.get(c.get("action") or "", ("WATCH", "관망"))
+        w_v7 = V7_SLOT_PCT if long_now else 0.0
+        v7_assets.append(dict(base, action=code, action_label=kr, weight_pct=round(w_v7, 2)))
+
+        # FZ2027-1: 보유 유지 = V7 & ETF(exit) · 신규 진입 = + FNG>15 (entry)
+        allowed_now = bool(long_now and cur_etf and (True if (prev_long and prev_etf and (prev_fng or (prev2_long and prev2_etf and prev2_fng))) else cur_fng))
+        held_prev = bool(prev_long and prev_etf and (prev_fng or (prev2_long and prev2_etf and prev2_fng)))
+        if allowed_now and not held_prev:
+            fz_code, fz_kr = "BUY", "매수"
+        elif (not allowed_now) and held_prev:
+            fz_code, fz_kr = "SELL", "매도"
+        elif allowed_now:
+            fz_code, fz_kr = "HOLD", "보유 유지"
+        else:
+            fz_code, fz_kr = "WATCH", "관망"
+        w_fz = V7_SLOT_PCT if allowed_now else 0.0
+        fz_assets.append(dict(base, action=fz_code, action_label=fz_kr, weight_pct=round(w_fz, 2),
+                              v7_signal=sig, gate_etf=cur_etf, gate_fng=cur_fng))
+
+        # V8-D: V7 신호에 역변동성 비중, BTC 게이트면 50% 감액
+        w8 = base_w.get(sym, 0.0) if long_now else 0.0
+        if btc200.get("below"):
+            w8 = w8 * V8D_GATE_FACTOR
+        v8d_assets.append(dict(base, action=code, action_label=kr,
+                               weight_pct=round(w8 * 100.0, 2),
+                               base_weight_pct=round(base_w.get(sym, 0.0) * 100.0, 2),
+                               downvol_pct=(round(vols[sym] * 100.0, 2) if vols.get(sym) else None)))
+
+    def _wrap(mid, assets, extra=None):
+        inv_pct = round(sum(a["weight_pct"] for a in assets), 2)
+        m = dict(V8D_MODEL_META[mid])
+        m.update({"id": mid, "assets": assets,
+                  "total_invested_pct": inv_pct, "cash_pct": round(100.0 - inv_pct, 2),
+                  "as_of": as_of})
+        if extra:
+            m.update(extra)
+        return m
+
+    v7 = _wrap("v7", v7_assets, {
+        "btc200": dict(btc200, applies=False, note="V7 규칙에는 미적용 · 참고 표시"),
+        "gates": None})
+    fz_gate_out = None
+    if fz_ok:
+        fz_gate_out = {
+            "bar": fz.get("bar"),
+            "etf": fz.get("etf"), "fng": fz.get("fng"),
+            "source": fz.get("source"),
+            "etf_rule": "미국 현물 ETH ETF 25일 누적 순유입 > 0 (관측일 ≤ 봉−2일, 보유 중 ≤0이면 다음 봉 시가 청산 · 25개 미만 미가용=통과)",
+            "fng_rule": "FNG > 15 (관측일 ≤ 봉−1일, 신규 진입만 · 보유 중 청산 없음)",
+        }
+    fz_m = _wrap("fz2027", fz_assets, {
+        "btc200": dict(btc200, applies=False, note="FZ2027-1 규칙에는 미적용 · 참고 표시"),
+        "gates": fz_gate_out})
+    v8d = _wrap("v8d", v8d_assets, {
+        "btc200": btc200,
+        "params": {"window": V8D_WINDOW, "ann_days": V8D_ANN_DAYS, "vol_floor": V8D_VOL_FLOOR,
+                   "gate_factor": V8D_GATE_FACTOR, "sma_len": V8D_BTC_SMA_LEN,
+                   "rebalance": "일간 목표 비중 리밸런싱 · 매도 먼저 · 현금 한도 매수 · 비중 재분배 없음"},
+        "gates": None})
+
+    return {"as_of": as_of, "errors": errors, "btc200": btc200,
+            "models": {"v7": v7, "fz2027": fz_m, "v8d": v8d}}
+
+
+# ---------------------------------------------------------------- 전진검증 원장
+def _ledger_read():
+    d = _read_json(V8D_LEDGER, {})
+    if isinstance(d, dict) and isinstance(d.get("entries"), list):
+        return d
+    return {"schema": V8D_LEDGER_SCHEMA, "start": V8D_FORWARD_START, "entries": []}
+
+
+def _ledger_record(models, as_of, coins):
+    """같은 (모델, 기준일)이 없을 때만 스냅샷을 1건씩 남긴다. 2026-12-20부터 기록."""
+    led = _ledger_read()
+    entries = list(led.get("entries") or [])
+    have = {(e.get("model"), e.get("as_of")) for e in entries}
+    now_iso = _kst_now_iso()
+    closes = {sym: (coins.get(sym) or {}).get("close_krw") for sym, _l in TOP10_ASSETS}
+    added = 0
+    for mid in V8D_MODEL_IDS:
+        if (mid, as_of) in have:
+            continue
+        m = (models.get("models") or {}).get(mid) or {}
+        bt = m.get("btc200") or {}
+        entries.append({
+            "recorded_at": now_iso, "record_day": _kst_today(), "as_of": as_of, "model": mid,
+            "weights_pct": {a["symbol"]: a["weight_pct"] for a in m.get("assets", [])},
+            "actions": {a["symbol"]: a.get("action") for a in m.get("assets", [])},
+            "total_invested_pct": m.get("total_invested_pct"),
+            "cash_pct": m.get("cash_pct"),
+            "btc_below200": bt.get("below"),
+            "closes_krw": closes,
+        })
+        added += 1
+    if added:
+        entries.sort(key=lambda e: (e.get("as_of") or "", e.get("model") or ""))
+        entries = entries[-900:]
+        led = {"schema": V8D_LEDGER_SCHEMA, "start": V8D_FORWARD_START, "entries": entries}
+        _write_json(V8D_LEDGER, led)
+    return led, added
+
+
+def _ledger_view(led):
+    entries = led.get("entries") or []
+    by_model = {}
+    for e in entries:
+        by_model.setdefault(e.get("model"), []).append(e)
+    summary = {}
+    for mid in V8D_MODEL_IDS:
+        es = sorted(by_model.get(mid) or [], key=lambda x: x.get("as_of") or "")
+        idx = peak = 1.0
+        mdd = 0.0
+        prev = None
+        for e in es:
+            if prev is not None:
+                w = prev.get("weights_pct") or {}
+                c0 = prev.get("closes_krw") or {}
+                c1 = e.get("closes_krw") or {}
+                g = 0.0
+                for sym, ww in w.items():
+                    if ww and c0.get(sym) and c1.get(sym):
+                        g += (ww / 100.0) * (c1[sym] / c0[sym] - 1.0)
+                idx *= (1.0 + g)
+                peak = max(peak, idx)
+                mdd = min(mdd, idx / peak - 1.0)
+            prev = e
+        summary[mid] = {"entries": len(es),
+                        "first_as_of": es[0].get("as_of") if es else None,
+                        "last_as_of": es[-1].get("as_of") if es else None,
+                        "cum_pct": round((idx - 1.0) * 100.0, 2) if len(es) > 1 else None,
+                        "mdd_pct": round(mdd * 100.0, 2) if len(es) > 1 else None}
+    tail = entries[-V8D_LEDGER_SHOW:]
+    return {"start": led.get("start") or V8D_FORWARD_START, "total": len(entries),
+            "entries": tail, "summary": summary,
+            "note": "원장은 페이지에서 모델 상태를 확인할 때 하루 1회 자동 기록됩니다. 누적 수익률은 기록 간 종가 변화로 계산한 참고값(비용·시가 체결 미반영)입니다."}
+
+
+def models_payload(tickers=None):
+    """미니앱 모델 레이어 응답: 모델 3종 상태 + 동일조건 비교표 + 전진검증 원장."""
+    errors = []
+    coins, meta = top10_cached()
+    try:
+        eg = external_gates_payload()
+    except Exception as exc:
+        eg = {}
+        errors.append("external_gates: " + type(exc).__name__)
+    try:
+        st = model_states(coins, eg)
+    except Exception as exc:
+        return {"ok": False, "error": type(exc).__name__,
+                "collected_at": _kst_now_iso(), "comparison": V8D_COMPARISON,
+                "ledger": _ledger_view(_ledger_read())}
+    as_of = st.get("as_of")
+    errors.extend(st.get("errors") or [])
+    if meta.get("errors"):
+        errors.append("종목 수집 오류: " + ", ".join(sorted(meta.get("errors").keys())))
+    if meta.get("cache") == "stale":
+        errors.append("시세 캐시가 이전 날짜 기준입니다: " + str(meta.get("day")))
+    elif meta.get("cache") == "partial":
+        errors.append("일부 종목만 새로 수집됨: " + ", ".join(sorted((meta.get("errors") or {}).keys())))
+
+    today = _kst_today()
+    added = 0
+    if today >= V8D_FORWARD_START and as_of:
+        try:
+            led, added = _ledger_record(st, as_of, coins)
+        except Exception as exc:
+            errors.append("ledger_record: " + type(exc).__name__)
+            led = _ledger_read()
+    else:
+        led = _ledger_read()
+
+    eg_etf = ((eg or {}).get("etf") or {})
+    eg_fng = ((eg or {}).get("fng") or {})
+    fz_gate = ((eg or {}).get("fz_gate") or {})
+    data_status = {
+        "price_source": "빗썸 KRW 일봉 (마감된 봉, 00:00 KST 마감)",
+        "price_cache": meta.get("cache"), "price_cache_day": meta.get("day"),
+        "etf_source": eg_etf.get("source"), "etf_latest": eg_etf.get("latest_date"),
+        "etf_live": bool(eg_etf.get("live")),
+        "fng_source": eg_fng.get("source"), "fng_date": eg_fng.get("date"),
+        "fng_live": bool(eg_fng.get("live")),
+        "fz_gate_ok": bool(fz_gate.get("ok")), "fz_gate_bar": fz_gate.get("bar"),
+        "stale_assets": [s for s, _l in TOP10_ASSETS if (coins.get(s) or {}).get("stale")],
+    }
+    return {
+        "ok": True,
+        "as_of": as_of,
+        "collected_at": _kst_now_iso(),
+        "errors": errors,
+        "meta": meta,
+        "data_status": data_status,
+        "btc200": st.get("btc200"),
+        "models": st.get("models"),
+        "model_order": list(V8D_MODEL_IDS),
+        "comparison": V8D_COMPARISON,
+        "ledger": _ledger_view(led),
+        "ledger_added": added,
+    }
+
+
+@app.get("/api/v8d")
+def v8d_endpoint():
+    return jsonify(models_payload())
+
+
+@app.get("/api/insights")
+def insights():
+    return jsonify(insights_payload())
+
+
+@app.get("/api/load")
+def load():
+    latest_raw, src = load_repo_json("confluence_latest.json")
+    bt_raw, _ = load_repo_json("confluence_backtest_v50.json")
+    sh_raw, _ = load_repo_json("shadow_v6_usdt_latest.json")
+    coins = {}
+    if latest_raw:
+        for k in ("BTC", "ETH"):
+            if k in latest_raw:
+                coins[k] = summarize_coin(latest_raw[k])
+    attach_bear_alarm(coins)
+    # api/load은 열려 있는 화면이 계속 새로고침을 제안하지 않도록 안정적인 응답을 유지한다:
+    # top10은 마감된 빗썸 일봉만 쓰고 한 KST 일에 한 번만 새로 읽으며, 실시간 현재가는
+    # /api/live가 맡는다.
+    return jsonify(
+        source=src,
+        coins=coins,
+        backtest=summarize_backtest(bt_raw),
+        shadow=summarize_shadow(sh_raw),
+        v7_e1=v7_payload(sh_raw),
+        eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
+        top10=top10_payload(),
+        external_gates=external_gates_payload(),
+    )
+
+
+@app.get("/api/live")
+def live():
+    tickers = {}
+    try:
+        markets = ",".join("KRW-" + c for c, _l in TOP10_ASSETS)
+        rows = fetch_json(f"https://api.bithumb.com/v1/ticker?markets={markets}", timeout=3)
+        for r in rows:
+            sym = r.get("market", "").replace("KRW-", "")
+            tickers[sym] = {
+                "price": round(float(r["trade_price"])),
+                "change_rate": round(float(r.get("signed_change_rate", 0)) * 100, 2),
+                # acc_trade_volume = 당일(KST) 누적 거래량 — 장중 거래량 배수의 분자
+                "acc_volume": _num(r.get("acc_trade_volume"), 4),
+            }
+    except Exception:
+        pass
+
+    latest_raw, src = load_repo_json("confluence_latest.json")
+    sh_raw, _ = load_repo_json("shadow_v6_usdt_latest.json")
+    coins = {}
+    if latest_raw:
+        for k in ("BTC", "ETH"):
+            if k in latest_raw:
+                coins[k] = summarize_coin(latest_raw[k])
+    attach_bear_alarm(coins)
+
+    return jsonify(
+        source=src,
+        tickers=tickers,
+        coins=coins,
+        shadow=summarize_shadow(sh_raw),
+        v7_e1=v7_payload(sh_raw),
+        eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
+        top10=top10_payload(tickers),
+        external_gates=external_gates_payload(),
+    )
