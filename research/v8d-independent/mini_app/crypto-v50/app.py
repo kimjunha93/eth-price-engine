@@ -988,6 +988,18 @@ RSI_TO_PCT = 0.05          # RSI 1포인트를 가격 0.05%로 환산 → 20포�
 VOL_RATIO_LOOKBACK = 20
 VOL_RATIO_HOT = 1.2
 VOL_PACE_MIN_FRAC = 1.0 / 12      # 0시~2시는 표본이 얇아 2시간 경과로 보고 나눈다(페이스 폭주 방지)
+# ------------------------------------------ 급등·펀딩비 과열 경계 (참고 배지 전용)
+# V7 / FZ2027-1 / V8-D의 신호·전환가·비중·원장 계산에는 전혀 쓰지 않는다.
+#   1) 30일 급등 과열: 마감 일봉 종가 기준 close / close_30d_ago - 1 >= +50%
+#   2) 펀딩비 과열: 최신 8시간 펀딩비 > +0.03% (0.0003)
+# 펀딩비는 바이낸스 공개 API → OKX 폴백, 짧은 타임아웃 + TTL 디스크 캐시. 실패해도 API는 정상 응답.
+OVERHEAT_SURGE_PCT = 50.0
+OVERHEAT_FUNDING_RATE = 0.0003
+FUNDING_TTL_SEC = 600
+FUNDING_TIMEOUT = 2.5
+FUNDING_CACHE = os.path.join(DATA_DIR, "funding_overheat_cache.json")
+FUNDING_BINANCE_URL = "https://fapi.binance.com/fapi/v1/premiumIndex"
+FUNDING_OKX_URL = "https://www.okx.com/api/v5/public/funding-rate?instId=%s-USDT-SWAP"
 
 
 def _kst_now():
@@ -1245,13 +1257,135 @@ def top10_ranked(coins, tickers=None):
     return ordered, live_map, dist_map
 
 
+def _funding_read_cache():
+    c = _read_json(FUNDING_CACHE, {})
+    if isinstance(c, dict) and isinstance(c.get("rates"), dict):
+        return c
+    return None
+
+
+def _funding_fetch_binance():
+    raw = fetch_json(FUNDING_BINANCE_URL, timeout=FUNDING_TIMEOUT)
+    if not isinstance(raw, list):
+        raise RuntimeError("binance premiumIndex bad response")
+    want = {sym + "USDT": sym for sym, _l in TOP10_ASSETS}
+    rates = {}
+    for row in raw:
+        try:
+            sym = want.get(row.get("symbol"))
+            if not sym:
+                continue
+            r = float(row["lastFundingRate"])
+            if math.isfinite(r):
+                rates[sym] = r
+        except (TypeError, ValueError, KeyError, AttributeError):
+            continue
+    if not rates:
+        raise RuntimeError("binance premiumIndex empty")
+    return rates, "binance"
+
+
+def _funding_fetch_okx():
+    def one(sym):
+        raw = fetch_json(FUNDING_OKX_URL % sym, timeout=FUNDING_TIMEOUT)
+        rows = (raw or {}).get("data") or []
+        r = float(rows[0]["fundingRate"])
+        if not math.isfinite(r):
+            raise ValueError("bad funding rate")
+        return sym, r
+
+    rates = {}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futs = {s: pool.submit(one, s) for s, _l in TOP10_ASSETS}
+        for s, fut in futs.items():
+            try:
+                sym, r = fut.result()
+                rates[sym] = r
+            except Exception:
+                continue
+    if not rates:
+        raise RuntimeError("okx funding empty")
+    return rates, "okx"
+
+
+def funding_rates():
+    """Top 10 최신 펀딩비(소수). 바이낸스 → OKX 폴백, TTL 캐시. 어떤 실패도 예외를 밖으로 내지 않는다."""
+    now = time.time()
+    cached = None
+    try:
+        cached = _funding_read_cache()
+        if cached and now - float(cached.get("ts") or 0) < FUNDING_TTL_SEC and cached.get("rates"):
+            return {"rates": cached["rates"], "source": cached.get("source") or "cache",
+                    "ok": True, "stale": False}
+    except Exception:
+        cached = None
+    rates, source = {}, None
+    try:
+        rates, source = _funding_fetch_binance()
+    except Exception:
+        try:
+            rates, source = _funding_fetch_okx()
+        except Exception:
+            rates, source = {}, None
+    if rates:
+        try:
+            _write_json(FUNDING_CACHE, {"ts": now, "source": source, "rates": rates})
+        except Exception:
+            pass
+        return {"rates": rates, "source": source, "ok": True, "stale": False}
+    if cached and cached.get("rates"):
+        return {"rates": cached["rates"], "source": cached.get("source") or "cache",
+                "ok": True, "stale": True}
+    return {"rates": {}, "source": "unavailable", "ok": False, "stale": False}
+
+
+def overheat_info(coin, funding_rate=None):
+    """종목 하나의 과열 경계(참고용) — 30일 급등 +50% 이상 또는 펀딩비 +0.03% 초과."""
+    hist = coin.get("closes_hist") or coin.get("closes_60") or []
+    ret30 = None
+    if len(hist) > 30:
+        try:
+            base, last = float(hist[-31]), float(hist[-1])
+            if base > 0 and math.isfinite(base) and math.isfinite(last):
+                ret30 = last / base - 1.0
+        except (TypeError, ValueError):
+            ret30 = None
+    surge = bool(ret30 is not None and ret30 >= OVERHEAT_SURGE_PCT / 100.0)
+    try:
+        fr = float(funding_rate) if funding_rate is not None else None
+    except (TypeError, ValueError):
+        fr = None
+    if fr is not None and not math.isfinite(fr):
+        fr = None
+    fund_hot = bool(fr is not None and fr > OVERHEAT_FUNDING_RATE)
+    reasons = []
+    if surge:
+        reasons.append("30일 급등")
+    if fund_hot:
+        reasons.append("펀딩비")
+    return {
+        "active": bool(surge or fund_hot),
+        "surge": surge,
+        "funding": fund_hot,
+        "ret30d_pct": round(ret30 * 100.0, 2) if ret30 is not None else None,
+        "funding_rate_pct": round(fr * 100.0, 4) if fr is not None else None,
+        "reasons": reasons,
+    }
+
+
 def top10_payload(tickers=None):
     """10종목 카드 + 상단 요약 — 보유 → 돌파 임박 순으로 세워서 내려준다."""
     coins, meta = top10_cached()
     ordered, live_map, dist_map = top10_ranked(coins, tickers or {})
+    try:
+        funding = funding_rates()
+    except Exception:
+        funding = {"rates": {}, "source": "unavailable", "ok": False, "stale": False}
+    frates = funding.get("rates") or {}
     out_coins = {}
     for rank, (sym, _label) in enumerate(ordered, 1):
-        c = dict(coins.get(sym) or {"symbol": sym})
+        raw_coin = coins.get(sym) or {"symbol": sym}
+        c = dict(raw_coin)
         c.pop("closes_60", None)          # 실시간 재계산용 워밍업 값은 화면에 내보내지 않는다
         c.pop("closes_hist", None)        # 모델 레이어(V8-D/FZ2027-1)용 종가 이력도 내보내지 않는다
         c.update(live_map.get(sym) or {})
@@ -1260,11 +1394,15 @@ def top10_payload(tickers=None):
         tier = top10_tier(sym)
         c["tier"] = tier
         c["tier_label"] = (TOP10_TIER_META.get(tier) or {}).get("label")
+        c["overheat"] = overheat_info(raw_coin, frates.get(sym))
         out_coins[sym] = c
     longs = [s for s, _l in ordered if out_coins[s].get("signal") == "LONG"]
     cashes = [s for s, _l in ordered if out_coins[s].get("signal") == "CASH"]
     days = sorted({out_coins[s].get("as_of") for s, _l in ordered if out_coins[s].get("as_of")})
     live_used = any((live_map.get(s) or {}).get("live_price") for s, _l in ordered)
+    hot_syms = [s for s, _l in ordered if (out_coins[s].get("overheat") or {}).get("active")]
+    surge_syms = [s for s, _l in ordered if (out_coins[s].get("overheat") or {}).get("surge")]
+    funding_syms = [s for s, _l in ordered if (out_coins[s].get("overheat") or {}).get("funding")]
     return {
         "assets": [[s, l] for s, l in ordered],
         "coins": out_coins,
@@ -1277,6 +1415,16 @@ def top10_payload(tickers=None):
             "order": [s for s, _l in ordered],
             "first": ordered[0][0] if ordered else None,
             "as_of": days[0] if days else None,
+            "overheat": {
+                "count": len(hot_syms),
+                "symbols": hot_syms,
+                "surge_symbols": surge_syms,
+                "funding_symbols": funding_syms,
+                "threshold_surge_30d_pct": OVERHEAT_SURGE_PCT,
+                "threshold_funding_pct": round(OVERHEAT_FUNDING_RATE * 100.0, 4),
+                "funding_ok": bool(funding.get("ok")),
+                "funding_source": funding.get("source") or "unavailable",
+            },
         },
         "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
         "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(00시 마감 종가 기준 20일선 이격 + RSI14)",

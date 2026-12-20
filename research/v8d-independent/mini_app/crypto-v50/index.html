@@ -414,6 +414,23 @@
   .eg-fng-val span { font-size: 11px; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
   .eg-fng .eg-tag { margin-top: 0; margin-left: auto; font-size: 9px; padding: 2px 8px 3px; }
 
+  /* ── 급등·펀딩비 과열 경계 (참고 배지) ── */
+  .eg-oh { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; min-width: 0; }
+  .eg-oh-title { flex: none; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink-2); white-space: nowrap; }
+  .eg-oh-pill {
+    display: inline-flex; align-items: center; min-width: 0; max-width: 100%;
+    padding: 2px 8px 3px; border-radius: 99px; border: 1px solid transparent;
+    font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .eg-oh-pill.is-ok { color: var(--ink-2); background: var(--hair-2); }
+  .eg-oh-pill.is-hot { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
+  .a-hot {
+    flex: none; display: inline-flex; align-items: center; padding: 1px 4px; border-radius: 4px;
+    font-size: 8.5px; font-weight: 800; letter-spacing: 0; line-height: 1.35; white-space: nowrap;
+    color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-line);
+  }
+
   
 
   .eg-body { margin-top: 0; }
@@ -670,12 +687,15 @@ function assetCardHtml(a) {
   const gapTxt = swGap == null ? "—" : (Math.abs(swGap) < 1 ? pctStr(swGap, 2) : pctStr(swGap, 1));
   const swTip = "현재가에서 전환가까지 " + gapTxt
     + " · 다음 일봉(00시 마감) 종가가 전환가를 넘으면 보유, 아니면 현금";
+  const oh = c.overheat || null;
+  const hotBadge = (oh && oh.active) ? '<span class="a-hot" title="' + esc(overheatTip(oh)) + '">🔥 과열</span>' : "";
   return '<article class="asset' + ((act.cls === "hold" || act.cls === "buy") ? " is-long" : "") + '" data-row="' + esc(sym) + '">'
     + '<div class="a-top">'
     +   (c.rank ? '<span class="a-rank mono">' + c.rank + '</span>' : '')
     +   '<b class="a-sym">' + esc(sym) + '</b>'
     +   tierBadge(sym, c)
     +   '<span class="a-label">' + esc(label) + '</span>'
+    +   hotBadge
     +   '<span class="a-chip ' + act.cls + '">' + esc(act.label) + '</span>'
     +   '<span class="a-wt mono' + (w > 0 ? "" : " is-zero") + '"><em>비중</em> ' + fmtShare(w) + '</span>'
     + '</div>'
@@ -1202,6 +1222,32 @@ function egCell(label, v, status) {
     + '<b class="mono ' + k + '">' + fmtMusd(v) + '</b>'
     + egTag(status, k) + '</div>';
 }
+function overheatTip(oh) {
+  if (!oh) return "";
+  const bits = [];
+  if (oh.surge) bits.push("30일 " + pctStr(oh.ret30d_pct, 1));
+  if (oh.funding) bits.push("펀딩비 " + (oh.funding_rate_pct == null ? "—" : "+" + Number(oh.funding_rate_pct).toFixed(3) + "%"));
+  return "과열 경계" + (bits.length ? " · " + bits.join(" · ") : "") + " (참고용 · V7 신호 미반영)";
+}
+function overheatBadgeHtml() {
+  const list = TOP_ASSETS();
+  if (!list.length) return "";
+  let any = false;
+  const hot = [];
+  list.forEach(function (a) {
+    const c = coinOf(a[0]);
+    const oh = c && c.overheat;
+    if (oh) { any = true; if (oh.active) hot.push(a[0]); }
+  });
+  if (!any) return "";
+  if (hot.length) {
+    return '<div class="eg-oh"><span class="eg-oh-title">과열 경계</span>'
+      + '<span class="eg-oh-pill is-hot" title="30일 +50% 이상 급등 또는 8시간 펀딩비 +0.03% 초과 (참고용 · V7 신호 미반영)">🔥 추격 주의 ('
+      + esc(hot.join("·")) + ')</span></div>';
+  }
+  return '<div class="eg-oh"><span class="eg-oh-title">과열 경계</span>'
+    + '<span class="eg-oh-pill is-ok" title="30일 수익률 +50% 이상 또는 8시간 펀딩비 +0.03% 초과 종목 없음 (참고용 · V7 신호 미반영)">과열 없음</span></div>';
+}
 function renderGates() {
   const card = document.getElementById("egCard");
   const body = document.getElementById("egBody");
@@ -1209,9 +1255,10 @@ function renderGates() {
   const eg = state.external_gates;
   const etf = (eg && eg.etf && eg.etf.ok) ? eg.etf : null;
   const fng = (eg && eg.fng && eg.fng.ok) ? eg.fng : null;
-  if (!etf && !fng) { card.style.display = "none"; return; }
+  const ohHtml = overheatBadgeHtml();
+  if (!etf && !fng && !ohHtml) { card.style.display = "none"; return; }
   card.style.display = "";
-  let html = "";
+  let html = ohHtml;
   if (etf) {
     const e = etf.eth || {}, c = etf.combined || {};
     html += '<div class="eg-block">'
