@@ -1482,7 +1482,10 @@ function renderModels() {
   if (!d || !d.models) {
     tabs.innerHTML = ["v7", "fz2027", "v8d"].map(function (id) { return modelTabHtml(id, null); }).join("");
     const bn = document.getElementById("modelBanner");
-    if (bn) { bn.className = "m-banner is-main"; bn.textContent = "모델 데이터를 불러오는 중입니다…"; }
+    if (bn) {
+      bn.className = "m-banner is-main";
+      bn.textContent = state.v8dUnavailable ? "모델 데이터를 불러올 수 없습니다 (서버 연결이 필요합니다)." : "모델 데이터를 불러오는 중입니다…";
+    }
     ["modelSummary", "modelGateWrap", "modelAssets", "modelTotal", "modelCompare", "modelLedger", "modelStatus"].forEach(function (id) {
       const el = document.getElementById(id); if (el) el.innerHTML = "";
     });
@@ -1638,10 +1641,10 @@ async function loadModels(force) {
   modelsAt = Date.now();
   try {
     const res = await fetch("api/v8d", { cache: "no-store" });
-    if (!res.ok) return;
+    if (!res.ok) { if (!state.v8d) { state.v8dUnavailable = true; renderModels(); } return; }
     const d = await res.json();
-    if (d) { state.v8d = d; renderModels(); }
-  } catch (e) { /* 실패 시 마지막 값 유지 */ }
+    if (d) { state.v8dUnavailable = false; state.v8d = d; renderModels(); }
+  } catch (e) { /* 실패 시 마지막 값 유지 */ if (!state.v8d) { state.v8dUnavailable = true; renderModels(); } }
 }
 
 document.getElementById("modelTabs").addEventListener("click", function (ev) {
