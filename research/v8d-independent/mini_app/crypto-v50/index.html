@@ -118,14 +118,6 @@
     display: flex; flex-direction: column; gap: 9px; min-width: 0;
   }
   @media (prefers-color-scheme: dark) { .summary { border-color: var(--hair); } }
-  .s-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
-  .s-tab {
-    min-height: 44px; padding: 6px 4px; border: 0; border-radius: 12px;
-    background: rgba(255, 255, 255, 0.09); color: var(--board-dim);
-    font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer;
-  }
-  .s-tab[aria-selected="true"] { background: var(--board-ink); color: #0e1318; }
-  .s-tab:active { transform: scale(0.985); }
   .s-tag { font-size: 11px; font-weight: 700; color: var(--b-watch); letter-spacing: -0.01em; }
   .s-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .s-badge {
@@ -227,7 +219,7 @@
   .down { color: var(--rose); }
   .flat { color: var(--ink-3); }
 
-  /* ── 비교표 · 원장 ── */
+  /* ── 원장 ── */
   .tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 0; }
   .tbl th, .tbl td { padding: 8px 4px; text-align: right; font-size: 12.5px; font-weight: 700; white-space: nowrap; color: var(--ink); }
   .tbl th:first-child, .tbl td:first-child { text-align: left; }
@@ -235,16 +227,10 @@
   .tbl tbody tr + tr > * { border-top: 1px solid var(--hair-2); }
   .tbl tbody th { font-weight: 800; }
   .tbl tbody td { font-weight: 800; }
-  .tbl tr.is-cur > * { background: var(--long-soft); }
-  .tbl tr.is-cur > *:first-child { border-radius: 8px 0 0 8px; padding-left: 6px; }
-  .tbl tr.is-cur > *:last-child { border-radius: 0 8px 8px 0; padding-right: 6px; }
   .tbl.lg th, .tbl.lg td { font-size: 12px; }
   .tbl .up { color: var(--long); }
   .tbl .down { color: var(--rose); }
   .tbl .flat { color: var(--ink-3); }
-  .lg-flag { display: block; margin-top: 1px; font-family: "Pretendard", sans-serif; font-size: 8px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
-  .l-sum { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
-  .l-sum b { font-weight: 800; color: var(--ink); }
 
 /* ── 30일 흐름 ── */
   .flow-rows { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -445,8 +431,7 @@
     <button class="refresh" id="refreshBtn" type="button" aria-label="시세 새로고침">↻</button>
   </header>
 
-  <section class="summary" id="summaryBoard" aria-label="모델 요약">
-    <div class="s-tabs" id="modelTabs" role="tablist" aria-label="모델 선택"></div>
+  <section class="summary" id="summaryBoard" aria-label="V8-D 요약">
     <div class="s-tag" id="modelTag" style="display:none"></div>
     <div class="s-badges" id="modelBadges"></div>
     <div class="s-when mono" id="modelWhen"></div>
@@ -458,20 +443,12 @@
     <div class="s-total" id="modelTotal"></div>
   </section>
 
-  <div class="a-cap"><b>종목별 시그널</b><span>보유 → 돌파 임박 순</span></div>
-  <section class="assets" id="assetList" aria-label="종목별 시그널"></section>
+  <div class="a-cap"><b>V8-D 종목별 시그널</b><span>보유 → 돌파 임박 순</span></div>
+  <section class="assets" id="assetList" aria-label="V8-D 종목별 시그널"></section>
 
-  <section class="card" aria-label="모델 비교">
+  <section class="card" aria-label="V8-D 전진검증 원장">
     <div class="sec-head">
-      <h2>모델 비교</h2>
-      <span class="sec-note mono" id="modelCmpPeriod">—</span>
-    </div>
-    <div id="modelCompare"></div>
-  </section>
-
-  <section class="card" aria-label="전진검증 원장">
-    <div class="sec-head">
-      <h2>전진검증 원장</h2>
+      <h2>V8-D 전진검증 원장</h2>
       <span class="sec-note mono" id="modelLedgerNote">—</span>
     </div>
     <div id="modelLedger"></div>
@@ -647,7 +624,7 @@ function coinPrice(sym) {
   };
 }
 
-/* ── 종목별 카드 (모델 선택 기준 단일 목록) ── */
+/* ── 종목별 카드 (V8-D 단일 모델) ── */
 const V7_ACTION_CODE = {
   ENTER_LONG: "BUY", EXIT_TO_CASH: "SELL", HOLD_LONG: "HOLD", STAY_CASH: "WATCH",
   INIT_LONG: "BUY", INIT_CASH: "WATCH"
@@ -674,8 +651,7 @@ function fallbackAssets() {
     const c = coinOf(sym) || {};
     const code = V7_ACTION_CODE[c.action] || (c.signal === "LONG" ? "HOLD" : "WATCH");
     const label = code === "BUY" ? "매수" : (code === "SELL" ? "매도" : (code === "HOLD" ? "보유" : "관망"));
-    return { symbol: sym, label: a[1], action: code, action_label: label,
-             weight_pct: c.signal === "LONG" ? 10 : 0 };
+    return { symbol: sym, label: a[1], action: code, action_label: label, weight_pct: null };
   });
 }
 
@@ -757,26 +733,17 @@ function updateModelAmounts() {
 }
 
 function renderModels() {
-  const tabs = document.getElementById("modelTabs");
-  if (!tabs) return;
   const d = state.v8d;
-  const mid = modelId();
-  const hasD = !!(d && d.models);
-  const order = (hasD && d.model_order) ? d.model_order : ["v7", "fz2027", "v8d"];
-  tabs.innerHTML = order.map(function (id) {
-    const nm = (hasD && d.models[id] && d.models[id].name) || (MODEL_FALLBACK[id] || {}).name || id;
-    return '<button type="button" class="s-tab" role="tab" data-model="' + esc(id) + '" aria-selected="'
-      + (mid === id ? "true" : "false") + '">' + esc(nm) + '</button>';
-  }).join("");
-
-  const m = hasD ? (d.models[mid] || d.models.v7) : null;
+  const hasD = !!(d && d.models && d.models.v8d);
+  const m = hasD ? d.models.v8d : null;
   const cand = !!(m && m.status === "research_candidate");
 
   const tag = document.getElementById("modelTag");
   if (tag) {
     let txt = "";
     if (cand) txt = "⚠ 연구 후보 · 자동 실거래 미적용";
-    else if (!hasD) txt = state.v8dUnavailable ? (mid === "v7" ? "⚠ 모델 데이터 없음 · V7 신호 표시" : "⚠ 모델 데이터 없음") : "모델 데이터 불러오는 중…";
+    else if (!hasD) txt = state.v8dUnavailable ? "⚠ 모델 데이터 없음 · V7 신호로 표시" : "모델 데이터 불러오는 중…";
+    else if (m.status_label) txt = "⚠ " + m.status_label;
     tag.textContent = txt;
     tag.style.display = txt ? "" : "none";
   }
@@ -790,13 +757,6 @@ function renderModels() {
       if (bt.applies === false) badges.push('<span class="s-badge is-dim">BTC200 미적용</span>');
       else if (bt.below) badges.push('<span class="s-badge is-cut">BTC200 −50% 감액</span>');
       else badges.push('<span class="s-badge is-ok">BTC200 정상</span>');
-    }
-    const g = m.gates;
-    if (g && g.etf && g.fng) {
-      const etfPass = g.etf.pass !== false;
-      const fngPass = g.fng.pass !== false;
-      badges.push('<span class="s-badge ' + (etfPass && fngPass ? "is-ok" : "is-cut") + '">ETF '
-        + (etfPass ? "통과" : "차단") + ' · FNG ' + (fngPass ? "통과" : "차단") + '</span>');
     }
   } else if (!hasD) {
     badges.push('<span class="s-badge is-dim">' + (state.v8dUnavailable ? "모델 데이터 없음" : "불러오는 중…") + '</span>');
@@ -820,12 +780,10 @@ function renderModels() {
     errEl.style.display = errs.length ? "" : "none";
   }
 
-  /* 종목별 카드 — 보유 → 돌파 임박 순(기존 top10 순서) 그대로, 모델 신호·비중을 얹는다 */
+  /* 종목별 카드 — 보유 → 돌파 임박 순(top10 순서) 그대로, V8-D 신호·비중을 얹는다 */
   let assets;
-  if (hasD && m && m.assets && m.assets.length) assets = m.assets;
-  else if (!hasD && mid === "v7") assets = fallbackAssets();
-  else if (!hasD) assets = TOP_ASSETS().map(function (a) { return { symbol: a[0], label: a[1], action: "", action_label: "", weight_pct: null }; });
-  else assets = [];
+  if (hasD && m.assets && m.assets.length) assets = m.assets;
+  else assets = fallbackAssets();
   const bySym = {};
   assets.forEach(function (a) { bySym[a.symbol] = a; });
   const top = TOP_ASSETS();
@@ -835,74 +793,39 @@ function renderModels() {
   assets.forEach(function (a) {
     if (!top.some(function (x) { return x[0] === a.symbol; })) ordered.push(a);
   });
-  lastModel = { id: mid, assets: ordered };
+  lastModel = { id: "v8d", assets: ordered };
   const list = document.getElementById("assetList");
   if (list) list.innerHTML = ordered.map(assetCardHtml).join("");
 
   const pin = document.getElementById("modelPrincipal");
   if (pin) pin.value = mlGet("principal");
 
-  /* 모델 비교 — 컴팩트 표 1장 */
-  const cbox = document.getElementById("modelCompare");
-  const cper = document.getElementById("modelCmpPeriod");
-  if (cbox) {
-    const cmp = (d && d.comparison) || null;
-    if (cmp && (cmp.rows || []).length) {
-      const per = cmp.period || [];
-      if (cper) cper.textContent = per.length === 2
-        ? String(per[0]).slice(0, 7).replace("-", ".") + "–" + String(per[1]).slice(0, 7).replace("-", ".")
-        : "";
-      cbox.innerHTML = '<table class="tbl"><thead><tr><th>모델</th><th>CAGR</th><th>MDD</th><th>25–26</th></tr></thead><tbody>'
-        + cmp.rows.map(function (r) {
-            const nm = (MODEL_FALLBACK[r.id] || {}).name || r.name || r.id;
-            return '<tr' + (r.id === mid ? ' class="is-cur"' : '') + '>'
-              + '<th>' + esc(nm) + '</th>'
-              + '<td class="mono">' + pctStr(r.cagr_pct, 2) + '</td>'
-              + '<td class="mono down">' + pctStr(r.mdd_pct, 2) + '</td>'
-              + '<td class="mono ' + (r.y2526_cum_pct >= 0 ? "up" : "down") + '">' + pctStr(r.y2526_cum_pct, 2) + '</td></tr>';
-          }).join("")
-        + '</tbody></table>';
-    } else {
-      if (cper) cper.textContent = "";
-      cbox.innerHTML = "";
-    }
-  }
-
-  /* 전진검증 원장 — 컴팩트 요약 + 최근 일자별 표 */
+  /* 전진검증 원장 — V8-D 단일 모델의 일자별 기록 (날짜 | 투자 비중 | BTC200) */
   const lbox = document.getElementById("modelLedger");
   const lnote = document.getElementById("modelLedgerNote");
   if (lbox) {
     const lg = (d && d.ledger) || {};
-    if (lnote) lnote.textContent = lg.start ? ("시작 " + String(lg.start).slice(5).replace("-", ".") + " · 기록 " + (lg.total || 0) + "건") : "";
-    const sums = lg.summary || {};
-    const parts = ["v7", "fz2027", "v8d"].map(function (id) {
-      const s = sums[id];
-      if (!s) return "";
-      const nm = (MODEL_FALLBACK[id] || {}).name || id;
-      let t = '<b>' + esc(nm) + '</b> ' + (s.entries || 0) + '일';
-      if (s.cum_pct != null) t += ' · ' + pctStr(s.cum_pct, 2) + ' · MDD ' + pctStr(s.mdd_pct, 2);
-      return '<span>' + t + '</span>';
-    }).filter(Boolean);
-    const byDay = {};
-    (lg.entries || []).forEach(function (e) { (byDay[e.as_of] = byDay[e.as_of] || {})[e.model] = e; });
-    const days = Object.keys(byDay).sort().reverse().slice(0, 10);
-    let html = parts.length ? '<div class="l-sum">' + parts.join("") + '</div>' : "";
-    if (days.length) {
-      html += '<table class="tbl lg"><thead><tr><th>날짜</th><th>V7</th><th>FZ2027-1</th><th>V8-D</th></tr></thead><tbody>'
-        + days.map(function (day) {
-            const gg = byDay[day];
+    const seen = {};
+    (lg.entries || []).forEach(function (e) {
+      if (e && e.model === "v8d" && e.as_of) seen[e.as_of] = e;
+    });
+    const days = Object.keys(seen).sort().reverse();
+    const sum = (lg.summary || {}).v8d || null;
+    const count = (sum && sum.entries != null) ? sum.entries : days.length;
+    if (lnote) lnote.textContent = lg.start ? ("시작 " + String(lg.start).slice(5).replace("-", ".") + " · 기록 " + count + "일") : "";
+    lbox.innerHTML = days.length
+      ? '<table class="tbl lg"><thead><tr><th>날짜</th><th>투자 비중</th><th>BTC200</th></tr></thead><tbody>'
+        + days.slice(0, 10).map(function (day) {
+            const e = seen[day];
+            const bt = e.btc_below200;
+            const btTxt = bt == null ? "—" : (bt ? "−50%" : "정상");
+            const btCls = bt == null ? "flat" : (bt ? "down" : "up");
             return '<tr><th class="mono">' + esc(dotLabel(day)) + '</th>'
-              + ["v7", "fz2027", "v8d"].map(function (id) {
-                  const e = gg[id];
-                  if (!e) return '<td class="flat">—</td>';
-                  return '<td class="mono">' + (e.total_invested_pct == null ? "—" : fmtShare(e.total_invested_pct))
-                    + (e.btc_below200 ? '<small class="lg-flag">BTC&lt;200</small>' : '') + '</td>';
-                }).join("")
-              + '</tr>';
+              + '<td class="mono">' + (e.total_invested_pct == null ? "—" : fmtShare(e.total_invested_pct)) + '</td>'
+              + '<td class="mono ' + btCls + '">' + btTxt + '</td></tr>';
           }).join("")
-        + '</tbody></table>';
-    }
-    lbox.innerHTML = html;
+        + '</tbody></table>'
+      : "";
   }
 
   updateModelAmounts();
@@ -1314,19 +1237,8 @@ function renderGates() {
   body.innerHTML = html;
 }
 
-/* ═════════════════ 모델 포트폴리오 (V7 · FZ2027-1 · V8-D) ═════════════════ */
+/* ═════════════════ V8-D 모델 포트폴리오 ═════════════════ */
 const MODEL_LS = "v8d:";
-const MODEL_SS_SEL = "v8d:model";
-const MODEL_FALLBACK = {
-  v7: { name: "V7", badge: "운영", status_label: "메인 운영 · 그대로 유지" },
-  fz2027: { name: "FZ2027-1", badge: "전진검증 후보", status_label: "검증 중인 연구 후보 · 자동 실거래 미적용" },
-  v8d: { name: "V8-D", badge: "연구 후보", status_label: "검증 중인 연구 후보 · 자동 실거래 미적용" }
-};
-function modelId() {
-  try { const s = sessionStorage.getItem(MODEL_SS_SEL); if (s && MODEL_FALLBACK[s]) return s; } catch (e) {}
-  return "v7";
-}
-function setModelId(id) { try { sessionStorage.setItem(MODEL_SS_SEL, id); } catch (e) {} }
 function mlGet(k) { try { return localStorage.getItem(MODEL_LS + k) || ""; } catch (e) { return ""; } }
 function mlSet(k, v) {
   try {
@@ -1359,14 +1271,6 @@ async function loadModels(force) {
   } catch (e) { /* 실패 시 마지막 값 유지 */ if (!state.v8d) { state.v8dUnavailable = true; renderModels(); } }
 }
 
-document.getElementById("modelTabs").addEventListener("click", function (ev) {
-  const b = ev.target && ev.target.closest ? ev.target.closest(".s-tab") : null;
-  if (!b) return;
-  const id = b.getAttribute("data-model");
-  if (!id) return;
-  setModelId(id);
-  renderModels();
-});
 document.getElementById("summaryBoard").addEventListener("input", function (ev) {
   const t = ev.target;
   if (!t) return;
