@@ -24,21 +24,21 @@
   },
   "markets": {
     "Upbit_ETHKRW": {
-      "rows": 3369,
+      "rows": 3370,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 1,
       "first": "2017-09-25T00:00:00.000Z",
-      "last": "2026-12-18T00:00:00.000Z",
+      "last": "2026-12-19T00:00:00.000Z",
       "frames": {
         "daily": {
-          "bars": 3369,
-          "last_closed": "2026-12-19T00:00:00.000Z",
+          "bars": 3370,
+          "last_closed": "2026-12-20T00:00:00.000Z",
           "scales": {
             "0.2": {
-              "pivots": 95,
+              "pivots": 96,
               "complete": 46,
-              "censored": 1,
+              "censored": 2,
               "held": 23,
               "recovered": 20,
               "extension_quantiles": [
@@ -83,20 +83,12 @@
               },
               "active": {
                 "seg": 2,
-                "type": "L",
-                "price": 1744000,
-                "t": 1796428800000,
-                "last": 1797638400000
+                "type": "H",
+                "price": 2123000,
+                "t": 1797638400000,
+                "last": 1797724800000
               },
               "latest_pivots": [
-                {
-                  "seg": 2,
-                  "type": "L",
-                  "price": 2590000,
-                  "t": 1770336000000,
-                  "known": 1773619200000,
-                  "confirm_close": 3200000
-                },
                 {
                   "seg": 2,
                   "type": "H",
@@ -120,9 +112,45 @@
                   "t": 1789948800000,
                   "known": 1793404800000,
                   "confirm_close": 3021000
+                },
+                {
+                  "seg": 2,
+                  "type": "L",
+                  "price": 1744000,
+                  "t": 1796428800000,
+                  "known": 1797724800000,
+                  "confirm_close": 2123000
                 }
               ],
-              "reference": null,
+              "reference": {
+                "base_low": 1744000,
+                "prior_peak": 3777000,
+                "asof": "2026-12-20T00:00:00.000Z",
+                "n": 23,
+                "conditional_paths": {
+                  "B0_close": [
+                    2123000,
+                    2123000,
+                    2123000
+                  ],
+                  "B1_marginal": [
+                    2798567.493112948,
+                    1617243.1077694234,
+                    2816804.391794279
+                  ],
+                  "M1_joint_medoid": [
+                    2582059.880239521,
+                    1866706.586826347,
+                    2837916.1676646704
+                  ],
+                  "M2_drawdown_medoid": [
+                    2964800,
+                    1395897.6,
+                    2155584
+                  ]
+                },
+                "status": "historical confirmation snapshot only; current observed high and elapsed age not conditioned"
+              },
               "examples": [
                 {
                   "dates": [
@@ -267,7 +295,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796428800000,
-                "last": 1797638400000
+                "last": 1797724800000
               },
               "latest_pivots": [
                 {
@@ -448,7 +476,7 @@
                 "type": "L",
                 "price": 1744000,
                 "t": 1796428800000,
-                "last": 1797638400000
+                "last": 1797724800000
               },
               "latest_pivots": [
                 {
@@ -624,7 +652,7 @@
                 "type": "L",
                 "price": 1801000,
                 "t": 1797379200000,
-                "last": 1797638400000
+                "last": 1797724800000
               },
               "latest_pivots": [
                 {
@@ -2204,16 +2232,16 @@
       }
     },
     "Bitstamp_ETHUSD": {
-      "rows": 3327,
+      "rows": 3328,
       "invalid": 0,
       "duplicates": 0,
       "gaps": 0,
       "first": "2017-11-09T00:00:00.000Z",
-      "last": "2026-12-18T00:00:00.000Z",
+      "last": "2026-12-19T00:00:00.000Z",
       "frames": {
         "daily": {
-          "bars": 3327,
-          "last_closed": "2026-12-19T00:00:00.000Z",
+          "bars": 3328,
+          "last_closed": "2026-12-20T00:00:00.000Z",
           "scales": {
             "0.2": {
               "pivots": 110,
@@ -2264,9 +2292,9 @@
               "active": {
                 "seg": 1,
                 "type": "H",
-                "price": 1536.53,
-                "t": 1797552000000,
-                "last": 1797638400000
+                "price": 1588.57,
+                "t": 1797638400000,
+                "last": 1797724800000
               },
               "latest_pivots": [
                 {
@@ -2475,7 +2503,7 @@
                 "type": "L",
                 "price": 1241.95,
                 "t": 1796428800000,
-                "last": 1797638400000
+                "last": 1797724800000
               },
               "latest_pivots": [
                 {
@@ -2656,7 +2684,7 @@
                 "type": "L",
                 "price": 1241.95,
                 "t": 1796428800000,
-                "last": 1797638400000
+                "last": 1797724800000
               },
               "latest_pivots": [
                 {
@@ -2832,7 +2860,7 @@
                 "type": "L",
                 "price": 1303,
                 "t": 1797379200000,
-                "last": 1797638400000
+                "last": 1797724800000
               },
               "latest_pivots": [
                 {

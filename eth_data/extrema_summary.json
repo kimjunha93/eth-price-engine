@@ -1,6 +1,6 @@
 {
   "version": "extrema-exploratory-0.1",
-  "generated_utc": "2026-12-19 22:58:14.811171+00:00",
+  "generated_utc": "2026-12-20 01:51:05.126601+00:00",
   "limitations": "Daily intraday extrema within close-confirmed legs; boundary candle shared, no hourly order resolution; fixed split exploratory, no forecast.",
   "markets": {
     "Upbit_ETHKRW": {
@@ -157,18 +157,9 @@
         }
       },
       "0.15": {
-        "completed": 97,
+        "completed": 98,
         "censored_segment_tails": 2,
         "recent": [
-          {
-            "kind": "low",
-            "start": "2025-11-03 00:00:00+00:00",
-            "confirmed": "2025-12-09 00:00:00+00:00",
-            "extreme_date": "2025-11-21 00:00:00+00:00",
-            "price": 3950000.0,
-            "anchor": 5363000.0,
-            "ratio": 0.7365280626515011
-          },
           {
             "kind": "high",
             "start": "2025-12-09 00:00:00+00:00",
@@ -213,15 +204,24 @@
             "price": 3777000.0,
             "anchor": 2778000.0,
             "ratio": 1.3596112311015118
+          },
+          {
+            "kind": "low",
+            "start": "2026-10-24 00:00:00+00:00",
+            "confirmed": "2026-12-19 00:00:00+00:00",
+            "extreme_date": "2026-12-05 00:00:00+00:00",
+            "price": 1744000.0,
+            "anchor": 3167000.0,
+            "ratio": 0.5506788759077992
           }
         ],
         "fixed_split_exploratory": {
           "low": {
             "train": 38,
-            "test": 10,
+            "test": 11,
             "median_ratio": 0.8494623913715762,
-            "baseline_mae_pct": 21.80838025317808,
-            "historical_mae_pct": 12.498022303055775
+            "baseline_mae_pct": 23.910537721909176,
+            "historical_mae_pct": 14.078052234266858
           },
           "high": {
             "train": 38,
@@ -463,18 +463,9 @@
         }
       },
       "0.15": {
-        "completed": 115,
+        "completed": 116,
         "censored_segment_tails": 1,
         "recent": [
-          {
-            "kind": "low",
-            "start": "2026-01-25 00:00:00+00:00",
-            "confirmed": "2026-02-09 00:00:00+00:00",
-            "extreme_date": "2026-02-06 00:00:00+00:00",
-            "price": 1741.79,
-            "anchor": 2813.95,
-            "ratio": 0.6189839904760213
-          },
           {
             "kind": "high",
             "start": "2026-02-09 00:00:00+00:00",
@@ -519,15 +510,24 @@
             "price": 2806.89,
             "anchor": 1805.51,
             "ratio": 1.554624455140099
+          },
+          {
+            "kind": "low",
+            "start": "2026-10-24 00:00:00+00:00",
+            "confirmed": "2026-12-19 00:00:00+00:00",
+            "extreme_date": "2026-12-05 00:00:00+00:00",
+            "price": 1241.95,
+            "anchor": 2355.9,
+            "ratio": 0.5271658389575109
           }
         ],
         "fixed_split_exploratory": {
           "low": {
             "train": 44,
-            "test": 13,
+            "test": 14,
             "median_ratio": 0.8315372430031598,
-            "baseline_mae_pct": 17.29074497225962,
-            "historical_mae_pct": 14.770798025914477
+            "baseline_mae_pct": 19.43307862454457,
+            "historical_mae_pct": 15.889822481532365
           },
           "high": {
             "train": 44,
