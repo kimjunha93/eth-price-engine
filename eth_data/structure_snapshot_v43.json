@@ -1,26 +1,26 @@
 {
   "version": "v43-structure-1",
-  "generated_utc": "2026-12-21 05:22:53.973210+00:00",
+  "generated_utc": "2026-12-21 14:58:45.221419+00:00",
   "status": "descriptive_only",
   "model_policy": "historical median reference; no calibrated probability or full-cycle path; no live forecast registration",
   "markets": {
     "Upbit_ETHKRW": {
-      "last_hour_close": 2040000.0,
-      "last_hour_closed": "2026-12-21 05:00:00+00:00",
+      "last_hour_close": 2025000.0,
+      "last_hour_closed": "2026-12-21 14:00:00+00:00",
       "fresh_hourly": true,
       "last_day_close": 2092000.0,
       "last_day_closed": "2026-12-21 00:00:00+00:00",
       "fresh_daily": true,
       "scales": {
         "1h": {
-          "last_closed": "2026-12-21 05:00:00+00:00",
-          "data_age_hours": 0.381659225,
+          "last_closed": "2026-12-21 14:00:00+00:00",
+          "data_age_hours": 0.9792281719444444,
           "states": {
             "0.05": {
               "state": "active_low",
               "start_available": "2026-12-21 03:00:00+00:00",
-              "elapsed_bars": 2,
-              "observed_extreme": 2030000.0,
+              "elapsed_bars": 11,
+              "observed_extreme": 2008000.0,
               "n_history": 745,
               "censored_history": 30,
               "reference_q25_q50_q75": [
@@ -56,7 +56,7 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 15:00:00+00:00",
-              "elapsed_bars": 86,
+              "elapsed_bars": 95,
               "observed_extreme": 2154000.0,
               "n_history": 176,
               "censored_history": 26,
@@ -93,7 +93,7 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-07 03:00:00+00:00",
-              "elapsed_bars": 338,
+              "elapsed_bars": 347,
               "observed_extreme": 2154000.0,
               "n_history": 63,
               "censored_history": 28,
@@ -112,7 +112,7 @@
             "0.2": {
               "state": "active_high",
               "start_available": "2026-12-19 01:00:00+00:00",
-              "elapsed_bars": 52,
+              "elapsed_bars": 61,
               "observed_extreme": 2154000.0,
               "n_history": 21,
               "censored_history": 20,
@@ -140,14 +140,14 @@
           }
         },
         "4h": {
-          "last_closed": "2026-12-21 04:00:00+00:00",
-          "data_age_hours": 1.381659225,
+          "last_closed": "2026-12-21 12:00:00+00:00",
+          "data_age_hours": 2.9792281719444444,
           "states": {
             "0.05": {
               "state": "active_low",
               "start_available": "2026-12-21 04:00:00+00:00",
-              "elapsed_bars": 0,
-              "observed_extreme": 2037000.0,
+              "elapsed_bars": 2,
+              "observed_extreme": 2010000.0,
               "n_history": 547,
               "censored_history": 26,
               "reference_q25_q50_q75": [
@@ -157,24 +157,24 @@
               ],
               "range_status": "descriptive_unvalidated_at_current_age",
               "path": {
-                "n": 241,
+                "n": 242,
                 "censored": 44,
                 "status": "conditional_reference_only",
                 "ratios_q25_q50_q75": {
                   "h1": [
-                    1.0771535580524345,
-                    1.1155729676787463,
-                    1.1829111206526406
+                    1.0769459113702085,
+                    1.1150892556943837,
+                    1.1825706644331424
                   ],
                   "l2": [
-                    0.9534883720930233,
-                    1.0019672131147541,
-                    1.0635126377187298
+                    0.9525732764552084,
+                    1.0014873003115745,
+                    1.0633217292850632
                   ],
                   "h2": [
-                    1.0618106139438086,
-                    1.1402439024390243,
-                    1.2477966101694915
+                    1.0619511807968394,
+                    1.1375925225660524,
+                    1.2475272476533654
                   ]
                 },
                 "low_held_count": 125
@@ -183,7 +183,7 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 16:00:00+00:00",
-              "elapsed_bars": 21,
+              "elapsed_bars": 23,
               "observed_extreme": 2154000.0,
               "n_history": 144,
               "censored_history": 24,
@@ -220,7 +220,7 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-07 04:00:00+00:00",
-              "elapsed_bars": 84,
+              "elapsed_bars": 86,
               "observed_extreme": 2154000.0,
               "n_history": 51,
               "censored_history": 26,
@@ -239,7 +239,7 @@
             "0.2": {
               "state": "active_high",
               "start_available": "2026-12-19 04:00:00+00:00",
-              "elapsed_bars": 12,
+              "elapsed_bars": 14,
               "observed_extreme": 2154000.0,
               "n_history": 18,
               "censored_history": 20,
@@ -264,7 +264,7 @@
         },
         "1d": {
           "last_closed": "2026-12-21 00:00:00+00:00",
-          "data_age_hours": 5.381659225,
+          "data_age_hours": 14.979228171944444,
           "states": {
             "0.05": {
               "state": "active_high",
@@ -467,27 +467,27 @@
         }
       },
       "input_sha256": {
-        "1h": "db39ba7e2dfab7abaf512b719380d4078013de93ce261f9a42adbac0d190bda8",
+        "1h": "d5c452adfa6d17664375712755fff676360fea29ad1cbd09f78131bb1cf02d7d",
         "1d": "a511d298886871392b634e7925e37e759935dd5792c7c1d2d46ab26441108912"
       }
     },
     "Bitstamp_ETHUSD": {
-      "last_hour_close": 1509.33,
-      "last_hour_closed": "2026-12-21 05:00:00+00:00",
+      "last_hour_close": 1490.64,
+      "last_hour_closed": "2026-12-21 14:00:00+00:00",
       "fresh_hourly": true,
       "last_day_close": 1540.16,
       "last_day_closed": "2026-12-21 00:00:00+00:00",
       "fresh_daily": true,
       "scales": {
         "1h": {
-          "last_closed": "2026-12-21 05:00:00+00:00",
-          "data_age_hours": 0.381659225,
+          "last_closed": "2026-12-21 14:00:00+00:00",
+          "data_age_hours": 0.9792281719444444,
           "states": {
             "0.05": {
               "state": "active_low",
               "start_available": "2026-12-21 03:00:00+00:00",
-              "elapsed_bars": 2,
-              "observed_extreme": 1495.49,
+              "elapsed_bars": 11,
+              "observed_extreme": 1479.01,
               "n_history": 806,
               "censored_history": 2,
               "reference_q25_q50_q75": [
@@ -523,7 +523,7 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 13:00:00+00:00",
-              "elapsed_bars": 88,
+              "elapsed_bars": 97,
               "observed_extreme": 1588.57,
               "n_history": 225,
               "censored_history": 0,
@@ -560,7 +560,7 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-06 13:00:00+00:00",
-              "elapsed_bars": 352,
+              "elapsed_bars": 361,
               "observed_extreme": 1588.57,
               "n_history": 107,
               "censored_history": 1,
@@ -597,7 +597,7 @@
             "0.2": {
               "state": "active_high",
               "start_available": "2026-12-07 09:00:00+00:00",
-              "elapsed_bars": 332,
+              "elapsed_bars": 341,
               "observed_extreme": 1588.57,
               "n_history": 61,
               "censored_history": 1,
@@ -634,7 +634,7 @@
             "0.3": {
               "state": "active_low",
               "start_available": "2026-11-13 04:00:00+00:00",
-              "elapsed_bars": 913,
+              "elapsed_bars": 922,
               "observed_extreme": 1241.95,
               "n_history": 21,
               "censored_history": 0,
@@ -659,14 +659,14 @@
           }
         },
         "4h": {
-          "last_closed": "2026-12-21 04:00:00+00:00",
-          "data_age_hours": 1.381659225,
+          "last_closed": "2026-12-21 12:00:00+00:00",
+          "data_age_hours": 2.9792281719444444,
           "states": {
             "0.05": {
               "state": "active_low",
               "start_available": "2026-12-21 04:00:00+00:00",
-              "elapsed_bars": 0,
-              "observed_extreme": 1503.53,
+              "elapsed_bars": 2,
+              "observed_extreme": 1483.86,
               "n_history": 643,
               "censored_history": 2,
               "reference_q25_q50_q75": [
@@ -702,7 +702,7 @@
             "0.1": {
               "state": "active_high",
               "start_available": "2026-12-17 16:00:00+00:00",
-              "elapsed_bars": 21,
+              "elapsed_bars": 23,
               "observed_extreme": 1588.57,
               "n_history": 198,
               "censored_history": 0,
@@ -739,7 +739,7 @@
             "0.15": {
               "state": "active_high",
               "start_available": "2026-12-06 16:00:00+00:00",
-              "elapsed_bars": 87,
+              "elapsed_bars": 89,
               "observed_extreme": 1588.57,
               "n_history": 100,
               "censored_history": 1,
@@ -776,7 +776,7 @@
             "0.2": {
               "state": "active_high",
               "start_available": "2026-12-09 16:00:00+00:00",
-              "elapsed_bars": 69,
+              "elapsed_bars": 71,
               "observed_extreme": 1588.57,
               "n_history": 55,
               "censored_history": 1,
@@ -813,7 +813,7 @@
             "0.3": {
               "state": "active_low",
               "start_available": "2026-11-13 04:00:00+00:00",
-              "elapsed_bars": 228,
+              "elapsed_bars": 230,
               "observed_extreme": 1241.95,
               "n_history": 20,
               "censored_history": 0,
@@ -832,7 +832,7 @@
             "0.4": {
               "state": "active_low",
               "start_available": "2026-11-20 16:00:00+00:00",
-              "elapsed_bars": 183,
+              "elapsed_bars": 185,
               "observed_extreme": 1241.95,
               "n_history": 10,
               "censored_history": 1,
@@ -851,7 +851,7 @@
         },
         "1d": {
           "last_closed": "2026-12-21 00:00:00+00:00",
-          "data_age_hours": 5.381659225,
+          "data_age_hours": 14.979228171944444,
           "states": {
             "0.05": {
               "state": "active_high",
@@ -1054,7 +1054,7 @@
         }
       },
       "input_sha256": {
-        "1h": "7eb69eac5c72df07d53d83ad1c100a086ad95a6da301d6472eb1e0219deafcc1",
+        "1h": "aa50a436d8defaffffde866941385723e34e98d7322747db512680651e7ef8c4",
         "1d": "62e8bea9e13324ebf11446b7cb0fbbd52c5d3b7ea13920ad99791f911caeb872"
       }
     }
