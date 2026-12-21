@@ -1,21 +1,12 @@
 {
   "version": "eth-market-snapshot-v1",
-  "started_utc": "2026-12-20T22:33:14+00:00",
+  "started_utc": "2026-12-21T02:19:48+00:00",
   "markets": {
     "Upbit": {
       "daily": {
         "url": "https://api.upbit.com/v1/candles/days?market=KRW-ETH&count=200",
-        "retrieved_utc": "2026-12-20T22:33:14+00:00",
+        "retrieved_utc": "2026-12-21T02:19:49+00:00",
         "rows": [
-          [
-            1780531200,
-            2687000.0,
-            2709000.0,
-            2560000.0,
-            2649000.0,
-            54600.98822059,
-            144238049707.46362
-          ],
           [
             1780617600,
             2649000.0,
@@ -1797,6 +1788,15 @@
             2123000.0,
             28834.86998183,
             60910505837.15139
+          ],
+          [
+            1797724800,
+            2124000.0,
+            2147000.0,
+            2060000.0,
+            2092000.0,
+            24893.20625291,
+            52244912374.50738
           ]
         ],
         "columns": [
@@ -1810,53 +1810,17 @@
         ],
         "count": 199,
         "offset_utc_seconds": 0,
-        "first_open": "2026-06-04T00:00:00+00:00",
-        "last_close": "2026-12-20T00:00:00+00:00",
+        "first_open": "2026-06-05T00:00:00+00:00",
+        "last_close": "2026-12-21T00:00:00+00:00",
         "missing_slots": 0,
-        "age_seconds": 81194,
+        "age_seconds": 8389,
         "status": "fresh",
         "price_only": false
       },
       "hourly": {
         "url": "https://api.upbit.com/v1/candles/minutes/60?market=KRW-ETH&count=200",
-        "retrieved_utc": "2026-12-20T22:33:15+00:00",
+        "retrieved_utc": "2026-12-21T02:19:49+00:00",
         "rows": [
-          [
-            1797087600,
-            1992000.0,
-            2000000.0,
-            1990000.0,
-            1993000.0,
-            455.26295519,
-            907949108.53274
-          ],
-          [
-            1797091200,
-            1993000.0,
-            1994000.0,
-            1980000.0,
-            1983000.0,
-            358.72983338,
-            713121500.17445
-          ],
-          [
-            1797094800,
-            1983000.0,
-            1986000.0,
-            1978000.0,
-            1980000.0,
-            324.31723583,
-            642469176.35124
-          ],
-          [
-            1797098400,
-            1981000.0,
-            1982000.0,
-            1971000.0,
-            1974000.0,
-            370.02367189,
-            730137133.11929
-          ],
           [
             1797102000,
             1974000.0,
@@ -3611,6 +3575,42 @@
             2088000.0,
             924.97435941,
             1932319635.12871
+          ],
+          [
+            1797804000,
+            2089000.0,
+            2094000.0,
+            2062000.0,
+            2073000.0,
+            1362.69080659,
+            2826445030.75184
+          ],
+          [
+            1797807600,
+            2075000.0,
+            2096000.0,
+            2073000.0,
+            2092000.0,
+            793.54096434,
+            1656232833.10713
+          ],
+          [
+            1797811200,
+            2093000.0,
+            2096000.0,
+            2062000.0,
+            2065000.0,
+            1793.51399398,
+            3726545053.00473
+          ],
+          [
+            1797814800,
+            2065000.0,
+            2066000.0,
+            2050000.0,
+            2059000.0,
+            2159.18288889,
+            4439365356.83216
           ]
         ],
         "columns": [
@@ -3624,27 +3624,27 @@
         ],
         "count": 199,
         "offset_utc_seconds": 0,
-        "first_open": "2026-12-12T15:00:00+00:00",
-        "last_close": "2026-12-20T22:00:00+00:00",
+        "first_open": "2026-12-12T19:00:00+00:00",
+        "last_close": "2026-12-21T02:00:00+00:00",
         "missing_slots": 0,
-        "age_seconds": 1995,
+        "age_seconds": 1189,
         "status": "fresh",
         "price_only": false
       },
       "quote": {
         "url": "https://api.upbit.com/v1/ticker?markets=KRW-ETH",
-        "retrieved_utc": "2026-12-20T22:33:15+00:00",
-        "price": 2071000.0,
+        "retrieved_utc": "2026-12-21T02:19:49+00:00",
+        "price": 2057000.0,
         "currency": "KRW",
-        "timestamp": "2026-12-20T22:33:15+00:00",
+        "timestamp": "2026-12-21T02:19:48+00:00",
         "timestamp_kind": "last_trade_timestamp",
-        "age_seconds": 0,
+        "age_seconds": 1,
         "status": "fresh"
       },
       "reconciliation": {
-        "complete_days": 7,
-        "price_matches": 7,
-        "base_volume_matches": 7,
+        "complete_days": 8,
+        "price_matches": 8,
+        "base_volume_matches": 8,
         "days": [
           {
             "date": "2026-12-13T00:00:00+00:00",
@@ -3687,6 +3687,12 @@
             "ohlc_match": true,
             "base_volume_match": true,
             "quote_volume_match": true
+          },
+          {
+            "date": "2026-12-20T00:00:00+00:00",
+            "ohlc_match": true,
+            "base_volume_match": true,
+            "quote_volume_match": true
           }
         ]
       }
@@ -3694,7 +3700,7 @@
     "Bithumb": {
       "daily": {
         "url": "https://api.bithumb.com/v1/candles/days?market=KRW-ETH&count=200",
-        "retrieved_utc": "2026-12-20T22:33:16+00:00",
+        "retrieved_utc": "2026-12-21T02:19:50+00:00",
         "rows": [
           [
             1780585200,
@@ -5502,50 +5508,14 @@
         "first_open": "2026-06-04T15:00:00+00:00",
         "last_close": "2026-12-20T15:00:00+00:00",
         "missing_slots": 0,
-        "age_seconds": 27196,
+        "age_seconds": 40790,
         "status": "fresh",
         "price_only": false
       },
       "hourly": {
         "url": "https://api.bithumb.com/v1/candles/minutes/60?market=KRW-ETH&count=200",
-        "retrieved_utc": "2026-12-20T22:33:17+00:00",
+        "retrieved_utc": "2026-12-21T02:19:50+00:00",
         "rows": [
-          [
-            1797087600,
-            1991000.0,
-            2000000.0,
-            1990000.0,
-            1992000.0,
-            447.4796353432413,
-            892873230.5233647
-          ],
-          [
-            1797091200,
-            1992000.0,
-            1995000.0,
-            1981000.0,
-            1983000.0,
-            240.6251011026949,
-            478368271.5920521
-          ],
-          [
-            1797094800,
-            1983000.0,
-            1985000.0,
-            1977000.0,
-            1980000.0,
-            147.10039259381003,
-            291306739.2379945
-          ],
-          [
-            1797098400,
-            1980000.0,
-            1980000.0,
-            1971000.0,
-            1974000.0,
-            179.57762897885763,
-            354650411.9265599
-          ],
           [
             1797102000,
             1974000.0,
@@ -7300,6 +7270,42 @@
             2091000.0,
             914.0043140090359,
             1908929773.989326
+          ],
+          [
+            1797804000,
+            2090000.0,
+            2096000.0,
+            2063000.0,
+            2074000.0,
+            1235.7338722868003,
+            2567813006.645942
+          ],
+          [
+            1797807600,
+            2076000.0,
+            2097000.0,
+            2075000.0,
+            2095000.0,
+            640.8988739553087,
+            1338676192.6925008
+          ],
+          [
+            1797811200,
+            2095000.0,
+            2096000.0,
+            2062000.0,
+            2065000.0,
+            988.1017894745721,
+            2050530070.4900494
+          ],
+          [
+            1797814800,
+            2066000.0,
+            2067000.0,
+            2051000.0,
+            2061000.0,
+            1360.6765127118406,
+            2801686482.0180793
           ]
         ],
         "columns": [
@@ -7313,34 +7319,28 @@
         ],
         "count": 199,
         "offset_utc_seconds": 0,
-        "first_open": "2026-12-12T15:00:00+00:00",
-        "last_close": "2026-12-20T22:00:00+00:00",
+        "first_open": "2026-12-12T19:00:00+00:00",
+        "last_close": "2026-12-21T02:00:00+00:00",
         "missing_slots": 0,
-        "age_seconds": 1997,
+        "age_seconds": 1190,
         "status": "fresh",
         "price_only": false
       },
       "quote": {
         "url": "https://api.bithumb.com/v1/ticker?markets=KRW-ETH",
-        "retrieved_utc": "2026-12-20T22:33:17+00:00",
-        "price": 2071000.0,
+        "retrieved_utc": "2026-12-21T02:19:51+00:00",
+        "price": 2057000.0,
         "currency": "KRW",
-        "timestamp": "2026-12-20T22:33:16+00:00",
+        "timestamp": "2026-12-21T02:19:50+00:00",
         "timestamp_kind": "last_trade_timestamp",
         "age_seconds": 1,
         "status": "fresh"
       },
       "reconciliation": {
-        "complete_days": 8,
-        "price_matches": 8,
-        "base_volume_matches": 8,
+        "complete_days": 7,
+        "price_matches": 7,
+        "base_volume_matches": 7,
         "days": [
-          {
-            "date": "2026-12-12T15:00:00+00:00",
-            "ohlc_match": true,
-            "base_volume_match": true,
-            "quote_volume_match": true
-          },
           {
             "date": "2026-12-13T15:00:00+00:00",
             "ohlc_match": true,
@@ -7389,17 +7389,8 @@
     "Bitstamp": {
       "daily": {
         "url": "https://www.bitstamp.net/api/v2/ohlc/ethusd/?step=86400&limit=200&exclude_current_candle=true",
-        "retrieved_utc": "2026-12-20T22:33:18+00:00",
+        "retrieved_utc": "2026-12-21T02:19:52+00:00",
         "rows": [
-          [
-            1780444800,
-            1857.43,
-            1890.06,
-            1768.72,
-            1810.35,
-            21703.495011,
-            null
-          ],
           [
             1780531200,
             1810.46,
@@ -9190,6 +9181,15 @@
             1563.25,
             16563.842884,
             null
+          ],
+          [
+            1797724800,
+            1563.24,
+            1581.71,
+            1512.62,
+            1540.16,
+            27931.269097,
+            null
           ]
         ],
         "columns": [
@@ -9203,53 +9203,17 @@
         ],
         "count": 200,
         "offset_utc_seconds": 0,
-        "first_open": "2026-06-03T00:00:00+00:00",
-        "last_close": "2026-12-20T00:00:00+00:00",
+        "first_open": "2026-06-04T00:00:00+00:00",
+        "last_close": "2026-12-21T00:00:00+00:00",
         "missing_slots": 0,
-        "age_seconds": 81198,
+        "age_seconds": 8392,
         "status": "fresh",
         "price_only": true
       },
       "hourly": {
         "url": "https://www.bitstamp.net/api/v2/ohlc/ethusd/?step=3600&limit=200&exclude_current_candle=true",
-        "retrieved_utc": "2026-12-20T22:33:19+00:00",
+        "retrieved_utc": "2026-12-21T02:19:52+00:00",
         "rows": [
-          [
-            1797084000,
-            1467.5,
-            1475.95,
-            1467.46,
-            1471.12,
-            313.962906,
-            null
-          ],
-          [
-            1797087600,
-            1470.91,
-            1478.79,
-            1469.85,
-            1471.56,
-            201.330033,
-            null
-          ],
-          [
-            1797091200,
-            1471.09,
-            1473.77,
-            1463.9,
-            1465.27,
-            135.907835,
-            null
-          ],
-          [
-            1797094800,
-            1465.79,
-            1466.37,
-            1461.08,
-            1463.38,
-            91.185979,
-            null
-          ],
           [
             1797098400,
             1462.52,
@@ -11013,6 +10977,42 @@
             1535.98,
             7500.959355,
             null
+          ],
+          [
+            1797804000,
+            1535.84,
+            1539.58,
+            1514.68,
+            1523.83,
+            519.187802,
+            null
+          ],
+          [
+            1797807600,
+            1524.28,
+            1541.38,
+            1524.28,
+            1540.16,
+            361.019338,
+            null
+          ],
+          [
+            1797811200,
+            1539.77,
+            1541.22,
+            1520.94,
+            1522.09,
+            425.768501,
+            null
+          ],
+          [
+            1797814800,
+            1523.17,
+            1523.17,
+            1506.13,
+            1517.89,
+            990.900088,
+            null
           ]
         ],
         "columns": [
@@ -11026,27 +11026,27 @@
         ],
         "count": 200,
         "offset_utc_seconds": 0,
-        "first_open": "2026-12-12T14:00:00+00:00",
-        "last_close": "2026-12-20T22:00:00+00:00",
+        "first_open": "2026-12-12T18:00:00+00:00",
+        "last_close": "2026-12-21T02:00:00+00:00",
         "missing_slots": 0,
-        "age_seconds": 1999,
+        "age_seconds": 1192,
         "status": "fresh",
         "price_only": true
       },
       "quote": {
         "url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
-        "retrieved_utc": "2026-12-20T22:33:19+00:00",
-        "price": 1520.91,
+        "retrieved_utc": "2026-12-21T02:19:52+00:00",
+        "price": 1516.16,
         "currency": "USD",
-        "timestamp": "2026-12-20T22:33:19+00:00",
+        "timestamp": "2026-12-21T02:19:52+00:00",
         "timestamp_kind": "ticker_timestamp",
         "age_seconds": 0,
         "status": "fresh"
       },
       "reconciliation": {
-        "complete_days": 7,
-        "price_matches": 7,
-        "base_volume_matches": 7,
+        "complete_days": 8,
+        "price_matches": 8,
+        "base_volume_matches": 8,
         "days": [
           {
             "date": "2026-12-13T00:00:00+00:00",
@@ -11089,12 +11089,18 @@
             "ohlc_match": true,
             "base_volume_match": true,
             "quote_volume_match": null
+          },
+          {
+            "date": "2026-12-20T00:00:00+00:00",
+            "ohlc_match": true,
+            "base_volume_match": true,
+            "quote_volume_match": null
           }
         ]
       }
     }
   },
   "scope": "recent snapshots only; no historical merge, no model promotion, no forecast or orders",
-  "finished_utc": "2026-12-20T22:33:19+00:00",
+  "finished_utc": "2026-12-21T02:19:52+00:00",
   "all_fresh": true
 }
