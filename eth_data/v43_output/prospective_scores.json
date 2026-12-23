@@ -1,8 +1,8 @@
 {
   "version": "v43-prospective-monitor-1",
-  "generated_utc": "2026-12-22T19:14:38.653Z",
+  "generated_utc": "2026-12-23T00:25:42.837Z",
   "activated_at": "2026-11-27T05:57:38.268Z",
-  "registered": 2,
+  "registered": 4,
   "primary": {
     "registered": 0,
     "confirmed": 0,
@@ -20,7 +20,7 @@
     "promotion": "blocked"
   },
   "statuses": {
-    "Upbit_ETHKRW|0.05": "no_new_eligible_pivot",
+    "Upbit_ETHKRW|0.05": "registered_new_pivot",
     "Upbit_ETHKRW|0.1": "no_new_eligible_pivot",
     "Upbit_ETHKRW|0.15": "no_new_eligible_pivot",
     "Upbit_ETHKRW|0.2": "no_new_eligible_pivot",
@@ -34,7 +34,7 @@
     "Bithumb_ETHKRW|0.3": "no_new_eligible_pivot",
     "Bithumb_ETHKRW|0.4": "no_new_eligible_pivot",
     "Bithumb_ETHKRW|0.5": "no_new_eligible_pivot",
-    "Bitstamp_ETHUSD|0.05": "no_new_eligible_pivot",
+    "Bitstamp_ETHUSD|0.05": "registered_new_pivot",
     "Bitstamp_ETHUSD|0.1": "no_new_eligible_pivot",
     "Bitstamp_ETHUSD|0.15": "no_new_eligible_pivot",
     "Bitstamp_ETHUSD|0.2": "no_new_eligible_pivot",
@@ -43,6 +43,12 @@
     "Bitstamp_ETHUSD|0.5": "no_new_eligible_pivot"
   },
   "scores": [
+    {
+      "id": "Upbit_ETHKRW|0.05|2026-12-23T00:00:00.000Z",
+      "market": "Upbit_ETHKRW",
+      "threshold": 0.05,
+      "status": "pending"
+    },
     {
       "id": "Bithumb_ETHKRW|0.2|2026-12-19T15:00:00.000Z",
       "market": "Bithumb_ETHKRW",
@@ -96,6 +102,12 @@
           "width": 7.960453046571825
         }
       }
+    },
+    {
+      "id": "Bitstamp_ETHUSD|0.05|2026-12-23T00:00:00.000Z",
+      "market": "Bitstamp_ETHUSD",
+      "threshold": 0.05,
+      "status": "pending"
     }
   ],
   "policy": "Daily close features only; issuance within one hour of confirmation, entire following daily bar included in statistical label, not executable trading P/L. No historical forecast backfill; no path or first-touch promotion; gap/open separately reported."

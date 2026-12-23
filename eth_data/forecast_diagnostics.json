@@ -1,80 +1,86 @@
 {
   "version": "4.2-integration-14",
-  "asof": "2026-12-22 19:14:07.156706+00:00",
+  "asof": "2026-12-23 00:25:06.096531+00:00",
   "forecast_status": "withheld",
   "reason": "No independently validated path model",
   "markets": {
     "Upbit_ETHKRW": {
-      "rows": 3372,
+      "rows": 3373,
       "invalid": 0,
-      "last_closed_start": "2026-12-21 00:00:00+00:00",
-      "close": 2016000.0,
+      "last_closed_start": "2026-12-22 00:00:00+00:00",
+      "close": 2087000.0,
       "stale": false,
-      "sha256": "5d0a14c8fea8d5b6a6c5320328ced216546e7e3fdc0df4a31f707172fd601c17",
+      "sha256": "41e530ed47f6eae11eab0aeaa84c2ddbe0f841528d10e89d97bad8d1200dbddb",
       "states": [
         {
           "scale": 0.05,
           "mode": -1,
-          "age": 0,
+          "age": 1,
           "start": "2026-12-21 00:00:00+00:00",
           "anchor": 2016000.0,
-          "observed_extreme": null,
-          "matched": 181,
+          "observed_extreme": 1965000.0,
+          "matched": 144,
           "diagnostic_quantiles": [
-            1478938.2151029748,
-            1702775.681341719,
-            1862376.5281173594,
-            1947569.6358773916,
-            1989285.0678733033
+            1495610.658515516,
+            1735594.538993828,
+            1879674.7221264292,
+            1945993.2354156286,
+            1965000.0
           ],
           "status": "withheld"
         },
         {
           "scale": 0.1,
           "mode": 1,
-          "age": 12,
+          "age": 13,
           "start": "2026-12-09 00:00:00+00:00",
           "anchor": 2037000.0,
           "observed_extreme": 2154000.0,
-          "matched": 19,
-          "diagnostic_quantiles": null,
+          "matched": 20,
+          "diagnostic_quantiles": [
+            2154000.0,
+            2154000.0,
+            2196599.1506909523,
+            2637427.9718181817,
+            3222359.8548680334
+          ],
           "status": "withheld"
         }
       ]
     },
     "Bitstamp_ETHUSD": {
-      "rows": 3330,
+      "rows": 3331,
       "invalid": 0,
-      "last_closed_start": "2026-12-21 00:00:00+00:00",
-      "close": 1485.35,
+      "last_closed_start": "2026-12-22 00:00:00+00:00",
+      "close": 1546.51,
       "stale": false,
-      "sha256": "1917445ec44e83258af56a095ad0739a4514afff44cdb51dfc9a6c2da2c3288b",
+      "sha256": "9d16f48aec26c5268a3153ef67e315929e48b99498ffa60c2d76e5b692cb4b7f",
       "states": [
         {
           "scale": 0.05,
           "mode": 1,
-          "age": 4,
+          "age": 5,
           "start": "2026-12-17 00:00:00+00:00",
           "anchor": 1435.39,
           "observed_extreme": 1588.57,
-          "matched": 56,
+          "matched": 47,
           "diagnostic_quantiles": [
             1588.57,
             1588.57,
-            1651.0801722700699,
-            1808.6949169106645,
-            1918.7417700276044
+            1647.8792665519811,
+            1727.8790545808154,
+            1895.3371449444046
           ],
           "status": "withheld"
         },
         {
           "scale": 0.1,
           "mode": 1,
-          "age": 12,
+          "age": 13,
           "start": "2026-12-09 00:00:00+00:00",
           "anchor": 1509.52,
           "observed_extreme": 1588.57,
-          "matched": 18,
+          "matched": 15,
           "diagnostic_quantiles": null,
           "status": "withheld"
         }
