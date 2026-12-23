@@ -4,6 +4,7 @@ import json
 import math
 import os
 import re
+import threading
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -1373,7 +1374,353 @@ def overheat_info(coin, funding_rate=None):
     }
 
 
-def top10_payload(tickers=None):
+# ------------------------------------- 파생수급 · 개미·고래 쏠림 (OKX 공개 API, 참고용)
+# Top 10 종목 카드에 붙는 실시간 팩트 3종. V7/V8-D 신호·비중·원장 계산에는 쓰지 않는다.
+#   (1) 파생수급 4상태: OKX USDT 무기한 24h 가격변화 × 최근 24h OI 변화율
+#         가격↑ & OI↑ → 신규 롱 유입 / 가격↑ & OI↓ → 숏 커버링 반등
+#         가격↓ & OI↑ → 신규 숏 유입 / 가격↓ & OI↓ → 롱 청산 투매
+#       (객관적 상태 라벨만 — 해석·예측 문구는 넣지 않는다)
+#   (2) 개미 쏠림: OKX 전체 계좌 롱/숏 비율(1H) 최신값 → 롱 % / 숏 %
+#   (3) 고래 쏠림: OKX 상위 트레이더 포지션 비율(1H) 최신값 → 롱 % / 숏 %
+# OKX rubik 통계 API는 엔드포인트당 5회/2초(IP 기준) 제한(초과 시 429, code 50011)이 있고
+# 짧은 시간에 몰아 보내도 429가 나서, 한 바퀴의 모든 요청을 하나의 페이서(약 7회/초)로
+# 종목마다 [OI → 계좌 비율 → 상위 트레이더] 순서로 번갈아 보낸다(종목별 조회 ≈ 2.3회/초).
+# 실패는 종목·지표별로 비우고(화면 '—'), 디스크 캐시(120초)로 매 요청 재조회를 막는다.
+
+DERIV_TTL_SEC = 120
+DERIV_TIMEOUT = 3.0
+DERIV_RATE_PER_SEC = 7.0        # OKX 공개 API 전체 요청을 하나의 페이서로 약 7회/초 (엔드포인트별 2.3회/초)
+DERIV_CACHE = os.path.join(DATA_DIR, "deriv_flow_cache.json")
+DERIV_LOCK = os.path.join(DATA_DIR, "deriv_flow_cache.lock")
+OKX_SWAP_TICKERS = "https://www.okx.com/api/v5/market/tickers?instType=SWAP"
+OKX_TICKER = "https://www.okx.com/api/v5/market/ticker?instId=%s-USDT-SWAP"
+OKX_OI_URL = "https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-volume?ccy=%s&period=1H"
+OKX_LS_ACCOUNT_URL = "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=%s&period=1H"
+OKX_LS_TOP_URL = ("https://www.okx.com/api/v5/rubik/stat/contracts/"
+                  "long-short-position-ratio-contract-top-trader?instId=%s-USDT-SWAP&period=1H")
+DERIV_STATES = {
+    "new_long": "신규 롱 유입",
+    "short_cover": "숏 커버링 반등",
+    "new_short": "신규 숏 유입",
+    "long_liquidate": "롱 청산 투매",
+}
+
+
+class _RatePacer:
+    """간단한 토큰 페이서 — 호출 간 최소 간격 1/rate 초."""
+
+    def __init__(self, rate):
+        self.gap = 1.0 / max(float(rate), 0.1)
+        self.next_at = time.monotonic()
+        self.lock = threading.Lock()
+
+    def wait(self):
+        with self.lock:
+            now = time.monotonic()
+            at = max(now, self.next_at)
+            self.next_at = at + self.gap
+            delay = at - now
+        if delay > 0:
+            time.sleep(delay)
+
+
+def _deriv_state_of(price_pct, oi_pct):
+    """24h 가격변화 × 24h OI 변화율 → 4상태 코드. 둘 중 하나라도 없으면 None."""
+    if price_pct is None or oi_pct is None:
+        return None
+    if price_pct >= 0:
+        return "new_long" if oi_pct >= 0 else "short_cover"
+    return "new_short" if oi_pct >= 0 else "long_liquidate"
+
+
+def _deriv_ratio_pct(r):
+    """롱/숏 비율 r → (롱 %, 숏 %) 정수. 비정상 값이면 (None, None)."""
+    try:
+        x = float(r)
+    except (TypeError, ValueError):
+        return None, None
+    if not math.isfinite(x) or x < 0:
+        return None, None
+    long_pct = int(round(x / (1.0 + x) * 100.0))
+    long_pct = max(0, min(100, long_pct))
+    return long_pct, 100 - long_pct
+
+
+def _deriv_latest(rows):
+    """[[ts, value], ...] 중 가장 최신 시각의 값 → (ts_ms, value). 없으면 (None, None)."""
+    best_ts, best_v = None, None
+    for row in rows or []:
+        try:
+            ts = int(row[0])
+            v = float(row[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not math.isfinite(v) or v <= 0:
+            continue
+        if best_ts is None or ts > best_ts:
+            best_ts, best_v = ts, v
+    return best_ts, best_v
+
+
+def _deriv_oi_change_24h(rows):
+    """[[ts, oi, vol], ...]에서 최신 OI ÷ 24시간 전 OI − 1 → (변화율 %, 최신 ts_ms)."""
+    pts = []
+    for row in rows or []:
+        try:
+            ts = int(row[0])
+            oi = float(row[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if math.isfinite(oi) and oi > 0:
+            pts.append((ts, oi))
+    if len(pts) < 2:
+        return None, None
+    pts.sort(key=lambda x: x[0])
+    latest_ts, latest_oi = pts[-1]
+    cutoff = latest_ts - 24 * 3600 * 1000
+    base = pts[0][1]                      # 24시간이 안 되는 짧은 시리즈면 가장 오래된 값
+    for ts, oi in pts:
+        if ts <= cutoff:
+            base = oi
+        else:
+            break
+    if base <= 0:
+        return None, latest_ts
+    return round((latest_oi / base - 1.0) * 100.0, 2), latest_ts
+
+
+def _deriv_fetch_raw():
+    """OKX에서 Top 10 종목의 원값(24h 가격변화·OI·계좌 비율·상위 트레이더 비율)을 읽는다.
+
+    OKX는 엔드포인트당 5회/2초(ccy 조회는 IP 기준)에 더해 짧은 시간의 몰아치기에도 429를 내서,
+    모든 요청을 하나의 페이서로 보낸다: 전체 약 7회/초, 종목마다 [OI → 계좌 비율 → 상위 트레이더]
+    순서로 번갈아 보내 같은 엔드포인트는 약 2.3회/초(= 5회/2초 안쪽)가 되게 한다.
+    전부 무료 공개 API이고, 한 바퀴에 약 4.5초 걸린다(120초 캐시).
+    """
+    syms = [s for s, _l in TOP10_ASSETS]
+    out = {s: {} for s in syms}
+    pacer = _RatePacer(DERIV_RATE_PER_SEC)
+
+    def fetch(kind, sym):
+        try:
+            if kind == "tick":
+                return kind, sym, fetch_json(OKX_SWAP_TICKERS, timeout=DERIV_TIMEOUT)
+            if kind == "oi":
+                d = fetch_json(OKX_OI_URL % sym, timeout=DERIV_TIMEOUT)
+                return kind, sym, (d or {}).get("data") or []
+            if kind == "ls":
+                d = fetch_json(OKX_LS_ACCOUNT_URL % sym, timeout=DERIV_TIMEOUT)
+                return kind, sym, (d or {}).get("data") or []
+            if kind == "top":
+                d = fetch_json(OKX_LS_TOP_URL % sym, timeout=DERIV_TIMEOUT)
+                return kind, sym, (d or {}).get("data") or []
+            if kind == "px":
+                d = fetch_json(OKX_TICKER % sym, timeout=DERIV_TIMEOUT)
+                rows = (d or {}).get("data") or []
+                r = rows[0] if rows else {}
+                last = float(r.get("last"))
+                op = float(r.get("open24h"))
+                val = round((last / op - 1.0) * 100.0, 2) if (last > 0 and op > 0) else None
+                return kind, sym, val
+        except Exception:
+            return kind, sym, None
+        return kind, sym, None
+
+    # 24h 가격변화 — SWAP 전체 티커 1회 조회(종목별 ticker와 같은 last/open24h). 빠진 종목만 개별 ticker로.
+    t_start = time.monotonic()
+    price_chg = {}
+    order = []
+    for s in syms:
+        order += [("oi", s), ("ls", s), ("top", s)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pacer.wait()
+        tick_fut = pool.submit(fetch, "tick", None)
+        futures = []
+        for kind, sym in order:
+            pacer.wait()                     # 보내는 순서·간격을 메인 스레드에서 정한다
+            futures.append(pool.submit(fetch, kind, sym))
+        _kind, _sym, raw = tick_fut.result()
+        for r in (raw or {}).get("data") or []:
+            inst = r.get("instId") or ""
+            if not inst.endswith("-USDT-SWAP"):
+                continue
+            try:
+                last = float(r.get("last"))
+                op = float(r.get("open24h"))
+            except (TypeError, ValueError):
+                continue
+            if last > 0 and op > 0 and math.isfinite(last) and math.isfinite(op):
+                price_chg[inst[:-len("-USDT-SWAP")]] = round((last / op - 1.0) * 100.0, 2)
+        for s in syms:
+            if s not in price_chg:
+                pacer.wait()
+                futures.append(pool.submit(fetch, "px", s))
+        for fut in futures:
+            kind, sym, val = fut.result()
+            if kind == "px":
+                if val is not None:
+                    price_chg[sym] = val
+            else:
+                out[sym][kind] = val
+        # 실패(429·타임아웃) 항목만 한 번 더 — 1.2초 쉬었다가 같은 페이서로 재시도(전체 약 7초 안에서).
+        missing = []
+        for s in syms:
+            for kind in ("oi", "ls", "top"):
+                if not out[s].get(kind):
+                    missing.append((kind, s))
+        if missing and time.monotonic() + 1.2 < t_start + 6.8:
+            time.sleep(1.2)
+            retry_futs = []
+            for kind, sym in missing:
+                if time.monotonic() >= t_start + 6.8:
+                    break
+                pacer.wait()
+                retry_futs.append(pool.submit(fetch, kind, sym))
+            for fut in retry_futs:
+                kind, sym, val = fut.result()
+                if val:
+                    out[sym][kind] = val
+    for s in syms:
+        out[s]["px"] = price_chg.get(s)
+    return out
+
+
+def _deriv_entry(raw):
+    """원값 → 카드에 내려줄 지표 3종. 빠진 값은 None으로 두고 항상 dict를 돌려준다."""
+    px = raw.get("px")
+    oi_pct, oi_ts = _deriv_oi_change_24h(raw.get("oi"))
+    ls_ts, ls_r = _deriv_latest(raw.get("ls"))
+    top_ts, top_r = _deriv_latest(raw.get("top"))
+    state = _deriv_state_of(px, oi_pct)
+    rl, rs = _deriv_ratio_pct(ls_r)
+    wl, ws = _deriv_ratio_pct(top_r)
+    ts_list = [t for t in (oi_ts, ls_ts, top_ts) if t]
+    as_of = None
+    if ts_list:
+        try:
+            as_of = (datetime.fromtimestamp(max(ts_list) / 1000.0, timezone.utc)
+                     + timedelta(hours=9)).strftime("%Y-%m-%dT%H:%M+09:00")
+        except Exception:
+            as_of = None
+    return {
+        "state": state,
+        "state_label": DERIV_STATES.get(state) if state else None,
+        "price_change_24h_pct": _num(px, 2),
+        "oi_change_24h_pct": _num(oi_pct, 2),
+        "retail": {"long_pct": rl, "short_pct": rs,
+                   "ratio": _num(ls_r, 2) if ls_r is not None else None},
+        "whale": {"long_pct": wl, "short_pct": ws,
+                  "ratio": _num(top_r, 2) if top_r is not None else None},
+        "as_of": as_of,
+        "source": "okx",
+    }
+
+
+def _deriv_merge(old, new):
+    """이번 조회에서 빠진 지표만 직전 캐시값으로 메운다(네트워크 429·타임아웃 때 칸이 비지 않게)."""
+    if not isinstance(old, dict):
+        return new
+    out = dict(new)
+    if out.get("state") is None and old.get("state") is not None:
+        out["state"] = old.get("state")
+        out["state_label"] = old.get("state_label")
+        out["price_change_24h_pct"] = old.get("price_change_24h_pct")
+        out["oi_change_24h_pct"] = old.get("oi_change_24h_pct")
+    for key in ("retail", "whale"):
+        cur = out.get(key) or {}
+        prev = old.get(key) or {}
+        if cur.get("long_pct") is None and prev.get("long_pct") is not None:
+            out[key] = prev
+    if not out.get("as_of"):
+        out["as_of"] = old.get("as_of")
+    return out
+
+
+def _deriv_refresh(prev_coins):
+    """OKX 한 바퀴 조회 → ({sym: entry}, meta). 실패해도 예외를 밖으로 내지 않는다."""
+    try:
+        raw = _deriv_fetch_raw()
+    except Exception:
+        return {}, {"ok": False, "ok_count": 0, "total": len(TOP10_ASSETS)}
+    fresh, ok_count = {}, 0
+    for sym, _label in TOP10_ASSETS:
+        entry = _deriv_entry(raw.get(sym) or {})
+        old = prev_coins.get(sym) if isinstance(prev_coins, dict) else None
+        fresh[sym] = _deriv_merge(old, entry)
+        if (entry.get("state") is not None
+                or (entry.get("retail") or {}).get("long_pct") is not None
+                or (entry.get("whale") or {}).get("long_pct") is not None):
+            ok_count += 1
+    return fresh, {"ok": ok_count == len(TOP10_ASSETS), "ok_count": ok_count,
+                   "total": len(TOP10_ASSETS)}
+
+
+def deriv_flow_cached():
+    """Top 10 파생 지표 3종 — 120초 디스크 캐시 + 파일 잠금(동시 요청 중복 조회 방지).
+    어떤 실패도 예외를 밖으로 내지 않는다 → 코인별 None이면 화면이 '—'로 그린다."""
+    syms = [s for s, _l in TOP10_ASSETS]
+    cached = _read_json(DERIV_CACHE, {})
+    if not isinstance(cached, dict):
+        cached = {}
+    c_cache = cached.get("coins") if isinstance(cached.get("coins"), dict) else {}
+    try:
+        age = time.time() - float(cached.get("ts") or 0)
+    except (TypeError, ValueError):
+        age = None
+    if c_cache and age is not None and 0 <= age < DERIV_TTL_SEC:
+        return {"ok": True, "source": cached.get("source") or "okx", "cache": "fresh",
+                "coins": {s: c_cache.get(s) for s in syms}}
+
+    lock_f = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        import fcntl
+        lock_f = open(DERIV_LOCK, "w")
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+    except Exception:
+        lock_f = None
+    try:
+        # 잠금을 잡는 사이 다른 요청이 캐시를 채웠으면 그대로 쓴다.
+        cached = _read_json(DERIV_CACHE, {}) or {}
+        c_cache = cached.get("coins") if isinstance(cached.get("coins"), dict) else {}
+        try:
+            age = time.time() - float(cached.get("ts") or 0)
+        except (TypeError, ValueError):
+            age = None
+        if c_cache and age is not None and 0 <= age < DERIV_TTL_SEC:
+            return {"ok": True, "source": cached.get("source") or "okx", "cache": "fresh",
+                    "coins": {s: c_cache.get(s) for s in syms}}
+
+        fresh, meta = _deriv_refresh(c_cache)
+        if fresh and meta.get("ok_count"):
+            _write_json(DERIV_CACHE, {"ts": time.time(), "source": "okx", "coins": fresh})
+            return {"ok": bool(meta.get("ok")), "source": "okx",
+                    "cache": "refreshed" if meta.get("ok") else "partial", "coins": fresh}
+        if c_cache:
+            # 전부 실패 — 직전 캐시를 그대로 보여 주고 120초 뒤에 다시 시도한다.
+            _write_json(DERIV_CACHE, {"ts": time.time(), "source": "okx", "coins": c_cache})
+            return {"ok": False, "source": cached.get("source") or "okx", "cache": "stale",
+                    "coins": {s: c_cache.get(s) for s in syms}}
+        return {"ok": False, "source": "unavailable", "cache": "none", "coins": {}}
+    except Exception:
+        if c_cache:
+            return {"ok": False, "source": "okx", "cache": "stale",
+                    "coins": {s: c_cache.get(s) for s in syms}}
+        return {"ok": False, "source": "unavailable", "cache": "none", "coins": {}}
+    finally:
+        if lock_f is not None:
+            try:
+                import fcntl
+                fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
+            except Exception:
+                pass
+            try:
+                lock_f.close()
+            except Exception:
+                pass
+
+
+def top10_payload(tickers=None, with_deriv=True, deriv_override=None):
     """10종목 카드 + 상단 요약 — 보유 → 돌파 임박 순으로 세워서 내려준다."""
     coins, meta = top10_cached()
     ordered, live_map, dist_map = top10_ranked(coins, tickers or {})
@@ -1382,6 +1729,16 @@ def top10_payload(tickers=None):
     except Exception:
         funding = {"rates": {}, "source": "unavailable", "ok": False, "stale": False}
     frates = funding.get("rates") or {}
+    deriv = None
+    if with_deriv:
+        if isinstance(deriv_override, dict):
+            deriv = deriv_override
+        else:
+            try:
+                deriv = deriv_flow_cached()
+            except Exception:
+                deriv = {"ok": False, "source": "unavailable", "cache": "none", "coins": {}}
+    dcoins = (deriv or {}).get("coins") or {}
     out_coins = {}
     for rank, (sym, _label) in enumerate(ordered, 1):
         raw_coin = coins.get(sym) or {"symbol": sym}
@@ -1395,6 +1752,8 @@ def top10_payload(tickers=None):
         c["tier"] = tier
         c["tier_label"] = (TOP10_TIER_META.get(tier) or {}).get("label")
         c["overheat"] = overheat_info(raw_coin, frates.get(sym))
+        if with_deriv:
+            c["deriv_flow"] = dcoins.get(sym)
         out_coins[sym] = c
     longs = [s for s, _l in ordered if out_coins[s].get("signal") == "LONG"]
     cashes = [s for s, _l in ordered if out_coins[s].get("signal") == "CASH"]
@@ -1425,12 +1784,18 @@ def top10_payload(tickers=None):
                 "funding_ok": bool(funding.get("ok")),
                 "funding_source": funding.get("source") or "unavailable",
             },
+            "deriv": ({"ok": bool(deriv.get("ok")), "source": deriv.get("source")}
+                      if deriv is not None else None),
         },
         "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
         "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(00시 마감 종가 기준 20일선 이격 + RSI14)",
         "switch_rule": ("전환가 = 다음 일봉(00시 마감) 종가가 넘어야 할 V7 경계 = max(SMA20 경계, RSI14=50 경계) "
                         "· 초과면 보유, 이하면 현금"),
         "live_rule": "현재가와 오늘 거래량 페이스만 실시간", 
+        "deriv_rule": ("파생수급 = OKX USDT 무기한 24h 가격변화 × 24h OI 변화율 → 4상태 라벨 "
+                       "(가격↑·OI↑ 신규 롱 유입 / 가격↑·OI↓ 숏 커버링 반등 / 가격↓·OI↑ 신규 숏 유입 / "
+                       "가격↓·OI↓ 롱 청산 투매) · 개미 쏠림 = OKX 전체 계좌 롱숏 비율(1H) · "
+                       "고래 쏠림 = OKX 상위 트레이더 포지션 비율(1H) · 참고용, V7·V8-D 신호 미반영"),
         "tiers": {str(k): v for k, v in TOP10_TIER_META.items()},
         "tier_rule": "1군 = 5.5년 V7 연복리 +30~63%, 2군 = +13~23%",
         "volume_rule": ("거래량 배수 = 그날 거래량 ÷ 직전 20일 평균(당일 제외). "
@@ -2846,28 +3211,49 @@ def insights():
 
 @app.get("/api/load")
 def load():
-    latest_raw, src = load_repo_json("confluence_latest.json")
-    bt_raw, _ = load_repo_json("confluence_backtest_v50.json")
-    sh_raw, _ = load_repo_json("shadow_v6_usdt_latest.json")
-    coins = {}
-    if latest_raw:
-        for k in ("BTC", "ETH"):
-            if k in latest_raw:
-                coins[k] = summarize_coin(latest_raw[k])
-    attach_bear_alarm(coins)
-    # api/load은 열려 있는 화면이 계속 새로고침을 제안하지 않도록 안정적인 응답을 유지한다:
-    # top10은 마감된 빗썸 일봉만 쓰고 한 KST 일에 한 번만 새로 읽으며, 실시간 현재가는
-    # /api/live가 맡는다.
-    return jsonify(
-        source=src,
-        coins=coins,
-        backtest=summarize_backtest(bt_raw),
-        shadow=summarize_shadow(sh_raw),
-        v7_e1=v7_payload(sh_raw),
-        eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
-        top10=top10_payload(),
-        external_gates=external_gates_payload(),
-    )
+    # 파생 지표(OKX 조회는 페이싱 때문에 최대 ~4.5초)는 나머지 수집과 동시에 시작해 기다리는 시간을 겹친다.
+    deriv_pool, deriv_fut = None, None
+    try:
+        deriv_pool = ThreadPoolExecutor(max_workers=1)
+        deriv_fut = deriv_pool.submit(deriv_flow_cached)
+    except Exception:
+        deriv_pool, deriv_fut = None, None
+    try:
+        latest_raw, src = load_repo_json("confluence_latest.json")
+        bt_raw, _ = load_repo_json("confluence_backtest_v50.json")
+        sh_raw, _ = load_repo_json("shadow_v6_usdt_latest.json")
+        coins = {}
+        if latest_raw:
+            for k in ("BTC", "ETH"):
+                if k in latest_raw:
+                    coins[k] = summarize_coin(latest_raw[k])
+        attach_bear_alarm(coins)
+        # api/load은 열려 있는 화면이 계속 새로고침을 제안하지 않도록 안정적인 응답을 유지한다:
+        # top10은 마감된 빗썸 일봉만 쓰고 한 KST 일에 한 번만 새로 읽으며, 실시간 현재가는
+        # /api/live가 맡는다. 파생 지표는 120초 캐시라 한 주기 안에서는 같은 값이 내려간다.
+        deriv_pre, deriv_ok = None, False
+        if deriv_fut is not None:
+            try:
+                deriv_pre = deriv_fut.result(timeout=8.0)
+                deriv_ok = True
+            except Exception:
+                deriv_ok = False                  # 8초 안에 안 오면 이번 응답에는 빠지고, 다음 요청이 캐시를 쓴다
+        return jsonify(
+            source=src,
+            coins=coins,
+            backtest=summarize_backtest(bt_raw),
+            shadow=summarize_shadow(sh_raw),
+            v7_e1=v7_payload(sh_raw),
+            eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
+            top10=top10_payload(with_deriv=deriv_ok, deriv_override=deriv_pre),
+            external_gates=external_gates_payload(),
+        )
+    finally:
+        if deriv_pool is not None:
+            try:
+                deriv_pool.shutdown(wait=False)
+            except Exception:
+                pass
 
 
 @app.get("/api/live")

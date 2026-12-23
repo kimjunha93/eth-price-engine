@@ -115,6 +115,7 @@
   .chip-ok { color: var(--ink-2); background: var(--surface-3); border-color: var(--hair); }
   .chip-ok i { background: var(--dot-ok); }
   .chip-hot { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
+  .chip-warn { color: var(--amber); background: transparent; border-color: var(--amber-line); }
   .chip-in { color: var(--long); background: var(--long-soft); }
   .chip-out { color: var(--rose); background: var(--rose-soft); }
   .chip-off { color: var(--ink-3); background: var(--surface-3); }
@@ -261,10 +262,15 @@
   }
   @media (max-width: 340px) { .m-cell { padding: 6px 7px 6px; } }
   .m-cell.is-hot { background: var(--amber-soft); border-color: var(--amber-line); }
+  .m-cell.is-warn { border-color: var(--amber-line); }
   .m-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
   .m-top em { font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--ink-2); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .m-cell .chip { align-self: flex-start; height: 17px; padding: 0 6px; margin-top: 1px; }
-  .m-cell.is-hot .m-top em { color: var(--amber); }
+  .m-top .chip { flex: none; height: 15px; padding: 0 4px; margin-top: 0; }
+  /* 3글자 칩(숏우위)은 320px에서 '펀딩비 8h' 라벨을 밀어내지 않도록 점 아이콘을 빼고 컴팩트하게 */
+  .m-top .chip.chip-slim i { display: none; }
+  .m-cell.is-hot .m-top em,
+  .m-cell.is-warn .m-top em { color: var(--amber); }
   .m-cell b { display: block; font-size: clamp(12px, 3.5vw, 13px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .a-oh .m-cell b.up { color: var(--long); }
   .a-oh .m-cell b.down { color: var(--rose); }
@@ -273,6 +279,69 @@
   .a-oh .m-cell.is-hot b.up,
   .a-oh .m-cell.is-hot b.down,
   .a-oh .m-cell.is-hot b.flat { color: var(--amber); }
+  /* 펀딩비 기준선 — 숏우위(< 0%) · 보통(0~+0.01%, 거래소 기본) · 주의(> +0.01%) · 과열(> +0.03%)
+     — 개미/고래 과밀 라벨과 같은 9.5px 한 줄 */
+  .m-cell .m-sub {
+    display: block; font-size: 9.5px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+    color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .m-cell .m-sub.is-dim { opacity: 0.55; }
+  .m-cell.is-short .m-sub { color: var(--rose); }
+  .m-cell.is-warn .m-sub,
+  .m-cell.is-hot .m-sub { color: var(--amber); }
+
+  /* ── 파생수급 · 개미 쏠림 · 고래 쏠림 (3칸 스트립, OKX 공개 API) ── */
+  .a-deriv {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 0.85fr);
+    border: 1px solid var(--hair-2); border-radius: 11px; background: var(--surface-2);
+    overflow: hidden; min-width: 0;
+  }
+  .d-cell { min-width: 0; padding: 7px 8px 7px; display: flex; flex-direction: column; gap: 2px; }
+  .d-cell + .d-cell { border-left: 1px solid var(--hair-2); }
+  .d-top { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0; }
+  .d-cell em {
+    min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--ink-2);
+    letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .d-cell b {
+    display: block; font-size: clamp(11.5px, 3.3vw, 13px); font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .d-cell b.up { color: var(--long); }
+  .d-cell b.down { color: var(--rose); }
+  .d-cell b.flat { color: var(--ink-3); }
+  /* 과밀 기준선 — 숫자 아래 한 줄 (개미 롱 75%↑ · 공포 45%↓ · 고래 숏 56%↑) */
+  .d-sub {
+    display: block; font-size: 9.5px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+    color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .d-sub.is-dim { opacity: 0.55; }
+  .d-flag {
+    flex: none; display: inline-flex; align-items: center; height: 14px; padding: 0 3px;
+    border-radius: 4px; font-size: 8px; font-weight: 800; line-height: 1; letter-spacing: 0; white-space: nowrap;
+  }
+  .d-flag.hot { color: #ffffff; background: var(--amber); }
+  .d-flag.long { padding: 0 2px; color: var(--long-fg); background: var(--long-bg); }
+  @media (prefers-color-scheme: dark) { .d-flag.hot { color: #231a0c; } }
+  .d-cell.is-hot { background: var(--amber-soft); }
+  .d-cell.is-hot em, .d-cell.is-hot .d-sub { color: var(--amber); }
+  .d-cell.is-hot b,
+  .d-cell.is-hot b.up,
+  .d-cell.is-hot b.down,
+  .d-cell.is-hot b.flat { color: var(--amber); }
+  .d-cell.is-lead { background: var(--long-soft); }
+  .d-cell.is-lead em, .d-cell.is-lead .d-sub { color: var(--long); }
+  .d-cell.is-lead b,
+  .d-cell.is-lead b.up,
+  .d-cell.is-lead b.flat { color: var(--long); }
+  /* 개미·고래 쏠림 롱·숏 동시 표기 — 우세 쪽은 b의 강조색(롱=up / 숏=down / 과밀=amber) 그대로,
+     열세 쪽과 가운데 점은 은은한 회색으로 낮춰 두 비율이 한눈에 들어오게 */
+  .d-cell b.d-pair .d-sep { margin: 0 1px; color: var(--ink-3); opacity: 0.7; font-weight: 700; }
+  .d-cell b.d-pair .d-lose,
+  .d-cell.is-hot b.d-pair .d-lose,
+  .d-cell.is-lead b.d-pair .d-lose { color: var(--ink-3); font-weight: 700; }
+  @media (max-width: 340px) { .d-cell { padding: 6px 7px 6px; } }
 
   /* ── 금액 3열 ── */
   .a-amt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr) minmax(0, 1.28fr); gap: 7px 8px; align-items: stretch; min-width: 0; }
@@ -461,7 +530,7 @@
   .eg-title { font-size: 12px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
   .eg-when { margin-left: auto; font-size: 9.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
   .g-detail { margin-left: auto; min-width: 0; font-size: 9.5px; font-weight: 800; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .eg-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; min-width: 0; }
+  .eg-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; min-width: 0; }
   .eg-cell {
     padding: 8px 8px 9px; border: 1px solid var(--hair-2); border-radius: 11px;
     background: var(--surface-2); min-width: 0;
@@ -762,6 +831,7 @@ function assetCardHtml(a) {
     +   '<span class="a-gap mono ' + gapCls + '">' + gapTxt + '</span>'
     + '</div>'
     + overheatLineHtml(oh, c.rsi14)
+    + derivLineHtml(c)
     + '<div class="a-amt">'
     +   '<div><em>권장 금액</em><b class="mono" data-amt="' + esc(sym) + '">—</b></div>'
     +   '<div><em>실제 보유</em><input class="a-hold" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-sym="'
@@ -1304,18 +1374,48 @@ function ret30Txt(p) {
 function fundingTxt(p) {
   if (p == null || !isFinite(p)) return "-";
   const n = Number(p);
-  const prec = (n > FUNDING_HOT_PCT && Number(n.toFixed(3)) <= FUNDING_HOT_PCT) ? 4 : 3;
+  const r3 = Number(n.toFixed(3));
+  /* 표시 반올림이 경계(0 / +0.01% 주의 / +0.03% 과열)를 넘나들면
+     (0.0102→+0.010%, 0.0299→+0.030%, 0.0301→+0.030%, -0.0002→−0.000%로 보이지 않도록)
+     소수 자리를 늘려 수치와 상태가 서로 모순돼 보이지 않게 한다. */
+  const hot = n > FUNDING_HOT_PCT + FUNDING_EPS;
+  const warn = !hot && n > FUNDING_WARN_PCT + FUNDING_EPS;
+  const neg = n < -FUNDING_EPS;
+  const prec = ((hot && r3 <= FUNDING_HOT_PCT)
+    || (warn && (r3 <= FUNDING_WARN_PCT || r3 >= FUNDING_HOT_PCT))
+    || (neg && r3 >= 0)) ? 4 : 3;
   return fundingStr(n, prec);
 }
 /* 30일 수익률 · 펀딩비 각각의 정상/과열 판정 (참고용, V7 신호 미반영)
-   — 30일 수익률 ≥ +50.0%, 8시간 펀딩비 > +0.03%면 과열. */
+   — 30일 수익률 ≥ +50.0%, 8시간 펀딩비 > +0.03%면 과열.
+   펀딩비 기준 (거래소 기본 중립 금리 = +0.01%):
+     0% 미만 = 숏 우위(숏이 이자 부담) / 0~+0.01% = 보통(거래소 기본) /
+     +0.01% 초과 = 롱 주의 / +0.03% 초과 = 과열. */
 const SURGE_HOT_PCT = 50.0;
 const FUNDING_HOT_PCT = 0.03;
+const FUNDING_WARN_PCT = 0.01;
+const FUNDING_EPS = 0.00005;   /* 서버 반올림(0.0001%) 오차 허용 — 기본 +0.01%는 보통에 포함 */
+const FUNDING_TIP = "펀딩비 0% 미만=숏 우위 / 0~+0.01%=보통(거래소 기본) / +0.01% 초과=롱 주의 / +0.03% 초과=과열";
+/* 8시간 펀딩비 타일 상태 — 숫자 색(양수=롱/음수=숏), 상태 칩, 기준선 서브 라벨, 툴팁 */
+function fundingLevels(fr) {
+  const tail = " · " + FUNDING_TIP + " (참고용 · V7 신호 미반영)";
+  if (fr == null || !isFinite(fr)) {
+    return { state: "na", cls: "flat", chipCls: "chip-na", chipWord: "-",
+             sub: "0% 기준", subCls: " is-dim",
+             tip: "펀딩비 데이터 없음" + tail };
+  }
+  const n = Number(fr);
+  const tip = "8시간 펀딩비 " + fundingTxt(n) + tail;
+  if (n > FUNDING_HOT_PCT + FUNDING_EPS) return { state: "hot", cls: "up", chipCls: "chip-hot", chipWord: "과열", sub: "과열·롱부담↑", subCls: "", tip: tip };
+  if (n > FUNDING_WARN_PCT + FUNDING_EPS) return { state: "warn", cls: "up", chipCls: "chip-warn", chipWord: "주의", sub: "주의·0.03↑과열", subCls: "", tip: tip };
+  if (n < -FUNDING_EPS) return { state: "neg", cls: "down", chipCls: "chip-out chip-slim", chipWord: "숏우위", sub: "0%↓숏·기본0.01", subCls: "", tip: tip };
+  return { state: "pos", cls: "flat", chipCls: "chip-ok", chipWord: "보통", sub: "보통(0~0.01%)", subCls: "", tip: tip };
+}
 function overheatLevels(oh) {
   const o = oh || null;
   const r30 = (o && o.ret30d_pct != null && isFinite(Number(o.ret30d_pct))) ? Number(o.ret30d_pct) : null;
   const fr = (o && o.funding_rate_pct != null && isFinite(Number(o.funding_rate_pct))) ? Number(o.funding_rate_pct) : null;
-  return { r30: r30, fr: fr, surge: r30 != null && r30 >= SURGE_HOT_PCT, fundHot: fr != null && fr > FUNDING_HOT_PCT };
+  return { r30: r30, fr: fr, surge: r30 != null && r30 >= SURGE_HOT_PCT, fundHot: fr != null && fr > FUNDING_HOT_PCT + FUNDING_EPS };
 }
 function overheatLineHtml(oh, rsi14) {
   /* 종목 카드마다 세 수치를 나란히 — 30일 수익률 / 8시간 펀딩비 / RSI(14).
@@ -1328,10 +1428,9 @@ function overheatLineHtml(oh, rsi14) {
   const rsiT = rl ? rl.v.toFixed(1) : "-";
   const surgeChip = lv.r30 == null ? chipHtml("chip-na", "-")
     : (lv.surge ? chipHtml("chip-hot", "과열") : chipHtml("chip-ok", "정상"));
-  const fundChip = lv.fr == null ? chipHtml("chip-na", "-")
-    : (lv.fundHot ? chipHtml("chip-hot", "과열") : chipHtml("chip-ok", "정상"));
   const rsiChip = rl == null ? chipHtml("chip-na", "-")
     : (rl.pass ? chipHtml("chip-in", "통과") : chipHtml("chip-miss", "미달"));
+  const fon = fundingLevels(lv.fr);
   const rsiTip = rl == null ? "RSI(14) 값 없음 · V7 기준 RSI(14) > 50"
     : ("RSI(14) " + rsiT + (rl.pass ? " > 50 통과" : " ≤ 50 미달")
        + " · V7 기준 Close > SMA20 그리고 RSI(14) > 50 · 빗썸 KRW 일봉 00시 마감 종가");
@@ -1343,15 +1442,120 @@ function overheatLineHtml(oh, rsi14) {
     +   '<b class="mono ' + (lv.r30 == null ? "flat" : clsOf(lv.r30)) + '">' + esc(r30Txt) + '</b>'
     +   surgeChip
     + '</div>'
-    + '<div class="m-cell' + (lv.fundHot ? " is-hot" : "") + '" data-metric="funding">'
-    +   '<div class="m-top"><em>펀딩비 8h</em></div>'
-    +   '<b class="mono' + (lv.fr == null ? " flat" : "") + '">' + esc(frTxt) + '</b>'
-    +   fundChip
+    + '<div class="m-cell' + (lv.fundHot ? " is-hot" : (fon.state === "warn" ? " is-warn" : (fon.state === "neg" ? " is-short" : ""))) + '" data-metric="funding" title="' + esc(fon.tip) + '">'
+    +   '<div class="m-top"><em>펀딩비 8h</em>' + chipHtml(fon.chipCls, fon.chipWord) + '</div>'
+    +   '<b class="mono ' + fon.cls + '">' + esc(frTxt) + '</b>'
+    +   '<span class="m-sub' + fon.subCls + '">' + esc(fon.sub) + '</span>'
     + '</div>'
     + '<div class="m-cell" data-metric="rsi14" title="' + esc(rsiTip) + '">'
     +   '<div class="m-top"><em>RSI(14)</em></div>'
     +   '<b class="mono' + (rl ? (rl.pass ? " up" : " flat") : " flat") + '">' + esc(rsiT) + '</b>'
     +   rsiChip
+    + '</div>'
+    + '</div>';
+}
+/* ── 파생수급 · 개미 쏠림 · 고래 쏠림 (OKX 공개 API, 참고용 · V7·V8-D 신호 미반영) ── */
+const DERIV_STATE_CLS = { new_long: "up", short_cover: "up", new_short: "down", long_liquidate: "down" };
+const DERIV_STATE_KR = { new_long: "신규 롱 유입", short_cover: "숏 커버링 반등",
+                         new_short: "신규 숏 유입", long_liquidate: "롱 청산 투매" };
+function derivNum(v) {
+  return (v == null || !isFinite(Number(v))) ? null : Number(v);
+}
+function derivStateLabel(d) {
+  if (!d) return null;
+  if (d.state && DERIV_STATE_KR[d.state]) return DERIV_STATE_KR[d.state];
+  return d.state_label ? String(d.state_label) : null;
+}
+/* 쏠림 % — 롱·숏 둘 다 '롱74 · 숏26'처럼 나란히. 롱 우세=초록(up), 숏 우세=로즈(down),
+   동률=회색(flat). 우세한 쪽만 강조색·굵게, 열세한 쪽은 .d-lose로 회색 처리 */
+function derivSide(o) {
+  const l = derivNum(o && o.long_pct), s = derivNum(o && o.short_pct);
+  if (l == null || s == null) return null;
+  const lr = Math.round(l), sr = Math.round(s);
+  const cls = lr === sr ? "flat" : (lr > sr ? "up" : "down");
+  const lTxt = "롱" + lr, sTxt = "숏" + sr;
+  return {
+    cls: cls,
+    txt: lTxt + " · " + sTxt,
+    html: '<span class="' + (lr >= sr ? "d-win" : "d-lose") + '">' + lTxt + '</span>'
+        + '<span class="d-sep">·</span>'
+        + '<span class="' + (sr > lr ? "d-win" : "d-lose") + '">' + sTxt + '</span>'
+  };
+}
+/* 과밀 기준점 — 2026-12-23 OKX 30일 분포 기준 (참고용 · V7·V8-D 신호 미반영)
+   개미 롱 75%↑ = 롱 과밀 / 개미 롱 45%↓(숏 55%↑) = 공포 숏 쏠림
+   고래 숏 56%↑ = 숏 과밀 / 고래 롱 50%↑ = 특이 롱 우위 */
+const RETAIL_HOT_LONG = 75;
+const RETAIL_FEAR_LONG = 45;
+const WHALE_HOT_SHORT = 56;
+const WHALE_LONG_LEAD = 50;
+/* 보합 기준 — 24h 가격·OI 변화가 둘 다 ±0.5% 이내면 방향성 없는 '보합 · 관망' (4상태 대신) */
+const DERIV_FLAT_PCT = 0.5;
+function derivIsFlat(pc, oc) {
+  return pc != null && oc != null && Math.abs(pc) <= DERIV_FLAT_PCT && Math.abs(oc) <= DERIV_FLAT_PCT;
+}
+/* 24h 수치 서브 라벨 — 예: 가+1.6%·OI+3.2% (320px 1칸 폭에 한 줄로 들어가는 가장 짧은 표기).
+   반올림하면 0.0%가 되는 작은 값(±0.1% 미만)만 소수 둘째 자리까지 쓴다. */
+function derivPctShort(v) {
+  if (v == null || !isFinite(v)) return "—";
+  const n = Number(v);
+  const d = (n !== 0 && Math.abs(n) < 0.1) ? 2 : 1;
+  return pctStr(n, d);
+}
+function derivSub(pc, oc) {
+  if (pc == null && oc == null) return null;
+  return "가" + derivPctShort(pc) + "·OI" + derivPctShort(oc);
+}
+function derivLineHtml(c) {
+  const d = (c && c.deriv_flow) || null;
+  const pc = derivNum(d && d.price_change_24h_pct);
+  const oc = derivNum(d && d.oi_change_24h_pct);
+  const flat = derivIsFlat(pc, oc);
+  const st = flat ? "보합 · 관망" : derivStateLabel(d);
+  const stCls = flat ? "flat" : ((d && DERIV_STATE_CLS[d.state]) || "flat");
+  const subTxt = derivSub(pc, oc);
+  const retail = derivSide(d && d.retail);
+  const whale = derivSide(d && d.whale);
+  const rl = derivNum(d && d.retail && d.retail.long_pct), rs = derivNum(d && d.retail && d.retail.short_pct);
+  const wl = derivNum(d && d.whale && d.whale.long_pct), ws = derivNum(d && d.whale && d.whale.short_pct);
+  const rr = derivNum(d && d.retail && d.retail.ratio), wr = derivNum(d && d.whale && d.whale.ratio);
+  const retailHotLong = rl != null && rl >= RETAIL_HOT_LONG;
+  const retailFear = rl != null && rl <= RETAIL_FEAR_LONG;
+  const retailHot = retailHotLong || retailFear;
+  const whaleHot = ws != null && ws >= WHALE_HOT_SHORT;
+  const whaleLead = !whaleHot && wl != null && wl >= WHALE_LONG_LEAD;
+  const retailSub = retailFear ? "공포 45%↓" : "과밀 75%↑";
+  const whaleSub = whaleLead ? "롱 50%↑" : "과밀 56%↑";
+  const rowTip = "OKX USDT 무기한 · 최근 24h 가격·미결제약정(OI) 변화와 전체 계좌·상위 트레이더 롱숏 비율"
+    + " (가격·OI 둘 다 ±0.5% 이내면 보합·관망) (참고용 · V7·V8-D 신호 미반영)";
+  const stTip = flat
+    ? "24h 가격 " + pctStr(pc, 2) + " · OI " + pctStr(oc, 2) + " → 둘 다 ±0.5% 이내 보합 · 관망"
+    : (st ? "24h 가격 " + pctStr(pc, 2) + " · OI " + pctStr(oc, 2) + " → " + st
+           : "파생수급 데이터 없음 (OKX)");
+  const rtTip = retail
+    ? "OKX 전체 계좌 롱 " + Math.round(rl) + "% / 숏 " + Math.round(rs) + "%" + (rr != null ? " (롱숏 비율 " + rr + ")" : "")
+      + " · 과밀 기준 롱 75%↑ / 공포 기준 롱 45%↓"
+    : "개미 쏠림 데이터 없음 (OKX)";
+  const whTip = whale
+    ? "OKX 상위 트레이더 포지션 롱 " + Math.round(wl) + "% / 숏 " + Math.round(ws) + "%" + (wr != null ? " (비율 " + wr + ")" : "")
+      + " · 과밀 기준 숏 56%↑ / 롱 우위 기준 롱 50%↑"
+    : "고래 쏠림 데이터 없음 (OKX)";
+  return '<div class="a-deriv" title="' + esc(rowTip) + '">'
+    + '<div class="d-cell" data-metric="deriv"><div class="d-top"><em>파생수급</em></div>'
+    +   '<b class="' + stCls + '" title="' + esc(stTip) + '">' + esc(st || "—") + '</b>'
+    +   '<span class="d-sub' + (subTxt ? "" : " is-dim") + '">' + esc(subTxt || "—") + '</span></div>'
+    + '<div class="d-cell' + (retailHot ? " is-hot" : "") + '" data-metric="retail">'
+    +   '<div class="d-top"><em>개미 쏠림</em>'
+    +     (retailHot ? '<span class="d-flag hot">과밀</span>' : '') + '</div>'
+    +   '<b class="mono d-pair ' + (retail ? retail.cls : "flat") + '" title="' + esc(rtTip) + '">' + (retail ? retail.html : "—") + '</b>'
+    +   '<span class="d-sub' + (retail ? "" : " is-dim") + '">' + retailSub + '</span>'
+    + '</div>'
+    + '<div class="d-cell' + (whaleHot ? " is-hot" : (whaleLead ? " is-lead" : "")) + '" data-metric="whale">'
+    +   '<div class="d-top"><em>고래 쏠림</em>'
+    +     (whaleHot ? '<span class="d-flag hot">과밀</span>'
+                 : (whaleLead ? '<span class="d-flag long">롱우위</span>' : '')) + '</div>'
+    +   '<b class="mono d-pair ' + (whale ? whale.cls : "flat") + '" title="' + esc(whTip) + '">' + (whale ? whale.html : "—") + '</b>'
+    +   '<span class="d-sub' + (whale ? "" : " is-dim") + '">' + whaleSub + '</span>'
     + '</div>'
     + '</div>';
 }
@@ -1403,8 +1607,8 @@ function renderGates() {
   card.style.display = "";
   let html = ohHtml;
   if (etf) {
-    const e = etf.eth || {}, c = etf.combined || {};
-    const vals = [e.flow_25d_musd, e.flow_30d_musd, c.flow_25d_musd]
+    const b = etf.btc || {}, e = etf.eth || {};
+    const vals = [b.flow_25d_musd, b.flow_30d_musd, e.flow_25d_musd, e.flow_30d_musd]
       .filter(function (v) { return v != null && isFinite(Number(v)); });
     let ovCls = "chip-off", ovWord = "확인 중";
     if (vals.length) {
@@ -1417,9 +1621,10 @@ function renderGates() {
       + chipHtml(ovCls, ovWord)
       + '<span class="eg-when mono">' + (etf.latest_date ? esc(etf.latest_date) + " 기준" : "—") + '</span></div>'
       + '<div class="eg-cells">'
+      + egCell("BTC 25일", b.flow_25d_musd, b.status_25d)
+      + egCell("BTC 30일", b.flow_30d_musd, b.status_30d)
       + egCell("ETH 25일", e.flow_25d_musd, e.status_25d)
       + egCell("ETH 30일", e.flow_30d_musd, e.status_30d)
-      + egCell("BTC+ETH 25일", c.flow_25d_musd, c.status_25d)
       + '</div></div>';
   }
   if (fng) {
