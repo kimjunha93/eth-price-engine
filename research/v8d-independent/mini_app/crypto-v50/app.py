@@ -9,7 +9,7 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
@@ -1720,8 +1720,716 @@ def deriv_flow_cached():
                 pass
 
 
-def top10_payload(tickers=None, with_deriv=True, deriv_override=None):
+# --------------------------------------------- CoinBoss 청산벽(liq-maxpain) — 참고 표시 전용
+# CoinBoss 무료 API 1회 GET(Top 100 전체·API 키 불필요)으로 Top 10 종목의 7일(d7)·1일(d1)
+# 기준 '가장 두꺼운' 롱(아래)·숏(위) 청산 벽을 받는다. 참고용 표시이며 V7·V8-D 신호 계산에는
+# 쓰지 않는다. 180초 디스크 캐시 + 파일 잠금, 타임아웃 5초. 실패하면 직전 캐시 또는 None으로
+# 폴백해 /api/live·/api/load 응답이 느려지거나 깨지지 않게 한다.
+LIQ_URL = "https://www.coinboss.com/api/liq-maxpain"
+LIQ_TTL_SEC = 180
+LIQ_TIMEOUT = 5.0
+LIQ_CACHE = os.path.join(DATA_DIR, "liq_wall_cache.json")
+LIQ_LOCK = os.path.join(DATA_DIR, "liq_wall_cache.lock")
+
+
+def _liq_price(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(x) or x <= 0:
+        return None
+    if x >= 1:
+        return round(x, 4)
+    return float("%.6g" % x)
+
+
+def _liq_usd(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(x) or x < 0:
+        return None
+    return round(x)
+
+
+def _liq_side(node):
+    """{price, usd, dist_pct} — 가장 두꺼운 롱(아래·음수 거리) 또는 숏(위·양수 거리) 청산 벽."""
+    if not isinstance(node, dict):
+        return None
+    price = _liq_price(node.get("price"))
+    usd = _liq_usd(node.get("usd"))
+    try:
+        dist = float(node.get("distPct"))
+        dist = round(dist, 2) if math.isfinite(dist) else None
+    except (TypeError, ValueError):
+        dist = None
+    if price is None or usd is None:
+        return None
+    return {"price": price, "usd": usd, "dist_pct": dist}
+
+
+def _liq_bucket(node):
+    if not isinstance(node, dict):
+        return None
+    long_side = _liq_side(node.get("long"))
+    short_side = _liq_side(node.get("short"))
+    if long_side is None and short_side is None:
+        return None
+    return {
+        "long": long_side,
+        "short": short_side,
+        "total_long_usd": _liq_usd(node.get("totalLong")),
+        "total_short_usd": _liq_usd(node.get("totalShort")),
+    }
+
+
+def _liq_ts_iso(ms):
+    try:
+        return (datetime.fromtimestamp(float(ms) / 1000.0, timezone.utc)
+                + timedelta(hours=9)).strftime("%Y-%m-%dT%H:%M+09:00")
+    except Exception:
+        return None
+
+
+def _liq_fetch():
+    """CoinBoss liq-maxpain 1회 GET → Top 10 종목 liq_wall dict. 실패는 예외로 올린다."""
+    req = urllib.request.Request(LIQ_URL, headers={"User-Agent": "pickle-miniapp/1.0",
+                                                   "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=LIQ_TIMEOUT) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    rows = (raw or {}).get("data") if isinstance(raw, dict) else None
+    by_sym = {}
+    for r in rows or []:
+        if isinstance(r, dict) and r.get("symbol"):
+            by_sym[str(r["symbol"]).upper()] = r
+    coins = {}
+    for sym, _label in TOP10_ASSETS:
+        r = by_sym.get(sym)
+        if not r:
+            continue
+        d7 = _liq_bucket(r.get("d7"))
+        d1 = _liq_bucket(r.get("d1"))
+        if d7 is None and d1 is None:
+            continue
+        coins[sym] = {
+            "d7": d7,
+            "d1": d1,
+            "price": _liq_price(r.get("price")),
+            "updated_at": _liq_ts_iso(r.get("updatedAt")),
+            "source": "coinboss",
+        }
+    return coins
+
+
+def liq_wall_cached():
+    """Top 10 청산벽 — 180초 디스크 캐시 + 파일 잠금(동시 요청 중복 조회 방지).
+    어떤 실패도 예외를 밖으로 내지 않는다 → 종목별 None이면 화면이 청산벽 줄을 숨긴다."""
+    syms = [s for s, _l in TOP10_ASSETS]
+
+    def _from_cache(c):
+        return {"ok": bool(c.get("ok", True)) and not c.get("stale"),
+                "source": "coinboss", "cache": "fresh",
+                "coins": {s: (c.get("coins") or {}).get(s) for s in syms},
+                "updated_at": c.get("updated_at")}
+
+    cached = _read_json(LIQ_CACHE, {})
+    if not isinstance(cached, dict):
+        cached = {}
+    c_coins = cached.get("coins") if isinstance(cached.get("coins"), dict) else {}
+    try:
+        age = time.time() - float(cached.get("ts") or 0)
+    except (TypeError, ValueError):
+        age = None
+    if c_coins and age is not None and 0 <= age < LIQ_TTL_SEC:
+        return _from_cache(cached)
+
+    lock_f = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        import fcntl
+        lock_f = open(LIQ_LOCK, "w")
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+    except Exception:
+        lock_f = None
+    try:
+        # 잠금을 잡는 사이 다른 요청이 캐시를 채웠으면 그대로 쓴다.
+        cached = _read_json(LIQ_CACHE, {}) or {}
+        c_coins = cached.get("coins") if isinstance(cached.get("coins"), dict) else {}
+        try:
+            age = time.time() - float(cached.get("ts") or 0)
+        except (TypeError, ValueError):
+            age = None
+        if c_coins and age is not None and 0 <= age < LIQ_TTL_SEC:
+            return _from_cache(cached)
+
+        try:
+            fresh = _liq_fetch()
+        except Exception:
+            fresh = {}
+        if fresh:
+            # 이번 조회에서 빠진 종목만 직전 캐시값으로 메운다.
+            merged = {s: (fresh.get(s) or c_coins.get(s)) for s in syms}
+            merged = {k: v for k, v in merged.items() if v is not None}
+            updated = max((v.get("updated_at") or "" for v in fresh.values()), default="") or None
+            _write_json(LIQ_CACHE, {"ts": time.time(), "source": "coinboss", "ok": True,
+                                    "updated_at": updated, "coins": merged})
+            full = all(merged.get(s) for s in syms)
+            return {"ok": full, "source": "coinboss",
+                    "cache": "refreshed" if full else "partial",
+                    "coins": {s: merged.get(s) for s in syms}, "updated_at": updated}
+        if c_coins:
+            # 전부 실패 — 직전 캐시로 폴백하고 180초 뒤에 다시 시도한다(매 요청 5초 대기 방지).
+            _write_json(LIQ_CACHE, {"ts": time.time(), "source": "coinboss", "ok": False,
+                                    "stale": True, "coins": c_coins,
+                                    "updated_at": cached.get("updated_at")})
+            return {"ok": False, "source": "coinboss", "cache": "stale",
+                    "coins": {s: c_coins.get(s) for s in syms},
+                    "updated_at": cached.get("updated_at")}
+        return {"ok": False, "source": "unavailable", "cache": "none", "coins": {}}
+    except Exception:
+        if c_coins:
+            return {"ok": False, "source": "coinboss", "cache": "stale",
+                    "coins": {s: c_coins.get(s) for s in syms},
+                    "updated_at": cached.get("updated_at")}
+        return {"ok": False, "source": "unavailable", "cache": "none", "coins": {}}
+    finally:
+        if lock_f is not None:
+            try:
+                import fcntl
+                fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
+            except Exception:
+                pass
+            try:
+                lock_f.close()
+            except Exception:
+                pass
+
+
+# --------------------------------------------- 실시간 USD/KRW 환율 (청산벽 원화 환산용)
+# 무료 공개 API(open.er-api.com → Coinbase 순)로 1달러당 원화를 받아 30분 디스크 캐시한다.
+# 실패하면 직전 캐시(최대 5분 뒤 재시도) → 그래도 없으면 안전 폴백 1450.0원. 어떤 실패도 예외를
+# 밖으로 내지 않는다. 참고 표시(청산벽 원화 환산) 전용이며 V7·V8-D 신호 계산에는 쓰지 않는다.
+FX_URLS = ("https://open.er-api.com/v6/latest/USD",
+           "https://api.coinbase.com/v2/exchange-rates?currency=USD")
+FX_TTL_SEC = 1800
+FX_RETRY_SEC = 300          # 직전 캐시/폴백으로 버틴 뒤 다시 조회하기까지
+FX_TIMEOUT = 4.0
+FX_FALLBACK = 1450.0
+FX_CACHE = os.path.join(DATA_DIR, "fx_usd_krw_cache.json")
+FX_LOCK = os.path.join(DATA_DIR, "fx_usd_krw.lock")
+
+
+def _fx_source_of(url):
+    return "er-api" if "er-api" in url else "coinbase"
+
+
+def _fx_parse(url, raw):
+    """응답 JSON에서 1달러당 원화(USD/KRW)를 꺼낸다. 범위를 벗어나면 None."""
+    try:
+        if _fx_source_of(url) == "er-api":
+            v = ((raw or {}).get("rates") or {}).get("KRW") if raw.get("result") == "success" else None
+        else:
+            v = (((raw or {}).get("data") or {}).get("rates") or {}).get("KRW")
+        x = float(v)
+    except (AttributeError, TypeError, ValueError):
+        return None
+    if not math.isfinite(x) or x < 500 or x > 5000:
+        return None
+    return round(x, 2)
+
+
+def _fx_fetch():
+    """공개 환율 API 1회 조회 → (usd_krw, source). 모두 실패하면 예외를 올린다."""
+    last_err = None
+    for url in FX_URLS:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "pickle-miniapp/1.0",
+                                                       "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=FX_TIMEOUT) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            rate = _fx_parse(url, raw)
+            if rate:
+                return rate, _fx_source_of(url)
+            last_err = ValueError("no KRW rate: " + url)
+        except Exception as e:
+            last_err = e
+    raise last_err or RuntimeError("fx unavailable")
+
+
+def _fx_cache_rate(cached):
+    try:
+        x = float(cached.get("usd_krw"))
+    except (AttributeError, TypeError, ValueError):
+        return None
+    if not math.isfinite(x) or x < 500 or x > 5000:
+        return None
+    return x
+
+
+def _fx_cache_view(cached, rate):
+    ok = bool(cached.get("ok", True)) and not cached.get("stale")
+    src = cached.get("source") or "er-api"
+    return {"ok": ok, "usd_krw": rate, "source": src,
+            "cache": ("fresh" if ok else ("fallback" if src == "fallback" else "stale")),
+            "updated_at": cached.get("updated_at")}
+
+
+def usd_krw_cached(allow_fetch=True):
+    """USD/KRW — 1800초 디스크 캐시 + 파일 잠금. 실패 시 직전 캐시 → 1450.0 폴백."""
+    def _fresh(c):
+        rate = _fx_cache_rate(c)
+        if not rate:
+            return None
+        try:
+            age = time.time() - float(c.get("ts") or 0)
+        except (TypeError, ValueError):
+            return None
+        ok = bool(c.get("ok", True)) and not c.get("stale")
+        ttl = FX_TTL_SEC if ok else FX_RETRY_SEC
+        if 0 <= age < ttl:
+            return _fx_cache_view(c, rate)
+        return None
+
+    cached = _read_json(FX_CACHE, {})
+    if not isinstance(cached, dict):
+        cached = {}
+    hit = _fresh(cached)
+    if hit:
+        return hit
+    if not allow_fetch:
+        rate = _fx_cache_rate(cached)
+        if rate:
+            return _fx_cache_view(cached, rate)
+        return {"ok": False, "usd_krw": FX_FALLBACK, "source": "fallback",
+                "cache": "fallback", "updated_at": None}
+
+    lock_f = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        import fcntl
+        lock_f = open(FX_LOCK, "w")
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+    except Exception:
+        lock_f = None
+    try:
+        # 잠금을 잡는 사이 다른 요청이 캐시를 채웠으면 그대로 쓴다.
+        cached = _read_json(FX_CACHE, {}) or {}
+        if not isinstance(cached, dict):
+            cached = {}
+        hit = _fresh(cached)
+        if hit:
+            return hit
+        try:
+            rate, src = _fx_fetch()
+            updated = (datetime.now(timezone.utc)
+                       + timedelta(hours=9)).strftime("%Y-%m-%dT%H:%M+09:00")
+            _write_json(FX_CACHE, {"ts": time.time(), "usd_krw": rate, "source": src,
+                                   "ok": True, "updated_at": updated})
+            return {"ok": True, "usd_krw": rate, "source": src, "cache": "refreshed",
+                    "updated_at": updated}
+        except Exception:
+            rate = _fx_cache_rate(cached)
+            if rate:
+                # 직전 캐시로 폴백 — 바로 다시 4초씩 기다리지 않도록 시각을 갱신해 둔다.
+                src = cached.get("source") or "cache"
+                _write_json(FX_CACHE, {"ts": time.time(), "usd_krw": rate, "source": src,
+                                       "ok": False, "stale": True,
+                                       "updated_at": cached.get("updated_at")})
+                return {"ok": False, "usd_krw": rate, "source": src, "cache": "stale",
+                        "updated_at": cached.get("updated_at")}
+            _write_json(FX_CACHE, {"ts": time.time(), "usd_krw": FX_FALLBACK,
+                                   "source": "fallback", "ok": False, "stale": True,
+                                   "updated_at": None})
+            return {"ok": False, "usd_krw": FX_FALLBACK, "source": "fallback",
+                    "cache": "fallback", "updated_at": None}
+    except Exception:
+        rate = _fx_cache_rate(cached)
+        if rate:
+            return _fx_cache_view(cached, rate)
+        return {"ok": False, "usd_krw": FX_FALLBACK, "source": "fallback",
+                "cache": "fallback", "updated_at": None}
+    finally:
+        if lock_f is not None:
+            try:
+                import fcntl
+                fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
+            except Exception:
+                pass
+            try:
+                lock_f.close()
+            except Exception:
+                pass
+
+
+# --------------------------------------------- CoinBoss 큰 청산맵 (liq-map + liq-heatmap)
+# 종목 카드의 '청산벽 7D' 행 → 큰 청산맵 모달. CoinBoss 공개 API 두 개(가격대별 청산 막대·누적선
+# + 핵심 클러스터 8곳)를 60초 메모리/디스크 캐시로 묶어 내려준다. 참고용 표시이며 V7·V8-D
+# 신호 계산에는 쓰지 않는다.
+LQMAP_URL = "https://www.coinboss.com/api/liq-map"
+LQHEAT_URL = "https://www.coinboss.com/api/liq-heatmap"
+LQ_TTL_SEC = 60
+LQ_TIMEOUT = 5.0
+LQ_CACHE = os.path.join(DATA_DIR, "liq_map_cache.json")
+LQ_LOCK = os.path.join(DATA_DIR, "liq_map_cache.lock")
+LQ_RANGES = ("24h", "3d", "7d", "1M")
+LQ_RANGE_LABEL = {"24h": "24시간", "3d": "3일", "7d": "7일", "1M": "1개월", "1d": "1일"}
+LQ_MEM = {}                  # 프로세스 안 메모리 캐시(같은 프로세스가 이어질 때만 쓰임)
+LQ_MEM_LOCK = threading.Lock()
+
+
+def _lq_unwrap(raw):
+    """CoinBoss 응답 방어 파싱 — {"success":true,"data":{...}} 또는 바로 dict."""
+    if not isinstance(raw, dict):
+        return None
+    if raw.get("success") is False:
+        return None
+    inner = raw.get("data")
+    if isinstance(inner, dict) and inner:
+        return inner
+    return raw
+
+
+def _lq_get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "pickle-miniapp/1.0",
+                                               "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=LQ_TIMEOUT) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    d = _lq_unwrap(raw)
+    if not isinstance(d, dict) or not d:
+        raise ValueError("CoinBoss 응답 형식이 올바르지 않습니다")
+    return d
+
+
+def _lq_cum_from_bins(bins):
+    """cum 배열이 없거나 길이가 다를 때: 롱은 현재가 쪽(위)부터의 누적, 숏은 현재가 쪽(아래)부터 누적."""
+    n = len(bins)
+    cum = [0] * n
+    run = 0
+    for i in range(n - 1, -1, -1):
+        if bins[i]["side"] == "long":
+            run += bins[i]["total"]
+            cum[i] = run
+        else:
+            run = 0
+    run = 0
+    for i in range(n):
+        if bins[i]["side"] == "short":
+            run += bins[i]["total"]
+            cum[i] = run
+        else:
+            run = 0
+    return cum
+
+
+def _lq_parse_map(d):
+    """liq-map 응답 → bins/cum/현재가 등 정규화. bins가 비면 None."""
+    bins = []
+    for b in (d.get("bins") or []):
+        if not isinstance(b, dict):
+            continue
+        price = _liq_price(b.get("price"))
+        total = _liq_usd(b.get("total"))
+        side = str(b.get("side") or "").strip().lower()
+        if price is None or total is None or side not in ("long", "short"):
+            continue
+        bins.append({"price": price, "side": side, "total": total})
+    if not bins:
+        return None
+    cum_raw = d.get("cum") if isinstance(d.get("cum"), list) else []
+    if len(cum_raw) == len(bins):
+        cum = []
+        for v in cum_raw:
+            x = _liq_usd(v)
+            cum.append(x if x is not None else 0)
+    else:
+        cum = _lq_cum_from_bins(bins)
+    for i, b in enumerate(bins):
+        b["cum"] = cum[i]
+    cur = _liq_price(d.get("currentPrice"))
+    if cur is None:
+        cur = bins[0]["price"]
+    total_long = _liq_usd(d.get("totalLong"))
+    total_short = _liq_usd(d.get("totalShort"))
+    if total_long is None:
+        total_long = sum(b["total"] for b in bins if b["side"] == "long")
+    if total_short is None:
+        total_short = sum(b["total"] for b in bins if b["side"] == "short")
+    max_bin = _liq_usd(d.get("maxBin"))
+    if not max_bin:
+        max_bin = max(b["total"] for b in bins)
+    return {
+        "currentPrice": cur,
+        "binWidth": _liq_price(d.get("binWidth")),
+        "bins": bins,
+        "cum": cum,
+        "maxBin": max_bin,
+        "totalLong": total_long,
+        "totalShort": total_short,
+        "actualLiq24h": _liq_usd(d.get("actualLiq24h")),
+        "mapRange": (str(d.get("range")).strip() if d.get("range") else None),
+        "updatedAt": _liq_ts_iso(d.get("updatedAt")),
+    }
+
+
+def _lq_parse_heat(d):
+    """liq-heatmap(model=2) 응답 → 핵심 클러스터 최대 8곳(규모순)."""
+    max_notional = _liq_usd(d.get("maxNotional")) or 0
+    clusters = []
+    for c in (d.get("clusters") or []):
+        if not isinstance(c, dict):
+            continue
+        price = _liq_price(c.get("price"))
+        usd = _liq_usd(c.get("usd"))
+        if price is None or usd is None:
+            continue
+        try:
+            strength = float(c.get("strength"))
+        except (TypeError, ValueError):
+            strength = None
+        if strength is None or not math.isfinite(strength):
+            strength = (usd / max_notional) if max_notional else 0.0
+        clusters.append({"price": price, "usd": usd,
+                         "strength": round(max(0.0, min(1.0, strength)), 4)})
+    clusters.sort(key=lambda x: x["usd"], reverse=True)
+    return {"clusters": clusters[:8],
+            "currentPrice": _liq_price(d.get("currentPrice")),
+            "updatedAt": _liq_ts_iso(d.get("updatedAt"))}
+
+
+def _lq_fetch_pair(sym, rng):
+    """liq-map + liq-heatmap 병렬 GET. 각 결과(또는 예외)를 dict로 돌려준다."""
+    urls = {
+        "map": LQMAP_URL + "?symbol=" + sym + "&range=" + rng,
+        "heat": LQHEAT_URL + "?symbol=" + sym + "&range=" + rng + "&model=2",
+    }
+    out = {}
+
+    def _one(k, url):
+        try:
+            out[k] = _lq_get(url)
+        except Exception as e:
+            out[k + "_err"] = e
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futs = [pool.submit(_one, k, u) for k, u in urls.items()]
+        for f in futs:
+            f.result()
+    return out
+
+
+def _lq_err_text(err):
+    if err is None:
+        return "응답 없음"
+    s = str(err).strip()
+    if isinstance(err, ValueError) and s:
+        return s[:160]
+    return (type(err).__name__ + ((": " + s) if s else ""))[:160]
+
+
+def _lq_cache_entries():
+    raw = _read_json(LQ_CACHE, {})
+    entries = raw.get("entries") if isinstance(raw, dict) else None
+    return entries if isinstance(entries, dict) else {}
+
+
+def _lq_cache_put(key, entry):
+    """파일 잠금 안에서 호출 — 항목 하나만 갱신하고 3일 넘은 항목은 정리한다."""
+    entries = _lq_cache_entries()
+    entries[key] = entry
+    now = time.time()
+    kept = {}
+    for k, v in entries.items():
+        if not isinstance(v, dict):
+            continue
+        try:
+            age = now - float(v.get("ts") or 0)
+        except (TypeError, ValueError):
+            continue
+        if 0 <= age < 3 * 86400:
+            kept[k] = v
+    _write_json(LQ_CACHE, {"ts": now, "entries": kept})
+
+
+def _lq_result(sym, rng, entry, cache, warnings=None, warning=None):
+    m = entry.get("map") or {}
+    h = entry.get("heat") or {}
+    map_rng = m.get("mapRange")
+    range_note = None
+    if map_rng and map_rng != rng and not (rng == "24h" and map_rng == "1d"):
+        range_note = ("CoinBoss 청산맵 막대·누적선은 " + LQ_RANGE_LABEL.get(map_rng, map_rng) +
+                      " 기준으로만 제공돼, 위·아래 핵심 청산벽(" + LQ_RANGE_LABEL.get(rng, rng) +
+                      " 기준)과 기간이 다릅니다")
+    out = {
+        "ok": True,
+        "symbol": sym,
+        "range": rng,
+        "rangeLabel": LQ_RANGE_LABEL.get(rng, rng),
+        "mapRange": map_rng,
+        "mapRangeLabel": LQ_RANGE_LABEL.get(map_rng, map_rng) if map_rng else None,
+        "rangeNote": range_note,
+        "source": "coinboss",
+        "cache": cache,
+        "fetchedAt": _kst_now_iso(),
+        "updatedAt": m.get("updatedAt") or h.get("updatedAt"),
+        "mapUpdatedAt": m.get("updatedAt"),
+        "clustersUpdatedAt": h.get("updatedAt"),
+        "currentPrice": m.get("currentPrice"),
+        "binWidth": m.get("binWidth"),
+        "bins": m.get("bins") or [],
+        "cum": m.get("cum") or [],
+        "maxBin": m.get("maxBin"),
+        "totalLong": m.get("totalLong"),
+        "totalShort": m.get("totalShort"),
+        "actualLiq24h": m.get("actualLiq24h"),
+        "clusters": h.get("clusters") or [],
+        "warnings": list(warnings or []),
+        "rule": ("CoinBoss 공개 API(liq-map·liq-heatmap model=2) · 30개 거래소 모델 추정 · "
+                 "참고용, V7·V8-D 신호 미반영"),
+    }
+    if warning:
+        out["warning"] = warning
+    return out
+
+
+def liq_map_cached(sym, rng):
+    """종목·기간별 큰 청산맵 — 60초 메모리/디스크 캐시 + 파일 잠금. 예외를 밖으로 내지 않는다."""
+    key = sym + "|" + rng
+    now = time.time()
+
+    def _mem_fresh():
+        with LQ_MEM_LOCK:
+            m = LQ_MEM.get(key)
+        if not isinstance(m, dict):
+            return None
+        try:
+            age = now - float(m.get("ts") or 0)
+        except (TypeError, ValueError):
+            return None
+        return m if 0 <= age < LQ_TTL_SEC else None
+
+    hit = _mem_fresh()
+    if hit:
+        return _lq_result(sym, rng, hit, "memory")
+
+    cached = None
+    lock_f = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        import fcntl
+        lock_f = open(LQ_LOCK, "w")
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+    except Exception:
+        lock_f = None
+    try:
+        # 잠금을 잡는 사이 다른 요청이 캐시를 채웠으면 그대로 쓴다.
+        hit = _mem_fresh()
+        if hit:
+            return _lq_result(sym, rng, hit, "memory")
+        cached = _lq_cache_entries().get(key)
+        if not isinstance(cached, dict) or not isinstance(cached.get("map"), dict):
+            cached = None
+        if cached:
+            try:
+                age = now - float(cached.get("ts") or 0)
+            except (TypeError, ValueError):
+                age = None
+            if age is not None and 0 <= age < LQ_TTL_SEC:
+                with LQ_MEM_LOCK:
+                    LQ_MEM[key] = cached
+                return _lq_result(sym, rng, cached, "fresh")
+
+        raw = _lq_fetch_pair(sym, rng)
+        map_data = _lq_parse_map(raw.get("map")) if isinstance(raw.get("map"), dict) else None
+        heat_data = _lq_parse_heat(raw.get("heat")) if isinstance(raw.get("heat"), dict) else None
+        if map_data is None:
+            if cached:
+                with LQ_MEM_LOCK:
+                    LQ_MEM[key] = cached
+                return _lq_result(sym, rng, cached, "stale",
+                                  warning="CoinBoss 실시간 갱신 실패 — 직전 캐시(" +
+                                          (cached["map"].get("updatedAt") or "이전") + ") 표시")
+            return {"ok": False, "symbol": sym, "range": rng,
+                    "rangeLabel": LQ_RANGE_LABEL.get(rng, rng),
+                    "source": "coinboss", "cache": "none",
+                    "error": "CoinBoss 청산맵을 불러오지 못했습니다: " +
+                             _lq_err_text(raw.get("map_err"))}
+
+        warnings = []
+        if heat_data is None:
+            warnings.append("핵심 청산벽(클러스터)을 불러오지 못했습니다: " +
+                            _lq_err_text(raw.get("heat_err")))
+        entry = {"ts": time.time(), "map": map_data,
+                 "heat": heat_data or {"clusters": [], "updatedAt": None}}
+        _lq_cache_put(key, entry)
+        with LQ_MEM_LOCK:
+            LQ_MEM[key] = entry
+        return _lq_result(sym, rng, entry, "refreshed", warnings=warnings)
+    except Exception as e:
+        if cached:
+            return _lq_result(sym, rng, cached, "stale",
+                              warning="청산맵 갱신 중 오류 — 직전 캐시 표시")
+        return {"ok": False, "symbol": sym, "range": rng,
+                "rangeLabel": LQ_RANGE_LABEL.get(rng, rng),
+                "source": "coinboss", "cache": "none",
+                "error": "CoinBoss 청산맵을 불러오지 못했습니다: " + _lq_err_text(e)}
+    finally:
+        if lock_f is not None:
+            try:
+                import fcntl
+                fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
+            except Exception:
+                pass
+            try:
+                lock_f.close()
+            except Exception:
+                pass
+
+
+def _liq_krw_price(price, usd_krw):
+    """달러 가격 → 원화: 1,000원 이상은 원 단위 정수, 10원 이상은 소수 1자리, 그 아래는 2자리."""
+    try:
+        x = float(price) * float(usd_krw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(x) or x <= 0:
+        return None
+    if x >= 1000:
+        return int(round(x))
+    if x >= 10:
+        return round(x, 1)
+    return round(x, 2)
+
+
+def _liq_bucket_with_krw(bucket, usd_krw):
+    if not isinstance(bucket, dict):
+        return bucket
+    out = dict(bucket)
+    for side in ("long", "short"):
+        node = out.get(side)
+        if isinstance(node, dict):
+            n2 = dict(node)
+            n2["krw_price"] = _liq_krw_price(node.get("price"), usd_krw)
+            out[side] = n2
+    return out
+
+
+def _liq_with_krw(entry, usd_krw):
+    """청산벽 종목 dict에 usd_krw와 d7/d1 각 벽의 krw_price를 붙인 사본."""
+    if not isinstance(entry, dict):
+        return entry
+    out = dict(entry)
+    out["usd_krw"] = usd_krw
+    out["d7"] = _liq_bucket_with_krw(entry.get("d7"), usd_krw)
+    out["d1"] = _liq_bucket_with_krw(entry.get("d1"), usd_krw)
+    return out
+
+
+def top10_payload(tickers=None, with_deriv=True, deriv_override=None,
+                  with_liq=True, liq_override=None, fx_override=None):
     """10종목 카드 + 상단 요약 — 보유 → 돌파 임박 순으로 세워서 내려준다."""
+    # fx_override: dict(이미 조회한 환율) / None(여기서 조회) / False(캐시만 읽고 조회는 안 함)
     coins, meta = top10_cached()
     ordered, live_map, dist_map = top10_ranked(coins, tickers or {})
     try:
@@ -1739,6 +2447,35 @@ def top10_payload(tickers=None, with_deriv=True, deriv_override=None):
             except Exception:
                 deriv = {"ok": False, "source": "unavailable", "cache": "none", "coins": {}}
     dcoins = (deriv or {}).get("coins") or {}
+    liq = None
+    if with_liq:
+        if isinstance(liq_override, dict):
+            liq = liq_override
+        else:
+            try:
+                liq = liq_wall_cached()
+            except Exception:
+                liq = {"ok": False, "source": "unavailable", "cache": "none", "coins": {}}
+    lcoins = (liq or {}).get("coins") or {}
+    fx = None
+    usd_krw = None
+    if with_liq:
+        if isinstance(fx_override, dict):
+            fx = fx_override
+        else:
+            try:
+                fx = usd_krw_cached(allow_fetch=(fx_override is None))
+            except Exception:
+                fx = None
+        try:
+            v = float((fx or {}).get("usd_krw"))
+            usd_krw = round(v, 2) if math.isfinite(v) and v > 0 else None
+        except (TypeError, ValueError):
+            usd_krw = None
+        if usd_krw is None:
+            usd_krw = FX_FALLBACK
+            fx = {"ok": False, "usd_krw": FX_FALLBACK, "source": "fallback",
+                  "cache": "fallback", "updated_at": None}
     out_coins = {}
     for rank, (sym, _label) in enumerate(ordered, 1):
         raw_coin = coins.get(sym) or {"symbol": sym}
@@ -1754,6 +2491,9 @@ def top10_payload(tickers=None, with_deriv=True, deriv_override=None):
         c["overheat"] = overheat_info(raw_coin, frates.get(sym))
         if with_deriv:
             c["deriv_flow"] = dcoins.get(sym)
+        if with_liq:
+            lw = lcoins.get(sym)
+            c["liq_wall"] = _liq_with_krw(lw, usd_krw) if lw is not None else None
         out_coins[sym] = c
     longs = [s for s, _l in ordered if out_coins[s].get("signal") == "LONG"]
     cashes = [s for s, _l in ordered if out_coins[s].get("signal") == "CASH"]
@@ -1786,6 +2526,13 @@ def top10_payload(tickers=None, with_deriv=True, deriv_override=None):
             },
             "deriv": ({"ok": bool(deriv.get("ok")), "source": deriv.get("source")}
                       if deriv is not None else None),
+            "liq": ({"ok": bool(liq.get("ok")), "source": liq.get("source"),
+                     "updated_at": liq.get("updated_at"),
+                     "usd_krw": usd_krw,
+                     "usd_krw_source": (fx or {}).get("source"),
+                     "usd_krw_cache": (fx or {}).get("cache"),
+                     "usd_krw_updated_at": (fx or {}).get("updated_at")}
+                    if liq is not None else None),
         },
         "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
         "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(00시 마감 종가 기준 20일선 이격 + RSI14)",
@@ -1796,6 +2543,9 @@ def top10_payload(tickers=None, with_deriv=True, deriv_override=None):
                        "(가격↑·OI↑ 신규 롱 유입 / 가격↑·OI↓ 숏 커버링 반등 / 가격↓·OI↑ 신규 숏 유입 / "
                        "가격↓·OI↓ 롱 청산 투매) · 개미 쏠림 = OKX 전체 계좌 롱숏 비율(1H) · "
                        "고래 쏠림 = OKX 상위 트레이더 포지션 비율(1H) · 참고용, V7·V8-D 신호 미반영"),
+        "liq_rule": ("청산벽 = CoinBoss 30개 거래소 모델 추정 · 7일(d7)/1일(d1) 기준 가장 두꺼운 "
+                     "롱(아래)·숏(위) 청산 벽 · 원화 가격은 실시간 USD/KRW 환율 환산(30분 캐시) · "
+                     "참고용, V7·V8-D 신호 미반영"),
         "tiers": {str(k): v for k, v in TOP10_TIER_META.items()},
         "tier_rule": "1군 = 5.5년 V7 연복리 +30~63%, 2군 = +13~23%",
         "volume_rule": ("거래량 배수 = 그날 거래량 ÷ 직전 20일 평균(당일 제외). "
@@ -3199,6 +3949,61 @@ def models_payload(tickers=None):
     }
 
 
+@app.get("/api/liq-map")
+def liq_map_endpoint():
+    # 종목 큰 청산맵 모달 — CoinBoss liq-map + liq-heatmap(model=2) 통합 + 실시간 USD/KRW.
+    sym = str(request.args.get("symbol") or "").strip().upper()
+    rng = str(request.args.get("range") or "7d").strip()
+    if not re.match(r"^[A-Z0-9]{2,12}$", sym):
+        return jsonify(ok=False, symbol=sym or None, range=rng,
+                       error="symbol 파라미터가 필요합니다 (예: symbol=ETH)")
+    if rng not in LQ_RANGES:
+        return jsonify(ok=False, symbol=sym, range=rng,
+                       error="range는 24h, 3d, 7d, 1M 중 하나여야 합니다")
+    pool = ThreadPoolExecutor(max_workers=2)
+    try:
+        lq_fut = pool.submit(liq_map_cached, sym, rng)
+        fx_fut = pool.submit(usd_krw_cached)
+        try:
+            data = lq_fut.result(timeout=8.0)
+        except Exception as e:
+            data = {"ok": False, "symbol": sym, "range": rng,
+                    "error": "CoinBoss 청산맵을 불러오지 못했습니다: " + _lq_err_text(e)}
+        if not isinstance(data, dict):
+            data = {"ok": False, "symbol": sym, "range": rng,
+                    "error": "청산맵 응답을 만들지 못했습니다"}
+        if data.get("ok"):
+            rate, src, fcache, fupd = FX_FALLBACK, "fallback", "fallback", None
+            try:
+                fx = fx_fut.result(timeout=3.0)
+            except Exception:
+                fx = None
+            try:
+                v = float((fx or {}).get("usd_krw"))
+                if math.isfinite(v) and v > 0:
+                    rate = round(v, 2)
+                    src = (fx or {}).get("source") or "er-api"
+                    fcache = (fx or {}).get("cache")
+                    fupd = (fx or {}).get("updated_at")
+            except (TypeError, ValueError):
+                pass
+            data["fxRate"] = rate
+            data["fxSource"] = src
+            data["fxCache"] = fcache
+            data["fxUpdatedAt"] = fupd
+        else:
+            try:
+                fx_fut.cancel()
+            except Exception:
+                pass
+        return jsonify(data)
+    finally:
+        try:
+            pool.shutdown(wait=False)
+        except Exception:
+            pass
+
+
 @app.get("/api/v8d")
 def v8d_endpoint():
     return jsonify(models_payload())
@@ -3211,13 +4016,18 @@ def insights():
 
 @app.get("/api/load")
 def load():
-    # 파생 지표(OKX 조회는 페이싱 때문에 최대 ~4.5초)는 나머지 수집과 동시에 시작해 기다리는 시간을 겹친다.
+    # 파생 지표(OKX 조회는 페이싱 때문에 최대 ~4.5초)와 청산벽(CoinBoss 1회 GET, 캐시 180초)은
+    # 나머지 수집과 동시에 시작해 기다리는 시간을 겹친다.
     deriv_pool, deriv_fut = None, None
+    liq_fut = None
+    fx_fut = None
     try:
-        deriv_pool = ThreadPoolExecutor(max_workers=1)
+        deriv_pool = ThreadPoolExecutor(max_workers=3)
         deriv_fut = deriv_pool.submit(deriv_flow_cached)
+        liq_fut = deriv_pool.submit(liq_wall_cached)
+        fx_fut = deriv_pool.submit(usd_krw_cached)
     except Exception:
-        deriv_pool, deriv_fut = None, None
+        deriv_pool, deriv_fut, liq_fut, fx_fut = None, None, None, None
     try:
         latest_raw, src = load_repo_json("confluence_latest.json")
         bt_raw, _ = load_repo_json("confluence_backtest_v50.json")
@@ -3238,6 +4048,20 @@ def load():
                 deriv_ok = True
             except Exception:
                 deriv_ok = False                  # 8초 안에 안 오면 이번 응답에는 빠지고, 다음 요청이 캐시를 쓴다
+        liq_pre, liq_ok = None, False
+        if liq_fut is not None:
+            try:
+                liq_pre = liq_fut.result(timeout=5.5)
+                liq_ok = True
+            except Exception:
+                liq_ok = False                    # 5초 타임아웃을 넘겨도 나머지 응답은 그대로 내려간다
+        fx_pre, fx_ok = None, False
+        if fx_fut is not None:
+            try:
+                fx_pre = fx_fut.result(timeout=4.5)
+                fx_ok = True
+            except Exception:
+                fx_ok = False                     # 환율이 늦으면 직전 캐시/폴백으로 내려간다
         return jsonify(
             source=src,
             coins=coins,
@@ -3245,7 +4069,9 @@ def load():
             shadow=summarize_shadow(sh_raw),
             v7_e1=v7_payload(sh_raw),
             eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
-            top10=top10_payload(with_deriv=deriv_ok, deriv_override=deriv_pre),
+            top10=top10_payload(with_deriv=deriv_ok, deriv_override=deriv_pre,
+                                with_liq=liq_ok, liq_override=liq_pre,
+                                fx_override=(fx_pre if fx_ok else False)),
             external_gates=external_gates_payload(),
         )
     finally:
@@ -3258,6 +4084,15 @@ def load():
 
 @app.get("/api/live")
 def live():
+    # 파생 지표(OKX)와 청산벽(CoinBoss)은 동시에 시작해 티커 조회와 기다리는 시간을 겹친다.
+    live_pool, deriv_fut, liq_fut, fx_fut = None, None, None, None
+    try:
+        live_pool = ThreadPoolExecutor(max_workers=3)
+        deriv_fut = live_pool.submit(deriv_flow_cached)
+        liq_fut = live_pool.submit(liq_wall_cached)
+        fx_fut = live_pool.submit(usd_krw_cached)
+    except Exception:
+        live_pool, deriv_fut, liq_fut, fx_fut = None, None, None, None
     tickers = {}
     try:
         markets = ",".join("KRW-" + c for c, _l in TOP10_ASSETS)
@@ -3282,13 +4117,45 @@ def live():
                 coins[k] = summarize_coin(latest_raw[k])
     attach_bear_alarm(coins)
 
-    return jsonify(
-        source=src,
-        tickers=tickers,
-        coins=coins,
-        shadow=summarize_shadow(sh_raw),
-        v7_e1=v7_payload(sh_raw),
-        eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
-        top10=top10_payload(tickers),
-        external_gates=external_gates_payload(),
-    )
+    try:
+        deriv_pre, deriv_ok = None, False
+        if deriv_fut is not None:
+            try:
+                deriv_pre = deriv_fut.result(timeout=8.0)
+                deriv_ok = True
+            except Exception:
+                deriv_ok = False
+        liq_pre, liq_ok = None, False
+        if liq_fut is not None:
+            try:
+                liq_pre = liq_fut.result(timeout=5.5)
+                liq_ok = True
+            except Exception:
+                liq_ok = False
+        fx_pre, fx_ok = None, False
+        if fx_fut is not None:
+            try:
+                fx_pre = fx_fut.result(timeout=4.5)
+                fx_ok = True
+            except Exception:
+                fx_ok = False
+        top10 = (top10_payload(tickers, with_deriv=deriv_ok, deriv_override=deriv_pre,
+                               with_liq=liq_ok, liq_override=liq_pre,
+                               fx_override=(fx_pre if fx_ok else False))
+                 if live_pool is not None else top10_payload(tickers))
+        return jsonify(
+            source=src,
+            tickers=tickers,
+            coins=coins,
+            shadow=summarize_shadow(sh_raw),
+            v7_e1=v7_payload(sh_raw),
+            eth_funding_90d=summarize_funding((sh_raw or {}).get("eth_funding_90d")),
+            top10=top10,
+            external_gates=external_gates_payload(),
+        )
+    finally:
+        if live_pool is not None:
+            try:
+                live_pool.shutdown(wait=False)
+            except Exception:
+                pass
