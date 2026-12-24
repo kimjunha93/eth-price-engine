@@ -1,8 +1,8 @@
 {
   "version": "eth-forecast-intake-v1",
   "status": "historical_references_only",
-  "asof_utc": "2026-12-23T23:13:38+00:00",
-  "snapshot_sha256": "2aba9fe6c15722701eca79c1ef5b0a0ee143dbcb167de157e340ab9cf0760d85",
+  "asof_utc": "2026-12-24T03:27:22+00:00",
+  "snapshot_sha256": "44935e5461b3e56477aaa7752977aba935860938a7ac494aadf29a124e0698b4",
   "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
   "policy": {
     "price": "historical median as reference, not independently validated full path",
@@ -18,32 +18,32 @@
   "markets": {
     "Upbit": {
       "status": "ok_asof_snapshot",
-      "daily_rows": 3373,
-      "anchor": 2087000.0,
-      "daily_close_utc": "2026-12-23T00:00:00+00:00",
+      "daily_rows": 3374,
+      "anchor": 2060000.0,
+      "daily_close_utc": "2026-12-24T00:00:00+00:00",
       "stage_reference": {
         "0.05": {
           "status": "no_exact_landmark"
         },
         "0.1": {
-          "status": "no_exact_landmark"
-        },
-        "0.15": {
           "status": "historical_reference_only",
           "stage": 3,
-          "age": 3,
-          "stage_start_utc": "2026-12-19T00:00:00+00:00",
-          "anchor": 2123000.0,
-          "observed_extreme": 2147000.0,
+          "age": 14,
+          "stage_start_utc": "2026-12-09T00:00:00+00:00",
+          "anchor": 2037000.0,
+          "observed_extreme": 2154000.0,
           "reference": {
-            "stage_fixed": 2420702.652317725,
-            "stage_clip": 2420702.652317725,
+            "stage_fixed": 2301730.4954432156,
+            "stage_clip": 2301730.4954432156,
             "training": [
-              21,
-              22,
-              21
+              41,
+              42,
+              19
             ]
           }
+        },
+        "0.15": {
+          "status": "no_exact_landmark"
         },
         "0.2": {
           "status": "no_exact_landmark"
@@ -67,9 +67,9 @@
     },
     "Bitstamp": {
       "status": "ok_asof_snapshot",
-      "daily_rows": 3331,
-      "anchor": 1546.51,
-      "daily_close_utc": "2026-12-23T00:00:00+00:00",
+      "daily_rows": 3332,
+      "anchor": 1524.51,
+      "daily_close_utc": "2026-12-24T00:00:00+00:00",
       "stage_reference": {
         "status": "not_enabled_no_market_specific_replay"
       },
