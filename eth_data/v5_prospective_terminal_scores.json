@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-25T10:18:27.868707+00:00",
-  "observed_records": 68,
+  "generated_utc": "2026-12-25T17:41:16.114719+00:00",
+  "observed_records": 69,
   "policy": "Remote HEAD observation before final hourly candle opens; terminal only, shortened effective horizon; overlapping observations, no trading or full-window extrema evidence",
   "summary": {
     "4": {
@@ -14,24 +14,24 @@
       "flat_anchor_mae_log_pct": 1.4470730349346494
     },
     "12": {
-      "n": 41,
-      "terminal_mae_log_pct": 2.3039182812212107,
-      "flat_anchor_mae_log_pct": 2.3593695299732658
+      "n": 42,
+      "terminal_mae_log_pct": 2.3164565404825543,
+      "flat_anchor_mae_log_pct": 2.382362032037658
     },
     "16": {
-      "n": 50,
-      "terminal_mae_log_pct": 3.1621231826495024,
-      "flat_anchor_mae_log_pct": 3.1096678211015036
+      "n": 52,
+      "terminal_mae_log_pct": 3.1557738935957693,
+      "flat_anchor_mae_log_pct": 3.1091411641337183
     },
     "20": {
-      "n": 59,
-      "terminal_mae_log_pct": 2.944484228906675,
-      "flat_anchor_mae_log_pct": 2.814629164302529
+      "n": 61,
+      "terminal_mae_log_pct": 2.924891910227191,
+      "flat_anchor_mae_log_pct": 2.8059964979434953
     },
     "24": {
-      "n": 62,
-      "terminal_mae_log_pct": 3.058165169794847,
-      "flat_anchor_mae_log_pct": 3.0149442526568087
+      "n": 63,
+      "terminal_mae_log_pct": 3.0138374071488645,
+      "flat_anchor_mae_log_pct": 2.9670879946781294
     }
   },
   "scores": [
@@ -2266,6 +2266,26 @@
       "flat_anchor_error_pct": 0.1412097198637167
     },
     {
+      "anchor": "2026-12-24T16:00:00+00:00",
+      "observed_utc": "2026-12-24T21:58:45.819857+00:00",
+      "hours": 20,
+      "remaining_hours_at_observation": 14.020605595277777,
+      "actual": 2171000.0,
+      "predicted": 2135247.959800504,
+      "absolute_log_error_pct": 1.66051105375617,
+      "flat_anchor_error_pct": 2.2357708175035707
+    },
+    {
+      "anchor": "2026-12-24T16:00:00+00:00",
+      "observed_utc": "2026-12-24T21:58:45.819857+00:00",
+      "hours": 24,
+      "remaining_hours_at_observation": 18.02060559527778,
+      "actual": 2123000.0,
+      "predicted": 2128644.397369877,
+      "absolute_log_error_pct": 0.2655161230979593,
+      "flat_anchor_error_pct": 0.0
+    },
+    {
       "anchor": "2026-12-24T20:00:00+00:00",
       "observed_utc": "2026-12-25T02:29:13.562915+00:00",
       "hours": 8,
@@ -2284,6 +2304,46 @@
       "predicted": 2058577.8361915105,
       "absolute_log_error_pct": 3.2226906314730552,
       "flat_anchor_error_pct": 3.008104583064138
+    },
+    {
+      "anchor": "2026-12-24T20:00:00+00:00",
+      "observed_utc": "2026-12-25T02:29:13.562915+00:00",
+      "hours": 16,
+      "remaining_hours_at_observation": 9.512899190277777,
+      "actual": 2171000.0,
+      "predicted": 2061567.8926845398,
+      "absolute_log_error_pct": 5.172108464058382,
+      "flat_anchor_error_pct": 5.102665680703996
+    },
+    {
+      "anchor": "2026-12-24T20:00:00+00:00",
+      "observed_utc": "2026-12-25T02:29:13.562915+00:00",
+      "hours": 20,
+      "remaining_hours_at_observation": 13.512899190277777,
+      "actual": 2123000.0,
+      "predicted": 2059569.3819775092,
+      "absolute_log_error_pct": 3.033325964608675,
+      "flat_anchor_error_pct": 2.8668948632004314
+    },
+    {
+      "anchor": "2026-12-25T00:00:00+00:00",
+      "observed_utc": "2026-12-25T10:18:27.868707+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 1.6922586925,
+      "actual": 2171000.0,
+      "predicted": 2110410.8394923117,
+      "absolute_log_error_pct": 2.8305251701976504,
+      "flat_anchor_error_pct": 3.32505461667774
+    },
+    {
+      "anchor": "2026-12-25T00:00:00+00:00",
+      "observed_utc": "2026-12-25T10:18:27.868707+00:00",
+      "hours": 16,
+      "remaining_hours_at_observation": 5.692258692499999,
+      "actual": 2123000.0,
+      "predicted": 2105620.9968695138,
+      "absolute_log_error_pct": 0.8219748704464989,
+      "flat_anchor_error_pct": 1.0892837991741824
     }
   ]
 }
