@@ -259,6 +259,14 @@
     .q-tier.t1 { color: #f6d690; background: #2c2210; border-color: #4a3a16; }
     .q-tier.t2 { color: #98a1ac; background: #1b2129; border-color: #2b333d; }
   }
+  /* 종목별 마감 시각 배지 — 가격 줄 오른쪽(예: 마감 20시) */
+  .a-close {
+    margin-left: auto; flex: none; display: inline-flex; align-items: center;
+    padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; letter-spacing: 0;
+    line-height: 1.3; white-space: nowrap;
+    color: var(--ink-2); background: var(--surface-3); border: 1px solid var(--hair);
+  }
+  @media (max-width: 340px) { .a-close { padding: 2px 5px; font-size: 8.5px; } }
   .a-chip { flex: none; padding: 4px 9px; border-radius: 99px; font-size: 10px; font-weight: 800; white-space: nowrap; letter-spacing: 0.01em; line-height: 1.2; }
   .a-chip.buy { background: var(--long-bg); color: var(--long-fg); }
   .a-chip.sell { background: var(--rose); color: #ffffff; }
@@ -792,7 +800,7 @@
     <div class="m-err" id="modelErrors" style="display:none"></div>
   </section>
 
-  <div class="a-cap"><b>V8-D 종목별 시그널</b><span>보유 → 돌파 임박 순</span></div>
+  <div class="a-cap"><b>V8-D 종목별 시그널</b><span>종목별 마감 기준 · 돌파 임박 순</span></div>
   <section class="assets" id="assetList" aria-label="V8-D 종목별 시그널"></section>
 
   <section class="card" aria-label="최근 30일 판단 흐름">
@@ -928,6 +936,10 @@ const TIER_FALLBACK = { SOL: 1, ETH: 1, AVAX: 1, BTC: 1, XRP: 1, DOGE: 1,
                         TRX: 2, ADA: 2, BCH: 2, LINK: 2 };
 const TIER_LABEL = { 1: "1군", 2: "2군" };
 const TIER_TIP = { 1: "1군 · 5.5년 V7 연복리 +30~63%", 2: "2군 · 5.5년 V7 연복리 +13~23%" };
+/* 종목별 최적 마감 시각(KST) — 서버(top10.coins[].close_hour_kst)가 우선이고, 응답이 없을 때
+   (공유 링크 스냅샷)는 아래 사본을 쓴다. 전 역사 24개 마감 시간대 백테스트 1등 시간. */
+const CLOSE_HOUR_FALLBACK = { BTC: 20, ETH: 17, XRP: 22, SOL: 17, DOGE: 14, ADA: 6,
+                              AVAX: 23, LINK: 0, TRX: 20, BCH: 22 };
 
 function tierOf(sym, c) {
   const t = c && (c.tier === 1 || c.tier === 2) ? c.tier : TIER_FALLBACK[sym];
@@ -1027,10 +1039,18 @@ function assetCardHtml(a) {
   const trigLabel = c.signal === "LONG" ? "현금 전환가" : "상승 전환가";
   const trig = sw == null ? "—" : switchWon(sw);
   const gapTxt = swGap == null ? "—" : (Math.abs(swGap) < 1 ? pctStr(swGap, 2) : pctStr(swGap, 1));
+  const closeH = (typeof c.close_hour_kst === "number" && isFinite(c.close_hour_kst)) ? c.close_hour_kst
+    : (CLOSE_HOUR_FALLBACK[sym] != null ? CLOSE_HOUR_FALLBACK[sym] : null);
+  const closeTxt = closeH != null ? ("마감 " + closeH + "시") : "";
+  const closeTip = closeH != null
+    ? ("빗썸 KRW 1시간봉 → " + closeH + "시(KST) 마감 일봉 기준"
+       + (c.last_closed_bar_kst ? " · 마지막 마감 " + String(c.last_closed_bar_kst).slice(0, 16).replace("T", " ") : ""))
+    : "종목별 마감 시각";
   /* 미돌파(상승 전환가 대기)는 중립 슬레이트 톤, 돌파(현금 전환가) 상태에서만 방향 톤 */
   const gapCls = swGap == null ? "flat" : (c.signal === "LONG" ? clsOf(swGap) : "wait");
   const swTip = "현재가에서 전환가까지 " + gapTxt
-    + " · 다음 일봉(00시 마감) 종가가 전환가를 넘으면 보유, 아니면 현금";
+    + (closeH != null ? " · 다음 일봉(" + closeH + "시 마감) 종가가 전환가를 넘으면 보유, 아니면 현금"
+                      : " · 다음 일봉(종목별 마감 시각) 종가가 전환가를 넘으면 보유, 아니면 현금");
   const oh = c.overheat || null;
   const lv = overheatLevels(oh);
   const ohActive = !!(lv.surge || lv.fundHot);
@@ -1051,6 +1071,7 @@ function assetCardHtml(a) {
     + '<div class="a-pxrow">'
     +   '<b class="a-px mono">' + won(p.krw) + '</b>'
     +   '<span class="a-chg mono ' + clsOf(p.chg) + '">' + chgTxt + '</span>'
+    +   (closeTxt ? '<span class="a-close mono" title="' + esc(closeTip) + '">' + closeTxt + '</span>' : '')
     + '</div>'
     + '<div class="a-trig" title="' + esc(swTip) + '">'
     +   '<em>' + trigLabel + '</em>'
@@ -1123,10 +1144,14 @@ function renderFlow() {
   const range = document.getElementById("flowRange");
   if (!box) return;
   box.innerHTML = TOP_ASSETS().map(a => flowRowHtml(a[0], recentOf(a[0]))).join("");
-  const first = TOP_ASSETS().map(a => recentOf(a[0])).filter(r => r.length)[0] || [];
-  range.textContent = first.length
-    ? dotLabel(first[0].date) + " – " + dotLabel(first[first.length - 1].date)
-    : "—";
+  const all = TOP_ASSETS().map(a => recentOf(a[0])).filter(r => r.length);
+  let lo = null, hi = null;
+  all.forEach(function (rows) {
+    const a = rows[0] && rows[0].date, b = rows[rows.length - 1] && rows[rows.length - 1].date;
+    if (a && (!lo || a < lo)) lo = a;
+    if (b && (!hi || b > hi)) hi = b;
+  });
+  range.textContent = lo ? dotLabel(lo) + " – " + dotLabel(hi) : "—";
 }
 
 /* ── 하락장 경보 (Top 10 전종목 — 200일선 · 50/200 데드크로스 · RSI14) ── */
@@ -1198,7 +1223,9 @@ function renderAlarm() {
     + rows.map(alarmRow).join("");
 
   const days = list.map(a => (bearOf(a[0]) || {}).as_of).filter(Boolean).sort();
-  document.getElementById("alarmAsOf").textContent = days.length ? dotLabel(days[days.length - 1]) + " 종가" : "—";
+  const perCoin = list.some(a => { const c = coinOf(a[0]); return c && c.close_hour_kst != null; });
+  document.getElementById("alarmAsOf").textContent = perCoin ? "종목별 마감 기준"
+    : (days.length ? dotLabel(days[days.length - 1]) + " 종가" : "—");
 }
 
 let insightsState = "loading";
@@ -1474,7 +1501,8 @@ function summaryNumbers() {
     const ds = syms.map(function (s) { return coins[s] && coins[s].as_of; }).filter(Boolean).sort();
     if (ds.length) asof = ds[ds.length - 1];
   }
-  return { longN: longN, cashN: cashN, asof: asof };
+  const perCoin = syms.some(function (s) { return coins[s] && coins[s].close_hour_kst != null; });
+  return { longN: longN, cashN: cashN, asof: asof, perCoinClose: perCoin };
 }
 function etfCombined25(etf) {
   if (!etf) return null;
@@ -1559,7 +1587,7 @@ function renderMarketSummary() {
       + '</b> · 관망 <b class="mono">' + esc(sn.cashN) + '</b>';
   }
   const whenEl = document.getElementById("marketAsOf");
-  if (whenEl) whenEl.textContent = sn.asof ? dotLabel(sn.asof) + " 종가" : "";
+  if (whenEl) whenEl.textContent = sn.perCoinClose ? "종목별 마감 기준" : (sn.asof ? dotLabel(sn.asof) + " 종가" : "");
 
   /* 왼쪽/위: 큰손 자금 — 미국 현물 ETF 25일 누적 순유입·순유출 */
   const etfBox = document.getElementById("msEtf");
@@ -1689,7 +1717,7 @@ function overheatLineHtml(oh, rsi14) {
   const fon = fundingLevels(lv.fr);
   const rsiTip = rl == null ? "RSI(14) 값 없음 · V7 기준 RSI(14) > 50"
     : ("RSI(14) " + rsiT + (rl.pass ? " > 50 통과" : " ≤ 50 미달")
-       + " · V7 기준 Close > SMA20 그리고 RSI(14) > 50 · 빗썸 KRW 일봉 00시 마감 종가");
+       + " · V7 기준 Close > SMA20 그리고 RSI(14) > 50 · 빗썸 KRW 1시간봉 → 종목별 마감 시각 일봉 종가");
   const tip = hot ? overheatTip(oh)
     : "30일 수익률 ≥ +50.0% 또는 8시간 펀딩비 > +0.03%면 과열 (참고용 · V7 신호 미반영)";
   return '<div class="a-oh" title="' + esc(tip) + '">'
@@ -2442,7 +2470,7 @@ function lqmRender(d) {
 }
 
 function rsiLevels(v) {
-  /* V7 RSI(14) 기준 — 빗썸 KRW 일봉 00시 마감 종가(서버가 이미 1자리로 반올림) 기준, 50 초과면 통과 */
+  /* V7 RSI(14) 기준 — 종목별 마감 시각 일봉 종가(서버가 이미 1자리로 반올림) 기준, 50 초과면 통과 */
   if (v == null || !isFinite(Number(v))) return null;
   const n = Number(v);
   return { v: n, pass: n > 50 };

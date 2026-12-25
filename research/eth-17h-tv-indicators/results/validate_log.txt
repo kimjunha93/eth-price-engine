@@ -1,0 +1,70 @@
+== White's Reality Check (full family, B=2000, block 30d) ==
+  RC chunk 0/100290 2s
+  RC chunk 15000/100290 10s
+  RC chunk 30000/100290 18s
+  RC chunk 45000/100290 22s
+  RC chunk 60000/100290 26s
+  RC chunk 75000/100290 29s
+  RC chunk 90000/100290 32s
+{
+ "rc_mean_p": 0.9985,
+ "rc_log_p": 0.9995,
+ "V_obs_mean_daily": 0.0002969828783534467,
+ "V_obs_log_daily": 0.0002591398952063173,
+ "rc_mean_p_tierA": 0.991,
+ "rc_log_p_tierA": 0.9855,
+ "V_obs_mean_daily_tierA": 0.00021787785226479173,
+ "V_obs_log_daily_tierA": 0.0002591398952063173,
+ "boot_max_mean_qtl": [
+  0.0010684412554837763,
+  0.0016602601041086017,
+  0.001963212990667671
+ ],
+ "boot_max_log_qtl": [
+  0.0010462874779477715,
+  0.0016342220129445194,
+  0.0018945432093460113
+ ]
+} (34s)
+[mean] p<0.05: 0  q<0.05: 0  q<0.10: 0  Bonferroni thr 4.99e-07, p<bonf: 0
+[sharpe] p<0.05: 0  q<0.05: 0  q<0.10: 0  Bonferroni thr 4.99e-07, p<bonf: 0
+/workspace/.local/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1214: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/workspace/.local/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1214: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/workspace/.local/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1214: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/workspace/.local/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1214: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/workspace/.local/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1214: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/workspace/.local/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1214: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/workspace/.local/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1214: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+   k  n_unique   med_cagr  med_sharpe    med_mdd  med_trades  pct_beat_full_cagr  pct_beat_full_sharpe  pct_beat_is_cagr  pct_beat_oos_cagr  pct_beat_both_cagr  pct_beat_both_sharpe  n_full_cagr_winner  winner_survive_oos_pct  winner_survive_both_pct  n_full_sharpe_winner  sharpe_winner_survive_oos_pct  pct_q_mean_lt05  pct_q_sharpe_lt05  best_cagr  best_sharpe  best_calmar  med_oos_sharpe
+0  1        43  48.863586    0.981245  66.664797       124.0            6.976744              4.651163         37.209302           0.000000            0.000000              0.000000                   3                0.000000                 0.000000                     2                       0.000000              0.0                0.0  70.416847     1.233976     1.454840        0.419470
+1  2       867  39.407036    0.979533  47.686356        81.0            2.998847              5.536332         15.570934           2.191465            0.346021              0.692042                  26               26.923077                11.538462                    48                      27.083333              0.0                0.0  81.355822     1.385565    10.765988        0.529004
+2  3     10333  30.811704    0.933294  41.451098        63.0            0.832285              2.429111          5.913094           1.151650            0.135488              0.464531                  86               30.232558                16.279070                   251                      32.270916              0.0                0.0  81.017829     1.399714    20.402977        0.579632
+3  4     80249  24.887406    0.883959  38.571918        56.0            0.157011              1.127740          2.321524           0.421189            0.023676              0.161996                 126               23.809524                15.079365                   905                      35.138122              0.0                0.0  84.314414     1.441691    27.702324        0.586331
+   k   n_raw  pct_beat_full_cagr  pct_beat_full_sharpe  pct_beat_both_cagr   med_cagr
+0  1      44            6.818182              4.545455            0.000000  48.887976
+1  2     924            2.922078              5.411255            0.324675  39.827602
+2  3   12320            0.803571              2.264610            0.113636  28.975821
+3  4  117040            0.145249              0.964627            0.016234  18.328254
+   k                                                          id     is_cagr   oos_cagr  oos_sharpe  full_cagr  beats_v7_oos
+0  1                                        Supertrend.st1_state  177.970049  11.606262    0.471091  70.416847         False
+1  2                             Supertrend.st1_state+CMF.cmf>th  185.194085   4.017018    0.284404  66.070824         False
+2  3               EMA.fast>slow+Supertrend.st1_state+CMF.cmf>th  196.760726   7.640426    0.386265  72.294296         False
+3  4  SMA.close>mid+EMA.fast>slow+Supertrend.st1_state+CMF.cmf>0  189.441221  24.745482    0.807495  84.314414         False
+candidates: 88
+
+TOP5 by full CAGR:
+       tier  k                                                   entry_ids  full_cagr   full_mdd  full_calmar  full_sharpe  trades   win_rate     is_cagr   oos_cagr   etf_cagr
+11725     A  4  SMA.close>mid+EMA.fast>slow+Supertrend.st1_state+CMF.cmf>0  84.314414  38.789271     2.173653     1.441691      72  43.055556  189.441221  24.745482  39.162930
+98031     C  3                              Ichimoku.tk+CCI.above100_exit0  81.453108  48.710451     1.672190     1.317537      35  60.000000  187.201440  21.973220  36.112632
+53        A  2                          SMA.close>mid+Supertrend.st1_state  81.355822  51.610605     1.576339     1.385565      48  43.750000  169.937544  28.569418  35.699345
+100119    C  3                            OBV.break_high+VWAP.close>vwap30  81.250966  60.940965     1.333273     1.298176      35  60.000000  172.833317  27.249803  21.466845
+1317      A  3                SMA.close>mid+Supertrend.st1_state+CMF.cmf>0  81.017829  46.626071     1.737608     1.399714      83  38.554217  177.722678  25.007440  39.768689
+
+saved validation outputs (52s)

@@ -1,0 +1,4733 @@
+{
+ "baselines": {
+  "buy_hold": {
+   "cagr_pct": 19.11,
+   "mdd_pct": 93.69,
+   "calmar": 0.2,
+   "sharpe": 0.65,
+   "final": 5.0722,
+   "total_return_pct": 407.22,
+   "mdd_peak": "2018-01-14",
+   "mdd_trough": "2018-12-15",
+   "vol_ann_pct": 84.6,
+   "is_cagr_pct": 79.27,
+   "is_mdd_pct": 93.69,
+   "is_calmar": 0.85,
+   "is_sharpe": 1.13,
+   "oos_cagr_pct": -16.38,
+   "oos_mdd_pct": 74.95,
+   "oos_calmar": -0.22,
+   "oos_sharpe": 0.07,
+   "etf_cagr_pct": -12.77,
+   "etf_mdd_pct": 71.31,
+   "etf_calmar": -0.18,
+   "etf_sharpe": 0.12,
+   "yearly": {
+    "2017": 131.4,
+    "2018": -80.7,
+    "2019": -1.6,
+    "2020": 467.1,
+    "2021": 396.4,
+    "2022": -67.8,
+    "2023": 91.7,
+    "2024": 46.1,
+    "2025": -11.2,
+    "2026": -48.7
+   }
+  },
+  "v7": {
+   "cagr_pct": 67.92,
+   "mdd_pct": 61.44,
+   "calmar": 1.11,
+   "sharpe": 1.22,
+   "final": 123.0013,
+   "total_return_pct": 12200.13,
+   "mdd_peak": "2018-01-14",
+   "mdd_trough": "2018-12-28",
+   "vol_ann_pct": 55.5,
+   "is_cagr_pct": 120.3,
+   "is_mdd_pct": 61.44,
+   "is_calmar": 1.96,
+   "is_sharpe": 1.52,
+   "oos_cagr_pct": 32.79,
+   "oos_mdd_pct": 35.65,
+   "oos_calmar": 0.92,
+   "oos_sharpe": 0.91,
+   "etf_cagr_pct": 43.66,
+   "etf_mdd_pct": 35.65,
+   "etf_calmar": 1.22,
+   "etf_sharpe": 1.1,
+   "trades": 144,
+   "win_rate_pct": 31.9,
+   "exposure_pct": 44.0,
+   "yearly": {
+    "2017": 77.6,
+    "2018": -20.5,
+    "2019": 18.6,
+    "2020": 335.9,
+    "2021": 310.9,
+    "2022": 8.8,
+    "2023": 28.1,
+    "2024": 83.8,
+    "2025": 34.3,
+    "2026": 19.1
+   }
+  }
+ },
+ "sweep_summary": {
+  "grid_lim4": {
+   "n": 72,
+   "median_cagr_pct": -0.26,
+   "max_cagr_pct": 21.04,
+   "min_cagr_pct": -19.45,
+   "n_beat_v7_full": 0,
+   "n_beat_v7_oos": 0,
+   "n_beat_v7_calmar": 0,
+   "n_beat_bh_full": 6,
+   "max_oos_cagr_pct": 6.22,
+   "max_calmar": 0.44
+  },
+  "grid_mkt9": {
+   "n": 72,
+   "median_cagr_pct": -0.01,
+   "max_cagr_pct": 21.04,
+   "min_cagr_pct": -19.12,
+   "n_beat_v7_full": 0,
+   "n_beat_v7_oos": 0,
+   "n_beat_v7_calmar": 0,
+   "n_beat_bh_full": 6,
+   "max_oos_cagr_pct": 6.31,
+   "max_calmar": 0.44
+  },
+  "reversion": {
+   "n": 96,
+   "median_cagr_pct": -12.8,
+   "max_cagr_pct": 14.9,
+   "min_cagr_pct": -33.84,
+   "n_beat_v7_full": 0,
+   "n_beat_v7_oos": 0,
+   "n_beat_v7_calmar": 0,
+   "n_beat_bh_full": 0,
+   "max_oos_cagr_pct": 0.33,
+   "max_calmar": 0.34
+  },
+  "trendline_A": {
+   "n": 108,
+   "median_cagr_pct": 40.97,
+   "max_cagr_pct": 65.73,
+   "min_cagr_pct": 15.31,
+   "n_beat_v7_full": 0,
+   "n_beat_v7_oos": 0,
+   "n_beat_v7_calmar": 2,
+   "n_beat_bh_full": 104,
+   "max_oos_cagr_pct": 26.38,
+   "max_calmar": 1.23
+  },
+  "trendline_B": {
+   "n": 108,
+   "median_cagr_pct": 16.72,
+   "max_cagr_pct": 59.35,
+   "min_cagr_pct": -17.73,
+   "n_beat_v7_full": 0,
+   "n_beat_v7_oos": 0,
+   "n_beat_v7_calmar": 4,
+   "n_beat_bh_full": 48,
+   "max_oos_cagr_pct": 29.33,
+   "max_calmar": 1.4
+  }
+ },
+ "featured": [
+  {
+   "id": "wide365_K10_breakout_nostop_lim4",
+   "group": "wide365",
+   "N": 365,
+   "K": 10,
+   "mode": "wide365",
+   "policy": "breakout",
+   "stop_pct": null,
+   "fee_bp": 4.0,
+   "cagr_pct": 21.04,
+   "mdd_pct": 51.6,
+   "calmar": 0.41,
+   "sharpe": 0.78,
+   "final": 5.8886,
+   "total_return_pct": 488.86,
+   "mdd_peak": "2018-05-05",
+   "mdd_trough": "2018-12-15",
+   "vol_ann_pct": 31.2,
+   "is_cagr_pct": 46.79,
+   "is_mdd_pct": 51.6,
+   "is_calmar": 0.91,
+   "is_sharpe": 1.11,
+   "oos_cagr_pct": 2.44,
+   "oos_mdd_pct": 15.66,
+   "oos_calmar": 0.16,
+   "oos_sharpe": 0.32,
+   "etf_cagr_pct": 3.91,
+   "etf_mdd_pct": 8.71,
+   "etf_calmar": 0.45,
+   "etf_sharpe": 0.55,
+   "grid_sells": 70,
+   "grid_sell_win_rate_pct": 77.1,
+   "grid_sell_mean_pct": 47.905,
+   "grid_sells_per_year": 7.5,
+   "days_per_grid_sell": 48.44,
+   "rebal_sells": 5,
+   "total_sells": 75,
+   "total_sells_per_year": 8.1,
+   "days_per_sell": 45.21,
+   "days_per_profit_take": 62.8,
+   "sell_win_rate_pct": 72.0,
+   "worst_sell_pct": -46.39,
+   "stop_events": 0,
+   "stop_worst_pct": null,
+   "rebal_count": 7,
+   "rebal_turnover": 1.4,
+   "fee_total_pct": 0.1,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2018-05-05",
+     "trough": "2018-12-15",
+     "depth_pct": 51.6,
+     "recovery": "2019-05-12",
+     "days": 361,
+     "trough_days": 215
+    },
+    {
+     "peak": "2019-06-26",
+     "trough": "2020-03-16",
+     "depth_pct": 46.6,
+     "recovery": "2020-07-25",
+     "days": 378,
+     "trough_days": 251
+    },
+    {
+     "peak": "2022-04-05",
+     "trough": "2022-06-19",
+     "depth_pct": 15.7,
+     "recovery": "2024-01-11",
+     "days": 644,
+     "trough_days": 75
+    },
+    {
+     "peak": "2020-09-02",
+     "trough": "2020-09-24",
+     "depth_pct": 15.2,
+     "recovery": "2020-11-07",
+     "days": 66,
+     "trough_days": 22
+    },
+    {
+     "peak": "2018-02-17",
+     "trough": "2018-04-06",
+     "depth_pct": 12.4,
+     "recovery": "2018-05-04",
+     "days": 76,
+     "trough_days": 48
+    }
+   ],
+   "yearly": {
+    "2017": 28.1,
+    "2018": -15.2,
+    "2019": 16.3,
+    "2020": 214.1,
+    "2021": 31.7,
+    "2022": -9.6,
+    "2023": 11.3,
+    "2024": 11.3,
+    "2025": 6.5,
+    "2026": -5.5
+   }
+  },
+  {
+   "id": "wide365_K10_breakout_stop3_lim4",
+   "group": "wide365",
+   "N": 365,
+   "K": 10,
+   "mode": "wide365",
+   "policy": "breakout",
+   "stop_pct": 0.03,
+   "fee_bp": 4.0,
+   "cagr_pct": 20.07,
+   "mdd_pct": 45.97,
+   "calmar": 0.44,
+   "sharpe": 0.81,
+   "final": 5.4648,
+   "total_return_pct": 446.48,
+   "mdd_peak": "2019-06-26",
+   "mdd_trough": "2020-03-16",
+   "vol_ann_pct": 28.0,
+   "is_cagr_pct": 44.27,
+   "is_mdd_pct": 45.97,
+   "is_calmar": 0.96,
+   "is_sharpe": 1.15,
+   "oos_cagr_pct": 2.44,
+   "oos_mdd_pct": 15.66,
+   "oos_calmar": 0.16,
+   "oos_sharpe": 0.32,
+   "etf_cagr_pct": 3.91,
+   "etf_mdd_pct": 8.71,
+   "etf_calmar": 0.45,
+   "etf_sharpe": 0.55,
+   "grid_sells": 68,
+   "grid_sell_win_rate_pct": 77.9,
+   "grid_sell_mean_pct": 49.022,
+   "grid_sells_per_year": 7.3,
+   "days_per_grid_sell": 49.87,
+   "rebal_sells": 0,
+   "total_sells": 68,
+   "total_sells_per_year": 7.3,
+   "days_per_sell": 49.87,
+   "days_per_profit_take": 63.98,
+   "sell_win_rate_pct": 77.9,
+   "worst_sell_pct": -46.39,
+   "stop_events": 1,
+   "stop_worst_pct": -1.9,
+   "rebal_count": 2,
+   "rebal_turnover": 0.9,
+   "fee_total_pct": 0.1,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2019-06-26",
+     "trough": "2020-03-16",
+     "depth_pct": 46.0,
+     "recovery": "2020-07-25",
+     "days": 378,
+     "trough_days": 251
+    },
+    {
+     "peak": "2018-05-05",
+     "trough": "2019-01-29",
+     "depth_pct": 41.3,
+     "recovery": "2019-05-12",
+     "days": 361,
+     "trough_days": 260
+    },
+    {
+     "peak": "2022-04-05",
+     "trough": "2022-06-19",
+     "depth_pct": 15.7,
+     "recovery": "2024-01-11",
+     "days": 644,
+     "trough_days": 75
+    },
+    {
+     "peak": "2020-09-02",
+     "trough": "2020-09-24",
+     "depth_pct": 15.1,
+     "recovery": "2020-11-07",
+     "days": 66,
+     "trough_days": 22
+    },
+    {
+     "peak": "2018-02-17",
+     "trough": "2018-04-06",
+     "depth_pct": 12.4,
+     "recovery": "2018-05-04",
+     "days": 76,
+     "trough_days": 48
+    }
+   ],
+   "yearly": {
+    "2017": 28.1,
+    "2018": -19.7,
+    "2019": 15.9,
+    "2020": 209.3,
+    "2021": 31.5,
+    "2022": -9.6,
+    "2023": 11.3,
+    "2024": 11.3,
+    "2025": 6.5,
+    "2026": -5.5
+   }
+  },
+  {
+   "id": "roll60_K10_breakout_nostop_lim4",
+   "group": "roll",
+   "N": 60,
+   "K": 10,
+   "mode": "roll",
+   "policy": "breakout",
+   "stop_pct": null,
+   "fee_bp": 4.0,
+   "cagr_pct": 10.75,
+   "mdd_pct": 73.4,
+   "calmar": 0.15,
+   "sharpe": 0.46,
+   "final": 2.5808,
+   "total_return_pct": 158.08,
+   "mdd_peak": "2018-01-29",
+   "mdd_trough": "2018-12-15",
+   "vol_ann_pct": 44.8,
+   "is_cagr_pct": 29.82,
+   "is_mdd_pct": 73.4,
+   "is_calmar": 0.41,
+   "is_sharpe": 0.83,
+   "oos_cagr_pct": -3.47,
+   "oos_mdd_pct": 66.51,
+   "oos_calmar": -0.05,
+   "oos_sharpe": 0.14,
+   "etf_cagr_pct": 0.83,
+   "etf_mdd_pct": 41.54,
+   "etf_calmar": 0.02,
+   "etf_sharpe": 0.21,
+   "grid_sells": 510,
+   "grid_sell_win_rate_pct": 67.5,
+   "grid_sell_mean_pct": 4.785,
+   "grid_sells_per_year": 54.9,
+   "days_per_grid_sell": 6.65,
+   "rebal_sells": 28,
+   "total_sells": 538,
+   "total_sells_per_year": 57.9,
+   "days_per_sell": 6.3,
+   "days_per_profit_take": 9.86,
+   "sell_win_rate_pct": 63.9,
+   "worst_sell_pct": -51.31,
+   "stop_events": 0,
+   "stop_worst_pct": null,
+   "rebal_count": 43,
+   "rebal_turnover": 5.8,
+   "fee_total_pct": 0.9,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2018-01-29",
+     "trough": "2018-12-15",
+     "depth_pct": 73.4,
+     "recovery": "2020-12-02",
+     "days": 1003,
+     "trough_days": 308
+    },
+    {
+     "peak": "2022-04-05",
+     "trough": "2022-06-19",
+     "depth_pct": 66.5,
+     "recovery": "2024-12-05",
+     "days": 973,
+     "trough_days": 75
+    },
+    {
+     "peak": "2025-10-27",
+     "trough": "2026-12-15",
+     "depth_pct": 41.5,
+     "recovery": null,
+     "days": 422,
+     "trough_days": 414
+    },
+    {
+     "peak": "2025-01-20",
+     "trough": "2025-04-07",
+     "depth_pct": 38.5,
+     "recovery": "2025-07-10",
+     "days": 171,
+     "trough_days": 77
+    },
+    {
+     "peak": "2021-12-09",
+     "trough": "2022-01-24",
+     "depth_pct": 23.9,
+     "recovery": "2022-03-25",
+     "days": 106,
+     "trough_days": 46
+    }
+   ],
+   "yearly": {
+    "2017": 45.5,
+    "2018": -52.1,
+    "2019": 11.5,
+    "2020": 128.9,
+    "2021": 72.8,
+    "2022": -48.6,
+    "2023": 59.3,
+    "2024": 39.3,
+    "2025": 5.0,
+    "2026": -29.9
+   }
+  },
+  {
+   "id": "roll30_K10_breakout_stop5_lim4",
+   "group": "roll",
+   "N": 30,
+   "K": 10,
+   "mode": "roll",
+   "policy": "breakout",
+   "stop_pct": 0.05,
+   "fee_bp": 4.0,
+   "cagr_pct": 4.88,
+   "mdd_pct": 51.54,
+   "calmar": 0.09,
+   "sharpe": 0.33,
+   "final": 1.5567,
+   "total_return_pct": 55.67,
+   "mdd_peak": "2021-12-09",
+   "mdd_trough": "2026-11-09",
+   "vol_ann_pct": 26.6,
+   "is_cagr_pct": 29.85,
+   "is_mdd_pct": 37.84,
+   "is_calmar": 0.79,
+   "is_sharpe": 1.06,
+   "oos_cagr_pct": -12.82,
+   "oos_mdd_pct": 51.51,
+   "oos_calmar": -0.25,
+   "oos_sharpe": -0.49,
+   "etf_cagr_pct": -13.44,
+   "etf_mdd_pct": 51.51,
+   "etf_calmar": -0.26,
+   "etf_sharpe": -0.36,
+   "grid_sells": 623,
+   "grid_sell_win_rate_pct": 72.9,
+   "grid_sell_mean_pct": 4.89,
+   "grid_sells_per_year": 67.1,
+   "days_per_grid_sell": 5.44,
+   "rebal_sells": 4,
+   "total_sells": 627,
+   "total_sells_per_year": 67.5,
+   "days_per_sell": 5.41,
+   "days_per_profit_take": 7.47,
+   "sell_win_rate_pct": 72.4,
+   "worst_sell_pct": -25.24,
+   "stop_events": 13,
+   "stop_worst_pct": -11.23,
+   "rebal_count": 24,
+   "rebal_turnover": 6.9,
+   "fee_total_pct": 1.1,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2021-12-09",
+     "trough": "2026-11-09",
+     "depth_pct": 51.5,
+     "recovery": null,
+     "days": 1838,
+     "trough_days": 1794
+    },
+    {
+     "peak": "2018-05-21",
+     "trough": "2020-09-24",
+     "depth_pct": 37.8,
+     "recovery": "2021-01-18",
+     "days": 937,
+     "trough_days": 827
+    },
+    {
+     "peak": "2021-05-16",
+     "trough": "2021-06-26",
+     "depth_pct": 36.8,
+     "recovery": "2021-08-21",
+     "days": 95,
+     "trough_days": 41
+    },
+    {
+     "peak": "2018-01-30",
+     "trough": "2018-04-10",
+     "depth_pct": 32.2,
+     "recovery": "2018-05-15",
+     "days": 102,
+     "trough_days": 67
+    },
+    {
+     "peak": "2017-09-12",
+     "trough": "2017-09-15",
+     "depth_pct": 14.6,
+     "recovery": "2017-09-18",
+     "days": 6,
+     "trough_days": 3
+    }
+   ],
+   "yearly": {
+    "2017": 52.9,
+    "2018": -12.9,
+    "2019": 0.0,
+    "2020": 22.6,
+    "2021": 88.7,
+    "2022": -22.3,
+    "2023": 0.0,
+    "2024": 28.4,
+    "2025": -33.4,
+    "2026": -23.9
+   }
+  },
+  {
+   "id": "roll14_K10_daily_stop3_lim4",
+   "group": "roll",
+   "N": 14,
+   "K": 10,
+   "mode": "roll",
+   "policy": "daily",
+   "stop_pct": 0.03,
+   "fee_bp": 4.0,
+   "cagr_pct": 3.45,
+   "mdd_pct": 45.16,
+   "calmar": 0.08,
+   "sharpe": 0.29,
+   "final": 1.3695,
+   "total_return_pct": 36.95,
+   "mdd_peak": "2021-11-15",
+   "mdd_trough": "2025-11-04",
+   "vol_ann_pct": 22.0,
+   "is_cagr_pct": 20.37,
+   "is_mdd_pct": 34.21,
+   "is_calmar": 0.6,
+   "is_sharpe": 0.86,
+   "oos_cagr_pct": -9.27,
+   "oos_mdd_pct": 39.98,
+   "oos_calmar": -0.23,
+   "oos_sharpe": -0.6,
+   "etf_cagr_pct": -13.56,
+   "etf_mdd_pct": 37.5,
+   "etf_calmar": -0.36,
+   "etf_sharpe": -0.71,
+   "grid_sells": 1020,
+   "grid_sell_win_rate_pct": 72.8,
+   "grid_sell_mean_pct": 2.176,
+   "grid_sells_per_year": 109.9,
+   "days_per_grid_sell": 3.32,
+   "rebal_sells": 439,
+   "total_sells": 1459,
+   "total_sells_per_year": 157.2,
+   "days_per_sell": 2.32,
+   "days_per_profit_take": 3.31,
+   "sell_win_rate_pct": 70.2,
+   "worst_sell_pct": -11.85,
+   "stop_events": 25,
+   "stop_worst_pct": -13.56,
+   "rebal_count": 694,
+   "rebal_turnover": 50.9,
+   "fee_total_pct": 8.2,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2021-11-15",
+     "trough": "2025-11-04",
+     "depth_pct": 45.2,
+     "recovery": null,
+     "days": 1862,
+     "trough_days": 1448
+    },
+    {
+     "peak": "2018-02-01",
+     "trough": "2020-12-24",
+     "depth_pct": 34.2,
+     "recovery": "2021-02-09",
+     "days": 1065,
+     "trough_days": 1020
+    },
+    {
+     "peak": "2021-02-21",
+     "trough": "2021-03-01",
+     "depth_pct": 27.2,
+     "recovery": "2021-05-11",
+     "days": 73,
+     "trough_days": 8
+    },
+    {
+     "peak": "2017-09-12",
+     "trough": "2017-09-17",
+     "depth_pct": 24.0,
+     "recovery": "2017-11-15",
+     "days": 64,
+     "trough_days": 5
+    },
+    {
+     "peak": "2021-05-16",
+     "trough": "2021-09-26",
+     "depth_pct": 20.2,
+     "recovery": "2021-10-29",
+     "days": 162,
+     "trough_days": 131
+    }
+   ],
+   "yearly": {
+    "2017": 65.7,
+    "2018": -9.4,
+    "2019": 0.0,
+    "2020": 7.5,
+    "2021": 37.8,
+    "2022": -4.9,
+    "2023": 0.0,
+    "2024": -21.4,
+    "2025": -17.6,
+    "2026": 0.0
+   }
+  },
+  {
+   "id": "roll14_K10_daily_nostop_lim4",
+   "group": "roll",
+   "N": 14,
+   "K": 10,
+   "mode": "roll",
+   "policy": "daily",
+   "stop_pct": null,
+   "fee_bp": 4.0,
+   "cagr_pct": -15.78,
+   "mdd_pct": 93.9,
+   "calmar": -0.17,
+   "sharpe": -0.06,
+   "final": 0.2029,
+   "total_return_pct": -79.71,
+   "mdd_peak": "2018-02-01",
+   "mdd_trough": "2020-03-16",
+   "vol_ann_pct": 51.4,
+   "is_cagr_pct": -2.37,
+   "is_mdd_pct": 93.9,
+   "is_calmar": -0.03,
+   "is_sharpe": 0.29,
+   "oos_cagr_pct": -25.91,
+   "oos_mdd_pct": 79.81,
+   "oos_calmar": -0.32,
+   "oos_sharpe": -0.49,
+   "etf_cagr_pct": -24.87,
+   "etf_mdd_pct": 67.45,
+   "etf_calmar": -0.37,
+   "etf_sharpe": -0.49,
+   "grid_sells": 3668,
+   "grid_sell_win_rate_pct": 65.7,
+   "grid_sell_mean_pct": 0.854,
+   "grid_sells_per_year": 395.1,
+   "days_per_grid_sell": 0.92,
+   "rebal_sells": 2142,
+   "total_sells": 5810,
+   "total_sells_per_year": 625.8,
+   "days_per_sell": 0.58,
+   "days_per_profit_take": 1.03,
+   "sell_win_rate_pct": 56.5,
+   "worst_sell_pct": -39.19,
+   "stop_events": 0,
+   "stop_worst_pct": null,
+   "rebal_count": 3097,
+   "rebal_turnover": 213.4,
+   "fee_total_pct": 11.1,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2018-02-01",
+     "trough": "2020-03-16",
+     "depth_pct": 93.9,
+     "recovery": null,
+     "days": 3194,
+     "trough_days": 745
+    },
+    {
+     "peak": "2017-09-12",
+     "trough": "2017-09-15",
+     "depth_pct": 22.6,
+     "recovery": "2017-09-20",
+     "days": 8,
+     "trough_days": 3
+    },
+    {
+     "peak": "2018-01-20",
+     "trough": "2018-01-23",
+     "depth_pct": 8.2,
+     "recovery": "2018-01-25",
+     "days": 5,
+     "trough_days": 3
+    },
+    {
+     "peak": "2017-10-16",
+     "trough": "2017-10-23",
+     "depth_pct": 6.8,
+     "recovery": "2017-10-30",
+     "days": 14,
+     "trough_days": 7
+    },
+    {
+     "peak": "2017-12-21",
+     "trough": "2017-12-22",
+     "depth_pct": 5.3,
+     "recovery": "2017-12-23",
+     "days": 2,
+     "trough_days": 1
+    }
+   ],
+   "yearly": {
+    "2017": 108.1,
+    "2018": -79.2,
+    "2019": -32.2,
+    "2020": 48.3,
+    "2021": 107.1,
+    "2022": -59.9,
+    "2023": 31.3,
+    "2024": 2.9,
+    "2025": -25.7,
+    "2026": -44.1
+   }
+  },
+  {
+   "id": "roll14_K20_daily_nostop_lim4",
+   "group": "roll",
+   "N": 14,
+   "K": 20,
+   "mode": "roll",
+   "policy": "daily",
+   "stop_pct": null,
+   "fee_bp": 4.0,
+   "cagr_pct": -19.45,
+   "mdd_pct": 95.37,
+   "calmar": -0.2,
+   "sharpe": -0.15,
+   "final": 0.1342,
+   "total_return_pct": -86.58,
+   "mdd_peak": "2018-02-01",
+   "mdd_trough": "2026-12-05",
+   "vol_ann_pct": 51.7,
+   "is_cagr_pct": -7.0,
+   "is_mdd_pct": 94.18,
+   "is_calmar": -0.07,
+   "is_sharpe": 0.21,
+   "oos_cagr_pct": -28.88,
+   "oos_mdd_pct": 83.59,
+   "oos_calmar": -0.35,
+   "oos_sharpe": -0.58,
+   "etf_cagr_pct": -27.46,
+   "etf_mdd_pct": 70.13,
+   "etf_calmar": -0.39,
+   "etf_sharpe": -0.57,
+   "grid_sells": 15349,
+   "grid_sell_win_rate_pct": 56.8,
+   "grid_sell_mean_pct": 0.084,
+   "grid_sells_per_year": 1653.3,
+   "days_per_grid_sell": 0.22,
+   "rebal_sells": 2125,
+   "total_sells": 17474,
+   "total_sells_per_year": 1882.2,
+   "days_per_sell": 0.19,
+   "days_per_profit_take": 0.35,
+   "sell_win_rate_pct": 55.0,
+   "worst_sell_pct": -38.76,
+   "stop_events": 0,
+   "stop_worst_pct": null,
+   "rebal_count": 3226,
+   "rebal_turnover": 151.4,
+   "fee_total_pct": 6.6,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2018-02-01",
+     "trough": "2026-12-05",
+     "depth_pct": 95.4,
+     "recovery": null,
+     "days": 3194,
+     "trough_days": 3176
+    },
+    {
+     "peak": "2017-09-12",
+     "trough": "2017-09-15",
+     "depth_pct": 22.9,
+     "recovery": "2017-09-25",
+     "days": 13,
+     "trough_days": 3
+    },
+    {
+     "peak": "2018-01-20",
+     "trough": "2018-01-23",
+     "depth_pct": 7.8,
+     "recovery": "2018-01-25",
+     "days": 5,
+     "trough_days": 3
+    },
+    {
+     "peak": "2017-10-16",
+     "trough": "2017-10-23",
+     "depth_pct": 6.8,
+     "recovery": "2017-10-30",
+     "days": 14,
+     "trough_days": 7
+    },
+    {
+     "peak": "2017-12-21",
+     "trough": "2017-12-22",
+     "depth_pct": 5.9,
+     "recovery": "2017-12-23",
+     "days": 2,
+     "trough_days": 1
+    }
+   ],
+   "yearly": {
+    "2017": 94.1,
+    "2018": -79.7,
+    "2019": -32.3,
+    "2020": 41.1,
+    "2021": 94.6,
+    "2022": -62.5,
+    "2023": 27.2,
+    "2024": 0.6,
+    "2025": -30.0,
+    "2026": -45.4
+   }
+  },
+  {
+   "id": "roll30_K10_breakout_nostop_lim4",
+   "group": "roll",
+   "N": 30,
+   "K": 10,
+   "mode": "roll",
+   "policy": "breakout",
+   "stop_pct": null,
+   "fee_bp": 4.0,
+   "cagr_pct": 6.03,
+   "mdd_pct": 79.55,
+   "calmar": 0.08,
+   "sharpe": 0.37,
+   "final": 1.7227,
+   "total_return_pct": 72.27,
+   "mdd_peak": "2018-05-06",
+   "mdd_trough": "2018-12-15",
+   "vol_ann_pct": 47.3,
+   "is_cagr_pct": 30.56,
+   "is_mdd_pct": 79.55,
+   "is_calmar": 0.38,
+   "is_sharpe": 0.8,
+   "oos_cagr_pct": -11.44,
+   "oos_mdd_pct": 64.29,
+   "oos_calmar": -0.18,
+   "oos_sharpe": -0.07,
+   "etf_cagr_pct": -11.69,
+   "etf_mdd_pct": 57.48,
+   "etf_calmar": -0.2,
+   "etf_sharpe": -0.1,
+   "grid_sells": 1048,
+   "grid_sell_win_rate_pct": 64.9,
+   "grid_sell_mean_pct": 2.231,
+   "grid_sells_per_year": 112.9,
+   "days_per_grid_sell": 3.24,
+   "rebal_sells": 49,
+   "total_sells": 1097,
+   "total_sells_per_year": 118.2,
+   "days_per_sell": 3.09,
+   "days_per_profit_take": 4.99,
+   "sell_win_rate_pct": 62.0,
+   "worst_sell_pct": -53.35,
+   "stop_events": 0,
+   "stop_worst_pct": null,
+   "rebal_count": 74,
+   "rebal_turnover": 8.5,
+   "fee_total_pct": 1.3,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2018-05-06",
+     "trough": "2018-12-15",
+     "depth_pct": 79.6,
+     "recovery": "2021-05-10",
+     "days": 1056,
+     "trough_days": 214
+    },
+    {
+     "peak": "2021-12-09",
+     "trough": "2022-06-19",
+     "depth_pct": 65.1,
+     "recovery": "2024-11-10",
+     "days": 1065,
+     "trough_days": 192
+    },
+    {
+     "peak": "2025-01-24",
+     "trough": "2026-12-15",
+     "depth_pct": 57.5,
+     "recovery": null,
+     "days": 698,
+     "trough_days": 690
+    },
+    {
+     "peak": "2018-01-30",
+     "trough": "2018-04-06",
+     "depth_pct": 31.4,
+     "recovery": "2018-04-21",
+     "days": 78,
+     "trough_days": 63
+    },
+    {
+     "peak": "2021-05-26",
+     "trough": "2021-06-26",
+     "depth_pct": 21.5,
+     "recovery": "2021-07-07",
+     "days": 42,
+     "trough_days": 31
+    }
+   ],
+   "yearly": {
+    "2017": 52.9,
+    "2018": -54.2,
+    "2019": 2.5,
+    "2020": 103.4,
+    "2021": 116.0,
+    "2022": -45.4,
+    "2023": 44.8,
+    "2024": 40.6,
+    "2025": -11.8,
+    "2026": -44.3
+   }
+  },
+  {
+   "id": "roll30_K10_daily_nostop_lim4",
+   "group": "roll",
+   "N": 30,
+   "K": 10,
+   "mode": "roll",
+   "policy": "daily",
+   "stop_pct": null,
+   "fee_bp": 4.0,
+   "cagr_pct": -12.44,
+   "mdd_pct": 90.33,
+   "calmar": -0.14,
+   "sharpe": 0.0,
+   "final": 0.2912,
+   "total_return_pct": -70.88,
+   "mdd_peak": "2018-01-29",
+   "mdd_trough": "2020-03-16",
+   "vol_ann_pct": 50.8,
+   "is_cagr_pct": 5.21,
+   "is_mdd_pct": 90.33,
+   "is_calmar": 0.06,
+   "is_sharpe": 0.4,
+   "oos_cagr_pct": -25.32,
+   "oos_mdd_pct": 79.39,
+   "oos_calmar": -0.32,
+   "oos_sharpe": -0.46,
+   "etf_cagr_pct": -24.17,
+   "etf_mdd_pct": 67.32,
+   "etf_calmar": -0.36,
+   "etf_sharpe": -0.45,
+   "grid_sells": 1530,
+   "grid_sell_win_rate_pct": 70.1,
+   "grid_sell_mean_pct": 1.801,
+   "grid_sells_per_year": 164.8,
+   "days_per_grid_sell": 2.22,
+   "rebal_sells": 2134,
+   "total_sells": 3664,
+   "total_sells_per_year": 394.7,
+   "days_per_sell": 0.93,
+   "days_per_profit_take": 1.67,
+   "sell_win_rate_pct": 55.5,
+   "worst_sell_pct": -39.77,
+   "stop_events": 0,
+   "stop_worst_pct": null,
+   "rebal_count": 3093,
+   "rebal_turnover": 179.0,
+   "fee_total_pct": 11.2,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2018-01-29",
+     "trough": "2020-03-16",
+     "depth_pct": 90.3,
+     "recovery": null,
+     "days": 3197,
+     "trough_days": 748
+    },
+    {
+     "peak": "2017-09-12",
+     "trough": "2017-09-15",
+     "depth_pct": 14.4,
+     "recovery": "2017-09-18",
+     "days": 6,
+     "trough_days": 3
+    },
+    {
+     "peak": "2018-01-20",
+     "trough": "2018-01-23",
+     "depth_pct": 6.2,
+     "recovery": "2018-01-25",
+     "days": 5,
+     "trough_days": 3
+    },
+    {
+     "peak": "2017-10-30",
+     "trough": "2017-11-02",
+     "depth_pct": 5.6,
+     "recovery": "2017-11-07",
+     "days": 8,
+     "trough_days": 3
+    },
+    {
+     "peak": "2017-12-21",
+     "trough": "2017-12-22",
+     "depth_pct": 5.0,
+     "recovery": "2017-12-23",
+     "days": 2,
+     "trough_days": 1
+    }
+   ],
+   "yearly": {
+    "2017": 86.9,
+    "2018": -75.4,
+    "2019": -13.3,
+    "2020": 28.5,
+    "2021": 143.2,
+    "2022": -61.2,
+    "2023": 37.4,
+    "2024": 14.0,
+    "2025": -24.4,
+    "2026": -49.1
+   }
+  },
+  {
+   "id": "expand_K20_nostop_lim4",
+   "group": "expand",
+   "N": 0,
+   "K": 20,
+   "mode": "expand",
+   "policy": "daily",
+   "stop_pct": null,
+   "fee_bp": 4.0,
+   "cagr_pct": 15.51,
+   "mdd_pct": 75.37,
+   "calmar": 0.21,
+   "sharpe": 0.59,
+   "final": 3.813,
+   "total_return_pct": 281.3,
+   "mdd_peak": "2018-05-05",
+   "mdd_trough": "2018-12-15",
+   "vol_ann_pct": 35.8,
+   "is_cagr_pct": 27.99,
+   "is_mdd_pct": 75.37,
+   "is_calmar": 0.37,
+   "is_sharpe": 0.77,
+   "oos_cagr_pct": 5.7,
+   "oos_mdd_pct": 22.26,
+   "oos_calmar": 0.26,
+   "oos_sharpe": 0.49,
+   "etf_cagr_pct": 5.47,
+   "etf_mdd_pct": 12.19,
+   "etf_calmar": 0.45,
+   "etf_sharpe": 0.58,
+   "grid_sells": 95,
+   "grid_sell_win_rate_pct": 56.8,
+   "grid_sell_mean_pct": 1.712,
+   "grid_sells_per_year": 10.2,
+   "days_per_grid_sell": 35.69,
+   "rebal_sells": 1814,
+   "total_sells": 1909,
+   "total_sells_per_year": 205.6,
+   "days_per_sell": 1.78,
+   "days_per_profit_take": 3.01,
+   "sell_win_rate_pct": 58.9,
+   "worst_sell_pct": -49.47,
+   "stop_events": 0,
+   "stop_worst_pct": null,
+   "rebal_count": 3138,
+   "rebal_turnover": 42.8,
+   "fee_total_pct": 8.3,
+   "family": "grid",
+   "dd_episodes": [
+    {
+     "peak": "2018-05-05",
+     "trough": "2018-12-15",
+     "depth_pct": 75.4,
+     "recovery": "2020-08-02",
+     "days": 790,
+     "trough_days": 215
+    },
+    {
+     "peak": "2018-02-17",
+     "trough": "2018-04-06",
+     "depth_pct": 25.9,
+     "recovery": "2018-04-29",
+     "days": 71,
+     "trough_days": 48
+    },
+    {
+     "peak": "2022-04-05",
+     "trough": "2022-06-19",
+     "depth_pct": 22.3,
+     "recovery": "2023-03-18",
+     "days": 347,
+     "trough_days": 75
+    },
+    {
+     "peak": "2020-09-02",
+     "trough": "2020-09-24",
+     "depth_pct": 13.2,
+     "recovery": "2020-11-07",
+     "days": 66,
+     "trough_days": 22
+    },
+    {
+     "peak": "2026-10-05",
+     "trough": "2026-12-15",
+     "depth_pct": 12.2,
+     "recovery": null,
+     "days": 79,
+     "trough_days": 71
+    }
+   ],
+   "yearly": {
+    "2017": 35.5,
+    "2018": -54.1,
+    "2019": 15.8,
+    "2020": 200.8,
+    "2021": 33.4,
+    "2022": -7.6,
+    "2023": 21.6,
+    "2024": 12.9,
+    "2025": 10.2,
+    "2026": -5.9
+   }
+  },
+  {
+   "id": "donch60_tol0_mid_stop3_touch",
+   "N": 60,
+   "tol": 0.0,
+   "exit_level": "mid",
+   "stop_pct": 0.03,
+   "entry_mode": "touch",
+   "cagr_pct": 14.9,
+   "mdd_pct": 44.2,
+   "calmar": 0.34,
+   "sharpe": 0.59,
+   "final": 3.6312,
+   "total_return_pct": 263.12,
+   "mdd_peak": "2022-01-13",
+   "mdd_trough": "2022-09-22",
+   "vol_ann_pct": 32.9,
+   "is_cagr_pct": 35.56,
+   "is_mdd_pct": 35.66,
+   "is_calmar": 1.0,
+   "is_sharpe": 0.98,
+   "oos_cagr_pct": -0.42,
+   "oos_mdd_pct": 44.2,
+   "oos_calmar": -0.01,
+   "oos_sharpe": 0.11,
+   "etf_cagr_pct": 1.47,
+   "etf_mdd_pct": 43.25,
+   "etf_calmar": 0.03,
+   "etf_sharpe": 0.19,
+   "trades": 90,
+   "win_rate_pct": 15.6,
+   "avg_win_pct": 31.93,
+   "avg_loss_pct": -3.16,
+   "payoff": 10.12,
+   "profit_factor": 1.86,
+   "mean_trade_pct": 2.3,
+   "median_trade_pct": -3.13,
+   "worst_trade_pct": -5.44,
+   "best_trade_pct": 85.43,
+   "avg_hold_days": 5.4,
+   "stop_exits": 76,
+   "target_exits": 14,
+   "stop_exits_per_year": 8.19,
+   "worst_trades": [
+    {
+     "entry_day": "2019-07-18",
+     "exit_day": "2019-08-17",
+     "ret_pct": -5.44,
+     "reason": "stop",
+     "entry_px": 192.25,
+     "exit_px": 182.03
+    },
+    {
+     "entry_day": "2018-03-15",
+     "exit_day": "2018-03-18",
+     "ret_pct": -3.13,
+     "reason": "stop",
+     "entry_px": 570.1,
+     "exit_px": 553.0
+    },
+    {
+     "entry_day": "2018-06-13",
+     "exit_day": "2018-06-14",
+     "ret_pct": -3.13,
+     "reason": "stop",
+     "entry_px": 483.0,
+     "exit_px": 468.51
+    },
+    {
+     "entry_day": "2018-06-25",
+     "exit_day": "2018-06-29",
+     "ret_pct": -3.13,
+     "reason": "stop",
+     "entry_px": 432.0,
+     "exit_px": 419.04
+    },
+    {
+     "entry_day": "2018-09-09",
+     "exit_day": "2018-09-09",
+     "ret_pct": -3.13,
+     "reason": "stop",
+     "entry_px": 212.0,
+     "exit_px": 205.64
+    }
+   ],
+   "family": "reversion",
+   "dd_episodes": [
+    {
+     "peak": "2022-01-13",
+     "trough": "2022-09-22",
+     "depth_pct": 44.2,
+     "recovery": "2024-05-06",
+     "days": 842,
+     "trough_days": 252
+    },
+    {
+     "peak": "2025-12-10",
+     "trough": "2026-12-06",
+     "depth_pct": 43.3,
+     "recovery": null,
+     "days": 378,
+     "trough_days": 361
+    },
+    {
+     "peak": "2018-07-18",
+     "trough": "2018-12-07",
+     "depth_pct": 35.7,
+     "recovery": "2018-12-24",
+     "days": 155,
+     "trough_days": 138
+    },
+    {
+     "peak": "2021-07-07",
+     "trough": "2021-07-20",
+     "depth_pct": 25.9,
+     "recovery": "2022-01-13",
+     "days": 186,
+     "trough_days": 13
+    },
+    {
+     "peak": "2019-08-06",
+     "trough": "2019-08-29",
+     "depth_pct": 24.5,
+     "recovery": "2020-01-06",
+     "days": 147,
+     "trough_days": 21
+    }
+   ],
+   "yearly": {
+    "2017": 0.0,
+    "2018": 81.5,
+    "2019": 28.6,
+    "2020": 18.2,
+    "2021": 34.4,
+    "2022": -30.0,
+    "2023": 33.9,
+    "2024": 51.1,
+    "2025": 9.0,
+    "2026": -36.6
+   }
+  },
+  {
+   "id": "donch60_tol0_mid_nostop_touch",
+   "N": 60,
+   "tol": 0.0,
+   "exit_level": "mid",
+   "stop_pct": null,
+   "entry_mode": "touch",
+   "cagr_pct": -9.04,
+   "mdd_pct": 80.36,
+   "calmar": -0.11,
+   "sharpe": 0.05,
+   "final": 0.4149,
+   "total_return_pct": -58.51,
+   "mdd_peak": "2018-06-21",
+   "mdd_trough": "2018-12-15",
+   "vol_ann_pct": 49.2,
+   "is_cagr_pct": 3.62,
+   "is_mdd_pct": 80.36,
+   "is_calmar": 0.05,
+   "is_sharpe": 0.33,
+   "oos_cagr_pct": -18.75,
+   "oos_mdd_pct": 75.56,
+   "oos_calmar": -0.25,
+   "oos_sharpe": -0.21,
+   "etf_cagr_pct": -24.61,
+   "etf_mdd_pct": 75.56,
+   "etf_calmar": -0.33,
+   "etf_sharpe": -0.35,
+   "trades": 24,
+   "win_rate_pct": 58.3,
+   "avg_win_pct": 15.96,
+   "avg_loss_pct": -23.09,
+   "payoff": 0.69,
+   "profit_factor": 0.97,
+   "mean_trade_pct": -0.32,
+   "median_trade_pct": 6.81,
+   "worst_trade_pct": -55.44,
+   "best_trade_pct": 43.98,
+   "avg_hold_days": 49.3,
+   "stop_exits": 0,
+   "target_exits": 23,
+   "stop_exits_per_year": 0.0,
+   "worst_trades": [
+    {
+     "entry_day": "2018-06-13",
+     "exit_day": "2018-11-09",
+     "ret_pct": -55.44,
+     "reason": "target",
+     "entry_px": 483.0,
+     "exit_px": 215.61
+    },
+    {
+     "entry_day": "2022-05-09",
+     "exit_day": "2022-07-20",
+     "ret_pct": -39.52,
+     "reason": "target",
+     "entry_px": 2493.0,
+     "exit_px": 1510.59
+    },
+    {
+     "entry_day": "2025-01-14",
+     "exit_day": "2025-05-08",
+     "ret_pct": -39.13,
+     "reason": "target",
+     "entry_px": 3014.5,
+     "exit_px": 1838.23
+    },
+    {
+     "entry_day": "2026-10-25",
+     "exit_day": "2026-12-23",
+     "ret_pct": -34.16,
+     "reason": "period_end",
+     "entry_px": 2318.0,
+     "exit_px": 1528.12
+    },
+    {
+     "entry_day": "2026-01-30",
+     "exit_day": "2026-04-07",
+     "ret_pct": -21.54,
+     "reason": "target",
+     "entry_px": 2716.04,
+     "exit_px": 2134.91
+    }
+   ],
+   "family": "reversion",
+   "dd_episodes": [
+    {
+     "peak": "2018-06-21",
+     "trough": "2018-12-15",
+     "depth_pct": 80.4,
+     "recovery": "2024-07-06",
+     "days": 2157,
+     "trough_days": 168
+    },
+    {
+     "peak": "2025-01-16",
+     "trough": "2026-12-15",
+     "depth_pct": 75.6,
+     "recovery": null,
+     "days": 706,
+     "trough_days": 698
+    },
+    {
+     "peak": "2018-03-16",
+     "trough": "2018-04-06",
+     "depth_pct": 39.4,
+     "recovery": "2018-04-21",
+     "days": 36,
+     "trough_days": 21
+    },
+    {
+     "peak": "2024-07-17",
+     "trough": "2024-09-07",
+     "depth_pct": 18.7,
+     "recovery": "2025-01-16",
+     "days": 183,
+     "trough_days": 52
+    },
+    {
+     "peak": "2024-07-06",
+     "trough": "2024-07-08",
+     "depth_pct": 2.6,
+     "recovery": "2024-07-09",
+     "days": 3,
+     "trough_days": 2
+    }
+   ],
+   "yearly": {
+    "2017": 0.0,
+    "2018": -60.7,
+    "2019": 25.5,
+    "2020": 75.8,
+    "2021": 34.4,
+    "2022": -38.3,
+    "2023": 33.7,
+    "2024": 40.5,
+    "2025": -42.0,
+    "2026": -47.1
+   }
+  },
+  {
+   "id": "donch20_tol2_mid_nostop_close",
+   "N": 20,
+   "tol": 0.02,
+   "exit_level": "mid",
+   "stop_pct": null,
+   "entry_mode": "close",
+   "cagr_pct": -13.24,
+   "mdd_pct": 89.53,
+   "calmar": -0.15,
+   "sharpe": -0.03,
+   "final": 0.2674,
+   "total_return_pct": -73.26,
+   "mdd_peak": "2018-02-15",
+   "mdd_trough": "2026-12-15",
+   "vol_ann_pct": 50.8,
+   "is_cagr_pct": -2.21,
+   "is_mdd_pct": 83.87,
+   "is_calmar": -0.03,
+   "is_sharpe": 0.25,
+   "oos_cagr_pct": -21.8,
+   "oos_mdd_pct": 75.11,
+   "oos_calmar": -0.29,
+   "oos_sharpe": -0.33,
+   "etf_cagr_pct": -10.95,
+   "etf_mdd_pct": 68.32,
+   "etf_calmar": -0.16,
+   "etf_sharpe": -0.08,
+   "trades": 61,
+   "win_rate_pct": 63.9,
+   "avg_win_pct": 10.13,
+   "avg_loss_pct": -18.46,
+   "payoff": 0.55,
+   "profit_factor": 0.97,
+   "mean_trade_pct": -0.18,
+   "median_trade_pct": 4.03,
+   "worst_trade_pct": -60.02,
+   "best_trade_pct": 61.57,
+   "avg_hold_days": 17.7,
+   "stop_exits": 0,
+   "target_exits": 61,
+   "stop_exits_per_year": 0.0,
+   "worst_trades": [
+    {
+     "entry_day": "2022-04-19",
+     "exit_day": "2022-07-06",
+     "ret_pct": -60.02,
+     "reason": "target",
+     "entry_px": 2892.13,
+     "exit_px": 1158.26
+    },
+    {
+     "entry_day": "2018-11-17",
+     "exit_day": "2018-12-22",
+     "ret_pct": -37.86,
+     "reason": "target",
+     "entry_px": 181.23,
+     "exit_px": 112.82
+    },
+    {
+     "entry_day": "2018-03-08",
+     "exit_day": "2018-04-14",
+     "ret_pct": -35.14,
+     "reason": "target",
+     "entry_px": 785.9,
+     "exit_px": 510.63
+    },
+    {
+     "entry_day": "2020-03-10",
+     "exit_day": "2020-04-03",
+     "ret_pct": -33.35,
+     "reason": "target",
+     "entry_px": 205.76,
+     "exit_px": 137.38
+    },
+    {
+     "entry_day": "2026-01-22",
+     "exit_day": "2026-02-27",
+     "ret_pct": -31.0,
+     "reason": "target",
+     "entry_px": 2970.6,
+     "exit_px": 2053.36
+    }
+   ],
+   "family": "reversion",
+   "dd_episodes": [
+    {
+     "peak": "2018-02-15",
+     "trough": "2026-12-15",
+     "depth_pct": 89.5,
+     "recovery": null,
+     "days": 3183,
+     "trough_days": 3175
+    },
+    {
+     "peak": "2017-09-18",
+     "trough": "2017-09-22",
+     "depth_pct": 8.9,
+     "recovery": "2017-09-25",
+     "days": 7,
+     "trough_days": 4
+    },
+    {
+     "peak": "2017-10-30",
+     "trough": "2017-11-02",
+     "depth_pct": 8.8,
+     "recovery": "2018-02-07",
+     "days": 98,
+     "trough_days": 3
+    },
+    {
+     "peak": "2017-09-16",
+     "trough": "2017-09-17",
+     "depth_pct": 8.1,
+     "recovery": "2017-09-18",
+     "days": 2,
+     "trough_days": 1
+    },
+    {
+     "peak": "2017-10-24",
+     "trough": "2017-10-28",
+     "depth_pct": 3.3,
+     "recovery": "2017-10-30",
+     "days": 6,
+     "trough_days": 4
+    }
+   ],
+   "yearly": {
+    "2017": 36.9,
+    "2018": -49.7,
+    "2019": -0.1,
+    "2020": -30.7,
+    "2021": 90.7,
+    "2022": -66.3,
+    "2023": 23.2,
+    "2024": 19.9,
+    "2025": 38.4,
+    "2026": -57.3
+   }
+  },
+  {
+   "id": "donch20_tol0_mid_stop8_close",
+   "N": 20,
+   "tol": 0.0,
+   "exit_level": "mid",
+   "stop_pct": 0.08,
+   "entry_mode": "close",
+   "cagr_pct": 0.17,
+   "mdd_pct": 58.18,
+   "calmar": 0.0,
+   "sharpe": 0.16,
+   "final": 1.016,
+   "total_return_pct": 1.6,
+   "mdd_peak": "2021-12-05",
+   "mdd_trough": "2026-12-06",
+   "vol_ann_pct": 32.3,
+   "is_cagr_pct": 22.87,
+   "is_mdd_pct": 37.91,
+   "is_calmar": 0.6,
+   "is_sharpe": 0.76,
+   "oos_cagr_pct": -16.06,
+   "oos_mdd_pct": 58.15,
+   "oos_calmar": -0.28,
+   "oos_sharpe": -0.48,
+   "etf_cagr_pct": -9.96,
+   "etf_mdd_pct": 49.47,
+   "etf_calmar": -0.2,
+   "etf_sharpe": -0.28,
+   "trades": 73,
+   "win_rate_pct": 39.7,
+   "avg_win_pct": 14.41,
+   "avg_loss_pct": -8.17,
+   "payoff": 1.76,
+   "profit_factor": 1.16,
+   "mean_trade_pct": 0.8,
+   "median_trade_pct": -8.17,
+   "worst_trade_pct": -8.17,
+   "best_trade_pct": 61.57,
+   "avg_hold_days": 6.4,
+   "stop_exits": 44,
+   "target_exits": 29,
+   "stop_exits_per_year": 4.74,
+   "worst_trades": [
+    {
+     "entry_day": "2018-05-24",
+     "exit_day": "2018-05-24",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 621.2,
+     "exit_px": 571.5
+    },
+    {
+     "entry_day": "2025-02-26",
+     "exit_day": "2025-02-28",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 2368.12,
+     "exit_px": 2178.67
+    },
+    {
+     "entry_day": "2018-08-09",
+     "exit_day": "2018-08-11",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 368.13,
+     "exit_px": 338.68
+    },
+    {
+     "entry_day": "2019-08-18",
+     "exit_day": "2019-08-29",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 184.76,
+     "exit_px": 169.98
+    },
+    {
+     "entry_day": "2019-11-24",
+     "exit_day": "2019-12-17",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 150.0,
+     "exit_px": 138.0
+    }
+   ],
+   "family": "reversion",
+   "dd_episodes": [
+    {
+     "peak": "2021-12-05",
+     "trough": "2026-12-06",
+     "depth_pct": 58.2,
+     "recovery": null,
+     "days": 1842,
+     "trough_days": 1825
+    },
+    {
+     "peak": "2018-02-15",
+     "trough": "2018-06-29",
+     "depth_pct": 37.9,
+     "recovery": "2018-10-15",
+     "days": 237,
+     "trough_days": 131
+    },
+    {
+     "peak": "2018-10-15",
+     "trough": "2018-12-15",
+     "depth_pct": 24.4,
+     "recovery": "2018-12-21",
+     "days": 63,
+     "trough_days": 57
+    },
+    {
+     "peak": "2019-11-20",
+     "trough": "2020-09-24",
+     "depth_pct": 23.9,
+     "recovery": "2021-03-08",
+     "days": 451,
+     "trough_days": 296
+    },
+    {
+     "peak": "2019-02-09",
+     "trough": "2019-08-29",
+     "depth_pct": 15.7,
+     "recovery": "2019-10-26",
+     "days": 253,
+     "trough_days": 195
+    }
+   ],
+   "yearly": {
+    "2017": -8.2,
+    "2018": 66.7,
+    "2019": 14.7,
+    "2020": -12.3,
+    "2021": 57.6,
+    "2022": -50.0,
+    "2023": 14.3,
+    "2024": -11.5,
+    "2025": 63.6,
+    "2026": -49.4
+   }
+  },
+  {
+   "id": "donch20_tol2_mid_stop5_close",
+   "N": 20,
+   "tol": 0.02,
+   "exit_level": "mid",
+   "stop_pct": 0.05,
+   "entry_mode": "close",
+   "cagr_pct": -15.85,
+   "mdd_pct": 87.71,
+   "calmar": -0.18,
+   "sharpe": -0.49,
+   "final": 0.2015,
+   "total_return_pct": -79.85,
+   "mdd_peak": "2018-03-10",
+   "mdd_trough": "2026-12-06",
+   "vol_ann_pct": 28.1,
+   "is_cagr_pct": -11.97,
+   "is_mdd_pct": 77.24,
+   "is_calmar": -0.16,
+   "is_sharpe": -0.31,
+   "oos_cagr_pct": -19.07,
+   "oos_mdd_pct": 65.96,
+   "oos_calmar": -0.29,
+   "oos_sharpe": -0.64,
+   "etf_cagr_pct": -17.37,
+   "etf_mdd_pct": 55.54,
+   "etf_calmar": -0.31,
+   "etf_sharpe": -0.61,
+   "trades": 109,
+   "win_rate_pct": 23.9,
+   "avg_win_pct": 11.64,
+   "avg_loss_pct": -5.11,
+   "payoff": 2.28,
+   "profit_factor": 0.71,
+   "mean_trade_pct": -1.12,
+   "median_trade_pct": -5.17,
+   "worst_trade_pct": -5.17,
+   "best_trade_pct": 61.57,
+   "avg_hold_days": 3.8,
+   "stop_exits": 82,
+   "target_exits": 27,
+   "stop_exits_per_year": 8.83,
+   "worst_trades": [
+    {
+     "entry_day": "2018-03-29",
+     "exit_day": "2018-03-29",
+     "ret_pct": -5.17,
+     "reason": "stop",
+     "entry_px": 452.51,
+     "exit_px": 429.88
+    },
+    {
+     "entry_day": "2018-08-06",
+     "exit_day": "2018-08-08",
+     "ret_pct": -5.17,
+     "reason": "stop",
+     "entry_px": 403.49,
+     "exit_px": 383.32
+    },
+    {
+     "entry_day": "2018-12-07",
+     "exit_day": "2018-12-07",
+     "ret_pct": -5.17,
+     "reason": "stop",
+     "entry_px": 103.23,
+     "exit_px": 98.07
+    },
+    {
+     "entry_day": "2019-09-26",
+     "exit_day": "2019-09-27",
+     "ret_pct": -5.17,
+     "reason": "stop",
+     "entry_px": 164.22,
+     "exit_px": 156.01
+    },
+    {
+     "entry_day": "2019-11-20",
+     "exit_day": "2019-11-22",
+     "ret_pct": -5.17,
+     "reason": "stop",
+     "entry_px": 176.09,
+     "exit_px": 167.29
+    }
+   ],
+   "family": "reversion",
+   "dd_episodes": [
+    {
+     "peak": "2018-03-10",
+     "trough": "2026-12-06",
+     "depth_pct": 87.7,
+     "recovery": null,
+     "days": 3160,
+     "trough_days": 3143
+    },
+    {
+     "peak": "2017-10-30",
+     "trough": "2017-11-02",
+     "depth_pct": 8.8,
+     "recovery": "2018-02-07",
+     "days": 98,
+     "trough_days": 3
+    },
+    {
+     "peak": "2018-02-15",
+     "trough": "2018-03-08",
+     "depth_pct": 5.3,
+     "recovery": "2018-03-10",
+     "days": 23,
+     "trough_days": 21
+    },
+    {
+     "peak": "2017-09-15",
+     "trough": "2017-09-16",
+     "depth_pct": 5.2,
+     "recovery": "2017-10-24",
+     "days": 39,
+     "trough_days": 1
+    },
+    {
+     "peak": "2017-10-24",
+     "trough": "2017-10-28",
+     "depth_pct": 3.3,
+     "recovery": "2017-10-30",
+     "days": 6,
+     "trough_days": 4
+    }
+   ],
+   "yearly": {
+    "2017": -1.6,
+    "2018": -44.1,
+    "2019": -20.4,
+    "2020": -14.7,
+    "2021": 54.8,
+    "2022": -47.5,
+    "2023": 17.4,
+    "2024": 0.4,
+    "2025": -5.5,
+    "2026": -40.3
+   }
+  },
+  {
+   "id": "donch60_tol2_mid_nostop_close",
+   "N": 60,
+   "tol": 0.02,
+   "exit_level": "mid",
+   "stop_pct": null,
+   "entry_mode": "close",
+   "cagr_pct": -6.92,
+   "mdd_pct": 79.38,
+   "calmar": -0.09,
+   "sharpe": 0.08,
+   "final": 0.5138,
+   "total_return_pct": -48.62,
+   "mdd_peak": "2018-06-21",
+   "mdd_trough": "2018-12-15",
+   "vol_ann_pct": 46.8,
+   "is_cagr_pct": 0.84,
+   "is_mdd_pct": 79.38,
+   "is_calmar": 0.01,
+   "is_sharpe": 0.26,
+   "oos_cagr_pct": -13.16,
+   "oos_mdd_pct": 71.95,
+   "oos_calmar": -0.18,
+   "oos_sharpe": -0.08,
+   "etf_cagr_pct": -17.49,
+   "etf_mdd_pct": 71.95,
+   "etf_calmar": -0.24,
+   "etf_sharpe": -0.2,
+   "trades": 23,
+   "win_rate_pct": 60.9,
+   "avg_win_pct": 15.66,
+   "avg_loss_pct": -23.24,
+   "payoff": 0.67,
+   "profit_factor": 1.05,
+   "mean_trade_pct": 0.44,
+   "median_trade_pct": 7.37,
+   "worst_trade_pct": -56.08,
+   "best_trade_pct": 51.94,
+   "avg_hold_days": 48.2,
+   "stop_exits": 0,
+   "target_exits": 22,
+   "stop_exits_per_year": 0.0,
+   "worst_trades": [
+    {
+     "entry_day": "2018-06-14",
+     "exit_day": "2018-11-09",
+     "ret_pct": -56.08,
+     "reason": "target",
+     "entry_px": 489.99,
+     "exit_px": 215.61
+    },
+    {
+     "entry_day": "2022-05-10",
+     "exit_day": "2022-07-20",
+     "ret_pct": -38.4,
+     "reason": "target",
+     "entry_px": 2447.86,
+     "exit_px": 1510.59
+    },
+    {
+     "entry_day": "2026-10-26",
+     "exit_day": "2026-12-23",
+     "ret_pct": -35.04,
+     "reason": "period_end",
+     "entry_px": 2348.0,
+     "exit_px": 1528.12
+    },
+    {
+     "entry_day": "2025-02-04",
+     "exit_day": "2025-05-08",
+     "ret_pct": -30.03,
+     "reason": "target",
+     "entry_px": 2622.35,
+     "exit_px": 1838.23
+    },
+    {
+     "entry_day": "2026-01-31",
+     "exit_day": "2026-04-07",
+     "ret_pct": -22.23,
+     "reason": "target",
+     "entry_px": 2740.17,
+     "exit_px": 2134.91
+    }
+   ],
+   "family": "reversion",
+   "dd_episodes": [
+    {
+     "peak": "2018-06-21",
+     "trough": "2018-12-15",
+     "depth_pct": 79.4,
+     "recovery": "2024-07-17",
+     "days": 2168,
+     "trough_days": 168
+    },
+    {
+     "peak": "2024-08-24",
+     "trough": "2026-12-15",
+     "depth_pct": 72.0,
+     "recovery": null,
+     "days": 851,
+     "trough_days": 843
+    },
+    {
+     "peak": "2018-03-21",
+     "trough": "2018-04-06",
+     "depth_pct": 35.5,
+     "recovery": "2018-04-21",
+     "days": 31,
+     "trough_days": 16
+    },
+    {
+     "peak": "2024-08-14",
+     "trough": "2024-08-17",
+     "depth_pct": 4.7,
+     "recovery": "2024-08-24",
+     "days": 10,
+     "trough_days": 3
+    },
+    {
+     "peak": "2024-08-06",
+     "trough": "2024-08-08",
+     "depth_pct": 4.3,
+     "recovery": "2024-08-09",
+     "days": 3,
+     "trough_days": 2
+    }
+   ],
+   "yearly": {
+    "2017": 0.0,
+    "2018": -55.1,
+    "2019": 24.6,
+    "2020": 85.4,
+    "2021": 0.0,
+    "2022": -33.7,
+    "2023": 32.4,
+    "2024": 65.1,
+    "2025": -33.6,
+    "2026": -48.6
+   }
+  },
+  {
+   "id": "tlA_support_w3_M8_stop8_buf0",
+   "strategy": "A",
+   "w": 3,
+   "M": 8,
+   "exit_mode": "support",
+   "stop_pct": 0.08,
+   "buf": 0.0,
+   "cagr_pct": 65.73,
+   "mdd_pct": 53.38,
+   "calmar": 1.23,
+   "sharpe": 1.22,
+   "final": 108.8654,
+   "total_return_pct": 10786.54,
+   "mdd_peak": "2018-01-14",
+   "mdd_trough": "2019-03-26",
+   "vol_ann_pct": 53.7,
+   "is_cagr_pct": 139.31,
+   "is_mdd_pct": 53.38,
+   "is_calmar": 2.61,
+   "is_sharpe": 1.67,
+   "oos_cagr_pct": 20.61,
+   "oos_mdd_pct": 38.6,
+   "oos_calmar": 0.53,
+   "oos_sharpe": 0.68,
+   "etf_cagr_pct": 37.98,
+   "etf_mdd_pct": 38.12,
+   "etf_calmar": 1.0,
+   "etf_sharpe": 0.97,
+   "trades": 48,
+   "win_rate_pct": 39.6,
+   "avg_win_pct": 54.64,
+   "avg_loss_pct": -7.24,
+   "payoff": 7.55,
+   "profit_factor": 4.94,
+   "mean_trade_pct": 17.25,
+   "median_trade_pct": -5.42,
+   "worst_trade_pct": -8.17,
+   "best_trade_pct": 250.58,
+   "avg_hold_days": 28.6,
+   "stop_exits": 23,
+   "exit_signals": 25,
+   "signals": 48,
+   "worst_trades": [
+    {
+     "entry_day": "2019-01-03",
+     "exit_day": "2019-01-11",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 143.48,
+     "exit_px": 132.0
+    },
+    {
+     "entry_day": "2019-02-19",
+     "exit_day": "2019-03-04",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 136.9,
+     "exit_px": 125.95
+    },
+    {
+     "entry_day": "2019-09-09",
+     "exit_day": "2019-09-25",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 181.12,
+     "exit_px": 166.63
+    },
+    {
+     "entry_day": "2020-03-25",
+     "exit_day": "2020-03-30",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 135.59,
+     "exit_px": 124.74
+    },
+    {
+     "entry_day": "2024-01-12",
+     "exit_day": "2024-01-23",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 2589.15,
+     "exit_px": 2382.02
+    }
+   ],
+   "family": "trendline",
+   "dd_episodes": [
+    {
+     "peak": "2018-01-14",
+     "trough": "2019-03-26",
+     "depth_pct": 53.4,
+     "recovery": "2019-06-22",
+     "days": 508,
+     "trough_days": 422
+    },
+    {
+     "peak": "2021-05-12",
+     "trough": "2021-07-27",
+     "depth_pct": 50.7,
+     "recovery": "2024-12-07",
+     "days": 1299,
+     "trough_days": 76
+    },
+    {
+     "peak": "2020-02-15",
+     "trough": "2020-03-30",
+     "depth_pct": 32.5,
+     "recovery": "2020-06-02",
+     "days": 101,
+     "trough_days": 39
+    },
+    {
+     "peak": "2019-06-26",
+     "trough": "2019-10-27",
+     "depth_pct": 32.0,
+     "recovery": "2020-02-13",
+     "days": 224,
+     "trough_days": 121
+    },
+    {
+     "peak": "2024-12-17",
+     "trough": "2025-04-22",
+     "depth_pct": 29.7,
+     "recovery": "2025-05-09",
+     "days": 143,
+     "trough_days": 126
+    }
+   ],
+   "yearly": {
+    "2017": 113.3,
+    "2018": 10.5,
+    "2019": 39.1,
+    "2020": 390.1,
+    "2021": 166.6,
+    "2022": 2.0,
+    "2023": -4.5,
+    "2024": 38.8,
+    "2025": 108.8,
+    "2026": -10.1
+   }
+  },
+  {
+   "id": "tlA_support_w3_M6_nostop_buf5",
+   "strategy": "A",
+   "w": 3,
+   "M": 6,
+   "exit_mode": "support",
+   "stop_pct": null,
+   "buf": 0.005,
+   "cagr_pct": 57.58,
+   "mdd_pct": 79.27,
+   "calmar": 0.73,
+   "sharpe": 1.08,
+   "final": 68.1888,
+   "total_return_pct": 6718.88,
+   "mdd_peak": "2018-01-14",
+   "mdd_trough": "2019-03-04",
+   "vol_ann_pct": 58.6,
+   "is_cagr_pct": 106.34,
+   "is_mdd_pct": 79.27,
+   "is_calmar": 1.34,
+   "is_sharpe": 1.38,
+   "oos_cagr_pct": 24.82,
+   "oos_mdd_pct": 36.96,
+   "oos_calmar": 0.67,
+   "oos_sharpe": 0.74,
+   "etf_cagr_pct": 48.88,
+   "etf_mdd_pct": 35.06,
+   "etf_calmar": 1.39,
+   "etf_sharpe": 1.1,
+   "trades": 39,
+   "win_rate_pct": 48.7,
+   "avg_win_pct": 52.83,
+   "avg_loss_pct": -11.03,
+   "payoff": 4.79,
+   "profit_factor": 4.55,
+   "mean_trade_pct": 20.08,
+   "median_trade_pct": -0.6,
+   "worst_trade_pct": -45.32,
+   "best_trade_pct": 250.58,
+   "avg_hold_days": 38.7,
+   "stop_exits": 0,
+   "exit_signals": 38,
+   "signals": 39,
+   "worst_trades": [
+    {
+     "entry_day": "2018-01-26",
+     "exit_day": "2018-03-16",
+     "ret_pct": -45.32,
+     "reason": "exit",
+     "entry_px": 1079.59,
+     "exit_px": 591.41
+    },
+    {
+     "entry_day": "2019-01-03",
+     "exit_day": "2019-01-29",
+     "ret_pct": -25.56,
+     "reason": "exit",
+     "entry_px": 143.48,
+     "exit_px": 107.0
+    },
+    {
+     "entry_day": "2018-09-03",
+     "exit_day": "2018-09-07",
+     "ret_pct": -23.49,
+     "reason": "exit",
+     "entry_px": 296.84,
+     "exit_px": 227.51
+    },
+    {
+     "entry_day": "2022-08-10",
+     "exit_day": "2022-09-17",
+     "ret_pct": -17.56,
+     "reason": "exit",
+     "entry_px": 1782.01,
+     "exit_px": 1471.7
+    },
+    {
+     "entry_day": "2026-01-04",
+     "exit_day": "2026-01-31",
+     "ret_pct": -11.49,
+     "reason": "exit",
+     "entry_px": 3090.49,
+     "exit_px": 2740.17
+    }
+   ],
+   "family": "trendline",
+   "dd_episodes": [
+    {
+     "peak": "2018-01-14",
+     "trough": "2019-03-04",
+     "depth_pct": 79.3,
+     "recovery": "2020-07-31",
+     "days": 896,
+     "trough_days": 402
+    },
+    {
+     "peak": "2021-05-12",
+     "trough": "2021-07-27",
+     "depth_pct": 50.7,
+     "recovery": "2024-12-05",
+     "days": 1297,
+     "trough_days": 76
+    },
+    {
+     "peak": "2024-12-17",
+     "trough": "2025-04-07",
+     "depth_pct": 35.1,
+     "recovery": "2025-05-09",
+     "days": 143,
+     "trough_days": 111
+    },
+    {
+     "peak": "2017-12-19",
+     "trough": "2017-12-22",
+     "depth_pct": 26.9,
+     "recovery": "2018-01-02",
+     "days": 14,
+     "trough_days": 3
+    },
+    {
+     "peak": "2025-08-24",
+     "trough": "2026-02-28",
+     "depth_pct": 26.1,
+     "recovery": null,
+     "days": 486,
+     "trough_days": 188
+    }
+   ],
+   "yearly": {
+    "2017": 92.4,
+    "2018": -42.3,
+    "2019": 33.9,
+    "2020": 461.4,
+    "2021": 171.1,
+    "2022": -8.4,
+    "2023": 0.6,
+    "2024": 48.5,
+    "2025": 110.7,
+    "2026": 4.5
+   }
+  },
+  {
+   "id": "tlA_support_failed_w3_M6_stop8_buf5",
+   "strategy": "A",
+   "w": 3,
+   "M": 6,
+   "exit_mode": "support_failed",
+   "stop_pct": 0.08,
+   "buf": 0.005,
+   "cagr_pct": 54.53,
+   "mdd_pct": 61.02,
+   "calmar": 0.89,
+   "sharpe": 1.14,
+   "final": 56.8582,
+   "total_return_pct": 5585.82,
+   "mdd_peak": "2018-01-14",
+   "mdd_trough": "2020-03-30",
+   "vol_ann_pct": 49.6,
+   "is_cagr_pct": 94.99,
+   "is_mdd_pct": 61.02,
+   "is_calmar": 1.56,
+   "is_sharpe": 1.41,
+   "oos_cagr_pct": 26.38,
+   "oos_mdd_pct": 34.72,
+   "oos_calmar": 0.76,
+   "oos_sharpe": 0.84,
+   "etf_cagr_pct": 47.9,
+   "etf_mdd_pct": 34.72,
+   "etf_calmar": 1.38,
+   "etf_sharpe": 1.16,
+   "trades": 44,
+   "win_rate_pct": 36.4,
+   "avg_win_pct": 54.56,
+   "avg_loss_pct": -6.02,
+   "payoff": 9.07,
+   "profit_factor": 5.18,
+   "mean_trade_pct": 16.01,
+   "median_trade_pct": -3.47,
+   "worst_trade_pct": -8.17,
+   "best_trade_pct": 250.58,
+   "avg_hold_days": 25.6,
+   "stop_exits": 15,
+   "exit_signals": 29,
+   "signals": 44,
+   "worst_trades": [
+    {
+     "entry_day": "2019-01-03",
+     "exit_day": "2019-01-11",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 143.48,
+     "exit_px": 132.0
+    },
+    {
+     "entry_day": "2019-02-19",
+     "exit_day": "2019-03-04",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 136.9,
+     "exit_px": 125.95
+    },
+    {
+     "entry_day": "2019-09-09",
+     "exit_day": "2019-09-25",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 181.12,
+     "exit_px": 166.63
+    },
+    {
+     "entry_day": "2020-03-25",
+     "exit_day": "2020-03-30",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 135.59,
+     "exit_px": 124.74
+    },
+    {
+     "entry_day": "2024-01-12",
+     "exit_day": "2024-01-23",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "entry_px": 2589.15,
+     "exit_px": 2382.02
+    }
+   ],
+   "family": "trendline",
+   "dd_episodes": [
+    {
+     "peak": "2018-01-14",
+     "trough": "2020-03-30",
+     "depth_pct": 61.0,
+     "recovery": "2020-08-14",
+     "days": 910,
+     "trough_days": 777
+    },
+    {
+     "peak": "2021-05-12",
+     "trough": "2021-07-27",
+     "depth_pct": 50.7,
+     "recovery": "2024-03-09",
+     "days": 1026,
+     "trough_days": 76
+    },
+    {
+     "peak": "2024-03-13",
+     "trough": "2024-10-03",
+     "depth_pct": 34.7,
+     "recovery": "2024-11-30",
+     "days": 262,
+     "trough_days": 204
+    },
+    {
+     "peak": "2017-12-19",
+     "trough": "2017-12-22",
+     "depth_pct": 26.9,
+     "recovery": "2018-01-02",
+     "days": 14,
+     "trough_days": 3
+    },
+    {
+     "peak": "2024-12-17",
+     "trough": "2025-04-22",
+     "depth_pct": 23.5,
+     "recovery": "2025-05-09",
+     "days": 143,
+     "trough_days": 126
+    }
+   ],
+   "yearly": {
+    "2017": 92.4,
+    "2018": 20.4,
+    "2019": -32.4,
+    "2020": 324.8,
+    "2021": 166.6,
+    "2022": -12.0,
+    "2023": 13.7,
+    "2024": 50.0,
+    "2025": 127.3,
+    "2026": -6.0
+   }
+  },
+  {
+   "id": "tlB_line_break_w3_M6_stop4_buf10",
+   "strategy": "B",
+   "w": 3,
+   "M": 6,
+   "exit_mode": "line_break",
+   "stop_pct": 0.04,
+   "buf": 0.01,
+   "cagr_pct": 59.35,
+   "mdd_pct": 42.47,
+   "calmar": 1.4,
+   "sharpe": 1.23,
+   "final": 75.6219,
+   "total_return_pct": 7462.19,
+   "mdd_peak": "2022-04-05",
+   "mdd_trough": "2024-01-26",
+   "vol_ann_pct": 47.6,
+   "is_cagr_pct": 132.82,
+   "is_mdd_pct": 39.97,
+   "is_calmar": 3.32,
+   "is_sharpe": 1.78,
+   "oos_cagr_pct": 14.79,
+   "oos_mdd_pct": 42.47,
+   "oos_calmar": 0.35,
+   "oos_sharpe": 0.56,
+   "etf_cagr_pct": 30.78,
+   "etf_mdd_pct": 42.13,
+   "etf_calmar": 0.73,
+   "etf_sharpe": 0.88,
+   "trades": 80,
+   "win_rate_pct": 21.2,
+   "avg_win_pct": 60.5,
+   "avg_loss_pct": -4.06,
+   "payoff": 14.92,
+   "profit_factor": 4.03,
+   "mean_trade_pct": 9.66,
+   "median_trade_pct": -4.17,
+   "worst_trade_pct": -13.78,
+   "best_trade_pct": 302.65,
+   "avg_hold_days": 13.8,
+   "stop_exits": 55,
+   "exit_signals": 25,
+   "signals": 80,
+   "worst_trades": [
+    {
+     "entry_day": "2019-08-12",
+     "exit_day": "2019-08-17",
+     "ret_pct": -13.78,
+     "reason": "stop",
+     "entry_px": 210.74,
+     "exit_px": 182.03
+    },
+    {
+     "entry_day": "2025-06-19",
+     "exit_day": "2025-06-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 2533.54,
+     "exit_px": 2432.2
+    },
+    {
+     "entry_day": "2020-03-22",
+     "exit_day": "2020-03-22",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 131.2,
+     "exit_px": 125.95
+    },
+    {
+     "entry_day": "2021-02-25",
+     "exit_day": "2021-02-25",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 1642.33,
+     "exit_px": 1576.64
+    },
+    {
+     "entry_day": "2022-06-11",
+     "exit_day": "2022-06-11",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 1788.63,
+     "exit_px": 1717.08
+    }
+   ],
+   "family": "trendline",
+   "dd_episodes": [
+    {
+     "peak": "2022-04-05",
+     "trough": "2024-01-26",
+     "depth_pct": 42.5,
+     "recovery": "2024-03-08",
+     "days": 701,
+     "trough_days": 659
+    },
+    {
+     "peak": "2025-08-24",
+     "trough": "2026-08-14",
+     "depth_pct": 42.1,
+     "recovery": null,
+     "days": 486,
+     "trough_days": 355
+    },
+    {
+     "peak": "2024-03-13",
+     "trough": "2024-10-04",
+     "depth_pct": 40.1,
+     "recovery": "2025-05-09",
+     "days": 422,
+     "trough_days": 205
+    },
+    {
+     "peak": "2019-06-26",
+     "trough": "2019-12-17",
+     "depth_pct": 40.0,
+     "recovery": "2020-02-07",
+     "days": 220,
+     "trough_days": 168
+    },
+    {
+     "peak": "2021-05-26",
+     "trough": "2021-09-22",
+     "depth_pct": 33.1,
+     "recovery": "2021-10-21",
+     "days": 144,
+     "trough_days": 117
+    }
+   ],
+   "yearly": {
+    "2017": 110.4,
+    "2018": 43.0,
+    "2019": 42.2,
+    "2020": 408.8,
+    "2021": 74.9,
+    "2022": -14.9,
+    "2023": 5.0,
+    "2024": 36.3,
+    "2025": 78.4,
+    "2026": -8.6
+   }
+  },
+  {
+   "id": "tlB_resistance_w3_M6_stop2_buf0",
+   "strategy": "B",
+   "w": 3,
+   "M": 6,
+   "exit_mode": "resistance",
+   "stop_pct": 0.02,
+   "buf": 0.0,
+   "cagr_pct": 7.35,
+   "mdd_pct": 46.71,
+   "calmar": 0.16,
+   "sharpe": 0.4,
+   "final": 1.9317,
+   "total_return_pct": 93.17,
+   "mdd_peak": "2021-01-25",
+   "mdd_trough": "2026-11-15",
+   "vol_ann_pct": 26.0,
+   "is_cagr_pct": 28.56,
+   "is_mdd_pct": 20.29,
+   "is_calmar": 1.41,
+   "is_sharpe": 0.95,
+   "oos_cagr_pct": -8.16,
+   "oos_mdd_pct": 38.22,
+   "oos_calmar": -0.21,
+   "oos_sharpe": -0.38,
+   "etf_cagr_pct": -9.35,
+   "etf_mdd_pct": 36.29,
+   "etf_calmar": -0.26,
+   "etf_sharpe": -0.33,
+   "trades": 72,
+   "win_rate_pct": 16.7,
+   "avg_win_pct": 21.54,
+   "avg_loss_pct": -2.2,
+   "payoff": 9.77,
+   "profit_factor": 1.95,
+   "mean_trade_pct": 1.75,
+   "median_trade_pct": -2.18,
+   "worst_trade_pct": -3.82,
+   "best_trade_pct": 126.01,
+   "avg_hold_days": 4.7,
+   "stop_exits": 60,
+   "exit_signals": 12,
+   "signals": 72,
+   "worst_trades": [
+    {
+     "entry_day": "2020-06-26",
+     "exit_day": "2020-06-30",
+     "ret_pct": -3.82,
+     "reason": "stop",
+     "entry_px": 231.33,
+     "exit_px": 222.89
+    },
+    {
+     "entry_day": "2021-02-25",
+     "exit_day": "2021-02-25",
+     "ret_pct": -2.18,
+     "reason": "stop",
+     "entry_px": 1642.33,
+     "exit_px": 1609.48
+    },
+    {
+     "entry_day": "2021-11-12",
+     "exit_day": "2021-11-13",
+     "ret_pct": -2.18,
+     "reason": "stop",
+     "entry_px": 4691.35,
+     "exit_px": 4597.52
+    },
+    {
+     "entry_day": "2021-11-28",
+     "exit_day": "2021-11-28",
+     "ret_pct": -2.18,
+     "reason": "stop",
+     "entry_px": 4123.81,
+     "exit_px": 4041.33
+    },
+    {
+     "entry_day": "2022-10-04",
+     "exit_day": "2022-10-14",
+     "ret_pct": -2.18,
+     "reason": "stop",
+     "entry_px": 1291.96,
+     "exit_px": 1266.12
+    }
+   ],
+   "family": "trendline",
+   "dd_episodes": [
+    {
+     "peak": "2021-01-25",
+     "trough": "2026-11-15",
+     "depth_pct": 46.7,
+     "recovery": null,
+     "days": 2144,
+     "trough_days": 2106
+    },
+    {
+     "peak": "2021-01-10",
+     "trough": "2021-01-11",
+     "depth_pct": 20.3,
+     "recovery": "2021-01-19",
+     "days": 9,
+     "trough_days": 1
+    },
+    {
+     "peak": "2017-09-13",
+     "trough": "2019-01-24",
+     "depth_pct": 18.0,
+     "recovery": "2019-04-03",
+     "days": 551,
+     "trough_days": 484
+    },
+    {
+     "peak": "2021-01-19",
+     "trough": "2021-01-22",
+     "depth_pct": 16.8,
+     "recovery": "2021-01-25",
+     "days": 6,
+     "trough_days": 3
+    },
+    {
+     "peak": "2019-04-08",
+     "trough": "2019-04-26",
+     "depth_pct": 13.0,
+     "recovery": "2019-05-12",
+     "days": 34,
+     "trough_days": 18
+    }
+   ],
+   "yearly": {
+    "2017": -8.4,
+    "2018": -8.4,
+    "2019": 65.5,
+    "2020": 37.5,
+    "2021": 54.7,
+    "2022": -2.0,
+    "2023": -10.5,
+    "2024": -0.8,
+    "2025": -10.2,
+    "2026": -16.1
+   }
+  },
+  {
+   "id": "tlB_line_break_w5_M8_stop4_buf5",
+   "strategy": "B",
+   "w": 5,
+   "M": 8,
+   "exit_mode": "line_break",
+   "stop_pct": 0.04,
+   "buf": 0.005,
+   "cagr_pct": 53.36,
+   "mdd_pct": 57.62,
+   "calmar": 0.93,
+   "sharpe": 1.12,
+   "final": 52.978,
+   "total_return_pct": 5197.8,
+   "mdd_peak": "2020-02-15",
+   "mdd_trough": "2020-05-11",
+   "vol_ann_pct": 50.0,
+   "is_cagr_pct": 86.77,
+   "is_mdd_pct": 57.62,
+   "is_calmar": 1.51,
+   "is_sharpe": 1.33,
+   "oos_cagr_pct": 29.33,
+   "oos_mdd_pct": 30.37,
+   "oos_calmar": 0.97,
+   "oos_sharpe": 0.93,
+   "etf_cagr_pct": 43.39,
+   "etf_mdd_pct": 28.94,
+   "etf_calmar": 1.5,
+   "etf_sharpe": 1.17,
+   "trades": 38,
+   "win_rate_pct": 23.7,
+   "avg_win_pct": 150.25,
+   "avg_loss_pct": -4.05,
+   "payoff": 37.08,
+   "profit_factor": 11.51,
+   "mean_trade_pct": 32.49,
+   "median_trade_pct": -4.17,
+   "worst_trade_pct": -4.17,
+   "best_trade_pct": 1004.87,
+   "avg_hold_days": 32.5,
+   "stop_exits": 27,
+   "exit_signals": 11,
+   "signals": 38,
+   "worst_trades": [
+    {
+     "entry_day": "2025-01-28",
+     "exit_day": "2025-02-03",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 3070.8,
+     "exit_px": 2947.97
+    },
+    {
+     "entry_day": "2025-06-19",
+     "exit_day": "2025-06-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 2533.54,
+     "exit_px": 2432.2
+    },
+    {
+     "entry_day": "2020-01-04",
+     "exit_day": "2020-03-13",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 128.86,
+     "exit_px": 123.71
+    },
+    {
+     "entry_day": "2022-08-06",
+     "exit_day": "2022-08-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 1662.87,
+     "exit_px": 1596.36
+    },
+    {
+     "entry_day": "2022-10-12",
+     "exit_day": "2022-10-14",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "entry_px": 1284.19,
+     "exit_px": 1232.82
+    }
+   ],
+   "family": "trendline",
+   "dd_episodes": [
+    {
+     "peak": "2020-02-15",
+     "trough": "2020-05-11",
+     "depth_pct": 57.6,
+     "recovery": "2020-11-20",
+     "days": 270,
+     "trough_days": 79
+    },
+    {
+     "peak": "2019-06-26",
+     "trough": "2019-11-23",
+     "depth_pct": 51.3,
+     "recovery": "2020-02-13",
+     "days": 224,
+     "trough_days": 146
+    },
+    {
+     "peak": "2021-05-12",
+     "trough": "2021-06-24",
+     "depth_pct": 50.1,
+     "recovery": "2021-09-02",
+     "days": 111,
+     "trough_days": 43
+    },
+    {
+     "peak": "2021-09-06",
+     "trough": "2022-12-30",
+     "depth_pct": 36.6,
+     "recovery": "2023-05-06",
+     "days": 603,
+     "trough_days": 478
+    },
+    {
+     "peak": "2021-02-20",
+     "trough": "2021-02-28",
+     "depth_pct": 32.4,
+     "recovery": "2021-04-02",
+     "days": 39,
+     "trough_days": 8
+    }
+   ],
+   "yearly": {
+    "2017": 0.0,
+    "2018": -15.7,
+    "2019": 20.3,
+    "2020": 239.1,
+    "2021": 328.3,
+    "2022": -4.5,
+    "2023": 28.7,
+    "2024": 123.3,
+    "2025": 25.9,
+    "2026": 4.0
+   }
+  }
+ ],
+ "validation": {
+  "wide365_K10_breakout_nostop_lim4": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -33.27,
+    "ci95_low_pct": -64.13,
+    "ci95_high_pct": -1.33,
+    "p_value": 0.9783
+   }
+  },
+  "wide365_K10_breakout_stop3_lim4": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -34.08,
+    "ci95_low_pct": -64.08,
+    "ci95_high_pct": -3.46,
+    "p_value": 0.9853
+   }
+  },
+  "roll60_K10_breakout_nostop_lim4": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -42.29,
+    "ci95_low_pct": -78.33,
+    "ci95_high_pct": -4.41,
+    "p_value": 0.986
+   }
+  },
+  "donch60_tol0_mid_stop3_touch": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -38.56,
+    "ci95_low_pct": -81.22,
+    "ci95_high_pct": 2.89,
+    "p_value": 0.9647
+   }
+  },
+  "tlA_support_w3_M8_stop8_buf0": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -1.34,
+    "ci95_low_pct": -26.15,
+    "ci95_high_pct": 20.88,
+    "p_value": 0.5607
+   },
+   "remove_best_trade": {
+    "best_trade_pct": 250.58,
+    "best_entry_day": "2020-10-11",
+    "best_exit_day": "2021-02-02",
+    "cagr_without_best": 44.78,
+    "mdd_without_best": 73.74
+   },
+   "all_trades": [
+    {
+     "entry": "2017-11-15",
+     "exit": "2018-01-17",
+     "ret_pct": 246.69,
+     "reason": "exit",
+     "held": 61
+    },
+    {
+     "entry": "2018-01-26",
+     "exit": "2018-01-27",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2018-05-04",
+     "exit": "2018-05-12",
+     "ret_pct": -4.39,
+     "reason": "exit",
+     "held": 8
+    },
+    {
+     "entry": "2018-06-08",
+     "exit": "2018-06-10",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2018-07-18",
+     "exit": "2018-08-01",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 14
+    },
+    {
+     "entry": "2018-09-03",
+     "exit": "2018-09-06",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2019-01-03",
+     "exit": "2019-01-11",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 8
+    },
+    {
+     "entry": "2019-02-19",
+     "exit": "2019-03-04",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 13
+    },
+    {
+     "entry": "2019-03-22",
+     "exit": "2019-07-03",
+     "ret_pct": 99.03,
+     "reason": "exit",
+     "held": 101
+    },
+    {
+     "entry": "2019-08-03",
+     "exit": "2019-08-11",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 8
+    },
+    {
+     "entry": "2019-09-09",
+     "exit": "2019-09-25",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 16
+    },
+    {
+     "entry": "2019-10-27",
+     "exit": "2019-11-16",
+     "ret_pct": -1.73,
+     "reason": "exit",
+     "held": 18
+    },
+    {
+     "entry": "2020-01-30",
+     "exit": "2020-03-10",
+     "ret_pct": 15.37,
+     "reason": "exit",
+     "held": 33
+    },
+    {
+     "entry": "2020-03-25",
+     "exit": "2020-03-30",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 5
+    },
+    {
+     "entry": "2020-04-17",
+     "exit": "2020-06-13",
+     "ret_pct": 42.85,
+     "reason": "exit",
+     "held": 55
+    },
+    {
+     "entry": "2020-06-23",
+     "exit": "2020-08-27",
+     "ret_pct": 62.08,
+     "reason": "exit",
+     "held": 63
+    },
+    {
+     "entry": "2020-10-11",
+     "exit": "2021-02-02",
+     "ret_pct": 250.58,
+     "reason": "exit",
+     "held": 108
+    },
+    {
+     "entry": "2021-03-31",
+     "exit": "2021-06-20",
+     "ret_pct": 23.29,
+     "reason": "exit",
+     "held": 77
+    },
+    {
+     "entry": "2021-07-27",
+     "exit": "2021-09-21",
+     "ret_pct": 34.21,
+     "reason": "exit",
+     "held": 54
+    },
+    {
+     "entry": "2021-10-22",
+     "exit": "2021-12-04",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 43
+    },
+    {
+     "entry": "2022-03-20",
+     "exit": "2022-04-26",
+     "ret_pct": -4.04,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2022-08-10",
+     "exit": "2022-08-20",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 10
+    },
+    {
+     "entry": "2022-10-19",
+     "exit": "2022-11-08",
+     "ret_pct": 15.75,
+     "reason": "exit",
+     "held": 20
+    },
+    {
+     "entry": "2023-01-05",
+     "exit": "2023-02-11",
+     "ret_pct": 23.71,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2023-02-17",
+     "exit": "2023-03-03",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 14
+    },
+    {
+     "entry": "2023-03-15",
+     "exit": "2023-04-04",
+     "ret_pct": 7.5,
+     "reason": "exit",
+     "held": 18
+    },
+    {
+     "entry": "2023-05-29",
+     "exit": "2023-06-11",
+     "ret_pct": -6.45,
+     "reason": "exit",
+     "held": 13
+    },
+    {
+     "entry": "2023-06-23",
+     "exit": "2023-08-02",
+     "ret_pct": -4.18,
+     "reason": "exit",
+     "held": 40
+    },
+    {
+     "entry": "2023-08-15",
+     "exit": "2023-08-17",
+     "ret_pct": -1.4,
+     "reason": "exit",
+     "held": 2
+    },
+    {
+     "entry": "2023-09-30",
+     "exit": "2023-10-10",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 10
+    },
+    {
+     "entry": "2023-12-04",
+     "exit": "2023-12-19",
+     "ret_pct": 0.03,
+     "reason": "exit",
+     "held": 15
+    },
+    {
+     "entry": "2023-12-29",
+     "exit": "2024-01-04",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 6
+    },
+    {
+     "entry": "2024-01-12",
+     "exit": "2024-01-23",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 11
+    },
+    {
+     "entry": "2024-01-31",
+     "exit": "2024-05-02",
+     "ret_pct": 24.04,
+     "reason": "exit",
+     "held": 92
+    },
+    {
+     "entry": "2024-05-19",
+     "exit": "2024-06-25",
+     "ret_pct": 8.42,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2024-07-17",
+     "exit": "2024-07-26",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 9
+    },
+    {
+     "entry": "2024-08-24",
+     "exit": "2024-08-28",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 4
+    },
+    {
+     "entry": "2024-09-15",
+     "exit": "2024-12-21",
+     "ret_pct": 39.84,
+     "reason": "exit",
+     "held": 97
+    },
+    {
+     "entry": "2025-02-22",
+     "exit": "2025-02-25",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2025-03-19",
+     "exit": "2025-04-04",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 16
+    },
+    {
+     "entry": "2025-04-22",
+     "exit": "2025-06-01",
+     "ret_pct": 52.9,
+     "reason": "exit",
+     "held": 40
+    },
+    {
+     "entry": "2025-06-11",
+     "exit": "2025-06-13",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2025-07-01",
+     "exit": "2025-08-30",
+     "ret_pct": 76.29,
+     "reason": "exit",
+     "held": 60
+    },
+    {
+     "entry": "2026-01-04",
+     "exit": "2026-01-26",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 22
+    },
+    {
+     "entry": "2026-02-27",
+     "exit": "2026-02-28",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2026-04-02",
+     "exit": "2026-05-09",
+     "ret_pct": 6.86,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2026-07-04",
+     "exit": "2026-08-02",
+     "ret_pct": 8.66,
+     "reason": "exit",
+     "held": 29
+    },
+    {
+     "entry": "2026-12-14",
+     "exit": "2026-12-15",
+     "ret_pct": -8.17,
+     "reason": "stop",
+     "held": 1
+    }
+   ]
+  },
+  "tlA_support_w3_M6_nostop_buf5": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -6.46,
+    "ci95_low_pct": -32.16,
+    "ci95_high_pct": 18.72,
+    "p_value": 0.6977
+   },
+   "remove_best_trade": {
+    "best_trade_pct": 250.58,
+    "best_entry_day": "2020-10-11",
+    "best_exit_day": "2021-02-02",
+    "cagr_without_best": 37.67,
+    "mdd_without_best": 79.27
+   },
+   "all_trades": [
+    {
+     "entry": "2017-11-20",
+     "exit": "2018-01-17",
+     "ret_pct": 212.72,
+     "reason": "exit",
+     "held": 56
+    },
+    {
+     "entry": "2018-01-26",
+     "exit": "2018-03-16",
+     "ret_pct": -45.32,
+     "reason": "exit",
+     "held": 46
+    },
+    {
+     "entry": "2018-05-04",
+     "exit": "2018-05-12",
+     "ret_pct": -4.39,
+     "reason": "exit",
+     "held": 8
+    },
+    {
+     "entry": "2018-07-18",
+     "exit": "2018-08-02",
+     "ret_pct": -11.2,
+     "reason": "exit",
+     "held": 15
+    },
+    {
+     "entry": "2018-09-03",
+     "exit": "2018-09-07",
+     "ret_pct": -23.49,
+     "reason": "exit",
+     "held": 4
+    },
+    {
+     "entry": "2019-01-03",
+     "exit": "2019-01-29",
+     "ret_pct": -25.56,
+     "reason": "exit",
+     "held": 26
+    },
+    {
+     "entry": "2019-02-19",
+     "exit": "2019-07-03",
+     "ret_pct": 102.26,
+     "reason": "exit",
+     "held": 130
+    },
+    {
+     "entry": "2019-09-09",
+     "exit": "2019-09-26",
+     "ret_pct": -9.49,
+     "reason": "exit",
+     "held": 17
+    },
+    {
+     "entry": "2019-10-27",
+     "exit": "2019-11-16",
+     "ret_pct": -1.73,
+     "reason": "exit",
+     "held": 18
+    },
+    {
+     "entry": "2020-03-25",
+     "exit": "2020-06-13",
+     "ret_pct": 73.37,
+     "reason": "exit",
+     "held": 78
+    },
+    {
+     "entry": "2020-06-23",
+     "exit": "2020-08-27",
+     "ret_pct": 62.08,
+     "reason": "exit",
+     "held": 63
+    },
+    {
+     "entry": "2020-10-11",
+     "exit": "2021-02-02",
+     "ret_pct": 250.58,
+     "reason": "exit",
+     "held": 108
+    },
+    {
+     "entry": "2021-03-31",
+     "exit": "2021-06-20",
+     "ret_pct": 23.29,
+     "reason": "exit",
+     "held": 77
+    },
+    {
+     "entry": "2021-07-27",
+     "exit": "2021-09-21",
+     "ret_pct": 34.21,
+     "reason": "exit",
+     "held": 54
+    },
+    {
+     "entry": "2021-10-22",
+     "exit": "2021-12-05",
+     "ret_pct": -6.63,
+     "reason": "exit",
+     "held": 44
+    },
+    {
+     "entry": "2022-03-20",
+     "exit": "2022-04-26",
+     "ret_pct": -4.04,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2022-08-10",
+     "exit": "2022-09-17",
+     "ret_pct": -17.56,
+     "reason": "exit",
+     "held": 38
+    },
+    {
+     "entry": "2022-10-19",
+     "exit": "2022-11-08",
+     "ret_pct": 15.75,
+     "reason": "exit",
+     "held": 20
+    },
+    {
+     "entry": "2023-01-05",
+     "exit": "2023-02-11",
+     "ret_pct": 23.71,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2023-02-17",
+     "exit": "2023-03-04",
+     "ret_pct": -6.93,
+     "reason": "exit",
+     "held": 15
+    },
+    {
+     "entry": "2023-03-15",
+     "exit": "2023-04-04",
+     "ret_pct": 7.5,
+     "reason": "exit",
+     "held": 18
+    },
+    {
+     "entry": "2023-05-29",
+     "exit": "2023-06-11",
+     "ret_pct": -6.45,
+     "reason": "exit",
+     "held": 13
+    },
+    {
+     "entry": "2023-06-23",
+     "exit": "2023-08-02",
+     "ret_pct": -4.18,
+     "reason": "exit",
+     "held": 40
+    },
+    {
+     "entry": "2023-09-30",
+     "exit": "2023-10-11",
+     "ret_pct": -5.86,
+     "reason": "exit",
+     "held": 11
+    },
+    {
+     "entry": "2023-12-04",
+     "exit": "2023-12-19",
+     "ret_pct": 0.03,
+     "reason": "exit",
+     "held": 15
+    },
+    {
+     "entry": "2023-12-29",
+     "exit": "2024-01-05",
+     "ret_pct": -6.81,
+     "reason": "exit",
+     "held": 7
+    },
+    {
+     "entry": "2024-01-12",
+     "exit": "2024-01-24",
+     "ret_pct": -10.42,
+     "reason": "exit",
+     "held": 12
+    },
+    {
+     "entry": "2024-01-31",
+     "exit": "2024-05-02",
+     "ret_pct": 24.04,
+     "reason": "exit",
+     "held": 92
+    },
+    {
+     "entry": "2024-05-19",
+     "exit": "2024-06-25",
+     "ret_pct": 8.42,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2024-08-24",
+     "exit": "2024-08-29",
+     "ret_pct": -8.86,
+     "reason": "exit",
+     "held": 5
+    },
+    {
+     "entry": "2024-09-15",
+     "exit": "2024-12-21",
+     "ret_pct": 39.84,
+     "reason": "exit",
+     "held": 97
+    },
+    {
+     "entry": "2025-03-19",
+     "exit": "2025-06-01",
+     "ret_pct": 32.1,
+     "reason": "exit",
+     "held": 74
+    },
+    {
+     "entry": "2025-06-11",
+     "exit": "2025-06-22",
+     "ret_pct": -9.52,
+     "reason": "exit",
+     "held": 11
+    },
+    {
+     "entry": "2025-07-01",
+     "exit": "2025-08-30",
+     "ret_pct": 76.29,
+     "reason": "exit",
+     "held": 60
+    },
+    {
+     "entry": "2026-01-04",
+     "exit": "2026-01-31",
+     "ret_pct": -11.49,
+     "reason": "exit",
+     "held": 27
+    },
+    {
+     "entry": "2026-02-27",
+     "exit": "2026-03-24",
+     "ret_pct": -0.6,
+     "reason": "exit",
+     "held": 25
+    },
+    {
+     "entry": "2026-04-02",
+     "exit": "2026-05-09",
+     "ret_pct": 6.86,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2026-07-04",
+     "exit": "2026-08-02",
+     "ret_pct": 8.66,
+     "reason": "exit",
+     "held": 29
+    },
+    {
+     "entry": "2026-12-14",
+     "exit": "2026-12-23",
+     "ret_pct": 2.16,
+     "reason": "period_end",
+     "held": 9
+    }
+   ]
+  },
+  "tlB_line_break_w3_M6_stop4_buf10": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -5.32,
+    "ci95_low_pct": -32.22,
+    "ci95_high_pct": 21.13,
+    "p_value": 0.6563
+   },
+   "remove_best_trade": {
+    "best_trade_pct": 302.65,
+    "best_entry_day": "2017-11-03",
+    "best_exit_day": "2018-01-17",
+    "cagr_without_best": 37.15,
+    "mdd_without_best": 82.27
+   },
+   "all_trades": [
+    {
+     "entry": "2017-09-14",
+     "exit": "2017-09-14",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2017-10-03",
+     "exit": "2017-10-04",
+     "ret_pct": -3.49,
+     "reason": "exit",
+     "held": 1
+    },
+    {
+     "entry": "2017-10-20",
+     "exit": "2017-10-22",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2017-10-24",
+     "exit": "2017-10-24",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2017-11-03",
+     "exit": "2018-01-17",
+     "ret_pct": 302.65,
+     "reason": "exit",
+     "held": 73
+    },
+    {
+     "entry": "2018-02-04",
+     "exit": "2018-02-05",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2018-06-10",
+     "exit": "2018-06-10",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2018-07-25",
+     "exit": "2018-07-31",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 6
+    },
+    {
+     "entry": "2019-01-24",
+     "exit": "2019-01-28",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 4
+    },
+    {
+     "entry": "2019-03-16",
+     "exit": "2019-07-03",
+     "ret_pct": 107.28,
+     "reason": "exit",
+     "held": 107
+    },
+    {
+     "entry": "2019-07-15",
+     "exit": "2019-07-15",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2019-07-29",
+     "exit": "2019-07-29",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2019-08-12",
+     "exit": "2019-08-17",
+     "ret_pct": -13.78,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2019-11-15",
+     "exit": "2019-11-16",
+     "ret_pct": -1.53,
+     "reason": "exit",
+     "held": 1
+    },
+    {
+     "entry": "2019-11-23",
+     "exit": "2019-11-23",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2019-12-16",
+     "exit": "2019-12-17",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2020-01-04",
+     "exit": "2020-03-10",
+     "ret_pct": 59.39,
+     "reason": "exit",
+     "held": 59
+    },
+    {
+     "entry": "2020-03-22",
+     "exit": "2020-03-22",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2020-04-03",
+     "exit": "2020-06-13",
+     "ret_pct": 71.11,
+     "reason": "exit",
+     "held": 69
+    },
+    {
+     "entry": "2020-06-16",
+     "exit": "2020-08-27",
+     "ret_pct": 69.51,
+     "reason": "exit",
+     "held": 70
+    },
+    {
+     "entry": "2020-09-05",
+     "exit": "2020-09-05",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2020-12-27",
+     "exit": "2021-02-02",
+     "ret_pct": 110.3,
+     "reason": "exit",
+     "held": 37
+    },
+    {
+     "entry": "2021-02-22",
+     "exit": "2021-02-22",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-02-25",
+     "exit": "2021-02-25",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-05-21",
+     "exit": "2021-05-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-05-25",
+     "exit": "2021-05-30",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 5
+    },
+    {
+     "entry": "2021-06-06",
+     "exit": "2021-06-06",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-06-19",
+     "exit": "2021-06-19",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-09-22",
+     "exit": "2021-09-22",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-09-27",
+     "exit": "2021-12-05",
+     "ret_pct": 40.15,
+     "reason": "exit",
+     "held": 67
+    },
+    {
+     "entry": "2021-12-30",
+     "exit": "2021-12-30",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2022-03-15",
+     "exit": "2022-04-26",
+     "ret_pct": 8.5,
+     "reason": "exit",
+     "held": 42
+    },
+    {
+     "entry": "2022-05-01",
+     "exit": "2022-05-01",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2022-06-11",
+     "exit": "2022-06-11",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2022-08-04",
+     "exit": "2022-08-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 17
+    },
+    {
+     "entry": "2022-09-15",
+     "exit": "2022-09-16",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2022-10-04",
+     "exit": "2022-10-14",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 10
+    },
+    {
+     "entry": "2022-12-07",
+     "exit": "2022-12-08",
+     "ret_pct": -3.01,
+     "reason": "exit",
+     "held": 1
+    },
+    {
+     "entry": "2022-12-30",
+     "exit": "2023-02-11",
+     "ret_pct": 29.62,
+     "reason": "exit",
+     "held": 43
+    },
+    {
+     "entry": "2023-03-02",
+     "exit": "2023-03-03",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2023-04-01",
+     "exit": "2023-04-04",
+     "ret_pct": -0.2,
+     "reason": "exit",
+     "held": 3
+    },
+    {
+     "entry": "2023-05-03",
+     "exit": "2023-05-12",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 9
+    },
+    {
+     "entry": "2023-05-23",
+     "exit": "2023-05-26",
+     "ret_pct": -1.97,
+     "reason": "exit",
+     "held": 3
+    },
+    {
+     "entry": "2023-06-07",
+     "exit": "2023-06-10",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2023-07-11",
+     "exit": "2023-08-02",
+     "ret_pct": -1.36,
+     "reason": "exit",
+     "held": 22
+    },
+    {
+     "entry": "2023-08-06",
+     "exit": "2023-08-18",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 12
+    },
+    {
+     "entry": "2023-08-30",
+     "exit": "2023-09-12",
+     "ret_pct": -2.32,
+     "reason": "exit",
+     "held": 13
+    },
+    {
+     "entry": "2023-09-29",
+     "exit": "2023-10-10",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 11
+    },
+    {
+     "entry": "2023-12-02",
+     "exit": "2023-12-19",
+     "ret_pct": 3.47,
+     "reason": "exit",
+     "held": 17
+    },
+    {
+     "entry": "2023-12-28",
+     "exit": "2024-01-04",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 7
+    },
+    {
+     "entry": "2024-01-23",
+     "exit": "2024-01-23",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2024-01-25",
+     "exit": "2024-05-02",
+     "ret_pct": 28.2,
+     "reason": "exit",
+     "held": 98
+    },
+    {
+     "entry": "2024-06-23",
+     "exit": "2024-06-24",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2024-07-04",
+     "exit": "2024-07-04",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2024-09-01",
+     "exit": "2024-09-02",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2024-09-20",
+     "exit": "2024-10-04",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 14
+    },
+    {
+     "entry": "2024-10-11",
+     "exit": "2024-12-21",
+     "ret_pct": 41.26,
+     "reason": "exit",
+     "held": 71
+    },
+    {
+     "entry": "2025-01-11",
+     "exit": "2025-01-14",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2025-01-31",
+     "exit": "2025-02-03",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2025-02-23",
+     "exit": "2025-02-25",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2025-04-04",
+     "exit": "2025-04-07",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2025-04-21",
+     "exit": "2025-06-01",
+     "ret_pct": 57.54,
+     "reason": "exit",
+     "held": 41
+    },
+    {
+     "entry": "2025-06-19",
+     "exit": "2025-06-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2025-07-06",
+     "exit": "2025-08-30",
+     "ret_pct": 73.45,
+     "reason": "exit",
+     "held": 55
+    },
+    {
+     "entry": "2025-09-06",
+     "exit": "2025-09-07",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2025-09-11",
+     "exit": "2025-09-22",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 11
+    },
+    {
+     "entry": "2025-10-23",
+     "exit": "2025-10-23",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2025-11-01",
+     "exit": "2025-11-04",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2025-12-14",
+     "exit": "2025-12-16",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2026-01-23",
+     "exit": "2026-01-26",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2026-02-17",
+     "exit": "2026-02-23",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 6
+    },
+    {
+     "entry": "2026-03-23",
+     "exit": "2026-03-24",
+     "ret_pct": -2.5,
+     "reason": "exit",
+     "held": 1
+    },
+    {
+     "entry": "2026-03-28",
+     "exit": "2026-03-28",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2026-05-13",
+     "exit": "2026-05-16",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2026-05-23",
+     "exit": "2026-05-23",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2026-06-15",
+     "exit": "2026-06-24",
+     "ret_pct": 0.24,
+     "reason": "exit",
+     "held": 9
+    },
+    {
+     "entry": "2026-07-26",
+     "exit": "2026-08-02",
+     "ret_pct": 0.56,
+     "reason": "exit",
+     "held": 7
+    },
+    {
+     "entry": "2026-08-07",
+     "exit": "2026-09-17",
+     "ret_pct": 25.31,
+     "reason": "exit",
+     "held": 41
+    },
+    {
+     "entry": "2026-10-07",
+     "exit": "2026-10-07",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2026-10-14",
+     "exit": "2026-10-15",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    }
+   ]
+  },
+  "tlB_line_break_w5_M8_stop4_buf5": {
+   "bootstrap_vs_v7": {
+    "ann_logret_diff_pct": -9.22,
+    "ci95_low_pct": -43.27,
+    "ci95_high_pct": 21.41,
+    "p_value": 0.7037
+   },
+   "remove_best_trade": {
+    "best_trade_pct": 1004.87,
+    "best_entry_day": "2020-05-28",
+    "best_exit_day": "2021-06-20",
+    "cagr_without_best": 18.39,
+    "mdd_without_best": 95.48
+   },
+   "all_trades": [
+    {
+     "entry": "2018-01-18",
+     "exit": "2018-01-18",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2018-02-04",
+     "exit": "2018-02-05",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 1
+    },
+    {
+     "entry": "2018-03-28",
+     "exit": "2018-03-28",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2018-06-24",
+     "exit": "2018-06-24",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2019-03-16",
+     "exit": "2019-08-30",
+     "ret_pct": 25.58,
+     "reason": "exit",
+     "held": 163
+    },
+    {
+     "entry": "2019-11-23",
+     "exit": "2019-11-23",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2020-01-04",
+     "exit": "2020-03-13",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 62
+    },
+    {
+     "entry": "2020-05-11",
+     "exit": "2020-05-11",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2020-05-28",
+     "exit": "2021-06-20",
+     "ret_pct": 1004.87,
+     "reason": "exit",
+     "held": 372
+    },
+    {
+     "entry": "2021-06-24",
+     "exit": "2021-06-24",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-07-21",
+     "exit": "2021-09-21",
+     "ret_pct": 77.13,
+     "reason": "exit",
+     "held": 60
+    },
+    {
+     "entry": "2021-09-28",
+     "exit": "2021-09-28",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-12-05",
+     "exit": "2021-12-14",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 9
+    },
+    {
+     "entry": "2021-12-17",
+     "exit": "2021-12-17",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2021-12-30",
+     "exit": "2021-12-30",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2022-03-15",
+     "exit": "2022-04-26",
+     "ret_pct": 8.5,
+     "reason": "exit",
+     "held": 42
+    },
+    {
+     "entry": "2022-05-08",
+     "exit": "2022-05-08",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2022-08-06",
+     "exit": "2022-08-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 15
+    },
+    {
+     "entry": "2022-10-12",
+     "exit": "2022-10-14",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2022-12-30",
+     "exit": "2023-04-04",
+     "ret_pct": 49.93,
+     "reason": "exit",
+     "held": 93
+    },
+    {
+     "entry": "2023-05-03",
+     "exit": "2023-05-12",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 9
+    },
+    {
+     "entry": "2023-06-07",
+     "exit": "2023-06-10",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2023-07-24",
+     "exit": "2023-08-02",
+     "ret_pct": -2.36,
+     "reason": "exit",
+     "held": 9
+    },
+    {
+     "entry": "2023-09-08",
+     "exit": "2023-09-12",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 4
+    },
+    {
+     "entry": "2024-01-25",
+     "exit": "2024-06-25",
+     "ret_pct": 50.51,
+     "reason": "exit",
+     "held": 152
+    },
+    {
+     "entry": "2024-08-28",
+     "exit": "2024-08-28",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2024-10-12",
+     "exit": "2024-12-11",
+     "ret_pct": 54.83,
+     "reason": "exit",
+     "held": 60
+    },
+    {
+     "entry": "2025-01-11",
+     "exit": "2025-01-14",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2025-01-28",
+     "exit": "2025-02-03",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 6
+    },
+    {
+     "entry": "2025-06-19",
+     "exit": "2025-06-21",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 2
+    },
+    {
+     "entry": "2025-07-08",
+     "exit": "2025-08-30",
+     "ret_pct": 69.61,
+     "reason": "exit",
+     "held": 53
+    },
+    {
+     "entry": "2025-09-08",
+     "exit": "2025-09-22",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 14
+    },
+    {
+     "entry": "2025-10-24",
+     "exit": "2025-10-31",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 7
+    },
+    {
+     "entry": "2025-11-05",
+     "exit": "2025-11-05",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2025-11-15",
+     "exit": "2025-11-15",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 0
+    },
+    {
+     "entry": "2026-01-23",
+     "exit": "2026-01-26",
+     "ret_pct": -4.17,
+     "reason": "stop",
+     "held": 3
+    },
+    {
+     "entry": "2026-03-23",
+     "exit": "2026-03-24",
+     "ret_pct": -2.5,
+     "reason": "exit",
+     "held": 1
+    },
+    {
+     "entry": "2026-08-12",
+     "exit": "2026-11-10",
+     "ret_pct": 11.31,
+     "reason": "exit",
+     "held": 90
+    }
+   ]
+  },
+  "v7_remove_best_trade": {
+   "best_trade_pct": 75.6,
+   "best_entry_day": "2020-12-28",
+   "best_exit_day": "2021-01-23",
+   "cagr_without_best": 58.04,
+   "mdd_without_best": 61.44
+  }
+ },
+ "neighbours": {
+  "tlA": {
+   "n": 8,
+   "n_beat_v7_full": 0,
+   "n_beat_v7_oos": 0,
+   "median_cagr": 53.73,
+   "median_calmar": 0.89
+  },
+  "tlB": {
+   "n": 8,
+   "n_beat_v7_full": 0,
+   "n_beat_v7_oos": 0,
+   "median_cagr": 41.3,
+   "median_calmar": 0.89
+  }
+ },
+ "eth_worst_days": [
+  {
+   "date": "2018-02-06",
+   "daily_ret_pct": -29.3,
+   "high": 827.73,
+   "low": 570.1
+  },
+  {
+   "date": "2017-12-22",
+   "daily_ret_pct": -26.5,
+   "high": 832.1,
+   "low": 580.15
+  },
+  {
+   "date": "2020-03-13",
+   "daily_ret_pct": -25.8,
+   "high": 172.36,
+   "low": 86.0
+  },
+  {
+   "date": "2021-01-11",
+   "daily_ret_pct": -20.3,
+   "high": 1348.33,
+   "low": 1010.91
+  },
+  {
+   "date": "2018-09-06",
+   "daily_ret_pct": -19.8,
+   "high": 285.0,
+   "low": 212.0
+  },
+  {
+   "date": "2025-04-07",
+   "daily_ret_pct": -18.8,
+   "high": 1798.2,
+   "low": 1411.01
+  },
+  {
+   "date": "2017-09-15",
+   "daily_ret_pct": -18.8,
+   "high": 273.0,
+   "low": 212.11
+  },
+  {
+   "date": "2024-08-05",
+   "daily_ret_pct": -18.5,
+   "high": 2925.8,
+   "low": 2111.0
+  },
+  {
+   "date": "2018-02-02",
+   "daily_ret_pct": -18.0,
+   "high": 1162.36,
+   "low": 901.11
+  },
+  {
+   "date": "2019-09-25",
+   "daily_ret_pct": -17.6,
+   "high": 199.72,
+   "low": 150.03
+  }
+ ],
+ "eth_worst_drawdowns": [
+  {
+   "peak": "2018-01-14",
+   "trough": "2018-12-15",
+   "depth_pct": 93.7,
+   "recovery": "2021-01-10",
+   "days": 1053,
+   "trough_days": 323
+  },
+  {
+   "peak": "2021-11-09",
+   "trough": "2022-06-19",
+   "depth_pct": 80.0,
+   "recovery": null,
+   "days": 1868,
+   "trough_days": 222
+  },
+  {
+   "peak": "2021-05-12",
+   "trough": "2021-06-26",
+   "depth_pct": 59.3,
+   "recovery": "2021-10-29",
+   "days": 166,
+   "trough_days": 45
+  },
+  {
+   "peak": "2021-02-20",
+   "trough": "2021-02-28",
+   "depth_pct": 32.4,
+   "recovery": "2021-04-02",
+   "days": 39,
+   "trough_days": 8
+  },
+  {
+   "peak": "2017-09-12",
+   "trough": "2017-09-15",
+   "depth_pct": 30.0,
+   "recovery": "2017-10-13",
+   "days": 31,
+   "trough_days": 3
+  },
+  {
+   "peak": "2017-12-19",
+   "trough": "2017-12-22",
+   "depth_pct": 26.9,
+   "recovery": "2018-01-02",
+   "days": 14,
+   "trough_days": 3
+  }
+ ],
+ "stop_events": {
+  "roll14_K10_daily_stop3_lim4": {
+   "events": 25,
+   "worst": [
+    {
+     "day": 25,
+     "year": 2017,
+     "stop_px": 228.4835,
+     "box_low": 235.55,
+     "fill_px": 228.4835,
+     "loss_vs_prev_close_pct": -13.56,
+     "date": "2017-09-15"
+    },
+    {
+     "day": 1318,
+     "year": 2021,
+     "stop_px": 3008.94,
+     "box_low": 3102.0,
+     "fill_px": 3008.94,
+     "loss_vs_prev_close_pct": -11.86,
+     "date": "2021-05-19"
+    },
+    {
+     "day": 1244,
+     "year": 2021,
+     "stop_px": 1314.35,
+     "box_low": 1355.0,
+     "fill_px": 1314.35,
+     "loss_vs_prev_close_pct": -10.52,
+     "date": "2021-02-28"
+    },
+    {
+     "day": 1513,
+     "year": 2021,
+     "stop_px": 3795.6099999999997,
+     "box_low": 3913.0,
+     "fill_px": 3795.6099999999997,
+     "loss_vs_prev_close_pct": -10.41,
+     "date": "2021-12-04"
+    },
+    {
+     "day": 2918,
+     "year": 2025,
+     "stop_px": 3756.81,
+     "box_low": 3873.0,
+     "fill_px": 3756.81,
+     "loss_vs_prev_close_pct": -9.97,
+     "date": "2025-10-11"
+    }
+   ],
+   "total_events_by_year": {
+    "2017": 2,
+    "2018": 4,
+    "2021": 7,
+    "2022": 1,
+    "2024": 6,
+    "2025": 5
+   }
+  },
+  "roll30_K10_breakout_stop5_lim4": {
+   "events": 13,
+   "worst": [
+    {
+     "day": 2486,
+     "year": 2024,
+     "stop_px": 2348.4,
+     "box_low": 2472.0,
+     "fill_px": 2348.4,
+     "loss_vs_prev_close_pct": -11.23,
+     "date": "2024-08-05"
+    },
+    {
+     "day": 2668,
+     "year": 2025,
+     "stop_px": 2637.2,
+     "box_low": 2776.0,
+     "fill_px": 2637.2,
+     "loss_vs_prev_close_pct": -10.19,
+     "date": "2025-02-03"
+    },
+    {
+     "day": 2704,
+     "year": 2025,
+     "stop_px": 1890.177,
+     "box_low": 1989.66,
+     "fill_px": 1890.177,
+     "loss_vs_prev_close_pct": -8.59,
+     "date": "2025-03-11"
+    },
+    {
+     "day": 345,
+     "year": 2018,
+     "stop_px": 329.8875,
+     "box_low": 347.25,
+     "fill_px": 329.8875,
+     "loss_vs_prev_close_pct": -8.35,
+     "date": "2018-08-11"
+    },
+    {
+     "day": 1077,
+     "year": 2020,
+     "stop_px": 344.7075,
+     "box_low": 362.85,
+     "fill_px": 344.7075,
+     "loss_vs_prev_close_pct": -7.76,
+     "date": "2020-09-06"
+    }
+   ],
+   "total_events_by_year": {
+    "2018": 2,
+    "2020": 1,
+    "2021": 1,
+    "2022": 2,
+    "2024": 1,
+    "2025": 4,
+    "2026": 2
+   }
+  },
+  "wide365_K10_breakout_stop3_lim4": {
+   "events": 1,
+   "worst": [
+    {
+     "day": 442,
+     "year": 2018,
+     "stop_px": 139.8837,
+     "box_low": 144.21,
+     "fill_px": 139.8837,
+     "loss_vs_prev_close_pct": -1.9,
+     "date": "2018-11-20"
+    }
+   ],
+   "total_events_by_year": {
+    "2018": 1
+   }
+  }
+ },
+ "nostop_worst_days": {
+  "roll14_K10_daily_nostop_lim4": [
+   {
+    "date": "2018-02-06",
+    "ret_pct": -28.8
+   },
+   {
+    "date": "2020-03-13",
+    "ret_pct": -25.6
+   },
+   {
+    "date": "2025-04-07",
+    "ret_pct": -18.4
+   },
+   {
+    "date": "2024-08-05",
+    "ret_pct": -18.4
+   },
+   {
+    "date": "2018-09-06",
+    "ret_pct": -16.9
+   }
+  ],
+  "roll14_K20_daily_nostop_lim4": [
+   {
+    "date": "2018-02-06",
+    "ret_pct": -29.0
+   },
+   {
+    "date": "2020-03-13",
+    "ret_pct": -25.7
+   },
+   {
+    "date": "2025-04-07",
+    "ret_pct": -18.5
+   },
+   {
+    "date": "2024-08-05",
+    "ret_pct": -18.5
+   },
+   {
+    "date": "2018-09-06",
+    "ret_pct": -17.0
+   }
+  ],
+  "roll30_K10_breakout_nostop_lim4": [
+   {
+    "date": "2025-04-07",
+    "ret_pct": -18.4
+   },
+   {
+    "date": "2018-09-06",
+    "ret_pct": -18.3
+   },
+   {
+    "date": "2020-03-13",
+    "ret_pct": -16.6
+   },
+   {
+    "date": "2018-12-07",
+    "ret_pct": -15.7
+   },
+   {
+    "date": "2018-08-14",
+    "ret_pct": -15.2
+   }
+  ]
+ }
+}

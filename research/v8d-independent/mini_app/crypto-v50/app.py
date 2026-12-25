@@ -949,17 +949,15 @@ def bithumb_daily_bars(coin, budget_sec=7.0, max_pages=48):
                   "complete": complete, "bars": len(bars)}
 
 
-# ------------------------------------- 메이저 Top 10 V7 시그널 (빗썸 KRW 일봉)
+# ------------------------------------- 메이저 Top 10 V7 시그널 (종목별 마감 시각 일봉)
 # 코인과 같은 V7 규칙(종가 > 20일선 그리고 RSI14 > 50 → 보유, 하나라도 깨지면 현금)을
-# 빗썸 원화마켓 메이저 10종목에 그대로 적용한다. 데이터는 빗썸 공개 일봉(v1/candles/days)의
-# 마감된 봉이고, 마감된 일봉은 다시 바뀌지 않으므로 한 KST 일에 한 번만 새로 읽는다.
+# 빗썸 원화마켓 메이저 10종목에 그대로 적용한다. 일봉은 빗썸 1시간봉(v1/candles/minutes/60)을
+# 종목별 최적 마감 시각(KST) 기준 24시간 일봉으로 재구성한 것이고, 마감된 일봉은 다시 바뀌지
+# 않으므로 종목의 마감 시각이 지날 때만 그 종목을 다시 읽는다(아래 TOP10_CLOSE_HOUR).
 # 200일 장기 바닥 배지(insights.long_bottom)는 BTC·ETH 전용이라 이 둘에만 붙는다.
 
-TOP10_CACHE = os.path.join(DATA_DIR, "top10_v7_cache.json")
-TOP10_SCHEMA = 6          # 6 = 5 + closes_hist(모델 레이어 V8-D/FZ2027-1용 최근 종가 260개, 응답에는 안 내보냄)
-TOP10_PAGE = 200          # 빗썸 v1/candles/days 한 번에 주는 최대 봉 수
-TOP10_PAGES = 2           # 400봉 ≈ 20일선·RSI14·연속 일수에 충분
-TOP10_BARS = TOP10_PAGE * TOP10_PAGES
+TOP10_PAGE = 200          # 빗썸 분봉 API 한 번에 주는 최대 봉 수
+TOP10_BARS = 400          # 400일 ≈ 20일선·RSI14·연속 일수·SMA200에 충분(기존 일봉 워밍업과 같은 깊이)
 TOP10_MIN_BARS = 60
 TOP10_ASSETS = (
     ("BTC", "비트코인"), ("ETH", "이더리움"), ("XRP", "리플"), ("SOL", "솔라나"),
@@ -979,6 +977,252 @@ TOP10_TIER_META = {
     2: {"label": "2군", "symbols": list(TOP10_TIER2), "cagr_pct": "+13~23%",
         "note": "보조 4종목 · 5.5년 V7 연복리 +13~23%"},
 }
+# ------------------------------------- 종목별 마감 시각(KST) V7 — 빗썸 1시간봉 → 일봉 재구성
+# 전 역사(상장 첫 봉~2026-12-23) 24개 마감 시간대 V7(E1) 백테스트에서 뽑은 종목별 1등 마감 시간을
+# 사용자가 확정(2026-12-25). 빗썸 1시간봉(v1/candles/minutes/60)을 그 시각 기준 일봉으로 다시
+# 묶어 Close > SMA20 그리고 RSI14 > 50 신호와 상승 전환선(필요 종가)을 계산한다.
+#   · 일봉 라벨 D = 마감 시점의 KST 날짜. 그 봉은 (D-1) H:00 ~ D (H-1):00 KST 24개 1시간봉이고,
+#     종가는 D (H-1):00 봉(마감 D H:00)의 종가다. 24시간이 모두 찬 날만 쓴다.
+#   · LINK(0시)는 기존 빗썸 일봉과 같은 봉이다(라벨만 하루 차이: 0시 일봉 D ↔ 일봉 라벨 D-1).
+#   · 캐시: 종목별로 400일(9,600시간 = 48페이지)을 모아 두고, 그 종목의 마감 시각이 지나면
+#     최신 1페이지(200시간 ≈ 8일)만 다시 받아 최근 일봉을 덮어써 증분 갱신한다.
+#     캐시가 비어 있으면(콜드 스타트) 요청 시간 예산 안에서 페이지를 이어 받아 차곡차곡 쌓는다.
+TOP10_CLOSE_HOUR = {
+    "BTC": 20, "ETH": 17, "XRP": 22, "SOL": 17, "DOGE": 14,
+    "ADA": 6, "AVAX": 23, "LINK": 0, "TRX": 20, "BCH": 22,
+}
+TOP10_HOURLY_API = "https://api.bithumb.com/v1/candles/minutes/60"
+TOP10_HOURLY_CACHE = os.path.join(DATA_DIR, "top10_hourly_cache.json")
+TOP10_HOURLY_SCHEMA = 1
+TOP10_HOURLY_PAGE = 200           # 빗썸 1시간봉 한 페이지(분봉 API 최대 200봉)
+TOP10_HOURLY_DAYS = TOP10_BARS    # 400일 — SMA200·closes_hist 260까지 기존과 같은 깊이
+TOP10_HOURLY_MIN_DAYS = 100       # RSI14 Wilder 안정화 최소 일수(≈ 2,400시간) — 이보다 적으면 신호를 내지 않는다
+TOP10_HOURLY_BUDGET_SEC = 0.9     # 요청 한 번에 1시간봉 갱신에 쓰는 최대 시간(/api/live 1~2초 유지)
+TOP10_CLOSE_GRACE_SEC = 90        # 마감 정각 직후 마지막 1시간봉 확정을 기다리는 여유
+
+
+def _kst_naive_now():
+    return (datetime.now(timezone.utc) + timedelta(hours=9)).replace(tzinfo=None)
+
+
+def top10_expected_closed_day(H, now_kst=None):
+    """마감 시각 H:00 KST 기준, 지금 마감이 끝난 마지막 일봉의 라벨(마감 시점의 KST 날짜)."""
+    now = now_kst or _kst_naive_now()
+    return (now - timedelta(seconds=TOP10_CLOSE_GRACE_SEC) - timedelta(hours=int(H))).date().isoformat()
+
+
+def top10_last_closed_bar_iso(H, day):
+    """일봉 라벨 D와 마감 시각 H → 마지막 마감 봉의 시각 'D H:00:00+09:00'."""
+    return "%sT%02d:00:00+09:00" % (day, int(H))
+
+
+def bithumb_hour_page(coin, to_kst=None, count=TOP10_HOURLY_PAGE, timeout=5):
+    """빗썸 1시간봉 한 페이지(최신 → 과거). `to`는 그 시각의 캔들은 빼는 KST 기준 시각."""
+    url = "%s?market=KRW-%s&count=%d" % (TOP10_HOURLY_API, coin, count)
+    if to_kst:
+        url += "&to=" + to_kst
+    raw = fetch_json(url, timeout=timeout)
+    if not isinstance(raw, list):
+        raise RuntimeError("bithumb_hourly_error")
+    return raw
+
+
+def _bithumb_hour_rows(raw, now_kst):
+    """빗썸 1시간봉 → {시작 시각 KST 'YYYY-MM-DDTHH:00:00': (시가, 고가, 저가, 종가, 거래량)}.
+
+    아직 마감되지 않은 진행 중 시간봉(시작 + 1시간 > now)과 비정상 값은 버린다.
+    """
+    out = {}
+    for c in raw or []:
+        try:
+            ts = str(c.get("candle_date_time_kst") or "")[:19]
+            t = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S")
+            if t.minute or t.second:
+                continue
+            if t + timedelta(hours=1) > now_kst:
+                continue                      # 진행 중인 시간봉
+            op, hi, lo, cl = (float(c["opening_price"]), float(c["high_price"]),
+                              float(c["low_price"]), float(c["trade_price"]))
+            if not all(math.isfinite(x) and x > 0 for x in (op, hi, lo, cl)):
+                continue
+            try:
+                vol = float(c.get("candle_acc_trade_volume") or 0.0)
+            except (TypeError, ValueError):
+                vol = 0.0
+            if not math.isfinite(vol) or vol < 0:
+                vol = 0.0
+            out[ts] = (op, hi, lo, cl, vol)
+        except Exception:
+            continue
+    return out
+
+
+def _top10_daily_from_hours(hours, H):
+    """1시간봉(시작 시각 KST 키) → 마감 H:00 KST 일봉. 24시간이 모두 찬 날만 남긴다.
+
+    1시간봉 시작 시각 t를 (t + (24-H)시간)의 날짜로 묶으면 그 날짜 D가 마감 시점(D H:00 KST)의
+    날짜다. 봉을 연 순서대로 시가·종가를, 최고·최저·거래량 합을 낸다.
+    반환: {라벨 D: [D, 시가, 종가, 고가, 저가, 거래량]} (기존 빗썸 일봉과 같은 열 순서)
+    """
+    agg = {}
+    for ts, v in (hours or {}).items():
+        try:
+            t = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S")
+        except Exception:
+            continue
+        day = (t + timedelta(hours=24 - int(H))).strftime("%Y-%m-%d")
+        d = agg.get(day)
+        if d is None:
+            agg[day] = {"n": 1, "first": t, "last": t,
+                        "o": v[0], "h": v[1], "l": v[2], "cl": v[3], "v": v[4]}
+        else:
+            d["n"] += 1
+            if t < d["first"]:
+                d["first"], d["o"] = t, v[0]
+            if t > d["last"]:
+                d["last"], d["cl"] = t, v[3]
+            if v[1] > d["h"]:
+                d["h"] = v[1]
+            if v[2] < d["l"]:
+                d["l"] = v[2]
+            d["v"] += v[4]
+    out = {}
+    for day, d in agg.items():
+        if d["n"] != 24:
+            continue
+        out[day] = [day, round(d["o"], 6), round(d["cl"], 6),
+                    round(d["h"], 6), round(d["l"], 6), round(d["v"], 6)]
+    return out
+
+
+def _top10_hourly_coin_refresh(coin, H, entry, now_kst, deadline):
+    """종목 하나의 1시간봉 캐시를 최신 마감 일봉까지 맞춘다(증분) · 캐시가 없으면 콜드 빌드를 잇는다.
+
+    deadline(monotonic) 안에서만 빗썸을 호출한다. 시간이 모자라 남긴 페이지는 다음 호출이 이어 받고,
+    그때까지는 이미 받아 둔 일봉으로 계산한다. 반환: (entry, 받은 페이지 수)
+    """
+    entry = dict(entry or {})
+    H = int(H)
+    entry["close_hour_kst"] = H
+    bars_map = {r[0]: list(r) for r in (entry.get("bars") or [])}
+    expected = top10_expected_closed_day(H, now_kst)
+    depth_done = bool(entry.get("depth_done"))
+    prev_newest = max(bars_map) if bars_map else None
+    if depth_done and prev_newest and prev_newest >= expected and len(bars_map) >= TOP10_HOURLY_MIN_DAYS:
+        return entry, 0                   # 이미 최신 마감 봉까지 있고 깊이도 찼다
+
+    need_newest = (not prev_newest) or (prev_newest < expected)
+    to_kst = None if need_newest else entry.get("oldest_hour_kst")
+    hours = {}
+    pages = 0
+    while True:
+        if pages and time.monotonic() >= deadline:
+            break
+        try:
+            raw = bithumb_hour_page(coin, to_kst, timeout=4)
+        except Exception:
+            break                         # 실패하면 받아 둔 것까지; 다음 호출이 이어서 받는다
+        pages += 1
+        if not raw:
+            depth_done = True             # 빗썸이 주는 가장 오래된 봉까지 내려옴(상장 초기)
+            break
+        for k, v in _bithumb_hour_rows(raw, now_kst).items():
+            hours[k] = v
+        days = _top10_daily_from_hours(hours, H)
+        bars_map.update(days)
+        oldest_raw = str(raw[-1].get("candle_date_time_kst") or "")[:19]
+        oldest_prev = entry.get("oldest_hour_kst")
+        if oldest_raw and (not oldest_prev or oldest_raw < oldest_prev):
+            entry["oldest_hour_kst"] = oldest_raw
+        if need_newest and prev_newest and days and min(days) <= prev_newest:
+            need_newest = False           # 캐시의 마지막 봉까지 닿았다
+        if len(raw) < TOP10_HOURLY_PAGE or not oldest_raw:
+            depth_done = True
+        if len(bars_map) >= TOP10_HOURLY_DAYS:
+            depth_done = True
+            need_newest = False
+        if depth_done and not need_newest:
+            break
+        to_kst = oldest_raw
+    if pages:
+        ordered = sorted(bars_map)
+        entry["bars"] = [bars_map[d] for d in ordered][-TOP10_HOURLY_DAYS:]
+        entry["depth_done"] = bool(depth_done or len(entry["bars"]) >= TOP10_HOURLY_DAYS)
+        entry["updated_at"] = _kst_now_iso()
+    entry.setdefault("bars", [])
+    entry.setdefault("depth_done", bool(depth_done))
+    return entry, pages
+
+
+def top10_hourly_cached(budget_sec=TOP10_HOURLY_BUDGET_SEC):
+    """10종목 1시간봉→마감 시각 일봉 캐시. 마감이 지났거나 아직 덜 쌓인 종목만 병렬로 갱신한다.
+
+    갱신은 데몬 스레드로 종목마다 하나씩 돌고, 시간 예산(deadline)을 넘긴 스레드는 응답을 막지 않는다.
+    캐시 쓰기는 여기(메인 스레드)서 한 번만 한다.
+    """
+    now_kst = _kst_naive_now()
+    cache = _read_json(TOP10_HOURLY_CACHE, {})
+    if not isinstance(cache, dict) or cache.get("schema") != TOP10_HOURLY_SCHEMA:
+        cache = {"schema": TOP10_HOURLY_SCHEMA, "coins": {}}
+    coins = dict(cache.get("coins") or {})
+    need = []
+    for sym, _label in TOP10_ASSETS:
+        H = TOP10_CLOSE_HOUR[sym]
+        e = coins.get(sym) or {}
+        bars = e.get("bars") or []
+        newest = bars[-1][0] if bars else None
+        if (e.get("depth_done") and len(bars) >= TOP10_HOURLY_DAYS
+                and newest and newest >= top10_expected_closed_day(H, now_kst)):
+            continue
+        need.append(sym)
+    ready = sum(1 for s, _l in TOP10_ASSETS
+                if len((coins.get(s) or {}).get("bars") or []) >= TOP10_HOURLY_MIN_DAYS)
+    if not need:
+        return coins, {"cache": "fresh", "refreshed": 0, "ready": ready, "total": len(TOP10_ASSETS)}
+
+    deadline = time.monotonic() + max(0.2, float(budget_sec))
+    results = {}
+    rlock = threading.Lock()
+
+    def _work(sym):
+        try:
+            entry, _pages = _top10_hourly_coin_refresh(
+                sym, TOP10_CLOSE_HOUR[sym], coins.get(sym) or {}, now_kst, deadline)
+            with rlock:
+                results[sym] = (entry, None)
+        except Exception as exc:
+            with rlock:
+                results[sym] = (None, type(exc).__name__)
+
+    threads = [threading.Thread(target=_work, args=(s,), daemon=True) for s in need]
+    for t in threads:
+        t.start()
+    wait_until = deadline + 1.4
+    for t in threads:
+        t.join(timeout=max(0.0, wait_until - time.monotonic()))
+    with rlock:
+        snapshot = dict(results)
+    fresh, errors = {}, {}
+    for sym in need:
+        got = snapshot.get(sym)
+        if got and got[0] is not None:
+            fresh[sym] = got[0]
+        else:
+            errors[sym] = (got[1] if got else "timeout")
+    for sym, entry in fresh.items():
+        coins[sym] = entry
+    if fresh:
+        _write_json(TOP10_HOURLY_CACHE, {"schema": TOP10_HOURLY_SCHEMA, "coins": coins,
+                                          "written_at": _kst_now_iso()})
+    ready = sum(1 for s, _l in TOP10_ASSETS
+                if len((coins.get(s) or {}).get("bars") or []) >= TOP10_HOURLY_MIN_DAYS)
+    meta = {"cache": ("refreshed" if not errors else "partial"), "refreshed": len(fresh),
+            "ready": ready, "total": len(TOP10_ASSETS)}
+    if errors:
+        meta["errors"] = errors
+    return coins, meta
+
+
 TOP10_LIVE_BARS = 60       # 실시간 RSI14를 이어 계산할 종가 수(워밍업)
 MODEL_HIST_BARS = 260      # 모델 레이어용 종가 이력: BTC SMA200(200) + 20일 수익률 워밍업
 RSI_TO_PCT = 0.05          # RSI 1포인트를 가격 0.05%로 환산 → 20포인트 ≈ 1%
@@ -1058,36 +1302,8 @@ def top10_tier(sym):
     return 2 if sym in TOP10_TIER2 else None
 
 
-def bithumb_recent_bars(coin, pages=TOP10_PAGES, timeout=5):
-    """빗썸 일봉 최근 `pages`×200봉 (마감된 봉만, 오래된 순).
-
-    빗썸은 최신 봉부터 돌려주고 `to`로 그 앞 구간을 이어 받는다. 페이지마다 최신→과거
-    순서라 날짜로 모아 정렬한 뒤 필요한 만큼만 남긴다.
-    """
-    by_day, to = {}, None
-    for _ in range(pages):
-        url = "%s?market=KRW-%s&count=%d" % (BITHUMB_DAYS_API, coin, TOP10_PAGE)
-        if to:
-            url += "&to=" + to
-        try:
-            raw = fetch_json(url, timeout=timeout)
-        except Exception:
-            break
-        if not isinstance(raw, list) or not raw:
-            break
-        page, oldest = _bithumb_closed_rows(raw, _kst_today())
-        for r in page:
-            by_day[r[0]] = r
-        if len(raw) < TOP10_PAGE or not oldest:
-            break
-        to = oldest
-        time.sleep(0.05)
-    return [by_day[d] for d in sorted(by_day)][-TOP10_BARS:]
-
-
-def top10_one(coin, label):
-    """한 종목: 빗썸 일봉으로 V7 상태·연속 일수·20일선 이격·RSI14 (BTC·ETH는 하락장 경보까지)."""
-    bars = bithumb_recent_bars(coin)
+def top10_one(coin, label, bars, close_hour_kst=None):
+    """한 종목: 마감 시각 기준 일봉으로 V7 상태·연속 일수·20일선 이격·RSI14 (10종목 하락장 경보까지)."""
     if len(bars) < TOP10_MIN_BARS:
         raise RuntimeError("only %d bars" % len(bars))
     days = [r[0] for r in bars]
@@ -1108,15 +1324,20 @@ def top10_one(coin, label):
             break
     longs = sum(1 for s in sig if s == "LONG")
     prev_signal = sig[-2] if len(sig) > 1 else None
-    # V7 전환가: 다음 일봉(00시 마감) 종가가 이 값 초과면 보유, 이하면 현금 — SMA20 경계와
-    # RSI14=50 경계 중 높은 쪽(둘 다 넘어야 LONG). 카드의 '상승 전환가/현금 전환가'에 이 값을 쓴다.
+    # V7 전환가: 다음 일봉(종목의 마감 시각 H:00 KST) 종가가 이 값 초과면 보유, 이하면 현금 —
+    # SMA20 경계와 RSI14=50 경계 중 높은 쪽(둘 다 넘어야 LONG). 카드의 '상승 전환가/현금 전환가'에 쓴다.
     sw, sw_sma, sw_rsi = v7_switch_price(closes)
+    H = int(close_hour_kst) if close_hour_kst is not None else None
+    src = "bithumb_hourly_1h" if H is not None else "bithumb_daily"
     out = {
         "symbol": coin,
         "label": label,
         "signal": sig[-1],
         "close_krw": int(round(closes[-1])),
         "close_date": days[-1],
+        "close_hour_kst": H,
+        "last_closed_bar_kst": (top10_last_closed_bar_iso(H, days[-1]) if H is not None else None),
+        "hourly_ready": bool(H is not None),
         "sma20_krw": int(round(m20[-1])),
         "switch_krw": round(sw, 4),
         "switch_sma_krw": round(sw_sma, 4),
@@ -1140,14 +1361,14 @@ def top10_one(coin, label):
         "vol_avg20": _num(vr[1], 4) if vr else None,
         "volume_ratio": _num(vr[0], 2) if vr else None,
         "close_volume_ratio": _num(vr[0], 2) if vr else None,
-        "volume_rule": "volume / 20일 평균(당일 제외) · 빗썸 KRW 일봉",
-        "source": "bithumb_daily",
+        "volume_rule": ("volume / 20일 평균(당일 제외) · 빗썸 KRW 1시간봉 → %d시 마감 일봉" % H
+                        if H is not None else "volume / 20일 평균(당일 제외) · 빗썸 KRW 일봉"),
+        "source": src,
     }
-    # 하락장 경보는 10종목 전부 — 카드와 같은 빗썸 일봉(400봉)으로 200일선·50/200 데드크로스·RSI14를 잰다.
+    # 하락장 경보는 10종목 전부 — 카드와 같은 일봉으로 200일선·50/200 데드크로스·RSI14를 잰다.
     # (200일 장기 바닥 '매수' 배지는 종전대로 BTC·ETH 전용 — insights.long_bottom에서 붙는다.)
     try:
-        out["bear_alarm"] = bear_alarm_from_rows([(r[0], r[2]) for r in bars],
-                                                 source="bithumb_daily")
+        out["bear_alarm"] = bear_alarm_from_rows([(r[0], r[2]) for r in bars], source=src)
     except Exception as exc:
         out["bear_alarm"] = {"as_of": days[-1], "close": round(closes[-1], 1),
                              "bear_alarm_level": None, "source": "unavailable",
@@ -1156,49 +1377,46 @@ def top10_one(coin, label):
 
 
 def top10_cached():
-    """10종목 V7 세트 — 한 KST 일 한 번 새로 읽고, 실패한 종목은 지난 값을 stale로 그대로."""
-    today = _kst_today()
-    cached = _read_json(TOP10_CACHE, {})
-    coins = dict(cached.get("coins") or {})
-    if (cached.get("schema") == TOP10_SCHEMA and cached.get("day") == today
-            and all((coins.get(c) or {}).get("signal") in ("LONG", "CASH")
-                    for c, _l in TOP10_ASSETS)):
-        return coins, {"cache": "fresh", "day": today}
+    """10종목 V7 세트 — 종목별 마감 시각(KST) 기준 1시간봉→일봉 캐시에서 만든다.
 
-    fresh, errors = {}, {}
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        futures = {c: pool.submit(top10_one, c, label) for c, label in TOP10_ASSETS}
-        for c, fut in futures.items():
-            try:
-                fresh[c] = fut.result()
-            except Exception as exc:
-                errors[c] = type(exc).__name__
-
-    if not errors:
-        _write_json(TOP10_CACHE, {"schema": TOP10_SCHEMA, "day": today, "coins": fresh})
-        return fresh, {"cache": "refreshed", "day": today}
-
-    merged = {}
+    캐시(top10_hourly_cache)는 종목의 마감 시각이 지나면 그 종목만 증분 갱신된다.
+    아직 1시간봉 이력이 100일에 못 미치는 종목(콜드 스타트 누적 중)은 신호 없이 내려보낸다.
+    """
+    hcoins, hmeta = top10_hourly_cached()
+    out, errors = {}, {}
     for c, label in TOP10_ASSETS:
-        if c in fresh:
-            merged[c] = fresh[c]
-        elif coins.get(c):
-            merged[c] = dict(coins[c], stale=True)
-        else:
-            merged[c] = {"symbol": c, "label": label, "signal": None,
-                         "source": "unavailable", "error": errors.get(c)}
-    if fresh and not any((coins.get(x) or {}).get("signal") for x, _l in TOP10_ASSETS):
-        # 첫 수집이 일부만 성공했으면 그 값을 써 두고 다음 호출이 나머지를 채우게 한다.
-        _write_json(TOP10_CACHE, {"schema": TOP10_SCHEMA, "day": today, "coins": merged})
-    return merged, {"cache": "partial" if fresh else "stale",
-                    "day": cached.get("day"), "errors": errors}
+        entry = hcoins.get(c) or {}
+        bars = entry.get("bars") or []
+        H = TOP10_CLOSE_HOUR.get(c)
+        if len(bars) < TOP10_HOURLY_MIN_DAYS:
+            errors[c] = "building"
+            out[c] = {"symbol": c, "label": label, "signal": None, "source": "unavailable",
+                      "close_hour_kst": H, "hourly_ready": False, "bars": len(bars),
+                      "error": "building"}
+            continue
+        try:
+            coin = top10_one(c, label, bars, H)
+            if bars[-1][0] < top10_expected_closed_day(H):
+                coin["stale"] = True
+            out[c] = coin
+        except Exception as exc:
+            errors[c] = type(exc).__name__
+            out[c] = {"symbol": c, "label": label, "signal": None, "source": "unavailable",
+                      "close_hour_kst": H, "hourly_ready": False,
+                      "error": type(exc).__name__}
+    dates = [x.get("close_date") for x in out.values() if x.get("close_date")]
+    meta = {"cache": hmeta.get("cache") or "fresh", "ready": hmeta.get("ready"),
+            "total": len(TOP10_ASSETS), "close_hours": dict(TOP10_CLOSE_HOUR),
+            "day": max(dates) if dates else None}
+    if errors:
+        meta["errors"] = errors
+    return out, meta
 
 
 # ------------------------------------------- 보유 → 돌파 임박 순 자동 정렬
-# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)과 마찬가지로, '줄 세우기'도 빗썸 KRW 일봉
-# 마감(00:00 KST) 종가
-# 기준 20일선 이격과 RSI14로 한다. 지표와 정렬이 같은 종가를 쓰므로 화면의 20일선 대비·RSI14와
-# 카드 순서가 어긺없이 맞는다. 실시간 시세는 현재가와 오늘 거래량 페이스에만 쓴다.
+# 공식 V7 판정(종가 > 20일선 그리고 RSI14 > 50)과 마찬가지로, '줄 세우기'도 종목별 마감 시각
+# 기준 일봉 종가로 한다. 지표와 정렬이 같은 종가를 쓰므로 화면의 20일선 대비·RSI14와
+# 카드 순서가 어긋없이 맞는다. 실시간 시세는 현재가와 오늘 거래량 페이스에만 쓴다.
 #   1순위  이미 LONG (그 안에서는 20일선 위 이격이 큰 순 = 추세가 센 순)
 #   2순위  CASH지만 종가 기준으로 두 조건을 이미 넘은 종목(이격이 큰 순)
 #   3순위  나머지 CASH — LONG까지 남은 거리가 짧은 순
@@ -1233,7 +1451,7 @@ def top10_ranked(coins, tickers=None):
     for idx, (sym, label) in enumerate(TOP10_ASSETS):
         c = coins.get(sym) or {}
         live = _coin_live(c, tickers.get(sym))
-        # 정렬도 빗썸 일봉 마감(00:00 KST) 종가 기준 지표로 — 화면에 보이는 값과 같은 잣대
+        # 정렬도 종목별 마감 시각 일봉 종가 기준 지표로 — 화면에 보이는 값과 같은 잣대
         gap = _num(c.get("gap_pct"), 2)
         rsi = _num(c.get("rsi14"), 1)
         dist = _breakout_distance(gap, rsi)
@@ -2513,7 +2731,9 @@ def top10_payload(tickers=None, with_deriv=True, deriv_override=None,
             "cash_symbols": cashes,
             "order": [s for s, _l in ordered],
             "first": ordered[0][0] if ordered else None,
-            "as_of": days[0] if days else None,
+            "as_of": days[-1] if days else None,
+            "close_hours": {s: TOP10_CLOSE_HOUR.get(s) for s, _l in ordered},
+            "per_coin_close": True,
             "overheat": {
                 "count": len(hot_syms),
                 "symbols": hot_syms,
@@ -2534,10 +2754,13 @@ def top10_payload(tickers=None, with_deriv=True, deriv_override=None,
                      "usd_krw_updated_at": (fx or {}).get("updated_at")}
                     if liq is not None else None),
         },
-        "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 일봉",
-        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(00시 마감 종가 기준 20일선 이격 + RSI14)",
-        "switch_rule": ("전환가 = 다음 일봉(00시 마감) 종가가 넘어야 할 V7 경계 = max(SMA20 경계, RSI14=50 경계) "
+        "rule": "Close > SMA20 and RSI14 > 50 · 빗썸 KRW 1시간봉 → 종목별 마감 시각 일봉",
+        "order_rule": "보유(LONG) 먼저 → 돌파 임박 순(종목별 마감 시각 종가 기준 20일선 이격 + RSI14)",
+        "switch_rule": ("전환가 = 다음 일봉(종목별 마감 시각 마감) 종가가 넘어야 할 V7 경계 = max(SMA20 경계, RSI14=50 경계) "
                         "· 초과면 보유, 이하면 현금"),
+        "close_rule": ("종목별 최적 마감 시각(KST) — 빗썸 1시간봉을 마감 시각 기준 24시간 일봉으로 재구성해 "
+                       "V7(E1) 계산 · BTC 20시 · ETH 17시 · XRP 22시 · SOL 17시 · DOGE 14시 · ADA 6시 · "
+                       "AVAX 23시 · LINK 0시 · TRX 20시 · BCH 22시"),
         "live_rule": "현재가와 오늘 거래량 페이스만 실시간", 
         "deriv_rule": ("파생수급 = OKX USDT 무기한 24h 가격변화 × 24h OI 변화율 → 4상태 라벨 "
                        "(가격↑·OI↑ 신규 롱 유입 / 가격↑·OI↓ 숏 커버링 반등 / 가격↓·OI↑ 신규 숏 유입 / "
@@ -3477,7 +3700,7 @@ def _eg_etf_side(series):
     return rec
 
 
-def eg_build(live_texts=None):
+def eg_build(live_texts=None, fz_bar=None):
     """참고용 외부 게이트 2종을 계산한다. live_texts가 없으면 네트워크 없이 CSV/시드만."""
     out = {"note": EG_NOTE}
     live_texts = live_texts or {}
@@ -3542,10 +3765,10 @@ def eg_build(live_texts=None):
             out["fng"] = {"ok": False, "source": "unavailable"}
     except Exception as exc:
         out["fng"] = {"ok": False, "error": type(exc).__name__}
-    # ── 3) FZ2027-1 게이트 상태 (신호봉 = 직전 마감일봉, KST 기준 어제) ──
+    # ── 3) FZ2027-1 게이트 상태 (신호봉 = ETH의 마지막 마감 일봉 라벨 — ETH 17시 KST 마감) ──
     try:
         fng_series = _eg_fng_series_full(live_texts.get("fng"))
-        bar = _iso_minus_days(_kst_today(), 1)
+        bar = fz_bar or top10_expected_closed_day(TOP10_CLOSE_HOUR.get("ETH", 0))
         if eth_series is None:
             csv_s = _eg_etf_csv("eth")
             eth_series = dict(csv_s) if len(csv_s) >= 30 else _eg_etf_seed("eth")
@@ -3568,16 +3791,20 @@ def eg_build(live_texts=None):
 def external_gates_payload():
     """1시간 디스크 캐시. 어떤 경우에도 예외를 밖으로 내지 않는다(대시보드는 항상 뜬다)."""
     cached = _eg_cache_read()
+    fz_bar = top10_expected_closed_day(TOP10_CLOSE_HOUR.get("ETH", 0))
     try:
         cdata = (cached or {}).get("data") or {}
-        # fz_gate(모델 레이어용 FZ2027-1 게이트)가 없는 예전 캐시는 한 번 새로 계산한다
-        if cached and time.time() - float(cached.get("ts") or 0) < EG_TTL_SEC and isinstance(cdata.get("fz_gate"), dict):
+        # fz_gate(모델 레이어용 FZ2027-1 게이트)가 없거나, 기준봉이 ETH 마감 봉과 어긋난 예전 캐시는
+        # 한 번 새로 계산한다
+        if (cached and time.time() - float(cached.get("ts") or 0) < EG_TTL_SEC
+                and isinstance(cdata.get("fz_gate"), dict)
+                and (cdata.get("fz_gate") or {}).get("bar") == fz_bar):
             return cached["data"]
     except Exception:
         pass
     prev = (cached or {}).get("data") or {}
     try:
-        fresh = eg_build(_eg_live_texts())
+        fresh = eg_build(_eg_live_texts(), fz_bar=fz_bar)
     except Exception:
         fresh = {"note": EG_NOTE, "etf": {"ok": False}, "fng": {"ok": False}}
     for key in ("etf", "fng"):
@@ -3688,7 +3915,9 @@ def model_states(coins, eg):
     dates = sorted({(coins.get(s) or {}).get("close_date") or (coins.get(s) or {}).get("as_of")
                     for s, _l in TOP10_ASSETS} - {None})
     as_of = dates[-1] if dates else None
-    if len(dates) > 1:
+    per_coin_close = all((coins.get(s) or {}).get("close_hour_kst") is not None for s, _l in TOP10_ASSETS)
+    if len(dates) > 1 and not per_coin_close:
+        # 종목별 마감 시각이 다르면 기준일이 다른 게 정상 — 예전 일괄 00시 마감 때만 불일치로 본다
         errors.append("종목별 기준일 불일치: " + ", ".join(dates))
     missing = [s for s, _l in TOP10_ASSETS if (coins.get(s) or {}).get("signal") not in ("LONG", "CASH")]
     if missing:
@@ -3710,8 +3939,9 @@ def model_states(coins, eg):
     # ── FZ2027-1 게이트 상태 (신호봉 기준, 게이트 데이터 없으면 미가용=통과) ──
     fz = (eg or {}).get("fz_gate") or {}
     fz_ok = bool(fz.get("ok")) and isinstance(fz.get("etf"), dict) and isinstance(fz.get("fng"), dict)
-    if fz_ok and fz.get("bar") != as_of:
-        errors.append("FZ 게이트 기준봉(%s)과 종가 기준일(%s) 불일치" % (fz.get("bar"), as_of))
+    eth_bar = (coins.get("ETH") or {}).get("close_date") or as_of
+    if fz_ok and fz.get("bar") != eth_bar:
+        errors.append("FZ 게이트 기준봉(%s)과 ETH 종가 기준일(%s) 불일치" % (fz.get("bar"), eth_bar))
     def _gp(node):
         if not isinstance(node, dict) or not node:
             return True
@@ -3744,6 +3974,7 @@ def model_states(coins, eg):
         base = {
             "symbol": sym, "label": label, "signal": sig, "prev_signal": prev_sig,
             "close_krw": c.get("close_krw"), "close_date": c.get("close_date") or c.get("as_of"),
+            "close_hour_kst": c.get("close_hour_kst"),
             "gap_pct": c.get("gap_pct"), "rsi14": c.get("rsi14"),
         }
         # V7
@@ -3924,7 +4155,7 @@ def models_payload(tickers=None):
     eg_fng = ((eg or {}).get("fng") or {})
     fz_gate = ((eg or {}).get("fz_gate") or {})
     data_status = {
-        "price_source": "빗썸 KRW 일봉 (마감된 봉, 00:00 KST 마감)",
+        "price_source": "빗썸 KRW 1시간봉 → 종목별 마감 시각(KST) 일봉",
         "price_cache": meta.get("cache"), "price_cache_day": meta.get("day"),
         "etf_source": eg_etf.get("source"), "etf_latest": eg_etf.get("latest_date"),
         "etf_live": bool(eg_etf.get("live")),
