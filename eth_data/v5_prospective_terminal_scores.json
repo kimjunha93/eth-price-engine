@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-25T02:29:13.562915+00:00",
-  "observed_records": 67,
+  "generated_utc": "2026-12-25T10:18:27.868707+00:00",
+  "observed_records": 68,
   "policy": "Remote HEAD observation before final hourly candle opens; terminal only, shortened effective horizon; overlapping observations, no trading or full-window extrema evidence",
   "summary": {
     "4": {
@@ -9,29 +9,29 @@
       "flat_anchor_mae_log_pct": 0.9357534068742348
     },
     "8": {
-      "n": 10,
-      "terminal_mae_log_pct": 1.417150545443341,
-      "flat_anchor_mae_log_pct": 1.3665132044395114
+      "n": 11,
+      "terminal_mae_log_pct": 1.4547198639180692,
+      "flat_anchor_mae_log_pct": 1.4470730349346494
     },
     "12": {
-      "n": 39,
-      "terminal_mae_log_pct": 2.3240700548456825,
-      "flat_anchor_mae_log_pct": 2.387482631346804
+      "n": 41,
+      "terminal_mae_log_pct": 2.3039182812212107,
+      "flat_anchor_mae_log_pct": 2.3593695299732658
     },
     "16": {
-      "n": 49,
-      "terminal_mae_log_pct": 3.2232765962843613,
-      "flat_anchor_mae_log_pct": 3.1702485986777846
+      "n": 50,
+      "terminal_mae_log_pct": 3.1621231826495024,
+      "flat_anchor_mae_log_pct": 3.1096678211015036
     },
     "20": {
-      "n": 58,
-      "terminal_mae_log_pct": 2.9818749268382816,
-      "flat_anchor_mae_log_pct": 2.8533237403872804
+      "n": 59,
+      "terminal_mae_log_pct": 2.944484228906675,
+      "flat_anchor_mae_log_pct": 2.814629164302529
     },
     "24": {
-      "n": 61,
-      "terminal_mae_log_pct": 3.0884539331337666,
-      "flat_anchor_mae_log_pct": 3.0426355191829026
+      "n": 62,
+      "terminal_mae_log_pct": 3.058165169794847,
+      "flat_anchor_mae_log_pct": 3.0149442526568087
     }
   },
   "scores": [
@@ -2216,6 +2216,26 @@
       "flat_anchor_error_pct": 0.09528347552718458
     },
     {
+      "anchor": "2026-12-24T08:00:00+00:00",
+      "observed_utc": "2026-12-24T16:25:36.863900+00:00",
+      "hours": 20,
+      "remaining_hours_at_observation": 11.573093361111113,
+      "actual": 2110000.0,
+      "predicted": 2093693.4557115391,
+      "absolute_log_error_pct": 0.7758237488734988,
+      "flat_anchor_error_pct": 0.5703437513869711
+    },
+    {
+      "anchor": "2026-12-24T08:00:00+00:00",
+      "observed_utc": "2026-12-24T16:25:36.863900+00:00",
+      "hours": 24,
+      "remaining_hours_at_observation": 15.573093361111113,
+      "actual": 2126000.0,
+      "predicted": 2100418.842934613,
+      "absolute_log_error_pct": 1.2105506061207258,
+      "flat_anchor_error_pct": 1.325776994565072
+    },
+    {
       "anchor": "2026-12-24T16:00:00+00:00",
       "observed_utc": "2026-12-24T21:58:45.819857+00:00",
       "hours": 8,
@@ -2224,6 +2244,46 @@
       "predicted": 2125618.29493129,
       "absolute_log_error_pct": 1.212537764628304,
       "flat_anchor_error_pct": 1.089283799174174
+    },
+    {
+      "anchor": "2026-12-24T16:00:00+00:00",
+      "observed_utc": "2026-12-24T21:58:45.819857+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 6.020605595277778,
+      "actual": 2110000.0,
+      "predicted": 2122681.642578913,
+      "absolute_log_error_pct": 0.5992267596149679,
+      "flat_anchor_error_pct": 0.6142235233143877
+    },
+    {
+      "anchor": "2026-12-24T16:00:00+00:00",
+      "observed_utc": "2026-12-24T21:58:45.819857+00:00",
+      "hours": 16,
+      "remaining_hours_at_observation": 10.020605595277777,
+      "actual": 2126000.0,
+      "predicted": 2122482.1319596088,
+      "absolute_log_error_pct": 0.16560591454140317,
+      "flat_anchor_error_pct": 0.1412097198637167
+    },
+    {
+      "anchor": "2026-12-24T20:00:00+00:00",
+      "observed_utc": "2026-12-25T02:29:13.562915+00:00",
+      "hours": 8,
+      "remaining_hours_at_observation": 1.5128991902777778,
+      "actual": 2110000.0,
+      "predicted": 2071729.6063202354,
+      "absolute_log_error_pct": 1.830413048665349,
+      "flat_anchor_error_pct": 2.2526713398860285
+    },
+    {
+      "anchor": "2026-12-24T20:00:00+00:00",
+      "observed_utc": "2026-12-25T02:29:13.562915+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 5.512899190277778,
+      "actual": 2126000.0,
+      "predicted": 2058577.8361915105,
+      "absolute_log_error_pct": 3.2226906314730552,
+      "flat_anchor_error_pct": 3.008104583064138
     }
   ]
 }
