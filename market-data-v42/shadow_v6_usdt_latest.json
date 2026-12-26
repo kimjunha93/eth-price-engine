@@ -1,14 +1,14 @@
 {
   "schema": "v6-usdt-shadow/1",
-  "generated_utc": "2026-12-25T05:43:54.413358+00:00",
-  "daily_utc": "2026-12-24T00:00:00+00:00",
+  "generated_utc": "2026-12-26T05:39:06.939785+00:00",
+  "daily_utc": "2026-12-25T00:00:00+00:00",
   "policy": {
     "mode": "shadow_only",
     "automatic_promotion": false,
     "promotion_rule": "no automatic promotion; the challenger is reviewed only after at least 20 independent forward observations have been logged",
     "minimum_independent_forward_observations": 20,
-    "independent_forward_observations": 18,
-    "observations_with_issued_target": 5,
+    "independent_forward_observations": 19,
+    "observations_with_issued_target": 6,
     "eligible_for_review": false,
     "operational_model": "5.0-confluence-provisional (unchanged, still the published forecast)",
     "challenger": "V6-USDT",
@@ -19,15 +19,15 @@
     "BTC": {
       "v5": {
         "version": "5.0-confluence-provisional",
-        "target": 58228825.723969005,
-        "direction": -1,
+        "target": null,
+        "direction": 0,
         "support": 0,
-        "status": "maintained",
+        "status": "unresolved",
         "status_detail": "no_direction_or_historical_anchor",
         "horizon_days": 14,
-        "forecast_id": "7ec347190a5fe58a2d26f34e",
-        "close_krw": 66164000.0,
-        "current_krw": 67043000.0,
+        "forecast_id": null,
+        "close_krw": 67253000.0,
+        "current_krw": 66191000.0,
         "quote_basis": "operational output as published (live ticker feasibility gate)",
         "fresh_calculation": {
           "direction": 0,
@@ -47,18 +47,18 @@
         "support": 0,
         "status": "no_target",
         "status_detail": "no_direction_or_historical_anchor",
-        "fx_krw_per_usdt": 1344.443148488995,
-        "close_usdt": 49212.94,
-        "close_krw": 66164000.0,
+        "fx_krw_per_usdt": 1347.5632334624797,
+        "close_usdt": 49907.12,
+        "close_krw": 67253000.0,
         "target_delta_pct": null,
         "damping": null,
         "horizon_days": 14,
         "cluster": [],
         "quote_basis": "daily_close"
       },
-      "fx_krw_per_usdt": 1344.443148488995,
+      "fx_krw_per_usdt": 1347.5632334624797,
       "comparison": {
-        "direction_agree": false,
+        "direction_agree": true,
         "v6_vs_v5_fresh_target_pct": null,
         "v6_vs_v5_published_target_pct": null,
         "published_target_issued_same_bar": false,
@@ -75,8 +75,8 @@
         "status_detail": "no_direction_or_historical_anchor",
         "horizon_days": 14,
         "forecast_id": null,
-        "close_krw": 2100000.0,
-        "current_krw": 2124000.0,
+        "close_krw": 2143000.0,
+        "current_krw": 2107000.0,
         "quote_basis": "operational output as published (live ticker feasibility gate)",
         "fresh_calculation": {
           "direction": 0,
@@ -88,26 +88,29 @@
       "v6_usdt": {
         "version": "6.0-usdt-shadow",
         "basis": "Binance ETHUSDT 1d close -> KRW at the issue-day KRW/USDT rate",
-        "target": null,
-        "target_usdt": null,
-        "level_krw": null,
-        "level_usdt": null,
-        "direction": 0,
-        "support": 0,
-        "status": "no_target",
-        "status_detail": "no_direction_or_historical_anchor",
-        "fx_krw_per_usdt": 1345.3776667307322,
-        "close_usdt": 1560.9,
-        "close_krw": 2100000.0,
-        "target_delta_pct": null,
-        "damping": null,
-        "horizon_days": 14,
-        "cluster": [],
+        "target": 2230416.02795608,
+        "target_usdt": 1654.0569594534022,
+        "level_krw": 2514646.8125380236,
+        "level_usdt": 1864.8400158141872,
+        "direction": 1,
+        "support": 2,
+        "status": "issued",
+        "status_detail": "confluence",
+        "fx_krw_per_usdt": 1348.451765949548,
+        "close_usdt": 1589.23,
+        "close_krw": 2143000.0,
+        "target_delta_pct": 4.079142695104077,
+        "damping": 0.25,
+        "horizon_days": 6,
+        "cluster": [
+          "historical_family_median",
+          "fib_retrace_0.5"
+        ],
         "quote_basis": "daily_close"
       },
-      "fx_krw_per_usdt": 1345.3776667307322,
+      "fx_krw_per_usdt": 1348.451765949548,
       "comparison": {
-        "direction_agree": true,
+        "direction_agree": false,
         "v6_vs_v5_fresh_target_pct": null,
         "v6_vs_v5_published_target_pct": null,
         "published_target_issued_same_bar": false,
@@ -119,11 +122,11 @@
     "status": "ok",
     "symbol": "ETHUSDT",
     "interval_hours": 8,
-    "funding_3d_avg_bp": 0.5268,
-    "funding_3d_avg_bp_per_day": 1.5804,
-    "p80_threshold_bp": 0.4902,
-    "p90_threshold_bp": 0.5905,
-    "z_score": 0.9749,
+    "funding_3d_avg_bp": 0.4804,
+    "funding_3d_avg_bp_per_day": 1.4413,
+    "p80_threshold_bp": 0.4792,
+    "p90_threshold_bp": 0.5819,
+    "z_score": 0.8557,
     "overheated_q80": true,
     "signal": "funding_above_p80",
     "sample_days": 90,
@@ -131,21 +134,21 @@
     "sources_used": [
       {
         "provider": "okx:ETH-USDT-SWAP",
-        "events": 281,
-        "events_added": 281
+        "events": 284,
+        "events_added": 284
       },
       {
         "provider": "binance-vision-archive",
-        "events": 216,
-        "events_added": 8
+        "events": 213,
+        "events_added": 5
       }
     ],
-    "as_of_utc": "2026-12-25T00:00:00+00:00",
+    "as_of_utc": "2026-12-26T00:00:00+00:00",
     "coverage": {
       "events": 289,
       "days": 97,
-      "first_utc": "2026-09-20T00:00:00+00:00",
-      "last_utc": "2026-12-25T00:00:00+00:00",
+      "first_utc": "2026-09-21T00:00:00+00:00",
+      "last_utc": "2026-12-26T00:00:00+00:00",
       "missing_days": 0,
       "missing_first": [],
       "stale_days": 0
@@ -159,12 +162,12 @@
       {
         "provider": "okx:ETH-USDT-SWAP",
         "status": "ok",
-        "events": 281,
-        "events_added": 281,
-        "merged_events": 281,
+        "events": 284,
+        "events_added": 284,
+        "merged_events": 284,
         "complete": false,
         "first_utc": "2026-09-22T16:00:00+00:00",
-        "last_utc": "2026-12-25T00:00:00+00:00"
+        "last_utc": "2026-12-26T00:00:00+00:00"
       },
       {
         "provider": "bybit:ETHUSDT",
@@ -176,37 +179,37 @@
         "status": "ok",
         "events": 90,
         "events_added": 0,
-        "merged_events": 281,
+        "merged_events": 284,
         "complete": false,
         "first_utc": "2026-09-22T16:00:00+00:00",
-        "last_utc": "2026-12-25T00:00:00+00:00"
+        "last_utc": "2026-12-26T00:00:00+00:00"
       },
       {
         "provider": "binance-vision-archive",
         "status": "ok",
-        "events": 216,
-        "events_added": 8,
+        "events": 213,
+        "events_added": 5,
         "merged_events": 289,
         "complete": true,
-        "first_utc": "2026-09-20T00:00:00+00:00",
-        "last_utc": "2026-12-25T00:00:00+00:00"
+        "first_utc": "2026-09-21T00:00:00+00:00",
+        "last_utc": "2026-12-26T00:00:00+00:00"
       }
     ],
     "note": "positive funding means longs pay shorts; the Q80 flag marks crowded longs against the pair's own 90 days",
     "errors": [],
     "distribution_metric": "trailing_3d_avg",
     "rule": "funding_3d_avg_bp is the mean 8h ETHUSDT funding rate over the bar day and the two days before it; p80/p90 and the z-score are measured on the same 3-day average of each of the previous 90 days, so the value is compared with its own kind and no later bar is used",
-    "mean_bp": 0.2244,
-    "stdev_bp": 0.3102,
-    "raw_p80_bp": 0.6135,
-    "raw_p90_bp": 0.799,
+    "mean_bp": 0.2188,
+    "stdev_bp": 0.3057,
+    "raw_p80_bp": 0.6112,
+    "raw_p90_bp": 0.7985,
     "current_window": {
-      "start_utc": "2026-12-22T00:00:00+00:00",
-      "end_utc": "2026-12-25T00:00:00+00:00"
+      "start_utc": "2026-12-23T00:00:00+00:00",
+      "end_utc": "2026-12-26T00:00:00+00:00"
     },
     "reference_window": {
-      "start_utc": "2026-09-23T00:00:00+00:00",
-      "end_utc": "2026-12-22T00:00:00+00:00",
+      "start_utc": "2026-09-24T00:00:00+00:00",
+      "end_utc": "2026-12-23T00:00:00+00:00",
       "days": 90
     }
   },
@@ -216,50 +219,37 @@
     "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)",
     "parameters": 0,
     "status": "ok",
-    "as_of_bar_utc": "2026-12-24T00:00:00+00:00",
+    "as_of_bar_utc": "2026-12-25T00:00:00+00:00",
     "coins": {
       "BTC": {
-        "day": "2026-12-24",
-        "close_usdt": 49212.94,
-        "sma20_usdt": 46567.8765,
-        "rsi14_usdt": 47.31319450353592,
+        "day": "2026-12-25",
+        "close_usdt": 49907.12,
+        "sma20_usdt": 46909.297,
+        "rsi14_usdt": 49.135812868918094,
         "f2_above_sma20": true,
         "f4_rsi_above_50": false,
         "signal": "CASH",
         "action_vs_prev_day": "STAY_CASH",
-        "prev_day": "2026-12-23",
+        "prev_day": "2026-12-24",
         "prev_signal": "CASH",
         "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)"
       },
       "ETH": {
-        "day": "2026-12-24",
-        "close_usdt": 1560.9,
-        "sma20_usdt": 1463.902,
-        "rsi14_usdt": 50.90145505422423,
+        "day": "2026-12-25",
+        "close_usdt": 1589.23,
+        "sma20_usdt": 1476.8745,
+        "rsi14_usdt": 53.27578565369181,
         "f2_above_sma20": true,
         "f4_rsi_above_50": true,
         "signal": "LONG",
-        "action_vs_prev_day": "ENTER_LONG",
-        "prev_day": "2026-12-23",
-        "prev_signal": "CASH",
+        "action_vs_prev_day": "HOLD_LONG",
+        "prev_day": "2026-12-24",
+        "prev_signal": "LONG",
         "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)"
       }
     },
     "recent": {
       "BTC": [
-        {
-          "day": "2026-11-25",
-          "close_usdt": 60458.01,
-          "sma20_usdt": 66795.1105,
-          "rsi14_usdt": 27.19272582106568,
-          "f2_above_sma20": false,
-          "f4_rsi_above_50": false,
-          "signal": "CASH",
-          "action_vs_prev_day": "STAY_CASH",
-          "prev_day": "2026-11-24",
-          "prev_signal": "CASH",
-          "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)"
-        },
         {
           "day": "2026-11-26",
           "close_usdt": 60577.18,
@@ -636,22 +626,22 @@
           "prev_day": "2026-12-23",
           "prev_signal": "CASH",
           "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)"
-        }
-      ],
-      "ETH": [
+        },
         {
-          "day": "2026-11-25",
-          "close_usdt": 1692.65,
-          "sma20_usdt": 1885.0935,
-          "rsi14_usdt": 29.299937305627324,
-          "f2_above_sma20": false,
+          "day": "2026-12-25",
+          "close_usdt": 49907.12,
+          "sma20_usdt": 46909.297,
+          "rsi14_usdt": 49.135812868918094,
+          "f2_above_sma20": true,
           "f4_rsi_above_50": false,
           "signal": "CASH",
           "action_vs_prev_day": "STAY_CASH",
-          "prev_day": "2026-11-24",
+          "prev_day": "2026-12-24",
           "prev_signal": "CASH",
           "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)"
-        },
+        }
+      ],
+      "ETH": [
         {
           "day": "2026-11-26",
           "close_usdt": 1689.85,
@@ -1028,23 +1018,36 @@
           "prev_day": "2026-12-23",
           "prev_signal": "CASH",
           "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)"
+        },
+        {
+          "day": "2026-12-25",
+          "close_usdt": 1589.23,
+          "sma20_usdt": 1476.8745,
+          "rsi14_usdt": 53.27578565369181,
+          "f2_above_sma20": true,
+          "f4_rsi_above_50": true,
+          "signal": "LONG",
+          "action_vs_prev_day": "HOLD_LONG",
+          "prev_day": "2026-12-24",
+          "prev_signal": "LONG",
+          "rule": "Close_USDT > SMA20_USDT and RSI14_USDT > 50 (exit when either breaks, next-day open, 0 params)"
         }
       ]
     },
     "history": {
       "BTC": {
-        "bars": 3016,
+        "bars": 3017,
         "first_day": "2018-09-22",
-        "last_day": "2026-12-24",
+        "last_day": "2026-12-25",
         "long_bars": 1412,
-        "long_share_pct": 46.82
+        "long_share_pct": 46.8
       },
       "ETH": {
-        "bars": 3016,
+        "bars": 3017,
         "first_day": "2018-09-22",
-        "last_day": "2026-12-24",
-        "long_bars": 1370,
-        "long_share_pct": 45.42
+        "last_day": "2026-12-25",
+        "long_bars": 1371,
+        "long_share_pct": 45.44
       }
     },
     "basis": "Binance BTCUSDT/ETHUSDT 1d close (the rows the V6-USDT challenger uses)",
@@ -1053,8 +1056,8 @@
     "errors": []
   },
   "fx_krw_per_usdt": {
-    "BTC": 1344.443148488995,
-    "ETH": 1345.3776667307322
+    "BTC": 1347.5632334624797,
+    "ETH": 1348.451765949548
   },
   "run": {
     "production_damping": 0.25,
@@ -1067,19 +1070,19 @@
     "v5_source": "market-data-v42/confluence_latest.json",
     "mvrv_source": "market-data-v42/{coin}_mvrv_verified.json (V5.0 cache, shared)",
     "bars": {
-      "BTC": 3016,
-      "ETH": 3016
+      "BTC": 3017,
+      "ETH": 3017
     },
     "krw_bars": {
-      "BTC": 3016,
-      "ETH": 3016
+      "BTC": 3017,
+      "ETH": 3017
     },
     "mvrv": {
       "BTC": {
         "status": "cached_shared_with_v5",
         "method": "cm_mvrv",
         "source": "CoinMetrics Community API: CapMVRVCur",
-        "latest": "2026-12-24",
+        "latest": "2026-12-25",
         "lag_days": 0,
         "usable_for_prediction": true
       },
@@ -1087,7 +1090,7 @@
         "status": "cached_shared_with_v5",
         "method": "cm_mvrv",
         "source": "CoinMetrics Community API: CapMVRVCur",
-        "latest": "2026-12-24",
+        "latest": "2026-12-25",
         "lag_days": 0,
         "usable_for_prediction": true
       }
@@ -1096,9 +1099,9 @@
   },
   "errors": [],
   "history": {
-    "observations": 18,
+    "observations": 19,
     "first_daily_utc": "2026-12-07",
-    "last_daily_utc": "2026-12-24",
+    "last_daily_utc": "2026-12-25",
     "unreadable_lines": 0
   }
 }
