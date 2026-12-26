@@ -1,8 +1,8 @@
 {
   "version": "eth-forecast-intake-v1",
   "status": "historical_references_only",
-  "asof_utc": "2026-12-25T20:39:10+00:00",
-  "snapshot_sha256": "c58555f2bba446d379ed238690bd35f3aa019e136fdaca11810eff60da3f005e",
+  "asof_utc": "2026-12-26T01:19:51+00:00",
+  "snapshot_sha256": "e755668cb1682d576ceb095281479068f046b3736d3906cf31904be4d7853024",
   "registry_blob": "8e4d8f992724a4fdbb3213ed6a47d2c78e7c57b0",
   "policy": {
     "price": "historical median as reference, not independently validated full path",
@@ -18,24 +18,24 @@
   "markets": {
     "Upbit": {
       "status": "ok_asof_snapshot",
-      "daily_rows": 3375,
-      "anchor": 2100000.0,
-      "daily_close_utc": "2026-12-25T00:00:00+00:00",
+      "daily_rows": 3376,
+      "anchor": 2143000.0,
+      "daily_close_utc": "2026-12-26T00:00:00+00:00",
       "stage_reference": {
         "0.05": {
           "status": "historical_reference_only",
-          "stage": 0,
-          "age": 3,
-          "stage_start_utc": "2026-12-21T00:00:00+00:00",
-          "anchor": 2016000.0,
-          "observed_extreme": 1965000.0,
+          "stage": 1,
+          "age": 0,
+          "stage_start_utc": "2026-12-25T00:00:00+00:00",
+          "anchor": 2143000.0,
+          "observed_extreme": null,
           "reference": {
-            "stage_fixed": 1858394.2446043165,
-            "stage_clip": 1858394.2446043165,
+            "stage_fixed": 2269456.610918271,
+            "stage_clip": 2269456.610918271,
             "training": [
               91,
               91,
-              64
+              91
             ]
           }
         },
@@ -67,9 +67,9 @@
     },
     "Bitstamp": {
       "status": "ok_asof_snapshot",
-      "daily_rows": 3333,
-      "anchor": 1560.19,
-      "daily_close_utc": "2026-12-25T00:00:00+00:00",
+      "daily_rows": 3334,
+      "anchor": 1588.04,
+      "daily_close_utc": "2026-12-26T00:00:00+00:00",
       "stage_reference": {
         "status": "not_enabled_no_market_specific_replay"
       },
