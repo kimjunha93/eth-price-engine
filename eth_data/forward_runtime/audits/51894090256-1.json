@@ -1,0 +1,84 @@
+{
+  "pipeline": {
+    "version": "forward_pipeline_v1",
+    "source": "/home/runner/work/_temp/eth-forward-output/daily_snapshot.csv",
+    "input_sha256": "88ee6829adaf6ce6e828e005fd3dc26a6ee476815d673ba872e1d3454bf57454",
+    "canonical_sha256": "02fdf709f313b65782c240fb27dc41620ff005af4080a3f189b6e2a622fefdae",
+    "code_sha256": "6d81b11a4129b74aa33c2a04de8c2f3f7cd6a875468de0a329f83454a11bc2ee",
+    "rows": 3376,
+    "last_open_utc": "2026-12-25T00:00:00+00:00",
+    "audited_utc": "2026-12-26T04:03:37.014283+00:00",
+    "added": 1,
+    "official_refresh": true,
+    "fresh_closed_day": true,
+    "historical_complete": 86,
+    "censored": 1,
+    "eligible_count": 1,
+    "active_episode": {
+      "i": 3371,
+      "j": 3375,
+      "date": "2026-12-21",
+      "end": "2026-12-25",
+      "status": "end_data",
+      "origin": 2016000.0,
+      "low": 1965000.0,
+      "checkpoints": [
+        {
+          "t": 3372,
+          "date": "2026-12-22",
+          "state": "consolidation",
+          "seen_low": 1965000.0,
+          "close": 2087000.0,
+          "atr": 0.05517146964200151
+        },
+        {
+          "t": 3375,
+          "date": "2026-12-25",
+          "state": "rebound",
+          "seen_low": 1965000.0,
+          "close": 2143000.0,
+          "atr": 0.05222985134324379
+        }
+      ]
+    },
+    "timely_window": false,
+    "registration": "not_created",
+    "external_timestamp_verified": false,
+    "promotion": "never automatic"
+  },
+  "external_receipt": null,
+  "external_registration_error": null,
+  "external_audit": {
+    "external_evidence": "GitHub issue server timestamps; not immutable; same-second creation resolution",
+    "receipts": [],
+    "errors": [],
+    "score": {
+      "version": "eth-forward-dynamic-v1",
+      "registered_days": [],
+      "missed_eligible_checkpoints": [
+        [
+          "2026-12-21",
+          "2026-12-22"
+        ],
+        [
+          "2026-12-21",
+          "2026-12-25"
+        ]
+      ],
+      "completed_episodes": 0,
+      "scored_checkpoints": 0,
+      "unresolved": [],
+      "metrics": {
+        "clipped": null,
+        "state_atr": null
+      },
+      "paired_ci": null,
+      "rows": [],
+      "promotion": "manual audit only; never automatic",
+      "external_timestamp_verification": "not performed by local runner"
+    },
+    "valid_for_review": false,
+    "promotion": "manual audit only; no promotion by this adapter"
+  },
+  "promotion": "none"
+}
