@@ -1,9 +1,9 @@
 {
   "version": "btc_prospective_v1",
-  "generated_utc": "2026-12-27T23:13:24.925Z",
+  "generated_utc": "2026-12-28T03:14:51.054Z",
   "data_open_utc": "2026-12-26T15:00:00.000Z",
   "data_close_utc": "2026-12-27T15:00:00.000Z",
-  "data_age_hours": 8.223590277777777,
+  "data_age_hours": 12.247515,
   "daily_close": 67211000,
   "preview": {
     "status": "forecast",
@@ -129,21 +129,21 @@
     "note": "30-day extrema including origin close, not confirmed turning points. Direction probabilities refer only to symmetric ATR barriers, not asymmetric price targets."
   },
   "market_inputs": {
-    "generated_utc": "2026-12-27T23:13:23.437512+00:00",
+    "generated_utc": "2026-12-28T03:14:49.411991+00:00",
     "bithumb_quote": {
       "status": "available",
       "source": "https://api.bithumb.com/v1/ticker",
-      "queried_utc": "2026-12-27T23:13:24.042354+00:00",
+      "queried_utc": "2026-12-28T03:14:50.010628+00:00",
       "quotes": {
         "KRW-BTC": {
-          "price_krw": 66280000,
-          "exchange_timestamp_utc": "2026-12-27T23:13:21.735000+00:00",
-          "age_seconds": 2.307354
+          "price_krw": 65348000,
+          "exchange_timestamp_utc": "2026-12-28T03:14:47.952000+00:00",
+          "age_seconds": 2.058628
         },
         "KRW-ETH": {
-          "price_krw": 2124000,
-          "exchange_timestamp_utc": "2026-12-27T23:13:20.439000+00:00",
-          "age_seconds": 3.603354
+          "price_krw": 2099000,
+          "exchange_timestamp_utc": "2026-12-28T03:14:47.027000+00:00",
+          "age_seconds": 2.983628
         }
       }
     },
@@ -151,11 +151,11 @@
       "status": "available",
       "source": "Coin Metrics Community API",
       "source_url": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics",
-      "observation_utc": "2026-12-26T00:00:00+00:00",
-      "queried_utc": "2026-12-27T23:13:24.042397+00:00",
-      "derived_realized_price_usd": 49435.01156110987,
+      "observation_utc": "2026-12-27T00:00:00+00:00",
+      "queried_utc": "2026-12-28T03:14:50.010671+00:00",
+      "derived_realized_price_usd": 49429.11580753496,
       "assumed_target_mvrv": 0.8912306621386666,
-      "conditional_cycle_value_usd": 44057.998086440595,
+      "conditional_cycle_value_usd": 44052.743610078214,
       "note": "Long-horizon three-cycle regression hypothesis, not a next-turn target. Source terms apply; no raw series redistributed."
     },
     "eth_daily_reference": {
@@ -163,22 +163,22 @@
       "source": "https://api.bithumb.com/v1/candles/days",
       "rows": 199,
       "last_open_utc": "2026-12-26T15:00:00+00:00",
-      "queried_utc": "2026-12-27T23:13:24.800375+00:00",
+      "queried_utc": "2026-12-28T03:14:50.894718+00:00",
       "note": "Independent reference for BTC ratio; ETH archive untouched."
     }
   },
   "long_horizon_sma200w": {
     "status": "available",
     "source": "Bitstamp BTC/USD daily Sunday closes, completed UTC",
-    "last_week_close_utc": "2026-12-21T00:00:00.000Z",
-    "sma200w_usd": 68706.92445000002,
+    "last_week_close_utc": "2026-12-28T00:00:00.000Z",
+    "sma200w_usd": 68835.36890000003,
     "observed_historical_discounts": {
       "2018": -0.013078133969550931,
       "2022": -0.35522809306063474
     },
     "conditional_values_usd": {
-      "2018": 67808.3660874071,
-      "2022": 44300.29469756541
+      "2018": 67935.13072368236,
+      "2022": 44383.1120705277
     },
     "note": "Two historical trough observations only; not a calibrated price range, not a 30-day target."
   },
