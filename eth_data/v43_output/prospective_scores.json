@@ -1,6 +1,6 @@
 {
   "version": "v43-prospective-monitor-1",
-  "generated_utc": "2026-12-29T22:43:23.982Z",
+  "generated_utc": "2026-12-30T03:29:31.003Z",
   "activated_at": "2026-11-27T05:57:38.268Z",
   "registered": 4,
   "primary": {
@@ -20,7 +20,7 @@
     "promotion": "blocked"
   },
   "statuses": {
-    "Upbit_ETHKRW|0.05": "no_new_eligible_pivot",
+    "Upbit_ETHKRW|0.05": "late_or_nonlatest_pivot_not_registered",
     "Upbit_ETHKRW|0.1": "no_new_eligible_pivot",
     "Upbit_ETHKRW|0.15": "no_new_eligible_pivot",
     "Upbit_ETHKRW|0.2": "no_new_eligible_pivot",
@@ -34,7 +34,7 @@
     "Bithumb_ETHKRW|0.3": "no_new_eligible_pivot",
     "Bithumb_ETHKRW|0.4": "no_new_eligible_pivot",
     "Bithumb_ETHKRW|0.5": "no_new_eligible_pivot",
-    "Bitstamp_ETHUSD|0.05": "no_new_eligible_pivot",
+    "Bitstamp_ETHUSD|0.05": "late_or_nonlatest_pivot_not_registered",
     "Bitstamp_ETHUSD|0.1": "no_new_eligible_pivot",
     "Bitstamp_ETHUSD|0.15": "no_new_eligible_pivot",
     "Bitstamp_ETHUSD|0.2": "no_new_eligible_pivot",
@@ -47,7 +47,49 @@
       "id": "Upbit_ETHKRW|0.05|2026-12-23T00:00:00.000Z",
       "market": "Upbit_ETHKRW",
       "threshold": 0.05,
-      "status": "pending"
+      "status": "confirmed",
+      "asof": "2026-12-23T00:00:00.000Z",
+      "issued_at": "2026-12-23T00:25:42.837Z",
+      "end": "2026-12-30T00:00:00.000Z",
+      "actual_extreme": 2190000,
+      "metrics": {
+        "B0": {
+          "mae": 4.9353138476281755,
+          "pin": 2.4676569238140877,
+          "cover": 0,
+          "width": 0
+        },
+        "B1": {
+          "mae": 0.928310455900605,
+          "pin": 1.1092546434078154,
+          "cover": 1,
+          "width": 10.991803278688517
+        },
+        "M_swing": {
+          "mae": 1.6881921284674473,
+          "pin": 0.8623744199993977,
+          "cover": 1,
+          "width": 7.2014641575056215
+        },
+        "M_volatility": {
+          "mae": 0.9315702116108993,
+          "pin": 1.183026663961651,
+          "cover": 1,
+          "width": 11.9275123044575
+        },
+        "M_price": {
+          "mae": 4.544955642265958,
+          "pin": 1.6518681261529924,
+          "cover": 0,
+          "width": 12.522528974552838
+        },
+        "M_all": {
+          "mae": 2.636268756900395,
+          "pin": 1.4859554875077465,
+          "cover": 1,
+          "width": 14.601663565843115
+        }
+      }
     },
     {
       "id": "Bithumb_ETHKRW|0.2|2026-12-19T15:00:00.000Z",
@@ -107,7 +149,49 @@
       "id": "Bitstamp_ETHUSD|0.05|2026-12-23T00:00:00.000Z",
       "market": "Bitstamp_ETHUSD",
       "threshold": 0.05,
-      "status": "pending"
+      "status": "confirmed",
+      "asof": "2026-12-23T00:00:00.000Z",
+      "issued_at": "2026-12-23T00:25:42.837Z",
+      "end": "2026-12-30T00:00:00.000Z",
+      "actual_extreme": 1624.5300000000002,
+      "metrics": {
+        "B0": {
+          "mae": 5.044907566068124,
+          "pin": 2.522453783034062,
+          "cover": 0,
+          "width": 0
+        },
+        "B1": {
+          "mae": 0.13759511736632923,
+          "pin": 0.9215846564494423,
+          "cover": 1,
+          "width": 9.434533523455201
+        },
+        "M_swing": {
+          "mae": 0.6374166091980715,
+          "pin": 1.2069733562669969,
+          "cover": 1,
+          "width": 11.887364213204465
+        },
+        "M_volatility": {
+          "mae": 0.384572921298032,
+          "pin": 0.992874040291848,
+          "cover": 1,
+          "width": 10.034723233787268
+        },
+        "M_price": {
+          "mae": 3.4775590509412924,
+          "pin": 1.8250461861663818,
+          "cover": 1,
+          "width": 16.198893797828863
+        },
+        "M_all": {
+          "mae": 3.0868828292763606,
+          "pin": 1.667156413465078,
+          "cover": 1,
+          "width": 17.536129978972692
+        }
+      }
     }
   ],
   "policy": "Daily close features only; issuance within one hour of confirmation, entire following daily bar included in statistical label, not executable trading P/L. No historical forecast backfill; no path or first-touch promotion; gap/open separately reported."
