@@ -33,6 +33,24 @@ LOG = HERE.parent / "shadow_logs" / "phase3_daily_log.jsonl"
 MODEL_VERSION = "phase3-v1/ATR2.5"
 PIVOT_DEF = "ATR2.5"
 
+# 원장 버전 경계 — 2026-12-25 종목별 마감 시각 결정(사용자 결정 · 검증된 엣지 아님) 전후를 나눈다.
+#   v1: data_asof <  2026-12-25  (단일 00:00 KST 마감 era)
+#   v2: data_asof >= 2026-12-25  (종목별 마감 시각 era · close_hour_mode = per_symbol_kst)
+# 기존 줄은 고치지 않는다(append-only). 버전 표기가 없는 옛 레코드는 data_asof 경계로 버전을 판정한다.
+LEDGER_BOUNDARY = "2026-12-25"
+LEDGER_VERSION = 2
+CLOSE_HOUR_MODE = "per_symbol_kst"
+CLOSE_HOUR_MODE_V1 = "single_00kst"
+
+
+def ledger_version_of(data_asof):
+    """data_asof 라벨이 속한 원장 버전(1 또는 2). 경계 2026-12-25 이상이면 v2."""
+    return LEDGER_VERSION if str(data_asof or "") >= LEDGER_BOUNDARY else 1
+
+
+def close_hour_mode_of(data_asof):
+    return CLOSE_HOUR_MODE if ledger_version_of(data_asof) == LEDGER_VERSION else CLOSE_HOUR_MODE_V1
+
 
 # ------------------------------------------------------------------ helpers
 def sha(obj):
@@ -128,6 +146,7 @@ def build_prediction(coin, asof, bars=None, days=None):
     pred = dict(
         event="prediction", pred_id="%s-%s-%s" % (MODEL_VERSION.replace("/", "_"), coin, asof),
         model_version=MODEL_VERSION, coin=coin,
+        ledger_version=ledger_version_of(asof), close_hour_mode=close_hour_mode_of(asof),
         run_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         data_asof=asof, source="Binance/CMC stitched daily (research data/alltime)",
         price=mkt.c[i], regime=P.REGIMES.get(mkt.regime[i], "NA"), regime_rule="R1",
@@ -204,10 +223,16 @@ def run(coins=("BTC", "ETH"), asof=None, path=LOG, grade_only=False, status=Fals
     rows = read_log(path)
     preds, grades, amendments, invalid = state(rows)
     if status:
+        ver = {}
+        for r in rows:
+            if r.get("event") == "prediction":
+                v = r.get("ledger_version") or ledger_version_of(r.get("data_asof"))
+                ver[str(v)] = ver.get(str(v), 0) + 1
         return dict(predictions=len(preds), graded=len(grades),
                     pending=len([p for p in preds if p not in grades and p not in invalid]),
                     invalid=len(invalid), amendments=sum(len(v) for v in amendments.values()) - 0,
-                    lines=len(rows))
+                    lines=len(rows), ledger_boundary=LEDGER_BOUNDARY,
+                    ledger_versions=ver)
     new = []
     for coin in coins:
         bars, days = bars_window(coin, asof or "9999-12-31")

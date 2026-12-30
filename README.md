@@ -3,9 +3,31 @@ ETH Automated Data Collection
 
 ---
 
-## 현재 운영 기준 (2026-12-12 정리 · 저장소를 처음 여는 AI·개발자는 이 섹션부터 읽으세요)
+## 현재 운영 기준 (2026-12-12 정리 · 2026-12-31 미니앱 동기화 · 저장소를 처음 여는 AI·개발자는 이 섹션부터 읽으세요)
 
-### 1) 메인 전략: `V7(E1)` — 롱온리 · 현금관망 (운영 기준 확정)
+### 0) 지금 화면에 보이는 것 — `crypto-v50` 미니앱 (2026-12-31 기준)
+
+| 항목 | 현재 미니앱 `crypto-v50` |
+|---|---|
+| 거래소·데이터 | 빗썸 KRW 10종목(BTC·ETH·XRP·SOL·DOGE·ADA·AVAX·LINK·TRX·BCH), 1시간봉 → 종목별 마감 시각 일봉 재구성 |
+| 마감 시각 | **종목별 마감 시각(KST) — 사용자 결정(2026-12-25)**. BTC 20 · ETH 17 · XRP 22 · SOL 17 · DOGE 14 · ADA 6 · AVAX 23 · LINK 0 · TRX 20 · BCH 22 ※ 검증된 엣지 아님(아래 주의) |
+| 매매 규칙 | V7(E1) 그대로: 일봉 종가 `Close > SMA20` 그리고 `RSI14 > 50` → 롱, 아니면 현금. 종목당 10% 고정 슬롯 |
+| 화면 | **V8-D 단일 화면 — 사용자 명시 승인(2026-12-20 "그럼 V8만 남기자")**. V7 탭·비교표 없음. V8-D도 같은 V7 신호 위에 역변동성 비중·BTC 200일선 50% 게이트만 얹은 표현 |
+| 비용 기준 | 편도 **9bp** = 수수료 4bp + 슬리피지 5bp (연구·동결 규격과 동일) |
+| 참고 게이트 | FZ2027-1(`research/final-synthesis/FREEZE_2027.md`) — ETH 현물 ETF 25일 누적 순유입(lag 2일) · FNG > 15(신규 진입만, lag 1일). **참고 표시 전용 — 매매 신호·자동 실거래 미적용** |
+| 파일 | 실배포 `mini-apps/crypto-v50/` = 저장소 사본 `research/v8d-independent/mini_app/crypto-v50/` (`app.py` · `index.html`) |
+
+**주의 — 종목별 마감 시각은 검증된 엣지가 아니라 사용자 결정이다.** 근거 연구 `v7-close-hour-study`의 권고는
+"엣지 없음 · 00:00 유지"였고(다중검정 보정 p = 0.28~0.88, 워크포워드는 무작위보다 못함), 사용자가 2026-12-25
+직접 확정해서 적용 중이다. 전진검증 원장은 2026-12-25 경계로 버전을 나눠 읽는다(`research/shadow_logs/README.md`).
+V8-D 단일 화면도 같은 성격이다 — 연구 결론은 "shadow research only, 우위 없음(p=.998)"이며 사용자 결정으로 유지한다.
+자세한 개정 기록은 `research/final-synthesis/FREEZE_2027.md` §7.
+
+**이 아래 §1~§5는 `eth-price-engine` 운영 엔진(바이낸스 USDT 일봉 · 09:00 KST 마감 · 편도 0.10%)의 레거시 기준이다.**
+현재 `crypto-v50` 미니앱과는 거래소·마감 시각·비용 기준·화면이 다르다 — 서로 다른 V7이 아니라
+같은 V7 규칙을 다른 시장 기준(빗썸 KRW 종목별 마감 · 9bp vs 바이낸스 USDT 09:00 KST · 0.10%)으로 구현한 것이다.
+
+### 1) 레거시 운영 엔진의 메인 전략: `V7(E1)` — 바이낸스 USDT · 09:00 KST 마감 · 편도 0.10%
 
 - **진입/유지 조건**: 일봉 종가 기준 `Close_USDT > SMA20_USDT` **그리고** `RSI14_USDT > 50`.
 - **청산**: 두 조건 중 하나라도 깨진 날의 다음 날 시가에 전량 청산.
@@ -33,7 +55,9 @@ ETH Automated Data Collection
 | 경로 | 내용 |
 |---|---|
 | `research/scripts/` | 연구·백테스트·감사 스크립트 (plain `python3` + stdlib, pandas/numpy 불필요). 실행 순서와 각 스크립트 설명은 `research/scripts/README.md` |
-| `research/scripts/phase3_shadow_logger.py` | 실시간 섀도우 로거. `prediction` → 전환 확정 시 `grade`, append-only. `--status`, `--grade-only`, `--asof YYYY-MM-DD` |
+| `research/scripts/phase3_shadow_logger.py` | 실시간 섀도우 로거. `prediction` → 전환 확정 시 `grade`, append-only. `--status`, `--grade-only`, `--asof YYYY-MM-DD`. 새 레코드에 `ledger_version`·`close_hour_mode`를 남긴다 |
+| `research/shadow_logs/README.md` | 섀도우 원장 계약과 **버전 경계(data_asof 2026-12-25)** — v1(단일 00:00 KST 마감) / v2(종목별 마감 시각 era) |
+| `research/v8d-independent/mini_app/crypto-v50/` | `crypto-v50` 미니앱 사본(`app.py`·`index.html`). 실배포는 워크스페이스 `mini-apps/crypto-v50/` |
 | `research/reports/` | 결과 보고서. `phase3_deep_research.md`(Phase 3) · `wave_turning_point_prediction.md`(Phase 2) · `chatgpt_crosscheck_audit.md`(Phase 1) · `v7_*.md`, `v71_*`, `vm2_*` 등 |
 | `research/shadow_logs/phase3_daily_log.jsonl` | **살아 있는 전진 검증 로그**(2026-12-09부터). 수정·삭제하지 않는다. 채점 결과가 여기에만 쌓인다 |
 | `research/scripts/alltime_fetch.py` | 연구용 일봉 원본 수집(Bitstamp/CMC/Binance) → `data/alltime`. 로거 실행 **전에** 갱신 |
@@ -53,4 +77,4 @@ ETH Automated Data Collection
 
 ---
 
-문서 기준일: 2026-12-12. 이 요약과 본문이 어긋나면 `research/reports/`의 원문 수치를 우선한다.
+문서 기준일: 2026-12-12 (2026-12-31 `crypto-v50` 미니앱 동기화·FREEZE_2027 §7 개정 반영). 이 요약과 본문이 어긋나면 `research/reports/`의 원문 수치를 우선한다.
