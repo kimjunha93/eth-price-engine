@@ -153,6 +153,37 @@ def test_bug2():
         eg3 = A.eg_build({"fng": fng_live(24)}, fz_bar="2026-12-30")
         check(eg3["fz_gate"]["fng"]["available"] is True and eg3["fz_gate"]["fng"]["pass"] is True,
               "fresh FNG=24 (>15) gate available True, pass True (got %s)" % eg3["fz_gate"]["fng"])
+
+        # 라이브 전부 실패 + 옛 시드 기반 캐시: 캐시조차 오래됐으면 현재 값처럼 내보내지 않는다
+        orig_live = A._eg_live_texts
+        try:
+            old_block = {"note": A.EG_NOTE, "schema": A.EG_SCHEMA - 1,
+                         "etf": {"ok": True, "latest_date": "2026-12-18",
+                                 "eth": {"latest_date": "2026-12-18", "flow_25d_musd": -100.0},
+                                 "btc": {"latest_date": "2026-12-18", "flow_25d_musd": 50.0},
+                                 "combined": {"latest_date": "2026-12-18", "flow_25d_musd": -50.0}},
+                         "fng": {"ok": True, "date": "2026-12-19", "value": 12, "pass": False,
+                                 "threshold": 15}}
+            A._eg_cache_write(old_block)
+            A._eg_live_texts = lambda: {}
+            out = A.external_gates_payload()
+            check(out["etf"].get("ok") is False and out["etf"].get("stale") is True,
+                  "old cached block not reused when live fails (etf stale)")
+            check(out["fng"].get("ok") is False and out["fng"].get("stale") is True,
+                  "old cached block not reused when live fails (fng stale)")
+            # 반대로 기준 안의 최근 캐시는 폴백으로 쓴다(stale 표시)
+            recent = json.loads(json.dumps(old_block))
+            recent["schema"] = A.EG_SCHEMA
+            recent["etf"]["latest_date"] = "2026-12-30"
+            recent["etf"]["eth"]["latest_date"] = "2026-12-30"
+            recent["etf"]["btc"]["latest_date"] = "2026-12-30"
+            recent["fng"]["date"] = "2026-12-30"
+            A._eg_cache_write(recent)
+            out2 = A.external_gates_payload()
+            check(out2["etf"].get("ok") is True and out2["etf"].get("stale") is True,
+                  "recent cache block reused as stale fallback when live fails")
+        finally:
+            A._eg_live_texts = orig_live
     finally:
         A._kst_today = orig_today
 

@@ -3964,6 +3964,20 @@ def eg_build(live_texts=None, fz_bar=None):
     return out
 
 
+def _eg_block_age_ok(key, block):
+    """직전 캐시 블록(etf/fng)을 폴백으로 쓸 수 있는지 — ok이고 최신 관측일이 stale 기준 안인지.
+
+    오래된 시드·CSV로 만들었던 옛 external_gates_cache.json을 현재 값처럼 다시 내보내지 않기 위한 검사.
+    """
+    if not isinstance(block, dict) or not block.get("ok"):
+        return False
+    if key == "etf":
+        age = _eg_age_days(block.get("latest_date"))
+        return age is not None and age <= EG_ETF_MAX_AGE_DAYS
+    age = _eg_age_days(block.get("date"))
+    return age is not None and age <= EG_FNG_MAX_AGE_DAYS
+
+
 def external_gates_payload():
     """1시간 디스크 캐시. 어떤 경우에도 예외를 밖으로 내지 않는다(대시보드는 항상 뜬다)."""
     cached = _eg_cache_read()
@@ -3983,15 +3997,14 @@ def external_gates_payload():
     try:
         fresh = eg_build(_eg_live_texts(), fz_bar=fz_bar)
     except Exception:
-        fresh = {"note": EG_NOTE, "etf": {"ok": False}, "fng": {"ok": False}}
+        fresh = {"note": EG_NOTE, "schema": EG_SCHEMA, "etf": {"ok": False}, "fng": {"ok": False}}
+    # 라이브 조회가 실패했을 때만 직전 캐시를 쓰되, 그 캐시의 최신 관측일이 기준 안(ETF 10일·FNG 7일)일 때만 쓴다.
+    # 오래된 시드·CSV로 만든 옛 캐시는 현재 값처럼 내보내지 않는다(stale 가드).
     for key in ("etf", "fng"):
-        if not (fresh.get(key) or {}).get("ok") and (prev.get(key) or {}).get("ok"):
+        if not (fresh.get(key) or {}).get("ok") and _eg_block_age_ok(key, prev.get(key)):
             fresh[key] = dict(prev[key], stale=True)
     if any((fresh.get(k) or {}).get("ok") for k in ("etf", "fng")):
         _eg_cache_write(fresh)
-        return fresh
-    if prev:
-        return prev
     return fresh
 
 
