@@ -1405,6 +1405,9 @@ def top10_one(coin, label, bars, close_hour_kst=None):
         "long_share_pct": round(100.0 * longs / len(days), 1),
         "recent_30d": [{"date": days[i], "signal": sig[i]}
                        for i in range(max(0, len(days) - 30), len(days))],
+        # FZ2027-1 보유 상태머신용 V7 신호 이력(과거 → 현재, 최대 MODEL_HIST_BARS봉) — API 응답에서는 뺀다.
+        "signal_hist": [{"date": days[i], "signal": sig[i]}
+                        for i in range(max(0, len(days) - MODEL_HIST_BARS), len(days))],
         "closes_60": [round(c, 4) for c in closes[-TOP10_LIVE_BARS:]],
         "closes_hist": [round(c, 4) for c in closes[-MODEL_HIST_BARS:]],
         "vol_last": _num(vols[-1], 4) if vols and vols[-1] is not None else None,
@@ -2754,6 +2757,7 @@ def top10_payload(tickers=None, with_deriv=True, deriv_override=None,
         c = dict(raw_coin)
         c.pop("closes_60", None)          # 실시간 재계산용 워밍업 값은 화면에 내보내지 않는다
         c.pop("closes_hist", None)        # 모델 레이어(V8-D/FZ2027-1)용 종가 이력도 내보내지 않는다
+        c.pop("signal_hist", None)        # 모델 레이어(FZ2027-1 상태머신)용 신호 이력도 내보내지 않는다
         c.update(live_map.get(sym) or {})
         c["rank"] = rank
         c["breakout_distance"] = dist_map.get(sym)
@@ -3862,7 +3866,7 @@ def _eg_etf_side(series, trend_thr=50.0):
     return rec
 
 
-EG_SCHEMA = 3   # 3 = stale 가드(오래된 시드·CSV는 미가용) + 펀딩비 배지 '최신 1회 기준' 명시
+EG_SCHEMA = 4   # 4 = fz_gate.history(봉별 게이트 이력, FZ2027-1 보유 상태머신용) · 3 = stale 가드 + 펀딩비 배지 '최신 1회 기준' 명시
 
 
 def eg_build(live_texts=None, fz_bar=None):
@@ -3958,6 +3962,22 @@ def eg_build(live_texts=None, fz_bar=None):
         g0["prev2"] = g2
         g0["ok"] = True
         g0["source"] = {"etf": out.get("etf", {}).get("source"), "fng": out.get("fng", {}).get("source")}
+        # FZ2027-1 보유 상태머신용 봉별 게이트 이력(과거 → 현재, MODEL_HIST_BARS봉).
+        #   각 봉 d는 _fz_gate_for_bar(d) 그대로 — 관측일 u ≤ d-lag만 쓰므로 미래참조가 없다.
+        #   미가용·오래된 관측치는 동결 스펙대로 pass=True. 종목별 V7 신호 이력(signal_hist)과
+        #   끝(현재 봉)을 맞춰 읽는다(마감 시각이 달라 라벨이 하루 어긋나는 종목도 같은 '최근 봉' 기준).
+        lo = _iso_minus_days(bar, MODEL_HIST_BARS - 1 + 40)   # 첫 봉의 ETF 25거래일 창까지 확보
+        etf_hist_series = {d: v for d, v in (eth_series or {}).items() if lo and d >= lo}
+        fng_hist_series = {d: v for d, v in fng_series.items() if lo and d >= lo}
+        hist_rows = []
+        for k in range(MODEL_HIST_BARS - 1, 0, -1):
+            d = _iso_minus_days(bar, k)
+            gk = _fz_gate_for_bar(d, etf_hist_series, fng_hist_series)
+            if (stale_detail or {}).get("eth"):
+                gk["etf"] = dict(gk["etf"], stale=True)
+            hist_rows.append({"bar": d, "etf": bool(gk["etf"]["pass"]), "fng": bool(gk["fng"]["pass"])})
+        hist_rows.append({"bar": bar, "etf": bool(g0["etf"]["pass"]), "fng": bool(g0["fng"]["pass"])})
+        g0["history"] = hist_rows
         out["fz_gate"] = g0
     except Exception as exc:
         out["fz_gate"] = {"ok": False, "error": type(exc).__name__}
@@ -4137,13 +4157,25 @@ def model_states(coins, eg):
     eth_bar = (coins.get("ETH") or {}).get("close_date") or as_of
     if fz_ok and fz.get("bar") != eth_bar:
         errors.append("FZ 게이트 기준봉(%s)과 ETH 종가 기준일(%s) 불일치" % (fz.get("bar"), eth_bar))
-    def _ep(node):
+    def _gate_pair(node):
+        """게이트 노드 1봉 → (etf 통과, fng 통과). 없거나 비면 미가용=통과."""
         if not isinstance(node, dict) or not node:
-            return True
-        return bool((node.get("etf") or {}).get("pass", True))
+            return (True, True)
+        return (bool((node.get("etf") or {}).get("pass", True)),
+                bool((node.get("fng") or {}).get("pass", True)))
     cur_etf = bool(((fz.get("etf") or {}) if fz_ok else {}).get("pass", True))
     cur_fng = bool(((fz.get("fng") or {}) if fz_ok else {}).get("pass", True))
-    prev_etf = _ep(fz.get("prev")) if fz_ok else True
+    # 봉별 게이트 이력(과거 → 현재). eg_build의 fz_gate["history"]가 정본이고,
+    # 구형 캐시·합성 게이트처럼 이력이 없으면 cur/prev/prev2 3봉으로 폴백한다.
+    gate_hist = []
+    if fz_ok and isinstance(fz.get("history"), list):
+        for row in fz.get("history"):
+            if isinstance(row, dict) and "etf" in row and "fng" in row:
+                gate_hist.append((bool(row.get("etf")), bool(row.get("fng"))))
+    if fz_ok and not gate_hist:
+        gate_hist = [_gate_pair(fz.get("prev2")), _gate_pair(fz.get("prev")), (cur_etf, cur_fng)]
+    if gate_hist:
+        gate_hist[-1] = (cur_etf, cur_fng)      # 현재 봉 게이트는 표시 게이트와 같은 값으로 고정
 
     v7_assets, fz_assets, v8d_assets = [], [], []
     for sym, label in TOP10_ASSETS:
@@ -4151,7 +4183,6 @@ def model_states(coins, eg):
         sig = c.get("signal")
         long_now = sig == "LONG"
         prev_sig = c.get("prev_signal")
-        prev_long = (prev_sig == "LONG")
         base = {
             "symbol": sym, "label": label, "signal": sig, "prev_signal": prev_sig,
             "close_krw": c.get("close_krw"), "close_date": c.get("close_date") or c.get("as_of"),
@@ -4164,15 +4195,37 @@ def model_states(coins, eg):
         v7_assets.append(dict(base, action=code, action_label=kr, weight_pct=round(w_v7, 2)))
 
         # FZ2027-1 동결 규격(FREEZE_2027 §2-5): entry_ok = etf25 & fng, hold_ok = etf25.
-        #   · 보유(held_prev) = 직전 봉 V7 LONG 그리고 ETF 게이트 통과 — FNG는 보유에 관여하지 않는다
-        #     (FNG ≤ 15가 3일 이상 이어져도 보유 중이면 청산하지 않는다 · 보유 중 FNG 청산 없음).
-        #   · 신규 진입 = V7 LONG & ETF 통과 & FNG > 15 (cur_fng).
-        #   (종전의 직전 2봉 lookback은 극단공포가 3일 이상 이어지면 보유를 놓쳐 가짜 매도를 냈음 — 2026-12-31 수정)
-        held_prev = bool(prev_long and prev_etf)
-        allowed_now = bool(long_now and cur_etf and (held_prev or cur_fng))
-        if allowed_now and not held_prev:
+        #   직전 1~2봉만 보던 lookback 대신, 이용 가능한 신호 이력(signal_hist, 없으면 recent_30d)의
+        #   과거 봉부터 현재 봉까지 시간순 전진 상태머신으로 보유 여부를 판정한다:
+        #       if 봉 V7 LONG and ETF 통과:  held = held or FNG 통과   (이미 보유면 FNG≤15여도 계속 보유)
+        #       else (V7 CASH 또는 ETF≤0):   held = False               (청산)
+        #   → 보유 중 FNG≤15가 며칠 이어져도 HOLD(가짜 매도 없음), 진입한 적 없이 LONG·ETF·FNG≤15만
+        #     이어지는 봉도 WATCH(유령 HOLD 없음). 각 봉 게이트는 그 봉 기준(_fz_gate_for_bar, 미가용=통과).
+        #   이력이 1봉뿐인 종목은 held=False에서 시작하므로 보유를 지어내지 않는다.
+        sig_hist = c.get("signal_hist") or c.get("recent_30d") or []
+        bars_long = [row.get("signal") == "LONG" for row in sig_hist
+                     if isinstance(row, dict) and row.get("signal") in ("LONG", "CASH")]
+        if not bars_long or bars_long[-1] != long_now:
+            bars_long.append(long_now)          # 현재 봉 신호는 항상 마지막 봉
+        n_bars = len(bars_long)
+        gseq = list(gate_hist[-n_bars:]) if gate_hist else []
+        if len(gseq) < n_bars:                  # 게이트 이력이 더 짧으면(구형 폴백·데이터 없음) 앞은 미가용=통과
+            gseq = [(True, True)] * (n_bars - len(gseq)) + gseq
+        held_before = False
+        for is_long, (g_etf, g_fng) in zip(bars_long[:-1], gseq[:-1]):
+            if is_long and g_etf:
+                held_before = bool(held_before or g_fng)
+            else:
+                held_before = False
+        g_etf, g_fng = gseq[-1]
+        if long_now and g_etf:
+            held_now = bool(held_before or g_fng)
+        else:
+            held_now = False
+        allowed_now = held_now
+        if allowed_now and not held_before:
             fz_code, fz_kr = "BUY", "매수"
-        elif (not allowed_now) and held_prev:
+        elif (not allowed_now) and held_before:
             fz_code, fz_kr = "SELL", "매도"
         elif allowed_now:
             fz_code, fz_kr = "HOLD", "보유 유지"

@@ -3,6 +3,8 @@
 """2026-12-31 뮤즈 리뷰 수정분 회귀 검증 (미니앱 `crypto-v50` 버그 1~5).
 
   Bug 1  FZ2027-1 보유 판정: hold_ok = etf25 (보유 중 FNG로 청산하지 않음) · entry_ok = etf25 & fng
+         — 봉별 게이트 이력(fz_gate.history)·V7 신호 이력(signal_hist) 위의 전진 상태머신
+           (진입한 적 없이 LONG·ETF ok·FNG≤15만 이어지는 유령 HOLD도 없음)
   Bug 2  ETF/FNG 폴백(내장 시드·CSV)이 오래되면 미가용(stale) — 현재 값처럼 쓰지 않음
   Bug 3  `/workspace/...` 절대경로 제거 — __file__ 기준 상대 경로 해석
   Bug 4  펀딩비 과열 배지는 '최신 1회(8h)' 기준임을 코드·문구에 명시 (연구 기준 3일 평균과 상이)
@@ -12,11 +14,12 @@
   python3 test_miniapp_review_fixes.py                       # 저장소 사본 mini_app/crypto-v50
   MINI_APP_DIR=/workspace/mini-apps/crypto-v50 python3 test_miniapp_review_fixes.py   # 실배포본
 """
+import copy
 import json
 import os
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_APP = os.path.join(HERE, "mini_app", "crypto-v50")
@@ -36,39 +39,49 @@ def check(cond, msg):
 
 
 # ------------------------------------------------------------------ fixtures
-def make_coins(signal="LONG", prev="LONG"):
+def _dates(n, last="2026-12-30"):
+    d0 = datetime.strptime(last, "%Y-%m-%d").date()
+    return [(d0 - timedelta(days=k)).isoformat() for k in range(n - 1, -1, -1)]
+
+
+def make_case(seq, with_history=True):
+    """seq: [(V7 신호, ETF 통과, FNG 통과), ...] 과거 → 현재 (모든 종목 공통).
+
+    fz_gate["history"] = 봉별 게이트 이력(eg_build가 _fz_gate_for_bar로 만드는 것과 같은 모양),
+    coins[sym]["signal_hist"] = 봉별 V7 신호 이력(top10_one이 만드는 것과 같은 모양).
+    """
+    days = _dates(len(seq))
     closes = [100.0 + 0.1 * i for i in range(60)]
+    sigs = [s for s, _e, _f in seq]
     coins = {}
     for sym, label in A.TOP10_ASSETS:
+        row = lambda i: {"date": days[i], "signal": sigs[i]}
         coins[sym] = {
-            "symbol": sym, "label": label, "signal": signal, "prev_signal": prev,
-            "close_krw": 1000, "close_date": "2026-12-30",
+            "symbol": sym, "label": label, "signal": sigs[-1],
+            "prev_signal": sigs[-2] if len(sigs) > 1 else None,
+            "close_krw": 1000, "close_date": days[-1],
             "close_hour_kst": A.TOP10_CLOSE_HOUR.get(sym),
             "gap_pct": 2.0, "rsi14": 60.0,
-            "recent_30d": [{"date": "2026-12-29", "signal": prev},
-                           {"date": "2026-12-30", "signal": signal}],
+            "recent_30d": [row(i) for i in range(max(0, len(seq) - 30), len(seq))],
+            "signal_hist": [row(i) for i in range(len(seq))],
             "closes_hist": closes,
-            "action": A.v7_action(prev, signal),
+            "action": A.v7_action(sigs[-2] if len(sigs) > 1 else None, sigs[-1]),
         }
-    return coins
 
+    def node(i):
+        if i < 0:
+            return {"etf": {"available": True, "pass": True}, "fng": {"available": True, "pass": True}}
+        return {"etf": {"available": True, "pass": bool(seq[i][1])},
+                "fng": {"available": True, "pass": bool(seq[i][2])}}
 
-def gate(etf_pass, fng_pass, prev_etf=None, prev_fng=None, prev2_etf=None, prev2_fng=None):
-    """fz_gate 합성 — cur(bar) / prev(bar-1) / prev2(bar-2)."""
-    prev_etf = etf_pass if prev_etf is None else prev_etf
-    prev_fng = fng_pass if prev_fng is None else prev_fng
-    prev2_etf = prev_etf if prev2_etf is None else prev2_etf
-    prev2_fng = prev_fng if prev2_fng is None else prev2_fng
-
-    def node(e, f):
-        return {"etf": {"available": True, "pass": bool(e)},
-                "fng": {"available": True, "pass": bool(f)}}
-
-    return {"fz_gate": {"ok": True, "bar": "2026-12-30",
-                        "etf": {"available": True, "pass": bool(etf_pass)},
-                        "fng": {"available": True, "pass": bool(fng_pass)},
-                        "prev": node(prev_etf, prev_fng),
-                        "prev2": node(prev2_etf, prev2_fng)}}
+    g = {"ok": True, "bar": days[-1],
+         "etf": {"available": True, "pass": bool(seq[-1][1])},
+         "fng": {"available": True, "pass": bool(seq[-1][2])},
+         "prev": node(len(seq) - 2), "prev2": node(len(seq) - 3)}
+    if with_history:
+        g["history"] = [{"bar": days[i], "etf": bool(seq[i][1]), "fng": bool(seq[i][2])}
+                         for i in range(len(seq))]
+    return coins, {"fz_gate": g}
 
 
 def fz_assets(coins, eg):
@@ -76,39 +89,101 @@ def fz_assets(coins, eg):
     return {a["symbol"]: a for a in st["models"]["fz2027"]["assets"]}
 
 
+def fz_of(seq, sym="ETH", with_history=True):
+    coins, eg = make_case(seq, with_history)
+    return fz_assets(coins, eg)[sym]
+
+
 # ------------------------------------------------------------------ Bug 1
 def test_bug1():
-    print("\n[Bug 1] FZ2027-1 보유 판정 — hold_ok = etf25, entry_ok = etf25 & fng")
-    # 보유 중 극단공포(FNG<=15)가 3일 이상 이어져도 보유 유지(가짜 매도 없음)
-    a = fz_assets(make_coins("LONG", "LONG"),
-                  gate(etf_pass=True, fng_pass=False, prev_fng=False, prev2_fng=False))["ETH"]
-    check(a["action"] == "HOLD" and a["weight_pct"] == 10.0,
-          "extreme fear 3+ days while held -> HOLD 10%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
-    # 보유 중 FNG가 막 통과로 바뀌어도 여전히 HOLD
-    a = fz_assets(make_coins("LONG", "LONG"),
-                  gate(etf_pass=True, fng_pass=True, prev_fng=False, prev2_fng=False))["BTC"]
+    print("\n[Bug 1] FZ2027-1 보유 판정 — hold_ok = etf25, entry_ok = etf25 & fng (전진 상태머신)")
+    T, F = True, False
+
+    # ① FNG>15에 진입 → 이후 LONG & ETF ok & FNG<=15가 3일 이상 이어져도 HOLD (가짜 매도 없음)
+    seq1 = [("CASH", T, T), ("LONG", T, T), ("LONG", T, F), ("LONG", T, F), ("LONG", T, F)]
+    a = fz_of(seq1[:2])
+    check(a["action"] == "BUY" and a["weight_pct"] == 10.0,
+          "1a) entry bar (LONG & ETF ok & FNG>15) -> BUY 10%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
+    for cut in (3, 4, 5):
+        a = fz_of(seq1[:cut])
+        check(a["action"] == "HOLD" and a["weight_pct"] == 10.0,
+              "1b) entered, then FNG<=15 for %d day(s) while LONG & ETF ok -> HOLD 10%% (got %s %.1f)"
+              % (cut - 2, a["action"], a["weight_pct"]))
+
+    # ② 진입 이력 없이 LONG & ETF ok & FNG<=15만 2일 이상 이어지면 WATCH (유령 HOLD 없음 — Muse 지적)
+    a = fz_of([("LONG", T, F), ("LONG", T, F)])
+    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
+          "2a) never entered, LONG & ETF ok & FNG<=15 two days -> WATCH 0%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+    a = fz_of([("CASH", T, T), ("CASH", T, T), ("LONG", T, F), ("LONG", T, F), ("LONG", T, F)])
+    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
+          "2b) CASH then LONG & ETF ok & FNG<=15 three days -> WATCH 0%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+    a = fz_of([("LONG", F, T), ("LONG", T, F), ("LONG", T, F)])
+    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
+          "2c) ETF fail (no entry) then LONG & ETF ok & FNG<=15 -> WATCH 0%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+
+    # ③ 보유 중 ETF가 <=0으로 뒤집히면 FNG>15여도 SELL (exit 모드)
+    a = fz_of([("LONG", T, T), ("LONG", T, T), ("LONG", F, T)])
+    check(a["action"] == "SELL" and a["weight_pct"] == 0.0,
+          "3a) held + ETF flips <=0 while FNG>15 -> SELL 0%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+    a = fz_of([("LONG", T, T), ("LONG", F, F)])
+    check(a["action"] == "SELL" and a["weight_pct"] == 0.0,
+          "3b) held + ETF flips <=0 while FNG<=15 -> SELL 0%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+
+    # ④ 진입 없이 LONG & ETF ok & FNG<=15(1일차) → 다음 날 FNG>15 → 그날 BUY
+    a = fz_of([("CASH", T, T), ("LONG", T, F), ("LONG", T, T)])
+    check(a["action"] == "BUY" and a["weight_pct"] == 10.0,
+          "4a) blocked day 1 (FNG<=15) then FNG>15 day 2 -> BUY 10%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+    a = fz_of([("LONG", T, F), ("LONG", T, T)])
+    check(a["action"] == "BUY" and a["weight_pct"] == 10.0,
+          "4b) 2-bar history LONG(FNG<=15) -> LONG(FNG>15) -> BUY 10%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+
+    # 보유 중 FNG가 통과로 바뀌어도 그대로 HOLD · V7 CASH 전환은 청산
+    a = fz_of([("LONG", T, T), ("LONG", T, F), ("LONG", T, T)])
     check(a["action"] == "HOLD" and a["weight_pct"] == 10.0,
           "held + FNG now pass -> HOLD 10%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
-    # 신규 진입은 FNG<=15면 차단
-    a = fz_assets(make_coins("LONG", "CASH"),
-                  gate(etf_pass=True, fng_pass=False))["ETH"]
-    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
-          "new entry with FNG<=15 -> WATCH 0%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
-    # 신규 진입은 FNG>15면 허용
-    a = fz_assets(make_coins("LONG", "CASH"),
-                  gate(etf_pass=True, fng_pass=True))["ETH"]
-    check(a["action"] == "BUY" and a["weight_pct"] == 10.0,
-          "new entry with FNG>15 -> BUY 10%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
-    # 보유 중 ETF가 차단으로 바뀌면 청산(exit 모드) — FNG와 무관
-    a = fz_assets(make_coins("LONG", "LONG"),
-                  gate(etf_pass=False, fng_pass=True, prev_etf=True, prev_fng=True))["ETH"]
-    check(a["action"] == "SELL" and a["weight_pct"] == 0.0,
-          "held + ETF turns negative -> SELL 0%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
-    # V7 CASH 전환은 그대로 청산
-    a = fz_assets(make_coins("CASH", "LONG"),
-                  gate(etf_pass=True, fng_pass=True, prev_etf=True, prev_fng=True))["ETH"]
+    a = fz_of([("LONG", T, T), ("CASH", T, T)])
     check(a["action"] == "SELL" and a["weight_pct"] == 0.0,
           "V7 turns CASH while held -> SELL 0%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
+
+    # 1봉 이력뿐인 종목: held=False에서 시작 — 보유를 지어내지 않는다
+    a = fz_of([("LONG", T, F)])
+    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
+          "single-bar history LONG & FNG<=15 -> WATCH 0%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
+    a = fz_of([("LONG", T, T)])
+    check(a["action"] == "BUY" and a["weight_pct"] == 10.0,
+          "single-bar history LONG & FNG>15 -> BUY 10%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
+    a = fz_of([("CASH", T, T)])
+    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
+          "single-bar history CASH -> WATCH 0%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
+
+    # signal_hist가 30봉(recent_30d)보다 길면 이력 전체를 걷는다: 40봉 전 진입 + 이후 40봉 FNG<=15 -> HOLD
+    seq_long = [("CASH", T, T), ("LONG", T, T)] + [("LONG", T, F)] * 40
+    a = fz_of(seq_long)
+    check(a["action"] == "HOLD" and a["weight_pct"] == 10.0,
+          "40-bar-old entry + 40 bars FNG<=15 (signal_hist 260-bar walk) -> HOLD 10%% (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+    coins, eg = make_case(seq_long)
+    for c in coins.values():
+        c.pop("signal_hist", None)          # recent_30d(30봉)만 남으면 진입 봉이 창 밖으로 빠진다
+    a = fz_assets(coins, eg)["ETH"]
+    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
+          "same sequence with only recent_30d (no signal_hist) -> WATCH 0%% (window limit) (got %s %.1f)"
+          % (a["action"], a["weight_pct"]))
+
+    # 구형 게이트(history 없이 cur/prev/prev2만) 폴백에서도 유령 HOLD 없음·보유 유지 동작
+    a = fz_of([("LONG", T, F), ("LONG", T, F)], with_history=False)
+    check(a["action"] == "WATCH" and a["weight_pct"] == 0.0,
+          "legacy gate (no history) never entered -> WATCH 0%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
+    a = fz_of([("CASH", T, T), ("LONG", T, T), ("LONG", T, F), ("LONG", T, F)], with_history=False)
+    check(a["action"] == "HOLD" and a["weight_pct"] == 10.0,
+          "legacy gate (no history) entered then FNG<=15 -> HOLD 10%% (got %s %.1f)" % (a["action"], a["weight_pct"]))
 
 
 # ------------------------------------------------------------------ Bug 2
