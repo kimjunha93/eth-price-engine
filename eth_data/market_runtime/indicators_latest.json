@@ -1,7 +1,7 @@
 {
   "version": "eth-indicator-intake-v1",
-  "asof_utc": "2026-12-31T15:27:48+00:00",
-  "snapshot_sha256": "d102bc91d2480aea6ffa4403b588c007566289c270216992cdfe64f25c4232fe",
+  "asof_utc": "2026-12-31T21:57:19+00:00",
+  "snapshot_sha256": "f524dca8acbd0ba77a99ade794d424c9e9b9a75fbc2655866d8ca30acce39fc2",
   "markets": {
     "Upbit": {
       "daily": {
@@ -1245,110 +1245,74 @@
       },
       "hourly": {
         "status": "descriptive",
-        "last_open": "2026-12-31T14:00:00+00:00",
+        "last_open": "2026-12-31T20:00:00+00:00",
         "indicators": {
-          "rows": 1265,
-          "close": 2192000.0,
+          "rows": 1271,
+          "close": 2144000.0,
           "sma": {
-            "5": 2199200.0,
-            "10": 2200800.0,
-            "20": 2182100.0,
-            "50": 2130940.0,
-            "60": 2126133.3333333335,
-            "100": 2119300.0,
-            "120": 2122016.6666666665,
-            "200": 2113970.0
+            "5": 2139400.0,
+            "10": 2166200.0,
+            "20": 2185050.0,
+            "50": 2138560.0,
+            "60": 2129233.3333333335,
+            "100": 2118910.0,
+            "120": 2122566.6666666665,
+            "200": 2116505.0
           },
           "ema": {
-            "5": 2198201.9709607456,
-            "10": 2196016.240158291,
-            "20": 2181778.896328275,
-            "50": 2149601.5154650495,
-            "60": 2143838.59854619,
-            "100": 2130125.5031285044,
-            "120": 2125377.2748436537,
-            "200": 2108878.274174098
+            "5": 2147342.834213289,
+            "10": 2158535.27408086,
+            "20": 2164147.1282929,
+            "50": 2148185.4976565237,
+            "60": 2143686.0604374344,
+            "100": 2131588.4379153447,
+            "120": 2127061.8683382515,
+            "200": 2110871.9943385175
           },
-          "atr14_wilder": 20248.91337546243,
-          "atr_pct": 0.9237642963258408,
-          "rsi14_wilder": 58.93699432671087,
+          "atr14_wilder": 20218.941953515125,
+          "atr_pct": 0.9430476657423099,
+          "rsi14_wilder": 43.35679292886207,
           "macd": {
-            "line": 20601.679530301597,
-            "signal": 23131.87499100137,
-            "histogram": -2530.1954606997715
+            "line": -575.9242732250132,
+            "signal": 9208.492773030415,
+            "histogram": -9784.417046255428
           },
           "bb20_2": {
-            "mid": 2182100.0,
-            "lower": 2107997.6383642196,
-            "upper": 2256202.3616357804,
-            "percent_b": 0.566799490471433,
-            "bandwidth": 0.0679183920404936
+            "mid": 2185050.0,
+            "lower": 2127567.915834584,
+            "upper": 2242532.084165416,
+            "percent_b": 0.1429322231787007,
+            "bandwidth": 0.05261397603296609
           },
           "ichimoku": {
-            "tenkan": 2201000.0,
-            "kijun": 2158000.0,
+            "tenkan": 2172000.0,
+            "kijun": 2160000.0,
             "cloud_at_last_bar": [
-              2101500.0,
-              2099000.0
+              2110000.0,
+              2102000.0
             ],
             "projected_cloud_plus26_bars": [
-              2179500.0,
+              2166000.0,
               2142000.0
             ],
-            "chikou_plot_value_26_bars_back": 2192000.0
+            "chikou_plot_value_26_bars_back": 2144000.0
           },
-          "realized_log_vol20_per_bar": 0.006646428296198395
+          "realized_log_vol20_per_bar": 0.005285843424424662
         },
         "zones": {
           "window_bars": 365,
           "method": "unique +/-2 bar fractals, confirmed by two later closed bars; max cluster span 1%; touch not reversal",
           "below": [
             {
-              "low": 2185000.0,
-              "high": 2190000.0,
-              "center": 2187500.0,
-              "pivots": 2,
-              "high_pivots": 1,
-              "low_pivots": 1,
-              "visits": 4,
-              "bars_touched": 7,
-              "distance_pct": -0.20529197080292327,
-              "side": "below"
-            },
-            {
-              "low": 2160000.0,
-              "high": 2175000.0,
-              "center": 2164000.0,
-              "pivots": 5,
-              "high_pivots": 5,
-              "low_pivots": 0,
-              "visits": 7,
-              "bars_touched": 14,
-              "distance_pct": -1.2773722627737238,
-              "side": "below"
-            },
-            {
-              "low": 2134000.0,
-              "high": 2154000.0,
-              "center": 2143000.0,
-              "pivots": 10,
-              "high_pivots": 10,
-              "low_pivots": 0,
-              "visits": 18,
-              "bars_touched": 58,
-              "distance_pct": -2.235401459854014,
-              "side": "below"
-            },
-            {
               "low": 2112000.0,
               "high": 2133000.0,
-              "center": 2123000.0,
-              "pivots": 10,
+              "center": 2125000.0,
+              "pivots": 11,
               "high_pivots": 7,
-              "low_pivots": 3,
-              "visits": 17,
-              "bars_touched": 123,
-              "distance_pct": -3.1478102189780977,
+              "low_pivots": 4,
+              "visits": 18,
+              "bars_touched": 127,
+              "distance_pct": -0.8861940298507509,
               "side": "below"
             },
             {
@@ -1360,155 +1324,201 @@
               "low_pivots": 10,
               "visits": 27,
               "bars_touched": 100,
-              "distance_pct": -4.105839416058399,
+              "distance_pct": -1.9589552238805985,
+              "side": "below"
+            },
+            {
+              "low": 2065000.0,
+              "high": 2085000.0,
+              "center": 2076500.0,
+              "pivots": 12,
+              "high_pivots": 6,
+              "low_pivots": 6,
+              "visits": 16,
+              "bars_touched": 78,
+              "distance_pct": -3.148320895522383,
+              "side": "below"
+            },
+            {
+              "low": 2041000.0,
+              "high": 2060000.0,
+              "center": 2052500.0,
+              "pivots": 8,
+              "high_pivots": 3,
+              "low_pivots": 5,
+              "visits": 12,
+              "bars_touched": 54,
+              "distance_pct": -4.267723880597019,
+              "side": "below"
+            },
+            {
+              "low": 2019000.0,
+              "high": 2032000.0,
+              "center": 2026000.0,
+              "pivots": 5,
+              "high_pivots": 2,
+              "low_pivots": 3,
+              "visits": 11,
+              "bars_touched": 39,
+              "distance_pct": -5.5037313432835795,
               "side": "below"
             }
           ],
           "above": [
             {
+              "low": 2160000.0,
+              "high": 2175000.0,
+              "center": 2164000.0,
+              "pivots": 5,
+              "high_pivots": 5,
+              "low_pivots": 0,
+              "visits": 8,
+              "bars_touched": 16,
+              "distance_pct": 0.9328358208955168,
+              "side": "above"
+            },
+            {
+              "low": 2185000.0,
+              "high": 2190000.0,
+              "center": 2187500.0,
+              "pivots": 2,
+              "high_pivots": 1,
+              "low_pivots": 1,
+              "visits": 4,
+              "bars_touched": 8,
+              "distance_pct": 2.0289179104477695,
+              "side": "above"
+            },
+            {
               "low": 2209000.0,
               "high": 2225000.0,
-              "center": 2217000.0,
-              "pivots": 2,
-              "high_pivots": 2,
+              "center": 2216000.0,
+              "pivots": 3,
+              "high_pivots": 3,
               "low_pivots": 0,
               "visits": 3,
               "bars_touched": 10,
-              "distance_pct": 1.1405109489051046,
+              "distance_pct": 3.3582089552238736,
               "side": "above"
             }
           ],
-          "overlap": []
+          "overlap": [
+            {
+              "low": 2134000.0,
+              "high": 2154000.0,
+              "center": 2143000.0,
+              "pivots": 10,
+              "high_pivots": 10,
+              "low_pivots": 0,
+              "visits": 19,
+              "bars_touched": 63,
+              "distance_pct": -0.04664179104477695,
+              "side": "overlap"
+            }
+          ]
         },
         "structure_extras": {
           "fib": {
             "a": [
-              1798707600,
-              2185000.0
+              1798725600,
+              2216000.0
             ],
             "b": [
-              1798714800,
-              2209000.0
+              1798736400,
+              2128000.0
             ],
-            "confirmed_b_bar_open_epoch": 1798722000,
+            "confirmed_b_bar_open_epoch": 1798743600,
             "retracement": {
-              "0.236": 2203336.0,
-              "0.382": 2199832.0,
-              "0.5": 2197000.0,
-              "0.618": 2194168.0,
-              "0.786": 2190136.0,
-              "1.0": 2185000.0
+              "0.236": 2148768.0,
+              "0.382": 2161616.0,
+              "0.5": 2172000.0,
+              "0.618": 2182384.0,
+              "0.786": 2197168.0,
+              "1.0": 2216000.0
             },
             "extension": {
-              "1.0": 2209000.0,
-              "1.272": 2215528.0,
-              "1.618": 2223832.0,
-              "2.0": 2233000.0,
-              "2.618": 2247832.0
+              "1.0": 2128000.0,
+              "1.272": 2104064.0,
+              "1.618": 2073616.0,
+              "2.0": 2040000.0,
+              "2.618": 1985616.0
             }
           },
           "divergence": [
             {
               "indicator": "RSI14",
               "kind": "bearish",
-              "observed": false,
+              "observed": true,
               "pivot_prices": [
-                2225000.0,
-                2209000.0
+                2209000.0,
+                2216000.0
               ],
               "indicator_values": [
-                78.45167530724152,
-                68.00923404882923
+                68.00923404882923,
+                58.93699432671087
               ],
               "pivot_opens": [
-                1798678800,
-                1798714800
+                1798714800,
+                1798725600
               ],
-              "confirmation_bar_open_epoch": 1798722000
+              "confirmation_bar_open_epoch": 1798732800
             },
             {
               "indicator": "MACD_line",
               "kind": "bearish",
-              "observed": false,
+              "observed": true,
               "pivot_prices": [
-                2225000.0,
-                2209000.0
+                2209000.0,
+                2216000.0
               ],
               "indicator_values": [
-                18007.52538856771,
-                24252.275373278186
+                24252.275373278186,
+                20601.679530301597
               ],
               "pivot_opens": [
-                1798678800,
-                1798714800
+                1798714800,
+                1798725600
               ],
-              "confirmation_bar_open_epoch": 1798722000
+              "confirmation_bar_open_epoch": 1798732800
             },
             {
               "indicator": "RSI14",
               "kind": "bullish",
               "observed": false,
               "pivot_prices": [
-                2091000.0,
-                2185000.0
+                2185000.0,
+                2128000.0
               ],
               "indicator_values": [
-                48.435774319973866,
-                63.986751202922115
+                63.986751202922115,
+                38.415814388913276
               ],
               "pivot_opens": [
-                1798653600,
-                1798707600
+                1798707600,
+                1798736400
               ],
-              "confirmation_bar_open_epoch": 1798714800
+              "confirmation_bar_open_epoch": 1798743600
             },
             {
               "indicator": "MACD_line",
               "kind": "bullish",
               "observed": false,
               "pivot_prices": [
-                2091000.0,
-                2185000.0
+                2185000.0,
+                2128000.0
               ],
               "indicator_values": [
-                6153.963883910794,
-                25968.332871757913
+                25968.332871757913,
+                6748.2415350191295
               ],
               "pivot_opens": [
-                1798653600,
-                1798707600
+                1798707600,
+                1798736400
               ],
-              "confirmation_bar_open_epoch": 1798714800
+              "confirmation_bar_open_epoch": 1798743600
             }
           ],
           "role_tests": [
-            {
-              "pivot_open_epoch": 1798603200,
-              "confirmation_bar_open_epoch": 1798610400,
-              "kind": "L",
-              "band": [
-                2058655.0,
-                2079344.9999999998
-              ],
-              "state": "unbroken",
-              "events": []
-            },
-            {
-              "pivot_open_epoch": 1798610400,
-              "confirmation_bar_open_epoch": 1798617600,
-              "kind": "H",
-              "band": [
-                2116365.0,
-                2137635.0
-              ],
-              "state": "broken",
-              "events": [
-                [
-                  "break",
-                  1798671600
-                ]
-              ]
-            },
             {
               "pivot_open_epoch": 1798628400,
               "confirmation_bar_open_epoch": 1798635600,
@@ -1533,11 +1543,15 @@
                 2134275.0,
                 2155725.0
               ],
-              "state": "broken",
+              "state": "invalidated",
               "events": [
                 [
                   "break",
                   1798675200
+                ],
+                [
+                  "invalidation",
+                  1798736400
                 ]
               ]
             },
@@ -1571,8 +1585,13 @@
                 2174075.0,
                 2195924.9999999995
               ],
-              "state": "unbroken",
-              "events": []
+              "state": "broken",
+              "events": [
+                [
+                  "break",
+                  1798729200
+                ]
+              ]
             },
             {
               "pivot_open_epoch": 1798714800,
@@ -1584,6 +1603,28 @@
               ],
               "state": "unbroken",
               "events": []
+            },
+            {
+              "pivot_open_epoch": 1798725600,
+              "confirmation_bar_open_epoch": 1798732800,
+              "kind": "H",
+              "band": [
+                2204920.0,
+                2227079.9999999995
+              ],
+              "state": "unbroken",
+              "events": []
+            },
+            {
+              "pivot_open_epoch": 1798736400,
+              "confirmation_bar_open_epoch": 1798743600,
+              "kind": "L",
+              "band": [
+                2117360.0,
+                2138640.0
+              ],
+              "state": "unbroken",
+              "events": []
             }
           ],
           "policy": "last 365 bars; unique 2+2 fractals; dual pivots excluded; role band +/-0.5%, close break then later retest, close through opposite edge invalidates; descriptive only"
@@ -1591,100 +1632,64 @@
       },
       "four_hour": {
         "status": "descriptive",
-        "last_open": "2026-12-31T08:00:00+00:00",
+        "last_open": "2026-12-31T16:00:00+00:00",
         "indicators": {
-          "rows": 315,
-          "close": 2207000.0,
+          "rows": 317,
+          "close": 2148000.0,
           "sma": {
-            "5": 2174600.0,
-            "10": 2138500.0,
-            "20": 2112450.0,
-            "50": 2112240.0,
-            "60": 2096516.6666666667,
-            "100": 2052990.0,
-            "120": 2040558.3333333333,
-            "200": 2059305.0
+            "5": 2186000.0,
+            "10": 2154700.0,
+            "20": 2121750.0,
+            "50": 2115920.0,
+            "60": 2101433.3333333335,
+            "100": 2058680.0,
+            "120": 2043925.0,
+            "200": 2058385.0
           },
           "ema": {
-            "5": 2181228.0763870073,
-            "10": 2154253.726410465,
-            "20": 2132884.224169968,
-            "50": 2107011.3150497046,
-            "60": 2100071.2125676335,
-            "100": 2086195.566039268,
-            "120": 2088306.456763232,
-            "200": 2143065.3510460556
+            "5": 2165879.145060892,
+            "10": 2154269.0234648567,
+            "20": 2136832.6642298377,
+            "50": 2110690.5680255056,
+            "60": 2103606.5280698556,
+            "100": 2088890.7698020649,
+            "120": 2090491.0685215576,
+            "200": 2143300.98182656
           },
-          "atr14_wilder": 36958.1679253982,
-          "atr_pct": 1.674588487784241,
-          "rsi14_wilder": 67.82511807578369,
+          "atr14_wilder": 38448.62438465457,
+          "atr_pct": 1.7899732022651105,
+          "rsi14_wilder": 53.69828094694958,
           "macd": {
-            "line": 21219.47033054661,
-            "signal": 8073.51782208473,
-            "histogram": 13145.95250846188
+            "line": 19092.606019267347,
+            "signal": 12311.324135045772,
+            "histogram": 6781.281884221575
           },
           "bb20_2": {
-            "mid": 2112450.0,
-            "lower": 2020335.9945502314,
-            "upper": 2204564.0054497686,
-            "percent_b": 1.013222715364168,
-            "bandwidth": 0.08721059002558035
+            "mid": 2121750.0,
+            "lower": 2033068.829507048,
+            "upper": 2210431.1704929518,
+            "percent_b": 0.6480021060507217,
+            "bandwidth": 0.08359247837205315
           },
           "ichimoku": {
-            "tenkan": 2147000.0,
+            "tenkan": 2158000.0,
             "kijun": 2138000.0,
             "cloud_at_last_bar": [
-              2113750.0,
-              2063000.0
+              2115000.0,
+              2077500.0
             ],
             "projected_cloud_plus26_bars": [
-              2142500.0,
-              2114500.0
+              2148000.0,
+              2117500.0
             ],
-            "chikou_plot_value_26_bars_back": 2207000.0
+            "chikou_plot_value_26_bars_back": 2148000.0
           },
-          "realized_log_vol20_per_bar": 0.011520663471528405
+          "realized_log_vol20_per_bar": 0.011659404789217228
         },
         "zones": {
-          "window_bars": 315,
+          "window_bars": 317,
           "method": "unique +/-2 bar fractals, confirmed by two later closed bars; max cluster span 1%; touch not reversal",
           "below": [
-            {
-              "low": 2198000.0,
-              "high": 2200000.0,
-              "center": 2199000.0,
-              "pivots": 2,
-              "high_pivots": 0,
-              "low_pivots": 2,
-              "visits": 8,
-              "bars_touched": 17,
-              "distance_pct": -0.3624830086089714,
-              "side": "below"
-            },
-            {
-              "low": 2175000.0,
-              "high": 2194000.0,
-              "center": 2182000.0,
-              "pivots": 5,
-              "high_pivots": 3,
-              "low_pivots": 2,
-              "visits": 10,
-              "bars_touched": 17,
-              "distance_pct": -1.1327594019030385,
-              "side": "below"
-            },
-            {
-              "low": 2147000.0,
-              "high": 2160000.0,
-              "center": 2150500.0,
-              "pivots": 4,
-              "high_pivots": 4,
-              "low_pivots": 0,
-              "visits": 10,
-              "bars_touched": 27,
-              "distance_pct": -2.5600362483008565,
-              "side": "below"
-            },
             {
               "low": 2117000.0,
               "high": 2134000.0,
@@ -1692,9 +1697,9 @@
               "pivots": 5,
               "high_pivots": 3,
               "low_pivots": 2,
-              "visits": 12,
-              "bars_touched": 46,
-              "distance_pct": -3.4888989578613527,
+              "visits": 13,
+              "bars_touched": 47,
+              "distance_pct": -0.8379888268156388,
               "side": "below"
             },
             {
@@ -1706,11 +1711,71 @@
               "low_pivots": 3,
               "visits": 14,
               "bars_touched": 33,
-              "distance_pct": -5.165382872677848,
+              "distance_pct": -2.560521415270023,
+              "side": "below"
+            },
+            {
+              "low": 2059000.0,
+              "high": 2076000.0,
+              "center": 2065000.0,
+              "pivots": 5,
+              "high_pivots": 2,
+              "low_pivots": 3,
+              "visits": 13,
+              "bars_touched": 32,
+              "distance_pct": -3.864059590316571,
+              "side": "below"
+            },
+            {
+              "low": 2038000.0,
+              "high": 2054000.0,
+              "center": 2051000.0,
+              "pivots": 5,
+              "high_pivots": 2,
+              "low_pivots": 3,
+              "visits": 11,
+              "bars_touched": 26,
+              "distance_pct": -4.515828677839851,
+              "side": "below"
+            },
+            {
+              "low": 2000000.0,
+              "high": 2019000.0,
+              "center": 2010000.0,
+              "pivots": 5,
+              "high_pivots": 4,
+              "low_pivots": 1,
+              "visits": 10,
+              "bars_touched": 42,
+              "distance_pct": -6.424581005586594,
               "side": "below"
             }
           ],
           "above": [
+            {
+              "low": 2175000.0,
+              "high": 2194000.0,
+              "center": 2182000.0,
+              "pivots": 5,
+              "high_pivots": 3,
+              "low_pivots": 2,
+              "visits": 10,
+              "bars_touched": 18,
+              "distance_pct": 1.582867783985109,
+              "side": "above"
+            },
+            {
+              "low": 2198000.0,
+              "high": 2200000.0,
+              "center": 2199000.0,
+              "pivots": 2,
+              "high_pivots": 0,
+              "low_pivots": 2,
+              "visits": 8,
+              "bars_touched": 18,
+              "distance_pct": 2.3743016759776525,
+              "side": "above"
+            },
             {
               "low": 2221000.0,
               "high": 2225000.0,
@@ -1720,7 +1785,7 @@
               "low_pivots": 3,
               "visits": 11,
               "bars_touched": 25,
-              "distance_pct": 0.7249660172179428,
+              "distance_pct": 3.4916201117318524,
               "side": "above"
             },
             {
@@ -1732,7 +1797,7 @@
               "low_pivots": 2,
               "visits": 13,
               "bars_touched": 37,
-              "distance_pct": 2.5373810602628,
+              "distance_pct": 5.353817504655489,
               "side": "above"
             },
             {
@@ -1744,35 +1809,24 @@
               "low_pivots": 0,
               "visits": 12,
               "bars_touched": 28,
-              "distance_pct": 3.3982782057091043,
-              "side": "above"
-            },
-            {
-              "low": 2312000.0,
-              "high": 2321000.0,
-              "center": 2318000.0,
-              "pivots": 3,
-              "high_pivots": 2,
-              "low_pivots": 1,
-              "visits": 8,
-              "bars_touched": 21,
-              "distance_pct": 5.029451744449487,
-              "side": "above"
-            },
-            {
-              "low": 2346000.0,
-              "high": 2361000.0,
-              "center": 2360000.0,
-              "pivots": 3,
-              "high_pivots": 2,
-              "low_pivots": 1,
-              "visits": 7,
-              "bars_touched": 20,
-              "distance_pct": 6.93248753964657,
+              "distance_pct": 6.238361266294223,
               "side": "above"
             }
           ],
-          "overlap": []
+          "overlap": [
+            {
+              "low": 2147000.0,
+              "high": 2160000.0,
+              "center": 2150500.0,
+              "pivots": 4,
+              "high_pivots": 4,
+              "low_pivots": 0,
+              "visits": 11,
+              "bars_touched": 28,
+              "distance_pct": 0.11638733705772175,
+              "side": "overlap"
+            }
+          ]
         },
         "structure_extras": {
           "fib": {
@@ -1928,7 +1982,7 @@
                 2164125.0,
                 2185875.0
               ],
-              "state": "retested",
+              "state": "invalidated",
               "events": [
                 [
                   "break",
@@ -1937,6 +1991,10 @@
                 [
                   "retest",
                   1798704000
+                ],
+                [
+                  "invalidation",
+                  1798718400
                 ]
               ]
             },
@@ -1959,11 +2017,15 @@
                 2123330.0,
                 2144670.0
               ],
-              "state": "broken",
+              "state": "retested",
               "events": [
                 [
                   "break",
                   1798660800
+                ],
+                [
+                  "retest",
+                  1798732800
                 ]
               ]
             },
@@ -3359,100 +3421,64 @@
       },
       "hourly": {
         "status": "descriptive",
-        "last_open": "2026-12-31T14:00:00+00:00",
+        "last_open": "2026-12-31T20:00:00+00:00",
         "indicators": {
-          "rows": 929,
-          "close": 2191000.0,
+          "rows": 935,
+          "close": 2143000.0,
           "sma": {
-            "5": 2197800.0,
-            "10": 2200200.0,
-            "20": 2181950.0,
-            "50": 2130940.0,
-            "60": 2126333.3333333335,
-            "100": 2119890.0,
-            "120": 2122525.0,
-            "200": 2114300.0
+            "5": 2139800.0,
+            "10": 2166000.0,
+            "20": 2184950.0,
+            "50": 2138740.0,
+            "60": 2129400.0,
+            "100": 2119530.0,
+            "120": 2123083.3333333335,
+            "200": 2116865.0
           },
           "ema": {
-            "5": 2197075.4027224593,
-            "10": 2195241.4234714,
-            "20": 2181402.6873569577,
-            "50": 2149651.151416151,
-            "60": 2143962.221303235,
-            "100": 2130413.358532358,
-            "120": 2125705.308773215,
-            "200": 2109263.846478779
+            "5": 2147302.916014043,
+            "10": 2158543.934604038,
+            "20": 2164167.3874521577,
+            "50": 2148352.629785751,
+            "60": 2143898.085538373,
+            "100": 2131915.3668649467,
+            "120": 2127419.488006914,
+            "200": 2111272.96653661
           },
-          "atr14_wilder": 19285.588961481466,
-          "atr_pct": 0.8802185742346629,
-          "rsi14_wilder": 59.29012857000072,
+          "atr14_wilder": 19313.88140910401,
+          "atr_pct": 0.9012543821327117,
+          "rsi14_wilder": 42.87754926796336,
           "macd": {
-            "line": 20182.878562121652,
-            "signal": 22895.948129274875,
-            "histogram": -2713.069567153223
+            "line": -613.8817478176206,
+            "signal": 9145.88416528212,
+            "histogram": -9759.76591309974
           },
           "bb20_2": {
-            "mid": 2181950.0,
-            "lower": 2108013.608419128,
-            "upper": 2255886.391580872,
-            "percent_b": 0.5612012556097027,
-            "bandwidth": 0.0677709311220438
+            "mid": 2184950.0,
+            "lower": 2128273.81452497,
+            "upper": 2241626.18547503,
+            "percent_b": 0.12991510765591266,
+            "bandwidth": 0.05187870246461474
           },
           "ichimoku": {
-            "tenkan": 2199500.0,
-            "kijun": 2159500.0,
+            "tenkan": 2171000.0,
+            "kijun": 2160500.0,
             "cloud_at_last_bar": [
-              2101750.0,
-              2098500.0
+              2111500.0,
+              2103000.0
             ],
             "projected_cloud_plus26_bars": [
-              2179500.0,
+              2165750.0,
               2142500.0
             ],
-            "chikou_plot_value_26_bars_back": 2191000.0
+            "chikou_plot_value_26_bars_back": 2143000.0
           },
-          "realized_log_vol20_per_bar": 0.006578789904545251
+          "realized_log_vol20_per_bar": 0.005015092314523282
         },
         "zones": {
           "window_bars": 365,
           "method": "unique +/-2 bar fractals, confirmed by two later closed bars; max cluster span 1%; touch not reversal",
           "below": [
-            {
-              "low": 2179000.0,
-              "high": 2189000.0,
-              "center": 2183000.0,
-              "pivots": 3,
-              "high_pivots": 2,
-              "low_pivots": 1,
-              "visits": 5,
-              "bars_touched": 6,
-              "distance_pct": -0.3651300775901367,
-              "side": "below"
-            },
-            {
-              "low": 2152000.0,
-              "high": 2165000.0,
-              "center": 2160000.0,
-              "pivots": 5,
-              "high_pivots": 5,
-              "low_pivots": 0,
-              "visits": 8,
-              "bars_touched": 26,
-              "distance_pct": -1.4148790506617992,
-              "side": "below"
-            },
-            {
-              "low": 2130000.0,
-              "high": 2149000.0,
-              "center": 2137000.0,
-              "pivots": 11,
-              "high_pivots": 11,
-              "low_pivots": 0,
-              "visits": 20,
-              "bars_touched": 76,
-              "distance_pct": -2.4646280237334506,
-              "side": "below"
-            },
             {
               "low": 2106000.0,
               "high": 2127000.0,
@@ -3462,7 +3488,7 @@
               "low_pivots": 6,
               "visits": 17,
               "bars_touched": 126,
-              "distance_pct": -3.286170698311275,
+              "distance_pct": -1.1199253383107788,
               "side": "below"
             },
             {
@@ -3474,160 +3500,201 @@
               "low_pivots": 8,
               "visits": 24,
               "bars_touched": 87,
-              "distance_pct": -4.130534002738473,
+              "distance_pct": -1.9832011199253374,
+              "side": "below"
+            },
+            {
+              "low": 2064000.0,
+              "high": 2083000.0,
+              "center": 2072000.0,
+              "pivots": 13,
+              "high_pivots": 6,
+              "low_pivots": 7,
+              "visits": 18,
+              "bars_touched": 80,
+              "distance_pct": -3.3131124591693872,
+              "side": "below"
+            },
+            {
+              "low": 2043000.0,
+              "high": 2058000.0,
+              "center": 2052000.0,
+              "pivots": 7,
+              "high_pivots": 3,
+              "low_pivots": 4,
+              "visits": 11,
+              "bars_touched": 49,
+              "distance_pct": -4.24638357442837,
+              "side": "below"
+            },
+            {
+              "low": 2021000.0,
+              "high": 2033000.0,
+              "center": 2029000.0,
+              "pivots": 7,
+              "high_pivots": 4,
+              "low_pivots": 3,
+              "visits": 12,
+              "bars_touched": 33,
+              "distance_pct": -5.319645356976199,
               "side": "below"
             }
           ],
           "above": [
             {
+              "low": 2152000.0,
+              "high": 2165000.0,
+              "center": 2160000.0,
+              "pivots": 5,
+              "high_pivots": 5,
+              "low_pivots": 0,
+              "visits": 9,
+              "bars_touched": 28,
+              "distance_pct": 0.793280447970135,
+              "side": "above"
+            },
+            {
+              "low": 2179000.0,
+              "high": 2189000.0,
+              "center": 2183000.0,
+              "pivots": 3,
+              "high_pivots": 2,
+              "low_pivots": 1,
+              "visits": 5,
+              "bars_touched": 7,
+              "distance_pct": 1.8665422305179646,
+              "side": "above"
+            },
+            {
               "low": 2207000.0,
               "high": 2227000.0,
-              "center": 2220000.0,
-              "pivots": 3,
-              "high_pivots": 3,
+              "center": 2217000.0,
+              "pivots": 4,
+              "high_pivots": 4,
               "low_pivots": 0,
               "visits": 3,
               "bars_touched": 10,
-              "distance_pct": 1.3235965312642595,
+              "distance_pct": 3.4531031264582346,
               "side": "above"
             }
           ],
-          "overlap": []
+          "overlap": [
+            {
+              "low": 2128000.0,
+              "high": 2149000.0,
+              "center": 2136500.0,
+              "pivots": 12,
+              "high_pivots": 11,
+              "low_pivots": 1,
+              "visits": 22,
+              "bars_touched": 89,
+              "distance_pct": -0.30331311245916925,
+              "side": "overlap"
+            }
+          ]
         },
         "structure_extras": {
           "fib": {
             "a": [
-              1798707600,
-              2183000.0
+              1798725600,
+              2214000.0
             ],
             "b": [
-              1798714800,
-              2207000.0
+              1798736400,
+              2128000.0
             ],
-            "confirmed_b_bar_open_epoch": 1798722000,
+            "confirmed_b_bar_open_epoch": 1798743600,
             "retracement": {
-              "0.236": 2201336.0,
-              "0.382": 2197832.0,
-              "0.5": 2195000.0,
-              "0.618": 2192168.0,
-              "0.786": 2188136.0,
-              "1.0": 2183000.0
+              "0.236": 2148296.0,
+              "0.382": 2160852.0,
+              "0.5": 2171000.0,
+              "0.618": 2181148.0,
+              "0.786": 2195596.0,
+              "1.0": 2214000.0
             },
             "extension": {
-              "1.0": 2207000.0,
-              "1.272": 2213528.0,
-              "1.618": 2221832.0,
-              "2.0": 2231000.0,
-              "2.618": 2245832.0
+              "1.0": 2128000.0,
+              "1.272": 2104608.0,
+              "1.618": 2074852.0,
+              "2.0": 2042000.0,
+              "2.618": 1988852.0
             }
           },
           "divergence": [
             {
               "indicator": "RSI14",
               "kind": "bearish",
-              "observed": false,
+              "observed": true,
               "pivot_prices": [
-                2220000.0,
-                2207000.0
+                2207000.0,
+                2214000.0
               ],
               "indicator_values": [
-                79.03672209982841,
-                67.36887850744307
+                67.36887850744307,
+                59.29012857000072
               ],
               "pivot_opens": [
-                1798693200,
-                1798714800
+                1798714800,
+                1798725600
               ],
-              "confirmation_bar_open_epoch": 1798722000
+              "confirmation_bar_open_epoch": 1798732800
             },
             {
               "indicator": "MACD_line",
               "kind": "bearish",
-              "observed": false,
+              "observed": true,
               "pivot_prices": [
-                2220000.0,
-                2207000.0
+                2207000.0,
+                2214000.0
               ],
               "indicator_values": [
-                29004.657811822835,
-                23882.4473176077
+                23882.4473176077,
+                20182.878562121652
               ],
               "pivot_opens": [
-                1798693200,
-                1798714800
+                1798714800,
+                1798725600
               ],
-              "confirmation_bar_open_epoch": 1798722000
+              "confirmation_bar_open_epoch": 1798732800
             },
             {
               "indicator": "RSI14",
               "kind": "bullish",
               "observed": false,
               "pivot_prices": [
-                2092000.0,
-                2183000.0
+                2183000.0,
+                2128000.0
               ],
               "indicator_values": [
-                48.74268834995395,
-                63.768359944261235
+                63.768359944261235,
+                38.01265536655822
               ],
               "pivot_opens": [
-                1798653600,
-                1798707600
+                1798707600,
+                1798736400
               ],
-              "confirmation_bar_open_epoch": 1798714800
+              "confirmation_bar_open_epoch": 1798743600
             },
             {
               "indicator": "MACD_line",
               "kind": "bullish",
               "observed": false,
               "pivot_prices": [
-                2092000.0,
-                2183000.0
+                2183000.0,
+                2128000.0
               ],
               "indicator_values": [
-                6168.4912750422955,
-                25928.993826384656
+                25928.993826384656,
+                6836.98923112452
               ],
               "pivot_opens": [
-                1798653600,
-                1798707600
+                1798707600,
+                1798736400
               ],
-              "confirmation_bar_open_epoch": 1798714800
+              "confirmation_bar_open_epoch": 1798743600
             }
           ],
           "role_tests": [
-            {
-              "pivot_open_epoch": 1798610400,
-              "confirmation_bar_open_epoch": 1798617600,
-              "kind": "H",
-              "band": [
-                2116365.0,
-                2137635.0
-              ],
-              "state": "broken",
-              "events": [
-                [
-                  "break",
-                  1798671600
-                ]
-              ]
-            },
-            {
-              "pivot_open_epoch": 1798628400,
-              "confirmation_bar_open_epoch": 1798635600,
-              "kind": "H",
-              "band": [
-                2128305.0,
-                2149695.0
-              ],
-              "state": "broken",
-              "events": [
-                [
-                  "break",
-                  1798675200
-                ]
-              ]
-            },
             {
               "pivot_open_epoch": 1798639200,
               "confirmation_bar_open_epoch": 1798646400,
@@ -3636,11 +3703,15 @@
                 2137260.0,
                 2158740.0
               ],
-              "state": "broken",
+              "state": "invalidated",
               "events": [
                 [
                   "break",
                   1798675200
+                ],
+                [
+                  "invalidation",
+                  1798736400
                 ]
               ]
             },
@@ -3685,8 +3756,13 @@
                 2172085.0,
                 2193915.0
               ],
-              "state": "unbroken",
-              "events": []
+              "state": "broken",
+              "events": [
+                [
+                  "break",
+                  1798729200
+                ]
+              ]
             },
             {
               "pivot_open_epoch": 1798714800,
@@ -3698,6 +3774,28 @@
               ],
               "state": "unbroken",
               "events": []
+            },
+            {
+              "pivot_open_epoch": 1798725600,
+              "confirmation_bar_open_epoch": 1798732800,
+              "kind": "H",
+              "band": [
+                2202930.0,
+                2225069.9999999995
+              ],
+              "state": "unbroken",
+              "events": []
+            },
+            {
+              "pivot_open_epoch": 1798736400,
+              "confirmation_bar_open_epoch": 1798743600,
+              "kind": "L",
+              "band": [
+                2117360.0,
+                2138640.0
+              ],
+              "state": "unbroken",
+              "events": []
             }
           ],
           "policy": "last 365 bars; unique 2+2 fractals; dual pivots excluded; role band +/-0.5%, close break then later retest, close through opposite edge invalidates; descriptive only"
@@ -3705,100 +3803,64 @@
       },
       "four_hour": {
         "status": "descriptive",
-        "last_open": "2026-12-31T08:00:00+00:00",
+        "last_open": "2026-12-31T16:00:00+00:00",
         "indicators": {
-          "rows": 231,
-          "close": 2204000.0,
+          "rows": 233,
+          "close": 2149000.0,
           "sma": {
-            "5": 2174200.0,
-            "10": 2138600.0,
-            "20": 2113000.0,
-            "50": 2112760.0,
-            "60": 2097183.3333333335,
-            "100": 2053430.0,
-            "120": 2040908.3333333333,
-            "200": 2059565.0
+            "5": 2186200.0,
+            "10": 2155000.0,
+            "20": 2122450.0,
+            "50": 2116520.0,
+            "60": 2102066.6666666665,
+            "100": 2059160.0,
+            "120": 2044291.6666666667,
+            "200": 2058665.0
           },
           "ema": {
-            "5": 2180586.4369726623,
-            "10": 2154158.201296841,
-            "20": 2133181.691022467,
-            "50": 2107512.318401489,
-            "60": 2100531.7650680314,
-            "100": 2087386.7636318803,
-            "120": 2088493.893373427,
-            "200": 2096943.055114029
+            "5": 2166371.7497656276,
+            "10": 2154684.4157441664,
+            "20": 2137343.7425376656,
+            "50": 2111267.6187935313,
+            "60": 2104133.5861869976,
+            "100": 2090093.880046668,
+            "120": 2090721.4004549622,
+            "200": 2098121.6288104416
           },
-          "atr14_wilder": 36734.99165085706,
-          "atr_pct": 1.6667419079336234,
-          "rsi14_wilder": 66.90188398560869,
+          "atr14_wilder": 37990.885658136955,
+          "atr_pct": 1.7678401888383877,
+          "rsi14_wilder": 53.808055004798256,
           "macd": {
-            "line": 20849.835685978644,
-            "signal": 7957.118628699822,
-            "histogram": 12892.717057278822
+            "line": 18975.140839673113,
+            "signal": 12183.784540043842,
+            "histogram": 6791.356299629271
           },
           "bb20_2": {
-            "mid": 2113000.0,
-            "lower": 2021499.1803315403,
-            "upper": 2204500.8196684597,
-            "percent_b": 0.9972633050158761,
-            "bandwidth": 0.08660749613673432
+            "mid": 2122450.0,
+            "lower": 2034394.3925692406,
+            "upper": 2210505.6074307594,
+            "percent_b": 0.6507570089779747,
+            "bandwidth": 0.08297543634079421
           },
           "ichimoku": {
-            "tenkan": 2148500.0,
+            "tenkan": 2159500.0,
             "kijun": 2139500.0,
             "cloud_at_last_bar": [
-              2113250.0,
-              2062500.0
+              2113750.0,
+              2077500.0
             ],
             "projected_cloud_plus26_bars": [
-              2144000.0,
-              2115500.0
+              2149500.0,
+              2118000.0
             ],
-            "chikou_plot_value_26_bars_back": 2204000.0
+            "chikou_plot_value_26_bars_back": 2149000.0
           },
-          "realized_log_vol20_per_bar": 0.01164759178108409
+          "realized_log_vol20_per_bar": 0.011542819431760444
         },
         "zones": {
-          "window_bars": 231,
+          "window_bars": 233,
           "method": "unique +/-2 bar fractals, confirmed by two later closed bars; max cluster span 1%; touch not reversal",
           "below": [
-            {
-              "low": 2199000.0,
-              "high": 2200000.0,
-              "center": 2199500.0,
-              "pivots": 2,
-              "high_pivots": 0,
-              "low_pivots": 2,
-              "visits": 7,
-              "bars_touched": 13,
-              "distance_pct": -0.2041742286751358,
-              "side": "below"
-            },
-            {
-              "low": 2174000.0,
-              "high": 2193000.0,
-              "center": 2181000.0,
-              "pivots": 5,
-              "high_pivots": 3,
-              "low_pivots": 2,
-              "visits": 9,
-              "bars_touched": 13,
-              "distance_pct": -1.0435571687840262,
-              "side": "below"
-            },
-            {
-              "low": 2147000.0,
-              "high": 2157000.0,
-              "center": 2150500.0,
-              "pivots": 4,
-              "high_pivots": 4,
-              "low_pivots": 0,
-              "visits": 10,
-              "bars_touched": 25,
-              "distance_pct": -2.4274047186932823,
-              "side": "below"
-            },
             {
               "low": 2118000.0,
               "high": 2137000.0,
@@ -3806,9 +3868,9 @@
               "pivots": 4,
               "high_pivots": 3,
               "low_pivots": 1,
-              "visits": 11,
-              "bars_touched": 45,
-              "distance_pct": -3.2441016333938255,
+              "visits": 12,
+              "bars_touched": 46,
+              "distance_pct": -0.7677989762680304,
               "side": "below"
             },
             {
@@ -3820,11 +3882,71 @@
               "low_pivots": 3,
               "visits": 16,
               "bars_touched": 28,
-              "distance_pct": -5.036297640653354,
+              "distance_pct": -2.6058631921824116,
+              "side": "below"
+            },
+            {
+              "low": 2063000.0,
+              "high": 2078000.0,
+              "center": 2073000.0,
+              "pivots": 3,
+              "high_pivots": 2,
+              "low_pivots": 1,
+              "visits": 13,
+              "bars_touched": 32,
+              "distance_pct": -3.5365286179618427,
+              "side": "below"
+            },
+            {
+              "low": 2038000.0,
+              "high": 2058000.0,
+              "center": 2052500.0,
+              "pivots": 6,
+              "high_pivots": 2,
+              "low_pivots": 4,
+              "visits": 12,
+              "bars_touched": 29,
+              "distance_pct": -4.490460679385766,
+              "side": "below"
+            },
+            {
+              "low": 2003000.0,
+              "high": 2020000.0,
+              "center": 2012000.0,
+              "pivots": 4,
+              "high_pivots": 3,
+              "low_pivots": 1,
+              "visits": 10,
+              "bars_touched": 35,
+              "distance_pct": -6.37505816658911,
               "side": "below"
             }
           ],
           "above": [
+            {
+              "low": 2174000.0,
+              "high": 2193000.0,
+              "center": 2181000.0,
+              "pivots": 5,
+              "high_pivots": 3,
+              "low_pivots": 2,
+              "visits": 9,
+              "bars_touched": 14,
+              "distance_pct": 1.4890646812470987,
+              "side": "above"
+            },
+            {
+              "low": 2199000.0,
+              "high": 2200000.0,
+              "center": 2199500.0,
+              "pivots": 2,
+              "high_pivots": 0,
+              "low_pivots": 2,
+              "visits": 7,
+              "bars_touched": 14,
+              "distance_pct": 2.3499302000930644,
+              "side": "above"
+            },
             {
               "low": 2221000.0,
               "high": 2227000.0,
@@ -3834,7 +3956,7 @@
               "low_pivots": 3,
               "visits": 11,
               "bars_touched": 21,
-              "distance_pct": 0.7940108892922071,
+              "distance_pct": 3.373662168450453,
               "side": "above"
             },
             {
@@ -3846,7 +3968,7 @@
               "low_pivots": 2,
               "visits": 11,
               "bars_touched": 31,
-              "distance_pct": 3.3575317604355615,
+              "distance_pct": 6.002791996277335,
               "side": "above"
             },
             {
@@ -3858,35 +3980,24 @@
               "low_pivots": 0,
               "visits": 7,
               "bars_touched": 12,
-              "distance_pct": 5.263157894736836,
-              "side": "above"
-            },
-            {
-              "low": 2346000.0,
-              "high": 2346000.0,
-              "center": 2346000.0,
-              "pivots": 1,
-              "high_pivots": 1,
-              "low_pivots": 0,
-              "visits": 3,
-              "bars_touched": 11,
-              "distance_pct": 6.442831215970957,
-              "side": "above"
-            },
-            {
-              "low": 2377000.0,
-              "high": 2377000.0,
-              "center": 2377000.0,
-              "pivots": 1,
-              "high_pivots": 1,
-              "low_pivots": 0,
-              "visits": 3,
-              "bars_touched": 4,
-              "distance_pct": 7.849364791288571,
+              "distance_pct": 7.957189390414143,
               "side": "above"
             }
           ],
-          "overlap": []
+          "overlap": [
+            {
+              "low": 2147000.0,
+              "high": 2157000.0,
+              "center": 2150500.0,
+              "pivots": 4,
+              "high_pivots": 4,
+              "low_pivots": 0,
+              "visits": 11,
+              "bars_touched": 26,
+              "distance_pct": 0.06979990693345428,
+              "side": "overlap"
+            }
+          ]
         },
         "structure_extras": {
           "fib": {
@@ -4038,7 +4149,7 @@
                 2168105.0,
                 2189895.0
               ],
-              "state": "retested",
+              "state": "invalidated",
               "events": [
                 [
                   "break",
@@ -4047,6 +4158,10 @@
                 [
                   "retest",
                   1798704000
+                ],
+                [
+                  "invalidation",
+                  1798718400
                 ]
               ]
             },
@@ -4069,11 +4184,15 @@
                 2124325.0,
                 2145675.0
               ],
-              "state": "broken",
+              "state": "retested",
               "events": [
                 [
                   "break",
                   1798660800
+                ],
+                [
+                  "retest",
+                  1798732800
                 ]
               ]
             },
@@ -5818,100 +5937,64 @@
       },
       "hourly": {
         "status": "descriptive",
-        "last_open": "2026-12-31T14:00:00+00:00",
+        "last_open": "2026-12-31T20:00:00+00:00",
         "indicators": {
-          "rows": 5226,
-          "close": 1632.44,
+          "rows": 5232,
+          "close": 1585.0,
           "sma": {
-            "5": 1635.9360000000001,
-            "10": 1638.363,
-            "20": 1622.545,
-            "50": 1581.8817999999999,
-            "60": 1578.5773333333334,
-            "100": 1572.9233,
-            "120": 1574.1654166666667,
-            "200": 1566.8815
+            "5": 1584.73,
+            "10": 1608.045,
+            "20": 1624.584,
+            "50": 1587.6284,
+            "60": 1580.4351666666666,
+            "100": 1572.6443,
+            "120": 1574.7114166666665,
+            "200": 1568.9517
           },
           "ema": {
-            "5": 1635.8644540668863,
-            "10": 1634.0960109273483,
-            "20": 1622.672231109988,
-            "50": 1596.9510961294368,
-            "60": 1592.2996727543355,
-            "100": 1580.9809278846828,
-            "120": 1576.9711288404487,
-            "200": 1563.0297200774978
+            "5": 1590.8074143488077,
+            "10": 1601.3046094169158,
+            "20": 1606.9526770835885,
+            "50": 1595.1023563771228,
+            "60": 1591.5817481306433,
+            "100": 1581.824985821845,
+            "120": 1578.0655847124901,
+            "200": 1564.5145138239488
           },
-          "atr14_wilder": 14.620471467309788,
-          "atr_pct": 0.8956207558813669,
-          "rsi14_wilder": 60.94604411475638,
+          "atr14_wilder": 14.887512091402993,
+          "atr_pct": 0.939275210814069,
+          "rsi14_wilder": 39.75285729756906,
           "macd": {
-            "line": 16.506392127644858,
-            "signal": 18.52689802680707,
-            "histogram": -2.020505899162213
+            "line": -1.5967340935560514,
+            "signal": 6.9409187786858935,
+            "histogram": -8.537652872241946
           },
           "bb20_2": {
-            "mid": 1622.545,
-            "lower": 1560.9167676709774,
-            "upper": 1684.1732323290228,
-            "percent_b": 0.5802797648581923,
-            "bandwidth": 0.07596489752706112
+            "mid": 1624.584,
+            "lower": 1575.4104903021962,
+            "upper": 1673.757509697804,
+            "percent_b": 0.09750686657039691,
+            "bandwidth": 0.06053674011045758
           },
           "ichimoku": {
-            "tenkan": 1638.975,
+            "tenkan": 1612.9850000000001,
             "kijun": 1603.35,
             "cloud_at_last_bar": [
-              1558.33,
-              1555.775
+              1566.2875000000001,
+              1559.4650000000001
             ],
             "projected_cloud_plus26_bars": [
-              1621.1625,
+              1608.1675,
               1590.275
             ],
-            "chikou_plot_value_26_bars_back": 1632.44
+            "chikou_plot_value_26_bars_back": 1585.0
           },
-          "realized_log_vol20_per_bar": 0.006623587469354554
+          "realized_log_vol20_per_bar": 0.0055157111967815775
         },
         "zones": {
           "window_bars": 365,
           "method": "unique +/-2 bar fractals, confirmed by two later closed bars; max cluster span 1%; touch not reversal",
           "below": [
-            {
-              "low": 1615.88,
-              "high": 1626.5,
-              "center": 1624.53,
-              "pivots": 3,
-              "high_pivots": 2,
-              "low_pivots": 1,
-              "visits": 5,
-              "bars_touched": 5,
-              "distance_pct": -0.48455073387076997,
-              "side": "below"
-            },
-            {
-              "low": 1596.38,
-              "high": 1603.31,
-              "center": 1602.98,
-              "pivots": 5,
-              "high_pivots": 5,
-              "low_pivots": 0,
-              "visits": 10,
-              "bars_touched": 19,
-              "distance_pct": -1.8046605081963207,
-              "side": "below"
-            },
-            {
-              "low": 1579.49,
-              "high": 1589.0,
-              "center": 1584.48,
-              "pivots": 10,
-              "high_pivots": 9,
-              "low_pivots": 1,
-              "visits": 21,
-              "bars_touched": 53,
-              "distance_pct": -2.9379334003087454,
-              "side": "below"
-            },
             {
               "low": 1558.79,
               "high": 1574.3,
@@ -5921,7 +6004,7 @@
               "low_pivots": 7,
               "visits": 16,
               "bars_touched": 116,
-              "distance_pct": -3.936438705251044,
+              "distance_pct": -1.0611987381703547,
               "side": "below"
             },
             {
@@ -5933,160 +6016,201 @@
               "low_pivots": 10,
               "visits": 19,
               "bars_touched": 100,
-              "distance_pct": -4.855308617774634,
+              "distance_pct": -2.007570977917994,
+              "side": "below"
+            },
+            {
+              "low": 1522.55,
+              "high": 1536.53,
+              "center": 1530.0,
+              "pivots": 15,
+              "high_pivots": 7,
+              "low_pivots": 8,
+              "visits": 16,
+              "bars_touched": 64,
+              "distance_pct": -3.4700315457413256,
+              "side": "below"
+            },
+            {
+              "low": 1507.16,
+              "high": 1520.08,
+              "center": 1512.56,
+              "pivots": 7,
+              "high_pivots": 3,
+              "low_pivots": 4,
+              "visits": 14,
+              "bars_touched": 43,
+              "distance_pct": -4.570347003154573,
+              "side": "below"
+            },
+            {
+              "low": 1491.01,
+              "high": 1501.67,
+              "center": 1492.98,
+              "pivots": 5,
+              "high_pivots": 3,
+              "low_pivots": 2,
+              "visits": 12,
+              "bars_touched": 31,
+              "distance_pct": -5.805678233438483,
               "side": "below"
             }
           ],
           "above": [
             {
+              "low": 1596.38,
+              "high": 1603.31,
+              "center": 1602.98,
+              "pivots": 5,
+              "high_pivots": 5,
+              "low_pivots": 0,
+              "visits": 11,
+              "bars_touched": 20,
+              "distance_pct": 1.1343848580441573,
+              "side": "above"
+            },
+            {
+              "low": 1615.88,
+              "high": 1626.5,
+              "center": 1624.53,
+              "pivots": 3,
+              "high_pivots": 2,
+              "low_pivots": 1,
+              "visits": 5,
+              "bars_touched": 6,
+              "distance_pct": 2.4940063091482667,
+              "side": "above"
+            },
+            {
               "low": 1642.37,
               "high": 1658.0,
-              "center": 1653.45,
-              "pivots": 3,
-              "high_pivots": 3,
+              "center": 1651.725,
+              "pivots": 4,
+              "high_pivots": 4,
               "low_pivots": 0,
               "visits": 3,
               "bars_touched": 10,
-              "distance_pct": 1.2870304574746916,
+              "distance_pct": 4.209779179810713,
               "side": "above"
             }
           ],
-          "overlap": []
+          "overlap": [
+            {
+              "low": 1575.97,
+              "high": 1589.0,
+              "center": 1583.49,
+              "pivots": 11,
+              "high_pivots": 9,
+              "low_pivots": 2,
+              "visits": 17,
+              "bars_touched": 85,
+              "distance_pct": -0.09526813880126328,
+              "side": "overlap"
+            }
+          ]
         },
         "structure_extras": {
           "fib": {
             "a": [
-              1798707600,
-              1626.5
+              1798725600,
+              1650.0
             ],
             "b": [
-              1798714800,
-              1642.37
+              1798736400,
+              1575.97
             ],
-            "confirmed_b_bar_open_epoch": 1798722000,
+            "confirmed_b_bar_open_epoch": 1798743600,
             "retracement": {
-              "0.236": 1638.62468,
-              "0.382": 1636.30766,
-              "0.5": 1634.435,
-              "0.618": 1632.56234,
-              "0.786": 1629.89618,
-              "1.0": 1626.5
+              "0.236": 1593.44108,
+              "0.382": 1604.24946,
+              "0.5": 1612.9850000000001,
+              "0.618": 1621.72054,
+              "0.786": 1634.15758,
+              "1.0": 1650.0
             },
             "extension": {
-              "1.0": 1642.37,
-              "1.272": 1646.68664,
-              "1.618": 1652.1776599999998,
-              "2.0": 1658.2399999999998,
-              "2.618": 1668.0476599999997
+              "1.0": 1575.97,
+              "1.272": 1555.83384,
+              "1.618": 1530.21946,
+              "2.0": 1501.94,
+              "2.618": 1456.18946
             }
           },
           "divergence": [
             {
               "indicator": "RSI14",
               "kind": "bearish",
-              "observed": false,
+              "observed": true,
               "pivot_prices": [
-                1653.45,
-                1642.37
+                1642.37,
+                1650.0
               ],
               "indicator_values": [
-                71.59087027955024,
-                67.12122772086283
+                67.12122772086283,
+                60.94604411475638
               ],
               "pivot_opens": [
-                1798696800,
-                1798714800
+                1798714800,
+                1798725600
               ],
-              "confirmation_bar_open_epoch": 1798722000
+              "confirmation_bar_open_epoch": 1798732800
             },
             {
               "indicator": "MACD_line",
               "kind": "bearish",
-              "observed": false,
+              "observed": true,
               "pivot_prices": [
-                1653.45,
-                1642.37
+                1642.37,
+                1650.0
               ],
               "indicator_values": [
-                23.346168448055323,
-                19.370044038877722
+                19.370044038877722,
+                16.506392127644858
               ],
               "pivot_opens": [
-                1798696800,
-                1798714800
+                1798714800,
+                1798725600
               ],
-              "confirmation_bar_open_epoch": 1798722000
+              "confirmation_bar_open_epoch": 1798732800
             },
             {
               "indicator": "RSI14",
               "kind": "bullish",
               "observed": false,
               "pivot_prices": [
-                1548.7,
-                1626.5
+                1626.5,
+                1575.97
               ],
               "indicator_values": [
-                47.60516301336199,
-                64.72458793099878
+                64.72458793099878,
+                36.85831495293655
               ],
               "pivot_opens": [
-                1798657200,
-                1798707600
+                1798707600,
+                1798736400
               ],
-              "confirmation_bar_open_epoch": 1798714800
+              "confirmation_bar_open_epoch": 1798743600
             },
             {
               "indicator": "MACD_line",
               "kind": "bullish",
               "observed": false,
               "pivot_prices": [
-                1548.7,
-                1626.5
+                1626.5,
+                1575.97
               ],
               "indicator_values": [
-                3.640765107251127,
-                21.163763731648487
+                21.163763731648487,
+                5.032515191049697
               ],
               "pivot_opens": [
-                1798657200,
-                1798707600
+                1798707600,
+                1798736400
               ],
-              "confirmation_bar_open_epoch": 1798714800
+              "confirmation_bar_open_epoch": 1798743600
             }
           ],
           "role_tests": [
-            {
-              "pivot_open_epoch": 1798610400,
-              "confirmation_bar_open_epoch": 1798617600,
-              "kind": "H",
-              "band": [
-                1571.59255,
-                1587.38745
-              ],
-              "state": "broken",
-              "events": [
-                [
-                  "break",
-                  1798671600
-                ]
-              ]
-            },
-            {
-              "pivot_open_epoch": 1798628400,
-              "confirmation_bar_open_epoch": 1798635600,
-              "kind": "H",
-              "band": [
-                1581.055,
-                1596.945
-              ],
-              "state": "broken",
-              "events": [
-                [
-                  "break",
-                  1798675200
-                ]
-              ]
-            },
             {
               "pivot_open_epoch": 1798639200,
               "confirmation_bar_open_epoch": 1798646400,
@@ -6095,11 +6219,15 @@
                 1588.3981,
                 1604.3618999999999
               ],
-              "state": "broken",
+              "state": "invalidated",
               "events": [
                 [
                   "break",
                   1798675200
+                ],
+                [
+                  "invalidation",
+                  1798732800
                 ]
               ]
             },
@@ -6144,8 +6272,13 @@
                 1618.3675,
                 1634.6325
               ],
-              "state": "unbroken",
-              "events": []
+              "state": "broken",
+              "events": [
+                [
+                  "break",
+                  1798729200
+                ]
+              ]
             },
             {
               "pivot_open_epoch": 1798714800,
@@ -6157,6 +6290,28 @@
               ],
               "state": "unbroken",
               "events": []
+            },
+            {
+              "pivot_open_epoch": 1798725600,
+              "confirmation_bar_open_epoch": 1798732800,
+              "kind": "H",
+              "band": [
+                1641.75,
+                1658.2499999999998
+              ],
+              "state": "unbroken",
+              "events": []
+            },
+            {
+              "pivot_open_epoch": 1798736400,
+              "confirmation_bar_open_epoch": 1798743600,
+              "kind": "L",
+              "band": [
+                1568.09015,
+                1583.8498499999998
+              ],
+              "state": "unbroken",
+              "events": []
             }
           ],
           "policy": "last 365 bars; unique 2+2 fractals; dual pivots excluded; role band +/-0.5%, close break then later retest, close through opposite edge invalidates; descriptive only"
@@ -6164,100 +6319,64 @@
       },
       "four_hour": {
         "status": "descriptive",
-        "last_open": "2026-12-31T08:00:00+00:00",
+        "last_open": "2026-12-31T16:00:00+00:00",
         "indicators": {
-          "rows": 1305,
-          "close": 1640.04,
+          "rows": 1307,
+          "close": 1590.0,
           "sma": {
-            "5": 1615.866,
-            "10": 1588.0149999999999,
-            "20": 1567.701,
-            "50": 1565.5614,
-            "60": 1552.7035,
-            "100": 1516.2184,
-            "120": 1507.4680833333334,
-            "200": 1519.3475
+            "5": 1624.792,
+            "10": 1600.4370000000001,
+            "20": 1574.709,
+            "50": 1568.6376,
+            "60": 1556.721,
+            "100": 1520.5641,
+            "120": 1510.1152499999998,
+            "200": 1518.81475
           },
           "ema": {
-            "5": 1621.4702286563547,
-            "10": 1600.3274791270712,
-            "20": 1583.230858817955,
-            "50": 1561.5072968282172,
-            "60": 1555.663974404323,
-            "100": 1543.1834529334158,
-            "120": 1544.2142790513635,
-            "200": 1583.618431539908
+            "5": 1607.9867682917131,
+            "10": 1599.5911223908493,
+            "20": 1586.0098413453102,
+            "50": 1564.3764012628026,
+            "60": 1558.4494208281237,
+            "100": 1545.3685934908742,
+            "120": 1546.0079506622744,
+            "200": 1583.9221184478577
           },
-          "atr14_wilder": 28.776291138981286,
-          "atr_pct": 1.7546091033743865,
-          "rsi14_wilder": 66.54676821269709,
+          "atr14_wilder": 30.17149593106039,
+          "atr_pct": 1.8975783604440497,
+          "rsi14_wilder": 52.371458487088866,
           "macd": {
-            "line": 17.233095976221193,
-            "signal": 7.090682914419969,
-            "histogram": 10.142413061801225
+            "line": 15.151993617640755,
+            "signal": 10.285207789593649,
+            "histogram": 4.866785828047107
           },
           "bb20_2": {
-            "mid": 1567.701,
-            "lower": 1494.857338395163,
-            "upper": 1640.544661604837,
-            "percent_b": 0.9965359950768625,
-            "bandwidth": 0.09293055449328282
+            "mid": 1574.709,
+            "lower": 1504.4800991400264,
+            "upper": 1644.9379008599738,
+            "percent_b": 0.6088654372541584,
+            "bandwidth": 0.08919603667721922
           },
           "ichimoku": {
-            "tenkan": 1595.315,
+            "tenkan": 1603.35,
             "kijun": 1589.04,
             "cloud_at_last_bar": [
-              1564.045,
-              1521.4099999999999
+              1565.205,
+              1534.7649999999999
             ],
             "projected_cloud_plus26_bars": [
-              1592.1775,
-              1567.72
+              1596.195,
+              1569.875
             ],
-            "chikou_plot_value_26_bars_back": 1640.04
+            "chikou_plot_value_26_bars_back": 1590.0
           },
-          "realized_log_vol20_per_bar": 0.012639014738365602
+          "realized_log_vol20_per_bar": 0.012791309705179627
         },
         "zones": {
           "window_bars": 365,
           "method": "unique +/-2 bar fractals, confirmed by two later closed bars; max cluster span 1%; touch not reversal",
           "below": [
-            {
-              "low": 1618.62,
-              "high": 1633.5,
-              "center": 1628.5549999999998,
-              "pivots": 4,
-              "high_pivots": 1,
-              "low_pivots": 3,
-              "visits": 12,
-              "bars_touched": 24,
-              "distance_pct": -0.7002877978586008,
-              "side": "below"
-            },
-            {
-              "low": 1601.99,
-              "high": 1615.99,
-              "center": 1606.59,
-              "pivots": 5,
-              "high_pivots": 2,
-              "low_pivots": 3,
-              "visits": 12,
-              "bars_touched": 21,
-              "distance_pct": -2.0395844003804786,
-              "side": "below"
-            },
-            {
-              "low": 1582.0,
-              "high": 1594.66,
-              "center": 1588.57,
-              "pivots": 5,
-              "high_pivots": 5,
-              "low_pivots": 0,
-              "visits": 12,
-              "bars_touched": 36,
-              "distance_pct": -3.138338089314896,
-              "side": "below"
-            },
             {
               "low": 1566.16,
               "high": 1581.71,
@@ -6265,9 +6384,9 @@
               "pivots": 3,
               "high_pivots": 2,
               "low_pivots": 1,
-              "visits": 13,
-              "bars_touched": 47,
-              "distance_pct": -4.330382185800341,
+              "visits": 14,
+              "bars_touched": 48,
+              "distance_pct": -1.319496855345914,
               "side": "below"
             },
             {
@@ -6279,11 +6398,71 @@
               "low_pivots": 2,
               "visits": 13,
               "bars_touched": 38,
-              "distance_pct": -5.569376356674227,
+              "distance_pct": -2.597484276729556,
+              "side": "below"
+            },
+            {
+              "low": 1522.55,
+              "high": 1536.0,
+              "center": 1530.0,
+              "pivots": 5,
+              "high_pivots": 0,
+              "low_pivots": 5,
+              "visits": 14,
+              "bars_touched": 37,
+              "distance_pct": -3.7735849056603765,
+              "side": "below"
+            },
+            {
+              "low": 1507.16,
+              "high": 1520.08,
+              "center": 1512.62,
+              "pivots": 5,
+              "high_pivots": 3,
+              "low_pivots": 2,
+              "visits": 11,
+              "bars_touched": 27,
+              "distance_pct": -4.866666666666674,
+              "side": "below"
+            },
+            {
+              "low": 1481.75,
+              "high": 1496.24,
+              "center": 1490.385,
+              "pivots": 4,
+              "high_pivots": 3,
+              "low_pivots": 1,
+              "visits": 13,
+              "bars_touched": 35,
+              "distance_pct": -6.265094339622646,
               "side": "below"
             }
           ],
           "above": [
+            {
+              "low": 1601.99,
+              "high": 1615.99,
+              "center": 1606.59,
+              "pivots": 5,
+              "high_pivots": 2,
+              "low_pivots": 3,
+              "visits": 13,
+              "bars_touched": 23,
+              "distance_pct": 1.0433962264150942,
+              "side": "above"
+            },
+            {
+              "low": 1618.62,
+              "high": 1633.5,
+              "center": 1628.5549999999998,
+              "pivots": 4,
+              "high_pivots": 1,
+              "low_pivots": 3,
+              "visits": 12,
+              "bars_touched": 25,
+              "distance_pct": 2.4248427672955764,
+              "side": "above"
+            },
             {
               "low": 1644.83,
               "high": 1658.0,
@@ -6292,8 +6471,8 @@
               "high_pivots": 1,
               "low_pivots": 2,
               "visits": 11,
-              "bars_touched": 43,
-              "distance_pct": 0.5121826296919707,
+              "bars_touched": 44,
+              "distance_pct": 3.6754716981132196,
               "side": "above"
             },
             {
@@ -6305,7 +6484,7 @@
               "low_pivots": 2,
               "visits": 12,
               "bars_touched": 39,
-              "distance_pct": 1.6127655423038512,
+              "distance_pct": 4.810691823899371,
               "side": "above"
             },
             {
@@ -6317,35 +6496,24 @@
               "low_pivots": 1,
               "visits": 10,
               "bars_touched": 26,
-              "distance_pct": 3.3029682202873056,
-              "side": "above"
-            },
-            {
-              "low": 1710.0,
-              "high": 1724.14,
-              "center": 1713.69,
-              "pivots": 3,
-              "high_pivots": 2,
-              "low_pivots": 1,
-              "visits": 8,
-              "bars_touched": 24,
-              "distance_pct": 4.490744128191992,
-              "side": "above"
-            },
-            {
-              "low": 1727.72,
-              "high": 1730.78,
-              "center": 1729.2,
-              "pivots": 3,
-              "high_pivots": 2,
-              "low_pivots": 1,
-              "visits": 8,
-              "bars_touched": 17,
-              "distance_pct": 5.436452769444644,
+              "distance_pct": 6.554088050314477,
               "side": "above"
             }
           ],
-          "overlap": []
+          "overlap": [
+            {
+              "low": 1582.0,
+              "high": 1594.66,
+              "center": 1588.57,
+              "pivots": 5,
+              "high_pivots": 5,
+              "low_pivots": 0,
+              "visits": 13,
+              "bars_touched": 37,
+              "distance_pct": -0.08993710691824752,
+              "side": "overlap"
+            }
+          ]
         },
         "structure_extras": {
           "fib": {
@@ -6501,11 +6669,15 @@
                 1607.8006,
                 1623.9594
               ],
-              "state": "broken",
+              "state": "invalidated",
               "events": [
                 [
                   "break",
                   1798675200
+                ],
+                [
+                  "invalidation",
+                  1798732800
                 ]
               ]
             },
