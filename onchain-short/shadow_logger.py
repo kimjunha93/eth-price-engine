@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Daily shadow logger for the validated Nansen exchange-inflow short strategy.
-Rule: BTC < 50MA (free Bithumb check) -> scan 52 tokens via Nansen historical-token-flow-summary
+Rule: BTC < 50MA (free OKX BTC-USDT daily check) -> scan 52 tokens via Nansen historical-token-flow-summary
       -> log entries where exchange_net_flow_usd > +$100k AND exchange_net_flow_usd / avg > 2.0x
       -> auto-score matured 3-day positions (1x short, SL +20%, fee 0.20%).
+All prices are OKX USDT (free public API, no key, 0 Nansen credits):
+  - BTC regime: OKX BTC-USDT 1Dutc daily candles (last close vs 50MA)
+  - per-symbol price: OKX SWAP bulk ticker (SYM-USDT-SWAP last / open24h)
+  - 3-day scoring: OKX SYM-USDT-SWAP 1Dutc candles (high >= SL price, else close)
 Also writes shadow_snapshot.json with every scanned token's raw result (all 52: swap_only 43 + eth_major 9)
 so the '온체인 입금 숏' mini-app can show a full 52-token signal board.
 """
@@ -18,6 +22,13 @@ UNIVERSE_PATH = os.environ.get("ONCHAIN_UNIVERSE_PATH") or str(ROOT / "universe.
 LOG_PATH = os.path.join(BASE, "shadow_log.jsonl")
 SUMMARY_PATH = os.path.join(BASE, "shadow_summary.json")
 SNAPSHOT_PATH = os.path.join(BASE, "shadow_snapshot.json")
+
+# ---------- OKX 공개 API (키 불필요 · 0 Nansen 크레딧) ----------
+OKX_BASE = "https://www.okx.com/api/v5/market"
+OKX_TICKERS_URL = f"{OKX_BASE}/tickers?instType=SWAP"
+OKX_CANDLES_URL = f"{OKX_BASE}/candles?instId={{inst}}&bar=1Dutc&limit={{limit}}"
+OKX_BTC_INST = "BTC-USDT"   # 50일선 레짐 기준: OKX BTC-USDT 현물 일봉(UTC)
+CURRENCY = "USDT"
 
 ETH_MAJORS = [
     ("AAVE", "ethereum", "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"),
@@ -91,25 +102,68 @@ def load_json(path, default):
     except Exception:
         return default
 
-def get_btc_regime():
-    j = get_json("https://api.bithumb.com/public/candlestick/BTC_KRW/24h")
-    rows = [(datetime.fromtimestamp(int(r[0])/1000, tz=timezone.utc).strftime("%Y-%m-%d"), float(r[2])) for r in j["data"]]
-    last_close = rows[-1][1]
-    ma50 = statistics.mean(x[1] for x in rows[-50:])
-    return rows[-1][0], last_close, ma50, (last_close < ma50)
+def okx_inst_id(sym):
+    return f"{sym}-{CURRENCY}-SWAP"
 
-def get_bithumb_candles(sym):
+def get_okx_tickers(timeout=15):
+    """OKX SWAP 벌크 티커 1회 호출 → {SYM: {inst_id, price_usd, open24h, change_24h_pct, ts}}."""
     try:
-        j = get_json(f"https://api.bithumb.com/public/candlestick/{sym}_KRW/24h")
-        if j.get("status") != "0000":
+        j = get_json(OKX_TICKERS_URL, timeout=timeout)
+        if str(j.get("code")) != "0":
             return {}
-        return {
-            datetime.fromtimestamp(int(r[0])/1000, tz=timezone.utc).strftime("%Y-%m-%d"):
-            (float(r[1]), float(r[2]), float(r[3]), float(r[4]))
-            for r in j["data"][-30:]
-        }
     except Exception:
         return {}
+    out = {}
+    for t in j.get("data") or []:
+        iid = t.get("instId") or ""
+        suffix = f"-{CURRENCY}-SWAP"
+        if not iid.endswith(suffix):
+            continue
+        try:
+            last = float(t.get("last") or 0)
+            o24 = float(t.get("open24h") or 0)
+        except Exception:
+            continue
+        if last <= 0:
+            continue
+        sym = iid[:-len(suffix)]
+        out[sym] = {
+            "inst_id": iid,
+            "price_usd": last,
+            "open24h": o24,
+            "change_24h_pct": round((last / o24 - 1.0) * 100.0, 2) if o24 > 0 else None,
+            "ts": t.get("ts"),
+        }
+    return out
+
+def okx_daily_candles(inst, limit=60, timeout=15):
+    """OKX 1Dutc 일봉 → {'YYYY-MM-DD': (open, close, high, low)} (USDT). 최근/당일 미완성 봉 포함."""
+    j = get_json(OKX_CANDLES_URL.format(inst=inst, limit=limit), timeout=timeout)
+    if str(j.get("code")) != "0":
+        return {}
+    out = {}
+    for r in j.get("data") or []:
+        d = datetime.fromtimestamp(int(r[0]) / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+        # OKX 일봉: [ts, open, high, low, close, vol, ...]
+        out[d] = (float(r[1]), float(r[4]), float(r[2]), float(r[3]))
+    return out
+
+def get_okx_candles(sym, limit=30):
+    try:
+        return okx_daily_candles(okx_inst_id(sym), limit=limit)
+    except Exception:
+        return {}
+
+def get_btc_regime():
+    """OKX BTC-USDT 1Dutc 일봉: 마지막 종가(당일 진행 중 봉이면 현재가) vs 50일선 (USDT)."""
+    candles = okx_daily_candles(OKX_BTC_INST, limit=60)
+    rows = sorted(candles.items())
+    if len(rows) < 50:
+        raise RuntimeError("OKX BTC candles unavailable")
+    closes = [c[1] for _, c in rows]
+    last_date, last_close = rows[-1][0], closes[-1]
+    ma50 = statistics.mean(closes[-50:])
+    return last_date, last_close, ma50, (last_close < ma50)
 
 # ---------- 52종 시그널 보드용 분류 로직 (0 크레딧, 순수 계산) ----------
 
@@ -152,7 +206,7 @@ def missing_hint(ex_inflow_usd, ex_ratio):
         return f"배수 {d_r:.1f}x 부족"
     return ""
 
-def make_token(sym, chain, group, price_krw=None, ex_inflow_usd=None, ex_avg_usd=None,
+def make_token(sym, chain, group, price_usd=None, change_24h_pct=None, ex_inflow_usd=None, ex_avg_usd=None,
                ex_ratio=None, entry_price=None, sl_price=None, exit_due=None,
                failed=False):
     has_data = ex_inflow_usd is not None
@@ -161,7 +215,9 @@ def make_token(sym, chain, group, price_krw=None, ex_inflow_usd=None, ex_avg_usd
         "sym": sym,
         "group": group,
         "chain": chain,
-        "price_krw": round(float(price_krw), 6) if price_krw else None,
+        "inst_id": okx_inst_id(sym),
+        "price_usd": round(float(price_usd), 8) if price_usd else None,
+        "change_24h_pct": round(float(change_24h_pct), 2) if change_24h_pct is not None else None,
         "ex_inflow_usd": round(float(ex_inflow_usd), 0) if has_data else None,
         "ex_avg_usd": round(float(ex_avg_usd), 0) if ex_avg_usd is not None else None,
         "ex_ratio": round(float(ex_ratio), 2) if ex_ratio is not None else None,
@@ -170,12 +226,13 @@ def make_token(sym, chain, group, price_krw=None, ex_inflow_usd=None, ex_avg_usd
         "missing_hint": None,
     }
     if tier == "SHORT":
-        px = entry_price if entry_price is not None else price_krw
+        px = entry_price if entry_price is not None else price_usd
         if px:
-            tok["entry_price"] = round(float(px), 6)
+            tok["entry_price"] = round(float(px), 8)
+            tok["price_currency"] = CURRENCY
         if sl_price is None and px:
             sl_price = float(px) * (1.0 + SL_PCT / 100.0)
-        tok["sl_price"] = round(float(sl_price), 6) if sl_price else None
+        tok["sl_price"] = round(float(sl_price), 8) if sl_price else None
         tok["exit_due"] = exit_due
     if tier == "WATCH":
         tok["missing_hint"] = missing_hint(ex_inflow_usd, ex_ratio)
@@ -192,8 +249,9 @@ def load_universe():
 def seeded_tokens():
     """첫 스캔 전 초기 스냅샷: 52종 전부 IDLE + 스캔 대기."""
     return [{
-        "sym": s, "group": g, "chain": c,
-        "price_krw": None, "ex_inflow_usd": None, "ex_avg_usd": None, "ex_ratio": None,
+        "sym": s, "group": g, "chain": c, "inst_id": okx_inst_id(s),
+        "price_usd": None, "change_24h_pct": None,
+        "ex_inflow_usd": None, "ex_avg_usd": None, "ex_ratio": None,
         "tier": "IDLE", "score": 0.0, "missing_hint": None, "pending_first_scan": True,
     } for s, c, a, g in load_universe()]
 
@@ -215,9 +273,12 @@ def seed_snapshot_if_missing():
     tokens = seeded_tokens()
     snap = {
         "updated_at": None,
+        "currency": CURRENCY,
+        "price_source": "OKX",
+        "btc_inst": OKX_BTC_INST,
         "btc_date": None,
-        "btc_close_krw": None,
-        "btc_ma50_krw": None,
+        "btc_close_usd": None,
+        "btc_ma50_usd": None,
         "regime": None,
         "credits_remaining": None,
         "scanned_today": 0,
@@ -271,7 +332,9 @@ def main():
         age_days = (now_utc - entry_dt).days
         if age_days < HOLD_DAYS:
             continue
-        bd = get_bithumb_candles(r["sym"])
+        if (r.get("price_currency") or CURRENCY) != CURRENCY:
+            continue  # 통화 단위가 다른(레거시 KRW) 기록은 USDT 캔들로 채점하지 않는다
+        bd = get_okx_candles(r["sym"])
         p0 = r["entry_price"]
         exit_p, hit_sl, exit_date = None, False, None
         for k in range(1, HOLD_DAYS + 1):
@@ -291,7 +354,7 @@ def main():
         pnl_pct = (1.0 - exit_p / p0) * 100.0 - FEE_PCT
         r["status"] = "closed"
         r["exit_date"] = exit_date
-        r["exit_price"] = round(exit_p, 6)
+        r["exit_price"] = round(exit_p, 8)
         r["hit_sl"] = hit_sl
         r["pnl_pct"] = round(pnl_pct, 2)
         scored_now.append(r)
@@ -317,28 +380,27 @@ def main():
     else:
         scan_status = "scanned"
         universe = load_universe()
-        try:
-            bt_all = get_json("https://api.bithumb.com/public/ticker/ALL_KRW")["data"]
-        except Exception:
-            bt_all = {}
+        okx_tickers = get_okx_tickers()
 
         def scan_one(item):
             sym, ch, addr, grp = item
-            px = float((bt_all.get(sym) or {}).get("closing_price") or 0.0)
+            tk = okx_tickers.get(sym) or {}
+            px = float(tk.get("price_usd") or 0.0)
+            chg = tk.get("change_24h_pct")
             # 이미 오늘 숏으로 기록된 종목은 Nansen 재호출 없이 로그 값 재사용(크레딧 절약)
             if (today_utc, sym) in existing_keys:
-                return ("existing", {"sym": sym, "chain": ch, "group": grp, "px": px})
+                return ("existing", {"sym": sym, "chain": ch, "group": grp, "px": px, "chg": chg})
             st, j = nansen_req("POST", "/api/v1/tgm/historical-token-flow-summary", {
                 "chain": ch, "token_address": addr,
                 "date_range": {"from": frm, "to": to},
             })
             if st != 200 or not isinstance(j, dict) or not j.get("data"):
-                return ("failed", {"sym": sym, "chain": ch, "group": grp, "px": px, "status": st})
+                return ("failed", {"sym": sym, "chain": ch, "group": grp, "px": px, "chg": chg, "status": st})
             x = j["data"][0]
             ex = x.get("exchange_net_flow_usd") or 0.0
             ea = x.get("exchange_avg_flow_usd") or 0.0
             ratio = (ex / ea) if ea and ea > 0 else 0.0
-            return ("ok", {"sym": sym, "chain": ch, "group": grp, "px": px, "ex": ex, "ea": ea, "ratio": ratio})
+            return ("ok", {"sym": sym, "chain": ch, "group": grp, "px": px, "chg": chg, "ex": ex, "ea": ea, "ratio": ratio})
 
         scanned = len(universe)
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -347,18 +409,18 @@ def main():
         exit_due = (now_utc + timedelta(days=HOLD_DAYS)).strftime("%Y-%m-%d")
         tokens = []
         for kind, d in results:
-            sym, ch, grp, px = d["sym"], d["chain"], d["group"], d["px"]
+            sym, ch, grp, px, chg = d["sym"], d["chain"], d["group"], d["px"], d.get("chg")
             if kind == "existing":
                 row = existing_by_key[(today_utc, sym)]
                 tokens.append(make_token(
-                    sym, ch, grp, price_krw=px,
+                    sym, ch, grp, price_usd=px, change_24h_pct=chg,
                     ex_inflow_usd=row.get("ex_inflow_usd"), ex_avg_usd=row.get("ex_avg_usd"),
                     ex_ratio=row.get("ex_ratio"), entry_price=row.get("entry_price"),
                     sl_price=row.get("sl_price"), exit_due=row.get("exit_due"),
                 ))
                 continue
             if kind == "failed":
-                tokens.append(make_token(sym, ch, grp, price_krw=px, failed=True))
+                tokens.append(make_token(sym, ch, grp, price_usd=px, change_24h_pct=chg, failed=True))
                 continue
             ex, ea, ratio = d["ex"], d["ea"], d["ratio"]
             tier = classify_tier(ex, ratio)
@@ -367,7 +429,8 @@ def main():
                     "date": today_utc, "sym": sym, "group": grp, "chain": ch,
                     "ex_inflow_usd": round(ex, 0), "ex_avg_usd": round(ea, 0),
                     "ex_ratio": round(ratio, 2),
-                    "entry_price": px, "sl_price": round(px * (1 + SL_PCT / 100.0), 6),
+                    "entry_price": round(px, 8), "sl_price": round(px * (1 + SL_PCT / 100.0), 8),
+                    "price_currency": CURRENCY, "inst_id": okx_inst_id(sym),
                     "exit_due": exit_due,
                     "status": "open",
                 }
@@ -375,12 +438,12 @@ def main():
                 new_hits.append(hit)
                 existing_keys.add((today_utc, sym))
                 tokens.append(make_token(
-                    sym, ch, grp, price_krw=px, ex_inflow_usd=ex, ex_avg_usd=ea, ex_ratio=ratio,
+                    sym, ch, grp, price_usd=px, change_24h_pct=chg, ex_inflow_usd=ex, ex_avg_usd=ea, ex_ratio=ratio,
                     entry_price=px, sl_price=hit["sl_price"], exit_due=exit_due,
                 ))
             else:
                 tokens.append(make_token(
-                    sym, ch, grp, price_krw=px, ex_inflow_usd=ex, ex_avg_usd=ea, ex_ratio=ratio,
+                    sym, ch, grp, price_usd=px, change_24h_pct=chg, ex_inflow_usd=ex, ex_avg_usd=ea, ex_ratio=ratio,
                     entry_price=px if tier == "SHORT" else None,
                     exit_due=exit_due if tier == "SHORT" else None,
                 ))
@@ -400,9 +463,12 @@ def main():
 
     snapshot = {
         "updated_at": now_utc.isoformat(),
+        "currency": CURRENCY,
+        "price_source": "OKX",
+        "btc_inst": OKX_BTC_INST,
         "btc_date": btc_date,
-        "btc_close_krw": round(btc_close),
-        "btc_ma50_krw": round(btc_ma50),
+        "btc_close_usd": round(btc_close, 2),
+        "btc_ma50_usd": round(btc_ma50, 2),
         "btc_gap_pct": round((btc_close / btc_ma50 - 1.0) * 100.0, 2) if btc_ma50 else 0.0,
         "regime": "BEAR_SHORT_ON" if is_bear else "BULL_OFF",
         "credits_remaining": credits_after,
@@ -426,9 +492,13 @@ def main():
 
     summary = {
         "updated_at": now_utc.isoformat(),
+        "currency": CURRENCY,
+        "price_source": "OKX",
+        "btc_inst": OKX_BTC_INST,
         "btc_date": btc_date,
-        "btc_close_krw": round(btc_close),
-        "btc_ma50_krw": round(btc_ma50),
+        "btc_close_usd": round(btc_close, 2),
+        "btc_ma50_usd": round(btc_ma50, 2),
+        "btc_gap_pct": round((btc_close / btc_ma50 - 1.0) * 100.0, 2) if btc_ma50 else 0.0,
         "regime": "BEAR_SHORT_ON" if is_bear else "BULL_OFF",
         "credits_remaining": credits_after,
         "scanned_today": scanned,

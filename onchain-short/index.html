@@ -507,12 +507,13 @@ h1 {
       <div class="sub" id="lastScan">아직 스캔 전 · 매일 09:10 자동</div>
     </div>
     <div class="big-row">
-      <div><span class="big-num" id="btcClose">-</span><span class="big-unit">원</span></div>
+      <div><span class="big-num" id="btcClose">-</span></div>
       <div class="sub" id="btcGap">50일선 대비 -</div>
     </div>
+    <div class="sub" id="liveStamp" style="margin-top:4px">OKX BTC-USDT 일봉 · USDT 기준</div>
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="label">BTC 50일선</div>
+        <div class="label">BTC 50일선 (OKX)</div>
         <div class="val" id="btcMa">-</div>
       </div>
       <div class="kpi">
@@ -540,22 +541,9 @@ h1 {
     </div>
   </section>
 
-  <!-- 2. 52종 전 종목 시그널 보드 -->
+  <!-- 2. 누적 모의 성적표 -->
   <section class="card">
-    <h2 class="sec-title">52종 전 종목 시그널 보드 <span>확정 +$100k &amp; 2.0배↑</span></h2>
-    <div class="filter-strip" id="filterStrip">
-      <button class="ftab active" data-f="all" type="button">전체 (52)</button>
-      <button class="ftab" data-f="active" type="button">숏·대기 (0)</button>
-      <button class="ftab" data-f="swap_only" type="button">선물전용 (43)</button>
-      <button class="ftab" data-f="eth_major" type="button">ETH정품 (9)</button>
-    </div>
-    <div id="boardList" class="board-list"></div>
-    <p class="board-note">🟡 진입 대기는 관찰용이에요 — 확정(+$100k &amp; 2.0배↑) 전 미리 진입 금지</p>
-  </section>
-
-  <!-- 3. 누적 모의 성적표 -->
-  <section class="card">
-    <h2 class="sec-title">누적 모의 성적표 <span>1종목 20% · 1배 숏 · SL+20%</span></h2>
+    <h2 class="sec-title">누적 모의 성적표 <span id="allocRule">최대 3종목 균등 (상한 50%)</span></h2>
     <div class="kpi-grid" style="margin-top:0">
       <div class="kpi">
         <div class="label">모의 잔고</div>
@@ -570,9 +558,10 @@ h1 {
         <div class="val" id="avgVal">-</div>
       </div>
     </div>
+    <div class="sub" style="margin-top:10px;line-height:1.5">1배 숏 · SL+20% · 진입일별 배수(ex_ratio) 상위 3종목까지 균등 배분, 1종목 상한 50% · 손익은 OKX USDT 가격 기준(수수료 0.20% 차감)</div>
   </section>
 
-  <!-- 4. 진행 중 / 채점 완료 기록표 -->
+  <!-- 3. 진행 중 / 채점 완료 기록표 -->
   <section class="card">
     <h2 class="sec-title">실시간 모의 기록 <span id="lastScanSub">아직 스캔 전</span></h2>
     <div class="tabs">
@@ -580,6 +569,19 @@ h1 {
       <button class="tab" id="tabClosed" type="button">채점 완료 (0)</button>
     </div>
     <div id="listArea"></div>
+  </section>
+
+  <!-- 4. 52종 전 종목 시그널 보드 -->
+  <section class="card">
+    <h2 class="sec-title">52종 전 종목 시그널 보드 <span>확정 +$100k &amp; 2.0배↑</span></h2>
+    <div class="filter-strip" id="filterStrip">
+      <button class="ftab active" data-f="all" type="button">전체 (52)</button>
+      <button class="ftab" data-f="active" type="button">숏·대기 (0)</button>
+      <button class="ftab" data-f="swap_only" type="button">선물전용 (43)</button>
+      <button class="ftab" data-f="eth_major" type="button">ETH정품 (9)</button>
+    </div>
+    <div id="boardList" class="board-list"></div>
+    <p class="board-note">🟡 진입 대기는 관찰용이에요 — 확정(+$100k &amp; 2.0배↑) 전 미리 진입 금지<br>가격·24h 변동률은 OKX USDT-SWAP 실시간 시세 (무료 공개 API · 0 크레딧)</p>
   </section>
 
   <!-- 5. 6개월 백테스트 검증 기준선 -->
@@ -611,14 +613,26 @@ h1 {
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString("ko-KR");
 const fmtMan = n => `${Math.round(Number(n || 0) / 10000).toLocaleString("ko-KR")}만`;
-const fmtPx = n => {
+const fmtUsd = n => {
   if (n === null || n === undefined || n === "") return "—";
-  const v = Number(n || 0);
-  if (v <= 0) return "—";
-  if (v >= 1000) return `${Math.round(v).toLocaleString("ko-KR")}원`;
-  if (v >= 10) return `${v.toFixed(1)}원`;
-  return `${v.toFixed(3)}원`;
+  const v = Number(n);
+  if (!(v > 0)) return "—";
+  if (v >= 1000) return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  if (v >= 1) return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  return "$" + v.toLocaleString("en-US", { maximumSignificantDigits: 4 });
 };
+const fmtBtc = n => {
+  if (n === null || n === undefined || n === "") return "—";
+  const v = Number(n);
+  if (!(v > 0)) return "—";
+  return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 1 });
+};
+const fmtChg = v => {
+  if (v === null || v === undefined || v === "") return "—";
+  const n = Number(v);
+  return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
+};
+const chgCls = v => (Number(v || 0) > 0 ? "pos" : (Number(v || 0) < 0 ? "neg" : ""));
 const fmtFlow = v => {
   if (v === null || v === undefined) return "—";
   const n = Number(v || 0);
@@ -634,6 +648,12 @@ const fmtRatio = v => {
 const escapeHtml = s => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const pctOf = (v, cap) => Math.max(0, Math.min(100, Math.round(Number(v || 0) / cap * 100)));
+const allocText = v => {
+  if (v === null || v === undefined) return "-";
+  const n = Number(v || 0);
+  if (!(n > 0)) return "제외";
+  return `${n.toFixed(2).replace(/\.?0+$/, "")}%`;
+};
 
 let state = window.initialData || {};
 let activeFilter = "all";
@@ -660,13 +680,15 @@ function rowHtml(t) {
     : `<span class="gtag swap">선물</span>`;
   let body = "";
 
+  const pxLine = `<div class="srow-vals"><span>현재가 <b>${fmtUsd(t.price_usd)}</b></span><span class="sep">·</span><span>24h <b class="${chgCls(t.change_24h_pct)}">${fmtChg(t.change_24h_pct)}</b></span></div>`;
+
   if (tier === "PENDING") {
-    body = `<div class="srow-foot pending-note">첫 자동 스캔(매일 09:10) 후 반영</div>`;
+    body = pxLine + `<div class="srow-foot pending-note">첫 자동 스캔(매일 09:10) 후 반영</div>`;
   } else {
     const hasData = t.ex_inflow_usd !== null && t.ex_inflow_usd !== undefined;
     const vals = hasData
-      ? `<div class="srow-vals"><span>유입 <b>${fmtFlow(t.ex_inflow_usd)}</b></span><span class="sep">·</span><span>배수 <b>${fmtRatio(t.ex_ratio)}</b></span></div>`
-      : `<div class="srow-vals muted">데이터 조회 실패 · 다음 스캔에 재시도</div>`;
+      ? pxLine + `<div class="srow-vals"><span>유입 <b>${fmtFlow(t.ex_inflow_usd)}</b></span><span class="sep">·</span><span>배수 <b>${fmtRatio(t.ex_ratio)}</b></span></div>`
+      : pxLine + `<div class="srow-vals muted">데이터 조회 실패 · 다음 스캔에 재시도</div>`;
     let gauge = "";
     if (hasData) {
       const pi = pctOf(t.ex_inflow_usd, 100000);
@@ -679,8 +701,8 @@ function rowHtml(t) {
     let foot = "";
     if (tier === "SHORT") {
       foot = `<div class="srow-foot short-meta">
-        <span>진입 <b>${fmtPx(t.entry_price != null ? t.entry_price : t.price_krw)}</b></span>
-        <span>SL +20% <b>${fmtPx(t.sl_price)}</b></span>
+        <span>진입 <b>${fmtUsd(t.entry_price)}</b></span>
+        <span>SL +20% <b>${fmtUsd(t.sl_price)}</b></span>
         <span>만기 <b>${escapeHtml(t.exit_due || "-")}</b></span>
       </div>`;
     } else if (tier === "WATCH") {
@@ -762,19 +784,33 @@ function renderRecords(s) {
       : "아직 3일 만기 채점이 끝난 거래가 없어요."}</div>`;
     return;
   }
+  const fmtPctSigned = v => (v === null || v === undefined || v === "") ? "—" : `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%`;
   listArea.innerHTML = `<div class="row-list">${rows.map(r => {
     if (recTab === "open") {
+      const pnl = r.live_pnl_pct;
+      const hasPnl = pnl !== null && pnl !== undefined;
+      const gross = r.live_gross_pct;
+      const pnlCls = hasPnl ? (Number(pnl) >= 0 ? "pos" : "neg") : "";
+      const pillCls = hasPnl ? (Number(pnl) >= 0 ? "green" : "red") : "red";
+      const chgTxt = (r.change_24h_pct === null || r.change_24h_pct === undefined) ? "" : ` · 24h ${fmtChg(r.change_24h_pct)}`;
       return `<div class="item">
         <div class="item-top">
           <div class="sym">${escapeHtml(r.sym)}</div>
-          <div class="pill red">유입 ${Number(r.ex_ratio || 0).toFixed(2).replace(/\.?0+$/, "")}배</div>
+          <div class="pill ${pillCls}">실시간 ${hasPnl ? fmtPctSigned(pnl) : "—"}</div>
         </div>
         <div class="meta-grid">
+          <div><span class="k">진입가 (USDT)</span><span class="v">${fmtUsd(r.entry_price)}</span></div>
+          <div><span class="k">현재가 (OKX)</span><span class="v">${fmtUsd(r.live_price_usd)}</span></div>
+          <div><span class="k">실시간 숏손익</span><span class="v ${pnlCls}">${fmtPctSigned(pnl)}</span></div>
+          <div><span class="k">수수료 전</span><span class="v ${chgCls(gross)}">${fmtPctSigned(gross)}</span></div>
+          <div><span class="k">SL +20%</span><span class="v">${fmtUsd(r.sl_price)}</span></div>
+          <div><span class="k">SL까지</span><span class="v">${(r.sl_dist_pct === null || r.sl_dist_pct === undefined) ? "—" : "+" + Number(r.sl_dist_pct).toFixed(2) + "%"}</span></div>
+          <div><span class="k">배분</span><span class="v">${allocText(r.alloc_pct)}</span></div>
           <div><span class="k">유입액</span><span class="v">${fmtFlow(r.ex_inflow_usd)}</span></div>
-          <div><span class="k">진입가</span><span class="v">${fmtPx(r.entry_price)}</span></div>
-          <div><span class="k">SL+20%</span><span class="v">${fmtPx(r.sl_price)}</span></div>
+          <div><span class="k">유입 배수</span><span class="v">${fmtRatio(r.ex_ratio)}</span></div>
           <div><span class="k">만기일</span><span class="v">${escapeHtml(r.exit_due || "-")}</span></div>
         </div>
+        <div class="sub" style="margin-top:8px;font-size:11.5px">OKX ${escapeHtml(r.inst_id || (r.sym + "-USDT-SWAP"))}${chgTxt} · 1배 숏 · 수수료 0.20% 차감</div>
       </div>`;
     }
     const p = Number(r.pnl_pct || 0);
@@ -784,10 +820,11 @@ function renderRecords(s) {
         <div class="pill ${p >= 0 ? "green" : "red"}">${p >= 0 ? "+" : ""}${p.toFixed(2)}%${r.hit_sl ? " · SL" : ""}</div>
       </div>
       <div class="meta-grid">
+        <div><span class="k">배분</span><span class="v">${allocText(r.alloc_pct)}</span></div>
         <div><span class="k">진입일</span><span class="v">${escapeHtml(r.date)}</span></div>
         <div><span class="k">만기일</span><span class="v">${escapeHtml(r.exit_date || "-")}</span></div>
-        <div><span class="k">진입가</span><span class="v">${fmtPx(r.entry_price)}</span></div>
-        <div><span class="k">청산가</span><span class="v">${fmtPx(r.exit_price)}</span></div>
+        <div><span class="k">진입가</span><span class="v">${fmtUsd(r.entry_price)}</span></div>
+        <div><span class="k">청산가</span><span class="v">${fmtUsd(r.exit_price)}</span></div>
       </div>
     </div>`;
   }).join("")}</div>`;
@@ -801,10 +838,20 @@ function render() {
   tag.className = "tag " + (isBear ? "on" : "off");
   tag.textContent = isBear ? "BTC < 50일선 · ON" : "BTC < 50일선 · OFF (스캔 0원)";
 
-  $("btcClose").textContent = fmtNum(s.btc_close_krw);
+  $("btcClose").textContent = fmtBtc(s.btc_close_usd);
   const gap = Number(s.btc_gap_pct || 0);
   $("btcGap").textContent = `50일선 대비 ${gap >= 0 ? "+" : ""}${gap.toFixed(2)}%`;
-  $("btcMa").textContent = s.btc_ma50_krw ? `${fmtMan(s.btc_ma50_krw)}원` : "-";
+  $("btcMa").textContent = s.btc_ma50_usd ? fmtBtc(s.btc_ma50_usd) : "-";
+  const stamp = $("liveStamp");
+  if (s.live_prices && s.live_updated_at) {
+    const ld = new Date(s.live_updated_at);
+    if (!isNaN(ld)) {
+      const p2 = n => String(n).padStart(2, "0");
+      stamp.textContent = `OKX BTC-USDT · USDT 실시간 ${p2(ld.getHours())}:${p2(ld.getMinutes())}:${p2(ld.getSeconds())} 기준`;
+    }
+  } else if (s.live_prices === false) {
+    stamp.textContent = "OKX 시세 지연 · 마지막 스캔가 기준";
+  }
   $("credits").textContent = (s.credits_remaining === null || s.credits_remaining === undefined)
     ? "—" : fmtNum(s.credits_remaining);
   $("openCnt").textContent = `${s.open_count || 0}건`;
@@ -829,6 +876,7 @@ function render() {
   renderBoard(s);
   renderRecords(s);
 
+  if (s.alloc_rule) $("allocRule").textContent = s.alloc_rule;
   $("eqVal").textContent = `${fmtMan(s.shadow_equity_krw || 10000000)}원`;
   $("wrVal").textContent = (s.closed_count || 0) > 0 ? `${s.win_rate_pct}%` : "-";
   const avg = Number(s.avg_pnl_pct || 0);
@@ -855,6 +903,7 @@ async function refreshLive() {
   } catch (e) {}
   btn.textContent = "↻";
 }
+setTimeout(refreshLive, 50);
 
 $("btnRefresh").addEventListener("click", refreshLive);
 document.querySelectorAll("#filterStrip .ftab").forEach(btn => {

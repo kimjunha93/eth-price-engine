@@ -1,5 +1,10 @@
 # 자산 추세 시그널 — 설계 명세서 (dashboard)
 
+> ⚠️ **이 폴더는 2026-12-18/19 시점의 동결된 백업·명세 스냅샷이다.**
+> 이후 앱은 V8-D 단일 화면·종목별 마감 시각·FZ2027-1 등으로 바뀌었고, **현재 최신 사본**은
+> `research/v8d-independent/mini_app/crypto-v50/` (`app.py` · `index.html`, 실배포 `mini-apps/crypto-v50/`과 바이트 동일)에 있다.
+> 아래 명세와 해시(부록 B)는 이 폴더의 2026-12-18 버전 기준으로만 유효하다 — 최신 동작은 해당 폴더 코드와 루트 `README.md` §0을 본다.
+
 > 이 문서만 읽고 `dashboard/app.py` + `dashboard/index.html`을 열면, 지금 서비스 중인
 > Pickle 미니앱 **「자산 추세 시그널」(Daily Trend Signal · Top 10)** 을 같은 화면·같은 숫자로
 > 다시 세우고, 고칠 수 있게 하는 것이 목적입니다.

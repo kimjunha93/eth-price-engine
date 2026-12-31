@@ -3,6 +3,16 @@ ETH Automated Data Collection
 
 ---
 
+## 저장소의 코인 대시보드 3종 (2026-12-31 동기화)
+
+| 대시보드 | 저장소 폴더 | 실행 | 가격·신호 데이터 |
+|---|---|---|---|
+| **롱 — `자산 추세 시그널`** (V8-D 단일 화면) | `research/v8d-independent/mini_app/crypto-v50/` (`app.py` · `index.html`) — 실배포 `mini-apps/crypto-v50/`과 바이트 동일. `dashboard/`는 2026-12-18 동결 백업·명세 스냅샷(구버전) | Flask `app.py` 6개 GET 라우트 + 호스트가 `index.html` 서빙 | 빗썸 KRW 일봉·현재가, 바이낸스·업비트 공개 |
+| **숏 — `온체인 입금 숏`** | `onchain-short/` (`app.py` · `index.html` · `shadow_logger.py` · `data/`) | `python app.py` → `GET /` · `/api/load` · `/api/live` | Nansen 거래소 순유입 + OKX USDT 공개 시세 |
+| **펀딩 — `펀딩비 델타중립`** | `funding-delta/` (`app.py` · `index.html`) | `python app.py` → `GET /` · `/api/load` · `POST /api/scan` · `/api/scan_cross` | 바이낸스·OKX·Gate·Hyperliquid 공개 펀딩비 |
+
+---
+
 ## 현재 운영 기준 (2026-12-12 정리 · 2026-12-31 미니앱 동기화 · 저장소를 처음 여는 AI·개발자는 이 섹션부터 읽으세요)
 
 ### 0) 지금 화면에 보이는 것 — `crypto-v50` 미니앱 (2026-12-31 기준)

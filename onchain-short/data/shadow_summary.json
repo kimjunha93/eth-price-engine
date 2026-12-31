@@ -1,8 +1,6 @@
 {
   "updated_at": "2026-12-31T00:14:47.059928+00:00",
-  "btc_date": "2026-12-30",
-  "btc_close_krw": 67270000,
-  "btc_ma50_krw": 73005080,
+  "btc_date": "2026-12-31",
   "regime": "BEAR_SHORT_ON",
   "credits_remaining": 2780,
   "scanned_today": 52,
@@ -24,61 +22,71 @@
       "sym": "PIEVERSE",
       "group": "swap_only",
       "chain": "bnb",
-      "price_krw": 5745.0,
       "ex_inflow_usd": 99913.0,
       "ex_avg_usd": 32737.0,
       "ex_ratio": 3.05,
       "tier": "WATCH",
       "score": 100.0,
-      "missing_hint": "유입 +$87 부족"
+      "missing_hint": "유입 +$87 부족",
+      "inst_id": "PIEVERSE-USDT-SWAP",
+      "price_usd": 4.3022,
+      "change_24h_pct": -10.71
     },
     {
       "sym": "LINK",
       "group": "eth_major",
       "chain": "ethereum",
-      "price_krw": 10280.0,
       "ex_inflow_usd": 320583.0,
       "ex_avg_usd": 312498.0,
       "ex_ratio": 1.03,
       "tier": "WATCH",
       "score": 75.6,
-      "missing_hint": "배수 1.0x 부족"
+      "missing_hint": "배수 1.0x 부족",
+      "inst_id": "LINK-USDT-SWAP",
+      "price_usd": 7.836,
+      "change_24h_pct": 6.22
     },
     {
       "sym": "BB",
       "group": "swap_only",
       "chain": "solana",
-      "price_krw": 4.294,
       "ex_inflow_usd": 10451.0,
       "ex_avg_usd": 1339.0,
       "ex_ratio": 7.81,
       "tier": "WATCH",
       "score": 55.2,
-      "missing_hint": "유입 +$90k 부족"
+      "missing_hint": "유입 +$90k 부족",
+      "inst_id": "BB-USDT-SWAP",
+      "price_usd": 14.71,
+      "change_24h_pct": 12.97
     },
     {
       "sym": "ACU",
       "group": "swap_only",
       "chain": "bnb",
-      "price_krw": 141.0,
       "ex_inflow_usd": 9316.0,
       "ex_avg_usd": 4571.0,
       "ex_ratio": 2.04,
       "tier": "WATCH",
       "score": 54.7,
-      "missing_hint": "유입 +$91k 부족"
+      "missing_hint": "유입 +$91k 부족",
+      "inst_id": "ACU-USDT-SWAP",
+      "price_usd": 0.11388,
+      "change_24h_pct": 36.38
     },
     {
       "sym": "HOME",
       "group": "swap_only",
       "chain": "solana",
-      "price_krw": 17.76,
       "ex_inflow_usd": 4661.0,
       "ex_avg_usd": 1251.0,
       "ex_ratio": 3.73,
       "tier": "WATCH",
       "score": 52.3,
-      "missing_hint": "유입 +$95k 부족"
+      "missing_hint": "유입 +$95k 부족",
+      "inst_id": "HOME-USDT-SWAP",
+      "price_usd": 0.012967,
+      "change_24h_pct": -21.38
     }
   ],
   "new_hits": [
@@ -90,10 +98,19 @@
       "ex_inflow_usd": 181943.0,
       "ex_avg_usd": 57138.0,
       "ex_ratio": 3.18,
-      "entry_price": 519.0,
-      "sl_price": 622.8,
+      "entry_price": 0.373,
+      "sl_price": 0.4476,
       "exit_due": "2027-01-03",
-      "status": "open"
+      "status": "open",
+      "entry_price_krw_legacy": 519.0,
+      "sl_price_krw_legacy": 622.8,
+      "price_currency": "USDT",
+      "inst_id": "BTW-USDT-SWAP",
+      "entry_basis": "OKX BTW-USDT-SWAP 1Dutc open @ 2026-12-31 00:00 UTC (09:00 KST)",
+      "prev_close_usd_check": 0.373,
+      "price_usd_at_backfill": 0.3719,
+      "price_usd": 0.3719,
+      "change_24h_pct": -15.01
     },
     {
       "date": "2026-12-31",
@@ -103,11 +120,26 @@
       "ex_inflow_usd": 103094.0,
       "ex_avg_usd": 36403.0,
       "ex_ratio": 2.83,
-      "entry_price": 301.0,
-      "sl_price": 361.2,
+      "entry_price": 0.224,
+      "sl_price": 0.2688,
       "exit_due": "2027-01-03",
-      "status": "open"
+      "status": "open",
+      "entry_price_krw_legacy": 301.0,
+      "sl_price_krw_legacy": 361.2,
+      "price_currency": "USDT",
+      "inst_id": "LDO-USDT-SWAP",
+      "entry_basis": "OKX LDO-USDT-SWAP 1Dutc open @ 2026-12-31 00:00 UTC (09:00 KST)",
+      "prev_close_usd_check": 0.224,
+      "price_usd_at_backfill": 0.227,
+      "price_usd": 0.227,
+      "change_24h_pct": 4.61
     }
   ],
-  "scored_now": []
+  "scored_now": [],
+  "currency": "USDT",
+  "price_source": "OKX",
+  "btc_inst": "BTC-USDT",
+  "btc_close_usd": 51069.1,
+  "btc_ma50_usd": 53613.33,
+  "btc_gap_pct": -4.75
 }
