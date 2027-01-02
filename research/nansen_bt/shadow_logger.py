@@ -48,6 +48,17 @@ Rule: BTC < 50MA (free OKX BTC-USDT daily check) -> scan 52 tokens via Nansen hi
   - 채점 행에 score_window_start_utc · score_window_end_utc(= window_start + 72h) · score_window_basis ·
     score_funding_start_utc · score_exit_ts_utc 를 기록(감사 투명성).
 
+2027-01-02 v1.2 (영구 동결) — 5분봉 SL 블라인드 스팟(약 50분) 제거 (규칙 동결 · 0 Nansen 크레딧):
+  신규 행(scan_ts_utc 보유)이 정시 경계가 아니면(예: 00:10 UTC 스캔 → 첫 1H 봉 01:00 UTC) 스캔 직후부터 첫 1H 봉 경계까지의
+  구간이 1H 채점에서 비어 SL 이 그 사이에 터져도 잡히지 않았다. OKX 공개 5m 봉(bar=5m · history-candles · SWAP → 현물 폴백)으로
+  [ceil_5m(scan_ts_utc), window_start_ms) 구간을 정확히 300000ms 연속(갭 0)일 때만 사용해 72개 1H 봉보다 먼저 SL(+15%)을 검사한다.
+  - 5m 봉에서 SL 발동: 그 5m 봉에서 max(open, SL) 체결 · exit_reason="SL" · exit_source="okx_5m_then_1h" · exit_h=0 ·
+    score_exit_ts_utc = 그 5m 봉 시각 · 펀딩은 엄격히 [scan_ts_utc, exit_ts_ms).
+  - 5m 봉이 결측/갭이면 채점하지 않고 score_status="DATA_MISSING" (다음 실행 재시도 · 갭을 조용히 건너뛰지 않는다).
+  - scan_ts_utc 가 정시 정각이면 5m 봉 조회 없음(score_window_basis="scan_ts_first_full_1h").
+  - 레거시 행(scan_ts_utc 없음)은 기존 00:00 UTC 창 그대로(5m 조회 없음).
+  - 채점 행에 score_prehour_5m_bars(검사한 5m 봉 수 · 0=미사용) 기록.
+
 All prices are OKX USDT (free public API, no key, 0 Nansen credits):
   - BTC regime: OKX BTC-USDT 1Dutc daily candles — confirmed prior-day close vs prior-day 50MA (today's in-progress candle excluded)
   - per-symbol price: OKX SWAP bulk ticker (SYM-USDT-SWAP last / open24h)
@@ -83,6 +94,8 @@ OKX_BASE = "https://www.okx.com/api/v5/market"
 OKX_TICKERS_URL = f"{OKX_BASE}/tickers?instType=SWAP"
 OKX_CANDLES_URL = f"{OKX_BASE}/candles?instId={{inst}}&bar=1Dutc&limit={{limit}}"
 OKX_HISTORY_CANDLES_1H_URL = f"{OKX_BASE}/history-candles?instId={{inst}}&bar=1H&after={{after}}&limit=100"
+OKX_HISTORY_CANDLES_5M_URL = f"{OKX_BASE}/history-candles?instId={{inst}}&bar=5m&after={{after}}&limit=100"
+BAR_5M_MS = 5 * 60 * 1000      # OKX 5m 봉 간격(연속성 검사 · v1.2 SL 블라인드 스팟 제거)
 OKX_FUNDING_URL = "https://www.okx.com/api/v5/public/funding-rate-history?instId={inst}&after={after}&limit=100"
 OKX_BTC_INST = "BTC-USDT"   # 50일선 레짐 기준: OKX BTC-USDT 현물 일봉(UTC)
 CURRENCY = "USDT"
@@ -114,7 +127,7 @@ HYP_A_INFLOW_USD = 300_000.0
 HYP_A_R24_MIN_PCT = -5.0
 REPEAT_OPEN_WINDOW_H = 72      # 같은 종목 open 보유가 이 시간 안에 있으면 is_repeat_open=True
 TIER_RULE = "HYP_A_v1"
-LOGGER_VERSION = "shadow_logger_v1.1_2027-01-02_scan_window"
+LOGGER_VERSION = "shadow_logger_v1.2_2027-01-02_frozen"
 ENTRY_PRICE_RULE = "entry_price = entry_price_scan (OKX SWAP ticker last at scan completion; 00:00 UTC open NOT used)"
 EXEC_GUARD_UTC_MINUTES = 5     # 00:05 UTC 이전 실행 거부 (UTC 일봉 00:00 미마감) · --allow-early 로 우회
 SCAN_FAIL_RATIO = 0.5          # Nansen 호출 실패율이 50% 초과면 scan_status="FAILED"
@@ -335,6 +348,69 @@ def fetch_okx_1h_window(inst, start_ms, hold_h=HOLD_H, timeout=15):
         after = oldest
     return [bars[t] for t in sorted(bars)]
 
+def fetch_okx_5m_window(inst, start_ms, end_ms, timeout=15):
+    """OKX 공개 history-candles 5m → [start_ms, end_ms) 구간 봉 목록(오름차순 [ts,o,hi,lo,c]).
+    무료·키 불필요·0 Nansen 크레딧. after=end_ms (OKX: records earlier than the requested ts) 부터 과거로 최대 3페이지.
+    v1.2: 스캔 직후~첫 1H 봉 경계 사이(최대 55분)의 SL 블라인드 스팟을 메우는 용도."""
+    start_ms, end_ms = int(start_ms), int(end_ms)
+    after = end_ms
+    bars = {}
+    for _ in range(3):
+        try:
+            j = get_json(OKX_HISTORY_CANDLES_5M_URL.format(inst=inst, after=after), timeout=timeout)
+        except Exception:
+            break
+        if str(j.get("code")) != "0":
+            break
+        dd = j.get("data") or []
+        if not dd:
+            break
+        for r in dd:
+            t = int(r[0])
+            if start_ms <= t < end_ms:
+                bars[t] = [t, float(r[1]), float(r[2]), float(r[3]), float(r[4])]
+        oldest = min(int(r[0]) for r in dd)
+        if oldest <= start_ms:
+            break
+        after = oldest
+    return [bars[t] for t in sorted(bars)]
+
+def is_contiguous_5m(bars, start_ms, end_ms):
+    """bars 가 [start_ms, end_ms) 를 정확히 300000ms 간격으로 빈틈없이 덮는지(갭 0 · 첫 봉 start_ms · 마지막 봉 end_ms-300000)."""
+    start_ms, end_ms = int(start_ms), int(end_ms)
+    if end_ms <= start_ms or (end_ms - start_ms) % BAR_5M_MS != 0:
+        return False
+    n = (end_ms - start_ms) // BAR_5M_MS
+    if not bars or len(bars) < n:
+        return False
+    try:
+        if int(bars[0][0]) != start_ms:
+            return False
+        for i in range(n - 1):
+            if int(bars[i + 1][0]) - int(bars[i][0]) != BAR_5M_MS:
+                return False
+        if int(bars[n - 1][0]) != end_ms - BAR_5M_MS:
+            return False
+    except Exception:
+        return False
+    return True
+
+def get_okx_5m_bars_ms(sym, start_ms, end_ms):
+    """[start_ms, end_ms) OKX 5m 봉(정확히 연속인 봉만). 선물(SWAP) 우선 · 현물 폴백.
+    하나라도 비거나 갭이면 그 inst 결과를 버리고 [] → 채점 보류(DATA_MISSING · 다음 실행 재시도)."""
+    start_ms, end_ms = int(start_ms), int(end_ms)
+    if end_ms <= start_ms or (end_ms - start_ms) % BAR_5M_MS != 0:
+        return []
+    n = (end_ms - start_ms) // BAR_5M_MS
+    for inst in (okx_inst_id(sym), f"{sym}-{CURRENCY}"):
+        try:
+            bars = fetch_okx_5m_window(inst, start_ms, end_ms)
+        except Exception:
+            bars = []
+        if is_contiguous_5m(bars, start_ms, end_ms):
+            return bars[:n]
+    return []
+
 def fetch_okx_funding_events(inst, start_ms, end_ms, timeout=15):
     """OKX 공개 funding-rate-history 로 [start_ms, end_ms) 에 '정산된' 펀딩 이벤트를 가져온다(오름차순).
     무료 · 키 불필요 · 0 Nansen 크레딧. 실패(예외·code!=0)면 None, 성공 시 리스트(구간 내 이벤트가 없으면 []).
@@ -429,6 +505,12 @@ def _ceil_1h_ms(ts_ms):
     step = 3600 * 1000
     return ((int(ts_ms) + step - 1) // step) * step
 
+
+def _ceil_5m_ms(ts_ms):
+    """ts_ms 이상인 첫 5m 봉 경계(UTC 5분 정각, ms). v1.2 5m SL 선검사 시작점."""
+    step = BAR_5M_MS
+    return ((int(ts_ms) + step - 1) // step) * step
+
 def score_open_row_72h(row, now_utc):
     """미결제 open 행을 검증 표준(bear3y_oos_validation · run_2022_stress)과 같은 규칙으로 채점한다.
       1x 격리 숏 · 정확히 72h · SL +15% · 왕복 수수료 0.20% · 실제 펀딩비.
@@ -437,6 +519,13 @@ def score_open_row_72h(row, now_utc):
           예) 00:10 UTC 스캔 → 01:00 UTC 봉부터 SL/청산 판정 → 진입 전(00:00~01:00) 봉의 고가가 SL 을 오발동시키지 않는다(진입 전 봉 0개).
           펀딩 수집 창 = [scan_ts_utc ms, exit_ts_ms). 만기 = now_utc >= window_start + 72h.
         - 레거시 행(scan_ts_utc 없음 · 2026-12-31~2027-01-02 기록): 기존처럼 date d 00:00 UTC 창 · 만기 d+72h 그대로 재현.
+      [2027-01-02 v1.2 5m 선검사] 신규 행이 정시 경계가 아니면(scan_ts_utc < window_start_ms) 스캔 직후~첫 1H 봉 경계
+        [ceil_5m(scan_ts_utc), window_start_ms) 구간을 OKX 공개 5m 봉(정확히 300000ms 연속 · 갭 0)으로 72개 1H 봉보다 먼저 SL 검사한다.
+        - 5m 봉 high >= entry*1.15 → 그 5m 봉에서 max(open, SL) 체결 · exit_reason="SL" · exit_source="okx_5m_then_1h" · exit_h=0 ·
+          score_exit_ts_utc = 그 5m 봉 시각 · 펀딩은 [scan_ts_utc, exit_ts_ms).
+        - 5m 봉 결측/갭 → score_status="DATA_MISSING" (조용히 건너뛰지 않고 다음 실행 재시도).
+        - scan_ts_utc 정시 정각(또는 ceil_5m(scan_ts_utc) == window_start_ms)이면 5m 조회 없음.
+        - 레거시 행(scan_ts_utc 없음)은 5m 조회 없음 · 기존 00:00 UTC 창 그대로.
       1H 경로: 72개 1H 봉(인덱스 0..71) high >= entry*1.15 → 그 봉에서 max(open, SL) 체결(갭 보수), 아니면 bars[71] 종가.
       1H 72봉이 정확히 연속(is_contiguous_1h)이 아니면 일봉 폴백 없이 score_status="DATA_MISSING" 만 반환하고
       status="open" 을 유지해 다음 실행에서 재시도한다(일봉 고가 폴백은 진입 전·만기 후 가격이 섞일 수 있어 제거).
@@ -444,7 +533,8 @@ def score_open_row_72h(row, now_utc):
             funding_source="okx_public" 이면 pnl_pct = net_with_funding_pct (수수료+펀딩),
             이력을 못 구하면 funding_source="unavailable" · funding_pct=None · net_with_funding_pct=None · pnl_pct=net_ex_funding_pct.
       감사 필드: score_window_basis("scan_ts_first_full_1h" | "legacy_day_00utc") · score_window_start_utc ·
-                score_window_end_utc(= window_start + 72h, 계획된 72h 창 끝) · score_funding_start_utc · score_exit_ts_utc(실제 청산 시각).
+                score_window_end_utc(= window_start + 72h, 계획된 72h 창 끝) · score_funding_start_utc · score_exit_ts_utc(실제 청산 시각) ·
+                score_prehour_5m_bars(검사한 5m 봉 수 · 0=5m 미사용).
     반환: 채점 완료 시 status="closed" · exit_date/exit_price/hit_sl/exit_h/exit_reason/exit_source/score_status="SCORED" + 펀딩·수익률 필드,
           1H 결측/갭이면 {"score_status":"DATA_MISSING", ...}(status 키 없음 → open 유지),
           아직 72h 미경과·타 통화 레거시 행이면 None."""
@@ -480,40 +570,73 @@ def score_open_row_72h(row, now_utc):
     if now_utc < window_end_dt:
         return None   # 아직 72h 창 미경과 (만기 = window_start + 72h)
 
-    if use_scan_window:
-        bars = get_okx_1h_bars_ms(row.get("sym"), window_start_ms)
-    else:
-        bars = get_okx_1h_bars(row.get("sym"), row.get("date"))
-    if not is_contiguous_1h(bars, window_start_ms, HOLD_H):
-        # 1H 결측/갭 → 일봉 폴백 금지 · DATA_MISSING 표시만 남기고 status="open" 유지(다음 실행 재시도)
-        return {
-            "score_status": "DATA_MISSING",
-            "score_checked_at": now_utc.isoformat(),
-            "score_note": "OKX 1H 72-bar window missing or gapped; retry next run (daily fallback removed)",
-            "score_window_basis": window_basis,
-            "score_window_start_utc": window_start_dt.isoformat(),
-            "score_window_end_utc": window_end_dt.isoformat(),
-            "score_funding_start_utc": datetime.fromtimestamp(funding_start_ms / 1000, tz=timezone.utc).isoformat(),
-        }
     sl_px = p0 * (1.0 + SL_PCT / 100.0)
     hit_sl = False
     exit_h = HOLD_H
-    exit_px = bars[HOLD_H - 1][4]   # 72h 종가(bars[71].close)
-    exit_date = window_end_dt.strftime("%Y-%m-%d")
-    for h in range(HOLD_H):
-        o, hi = bars[h][1], bars[h][2]
-        if hi >= sl_px:
-            hit_sl = True
-            exit_h = h
-            exit_px = max(o, sl_px)   # 보수적: 봉 시가가 이미 SL 위면 시가 체결(갭)
-            exit_date = datetime.fromtimestamp(bars[h][0] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
-            break
     exit_source = "okx_1h"
+    exit_px = None
+    exit_ts_ms = None
+    exit_date = window_end_dt.strftime("%Y-%m-%d")
+    prehour_5m_bars = 0
+
+    # ---- v1.2: 5분봉 SL 선검사 (스캔 직후 ~ 첫 1H 봉 경계 블라인드 스팟 제거) ----
+    if use_scan_window and scan_ms < window_start_ms:
+        start_5m_ms = _ceil_5m_ms(scan_ms)
+        if start_5m_ms < window_start_ms:
+            pre_5m = get_okx_5m_bars_ms(row.get("sym"), start_5m_ms, window_start_ms)
+            if not pre_5m:
+                # 5m 결측/갭 → 갭을 조용히 건너뛰지 않는다 · DATA_MISSING 표시만 남기고 status="open" 유지(다음 실행 재시도)
+                return {
+                    "score_status": "DATA_MISSING",
+                    "score_checked_at": now_utc.isoformat(),
+                    "score_note": "OKX 5m pre-hour window missing or gapped; retry next run (SL blind spot not skipped)",
+                    "score_window_basis": window_basis,
+                    "score_window_start_utc": window_start_dt.isoformat(),
+                    "score_window_end_utc": window_end_dt.isoformat(),
+                    "score_funding_start_utc": datetime.fromtimestamp(funding_start_ms / 1000, tz=timezone.utc).isoformat(),
+                }
+            prehour_5m_bars = len(pre_5m)
+            for b in pre_5m:
+                if b[2] >= sl_px:
+                    hit_sl = True
+                    exit_h = 0
+                    exit_px = max(b[1], sl_px)   # 보수적: 봉 시가가 이미 SL 위면 시가 체결(갭)
+                    exit_ts_ms = int(b[0])
+                    exit_date = datetime.fromtimestamp(exit_ts_ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+                    exit_source = "okx_5m_then_1h"
+                    break
+
+    if not hit_sl:
+        if use_scan_window:
+            bars = get_okx_1h_bars_ms(row.get("sym"), window_start_ms)
+        else:
+            bars = get_okx_1h_bars(row.get("sym"), row.get("date"))
+        if not is_contiguous_1h(bars, window_start_ms, HOLD_H):
+            # 1H 결측/갭 → 일봉 폴백 금지 · DATA_MISSING 표시만 남기고 status="open" 유지(다음 실행 재시도)
+            return {
+                "score_status": "DATA_MISSING",
+                "score_checked_at": now_utc.isoformat(),
+                "score_note": "OKX 1H 72-bar window missing or gapped; retry next run (daily fallback removed)",
+                "score_window_basis": window_basis,
+                "score_window_start_utc": window_start_dt.isoformat(),
+                "score_window_end_utc": window_end_dt.isoformat(),
+                "score_funding_start_utc": datetime.fromtimestamp(funding_start_ms / 1000, tz=timezone.utc).isoformat(),
+            }
+        exit_px = bars[HOLD_H - 1][4]   # 72h 종가(bars[71].close)
+        exit_date = window_end_dt.strftime("%Y-%m-%d")
+        for h in range(HOLD_H):
+            o, hi = bars[h][1], bars[h][2]
+            if hi >= sl_px:
+                hit_sl = True
+                exit_h = h
+                exit_px = max(o, sl_px)   # 보수적: 봉 시가가 이미 SL 위면 시가 체결(갭)
+                exit_date = datetime.fromtimestamp(bars[h][0] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+                break
+        exit_ts_ms = window_start_ms + exit_h * 3600 * 1000
 
     net_ex = (1.0 - exit_px / p0) * 100.0 - FEE_PCT
 
     # ---- 실제 정산 펀딩비 (숏: 양수 rate = 롱→숏 지급 → 수취) ----
-    exit_ts_ms = window_start_ms + exit_h * 3600 * 1000
     ev = get_okx_funding_events(row.get("sym"), funding_start_ms, exit_ts_ms)
     if ev is None or (len(ev) == 0 and exit_ts_ms > funding_start_ms):
         # 펀딩 이력 미확보 → 추정하지 않는다(가짜 fallback 금지)
@@ -548,6 +671,7 @@ def score_open_row_72h(row, now_utc):
         "score_window_end_utc": window_end_dt.isoformat(),
         "score_funding_start_utc": datetime.fromtimestamp(funding_start_ms / 1000, tz=timezone.utc).isoformat(),
         "score_exit_ts_utc": datetime.fromtimestamp(exit_ts_ms / 1000, tz=timezone.utc).isoformat(),
+        "score_prehour_5m_bars": prehour_5m_bars,
     }
 
 def build_scan_fields(entry_price, scan_price_usd, scan_at_utc):

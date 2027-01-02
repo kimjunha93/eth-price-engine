@@ -997,6 +997,13 @@ def _fake_window(inst, start_ms, hold_h=72, timeout=15):
     allb = _synth_from_midnight()
     return [b for b in allb if start_ms <= b[0] <= start_ms + hold_h * 3600 * 1000]
 sl9.fetch_okx_1h_window = _fake_window
+def _flat5_9(inst, start_ms, end_ms, timeout=15):
+    out, t = [], int(start_ms)
+    while t < end_ms:
+        out.append([t, 100.0, 100.0, 100.0, 100.0])
+        t += 300000
+    return out
+sl9.fetch_okx_5m_window = _flat5_9      # v1.2: 5m pre-hour window flat (no SL) so older v1.1 assertions still hold
 _FUND = []
 _CAP9 = {}
 def _fake_fund9(sym, start_ms, end_ms):
@@ -1066,5 +1073,200 @@ assert outL["hit_sl"] is True and outL["exit_h"] == 0 and outL["exit_price"] == 
 assert _CAP9["start"] == ms(W0), _CAP9                                                          # legacy funding window starts 00:00 UTC
 assert outL["exit_date"] == "2027-01-01" and outL["score_exit_ts_utc"] == W0.isoformat(), outL
 print("FIX 9 SCAN_TS WINDOW OK: pre-entry spike excluded (0 pre-entry bars), funding from scan_ts_utc, exit at window_start+72h, legacy 00:00 UTC kept")
+
+# ---------- 10. v1.2 5m blind-spot elimination (scan_ts_utc 00:10 -> first full 1H bar 01:00 UTC) ----------
+# OKX public 5m candles fill [ceil_5m(scan_ts_utc), window_start_ms) with exact 300000ms contiguity.
+#   (a) +20% spike at 00:25 UTC (after scan 00:10, before first 1H bar 01:00) DOES trigger SL via 5m bar, checked FIRST
+#   (b) pre-scan spike at 00:05 UTC (before scan_ts_utc 00:10) does NOT trigger SL
+#   (c) missing/gapped 5m bar -> DATA_MISSING (never silently skipped)
+#   (d) exact-hour scan_ts_utc (01:00:00) skips 5m fetch cleanly
+from datetime import datetime as _dt10
+D10 = datetime(2027, 1, 1, tzinfo=timezone.utc)              # 00:00 UTC
+SCAN10 = D10 + timedelta(minutes=10)                        # 00:10 UTC
+WS10 = D10 + timedelta(hours=1)                             # 01:00 UTC first full 1H bar
+WE10 = WS10 + timedelta(hours=72)
+
+sl10 = load_logger()
+
+def _mk5(start, end, hi_ts=None):
+    """5m bars [start,end) flat 100; hi_ts maps bar-open ts -> high."""
+    hi_ts = hi_ts or {}
+    out, t = [], int(start)
+    while t < end:
+        hi = float(hi_ts.get(t, 100.0))
+        out.append([t, 100.0, hi, 100.0, 100.0])
+        t += 300000
+    return out
+
+def _mk1h_from(ws, last_close=90.0, sl_h=None, hi_at=None, open_at=None):
+    """72 x 1H bars from ws. 1H SL checks should never preempt a 5m SL."""
+    out = []
+    for h in range(72):
+        o, c, hi = 100.0, 100.0, 100.0
+        if h == 71:
+            c = last_close
+        if sl_h is not None and h == sl_h:
+            hi = 115.0
+        if hi_at and h in hi_at:
+            hi = hi_at[h]
+        if open_at and h in open_at:
+            o = open_at[h]
+        out.append([int(ws) + h * 3600 * 1000, o, hi, min(o, c), c])
+    return out
+
+_ST10 = {"calls5": None, "calls1h": None, "fund": None}
+def _fake5_10(inst, start_ms, end_ms, timeout=15):
+    _ST10["calls5"] = {"inst": inst, "start": int(start_ms), "end": int(end_ms)}
+    return _mk5(start_ms, end_ms, _ST10.get("hi5"))
+sl10.fetch_okx_5m_window = _fake5_10
+sl10.fetch_okx_1h_window = lambda inst, start_ms, hold_h=72, timeout=15: _ST10.get("bars1h") or _mk1h_from(start_ms)
+
+def _fake_fund10(sym, start_ms, end_ms):
+    _ST10["fund"] = {"sym": sym, "start": int(start_ms), "end": int(end_ms)}
+    return [{"t": int(start_ms) + 60_000, "rate": 0.0001}]
+sl10.get_okx_funding_events = _fake_fund10
+
+row10 = {"date": "2027-01-01", "sym": "AAA", "entry_price": 100.0, "price_currency": "USDT", "status": "open",
+         "scan_ts_utc": SCAN10.isoformat(), "entry_price_scan": 100.0}
+
+# helper checks
+assert sl10._ceil_5m_ms(ms(D10 + timedelta(minutes=10))) == ms(D10 + timedelta(minutes=10))
+assert sl10._ceil_5m_ms(ms(D10 + timedelta(minutes=10, seconds=1))) == ms(D10 + timedelta(minutes=15))
+assert sl10._ceil_5m_ms(ms(D10 + timedelta(minutes=59, seconds=59))) == ms(WS10)
+full5 = _mk5(ms(D10 + timedelta(minutes=10)), ms(WS10))
+assert len(full5) == 10 and sl10.is_contiguous_5m(full5, ms(D10 + timedelta(minutes=10)), ms(WS10)) is True
+assert sl10.is_contiguous_5m([b for i, b in enumerate(full5) if i != 3], ms(D10 + timedelta(minutes=10)), ms(WS10)) is False   # interior 5m gap
+assert sl10.is_contiguous_5m(full5[:9], ms(D10 + timedelta(minutes=10)), ms(WS10)) is False                                       # short (tail missing)
+assert sl10.is_contiguous_5m(full5, ms(D10 + timedelta(minutes=15)), ms(WS10)) is False                                           # wrong start
+
+# (a) +20% spike at 00:25 UTC -> SL via 5m bar at exact ts, before any 1H bar (1H also has an earlier SL at hour 0 to prove 5m wins)
+_ST10["hi5"] = {ms(D10 + timedelta(minutes=25)): 120.0}
+_ST10["bars1h"] = _mk1h_from(ms(WS10), last_close=90.0, sl_h=0)
+out10a = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10a["score_status"] == "SCORED" and out10a["status"] == "closed", out10a
+assert out10a["hit_sl"] is True and out10a["exit_reason"] == "SL" and out10a["exit_source"] == "okx_5m_then_1h", out10a
+assert out10a["exit_price"] == 115.0 and out10a["exit_h"] == 0, out10a
+assert out10a["score_exit_ts_utc"] == (D10 + timedelta(minutes=25)).isoformat(), out10a
+assert out10a["exit_date"] == "2027-01-01" and out10a["score_window_basis"] == "scan_ts_first_full_1h", out10a
+assert out10a["score_prehour_5m_bars"] == 10, out10a
+assert _ST10["calls5"] == {"inst": "AAA-USDT-SWAP", "start": ms(D10 + timedelta(minutes=10)), "end": ms(WS10)}, _ST10["calls5"]
+assert _ST10["fund"] == {"sym": "AAA", "start": ms(SCAN10), "end": ms(D10 + timedelta(minutes=25))}, _ST10["fund"]
+assert out10a["funding_source"] == "okx_public" and out10a["funding_pct"] == 0.01, out10a
+assert out10a["pnl_pct"] == round(-15.2 + 0.01, 2), out10a
+
+# 5m gap fill: bar opens already above SL -> exit at open (conservative)
+_ST10["hi5"] = {ms(D10 + timedelta(minutes=30)): 121.0}
+_ST10["bars1h"] = _mk1h_from(ms(WS10), last_close=90.0)
+def _fake5_gapfill(inst, start_ms, end_ms, timeout=15):
+    bars = _mk5(start_ms, end_ms, _ST10["hi5"])
+    for b in bars:
+        if b[0] == ms(D10 + timedelta(minutes=30)):
+            b[1] = 118.0      # open above SL
+    return bars
+sl10.fetch_okx_5m_window = _fake5_gapfill
+out10a2 = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10a2["hit_sl"] is True and out10a2["exit_price"] == 118.0 and out10a2["exit_source"] == "okx_5m_then_1h", out10a2
+assert out10a2["score_exit_ts_utc"] == (D10 + timedelta(minutes=30)).isoformat(), out10a2
+sl10.fetch_okx_5m_window = _fake5_10
+
+# (b) pre-scan spike at 00:05 UTC (BEFORE scan_ts_utc 00:10) does NOT trigger SL; 5m fetch starts at ceil_5m(00:10) not 00:00
+_ST10["calls5"] = None
+_ST10["hi5"] = None
+def _fake5_prescan(inst, start_ms, end_ms, timeout=15):
+    _ST10["calls5"] = {"inst": inst, "start": int(start_ms), "end": int(end_ms)}
+    allb = _mk5(ms(D10), ms(WS10))                    # 00:00..00:55 (includes pre-scan 00:00/00:05)
+    for b in allb:
+        if b[0] == ms(D10 + timedelta(minutes=5)):
+            b[2] = 120.0                               # pre-scan +20% spike at 00:05
+    return [b for b in allb if start_ms <= b[0] < end_ms]
+sl10.fetch_okx_5m_window = _fake5_prescan
+_ST10["bars1h"] = _mk1h_from(ms(WS10), last_close=90.0)
+out10b = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10b["score_status"] == "SCORED" and out10b["hit_sl"] is False and out10b["exit_reason"] == "EXPIRY", out10b
+assert out10b["exit_source"] == "okx_1h" and out10b["exit_price"] == 90.0 and out10b["net_ex_funding_pct"] == 9.8, out10b
+assert out10b["score_prehour_5m_bars"] == 10 and out10b["score_exit_ts_utc"] == WE10.isoformat(), out10b
+assert _ST10["calls5"]["start"] == ms(D10 + timedelta(minutes=10)), _ST10["calls5"]        # 00:05 never fetched/used
+assert _ST10["fund"]["start"] == ms(SCAN10) and _ST10["fund"]["end"] == ms(WE10), _ST10["fund"]
+sl10.fetch_okx_5m_window = _fake5_10
+
+# (c) missing / gapped 5m -> DATA_MISSING (no silent skip; row stays open for retry)
+_ST10["hi5"] = None
+sl10.fetch_okx_5m_window = lambda inst, start_ms, end_ms, timeout=15: []
+out10c = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10c is not None and out10c.get("score_status") == "DATA_MISSING", out10c
+assert "status" not in out10c and "hit_sl" not in out10c and "pnl_pct" not in out10c and "exit_price" not in out10c, out10c
+assert "5m" in out10c["score_note"], out10c
+def _fake5_gap(inst, start_ms, end_ms, timeout=15):
+    return [b for i, b in enumerate(_mk5(start_ms, end_ms)) if i != 4]     # one 5m bar missing (even with no SL)
+sl10.fetch_okx_5m_window = _fake5_gap
+out10c2 = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10c2.get("score_status") == "DATA_MISSING" and "status" not in out10c2, out10c2
+# gapped 5m even WITH a spike in it -> still DATA_MISSING (never score on an incomplete 5m path)
+def _fake5_gap_spike(inst, start_ms, end_ms, timeout=15):
+    bars = _mk5(start_ms, end_ms, {ms(D10 + timedelta(minutes=25)): 120.0})
+    return [b for i, b in enumerate(bars) if i != 4]
+sl10.fetch_okx_5m_window = _fake5_gap_spike
+out10c3 = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10c3.get("score_status") == "DATA_MISSING" and "hit_sl" not in out10c3, out10c3
+# SWAP gapped -> spot fallback contiguous -> SCORED; both gapped -> [] -> DATA_MISSING
+calls10c = []
+def _fake5_swap_gap_spot_ok(inst, start_ms, end_ms, timeout=15):
+    calls10c.append(inst)
+    if inst.endswith("-SWAP"):
+        return [b for i, b in enumerate(_mk5(start_ms, end_ms)) if i != 2]
+    return _mk5(start_ms, end_ms)
+sl10.fetch_okx_5m_window = _fake5_swap_gap_spot_ok
+_ST10["bars1h"] = _mk1h_from(ms(WS10), last_close=90.0)
+out10c4 = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10c4["score_status"] == "SCORED" and out10c4["hit_sl"] is False, out10c4
+assert calls10c == ["AAA-USDT-SWAP", "AAA-USDT"], calls10c
+calls10d = []
+sl10.fetch_okx_5m_window = lambda inst, start_ms, end_ms, timeout=15: (calls10d.append(inst) or [b for i, b in enumerate(_mk5(start_ms, end_ms)) if i != 2])
+out10c5 = sl10.score_open_row_72h(row10, WE10 + timedelta(days=1))
+assert out10c5.get("score_status") == "DATA_MISSING" and calls10d == ["AAA-USDT-SWAP", "AAA-USDT"], (out10c5, calls10d)
+
+# (d) exact-hour scan_ts_utc (01:00:00) -> NO 5m fetch, clean 1H path
+_ST10["calls5"] = None
+def _boom5(*a, **k):
+    raise AssertionError("5m fetch must not be called when scan_ts_utc is exactly on the hour")
+sl10.fetch_okx_5m_window = _boom5
+row10h = dict(row10, scan_ts_utc=WS10.isoformat())
+_ST10["bars1h"] = _mk1h_from(ms(WS10), last_close=90.0)
+out10d = sl10.score_open_row_72h(row10h, WE10 + timedelta(days=1))
+assert out10d["score_status"] == "SCORED" and out10d["hit_sl"] is False and out10d["exit_reason"] == "EXPIRY", out10d
+assert out10d["score_window_basis"] == "scan_ts_first_full_1h" and out10d["score_prehour_5m_bars"] == 0, out10d
+assert _ST10["calls5"] is None
+# scan at 00:58 -> ceil_5m(00:58)=01:00 == window_start -> no 5m bars needed (the in-progress 00:55 bar is pre-entry) -> no fetch
+row10late = dict(row10, scan_ts_utc=(D10 + timedelta(minutes=58)).isoformat())
+out10d2 = sl10.score_open_row_72h(row10late, WE10 + timedelta(days=1))
+assert out10d2["score_status"] == "SCORED" and out10d2["score_prehour_5m_bars"] == 0, out10d2
+
+# legacy row without scan_ts_utc -> no 5m fetch at all
+_ST10["bars1h"] = _mk1h_from(ms(D10), last_close=90.0)
+out10e = sl10.score_open_row_72h({"date": "2027-01-01", "sym": "AAA", "entry_price": 100.0, "price_currency": "USDT", "status": "open"}, W0 + timedelta(hours=72))
+assert out10e["score_status"] == "SCORED" and out10e["score_window_basis"] == "legacy_day_00utc" and out10e["score_prehour_5m_bars"] == 0, out10e
+
+# fetch_okx_5m_window unit test (mocked get_json · bar=5m · after=end_ms · window filter · failure modes)
+slf10 = load_logger()
+s5 = ms(D10 + timedelta(minutes=10)); e5 = ms(WS10)
+_all5 = [[str(s5 - 300000 + k * 300000), "100", "100", "100", "100", "0", "0", "0", "0"] for k in range(13)]  # 00:05..01:05
+_pages10 = []
+def _fake_get10(url, timeout=12):
+    _pages10.append(url)
+    assert "bar=5m" in url and "history-candles" in url and "instId=AAA-USDT-SWAP" in url, url
+    after = int(url.split("after=")[1].split("&")[0])
+    avail = sorted([r for r in _all5 if int(r[0]) < after], key=lambda r: -int(r[0]))
+    return {"code": "0", "data": avail[:4]}     # tiny pages force pagination
+slf10.get_json = _fake_get10
+bars5 = slf10.fetch_okx_5m_window("AAA-USDT-SWAP", s5, e5)
+assert [b[0] for b in bars5] == [s5 + k * 300000 for k in range(10)], [b[0] for b in bars5]     # [00:10,01:00) only · 00:05 excluded
+assert len(_pages10) >= 2 and "after=%d" % e5 in _pages10[0]
+slf10.get_json = lambda url, timeout=12: {"code": "500", "msg": "err"}
+assert slf10.fetch_okx_5m_window("AAA-USDT-SWAP", s5, e5) == []
+def _raise10(url, timeout=12):
+    raise OSError("down")
+slf10.get_json = _raise10
+assert slf10.fetch_okx_5m_window("AAA-USDT-SWAP", s5, e5) == []
+print("FIX 10 5M BLIND-SPOT OK: +20% spike @00:25 in scan->1H gap -> SL via 5m (okx_5m_then_1h, exact 5m ts, funding [scan,exit)); pre-scan 00:05 spike ignored; 5m gap -> DATA_MISSING; exact-hour skips 5m fetch")
 
 print("ALL 72H SCORING TESTS PASSED")
