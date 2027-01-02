@@ -966,4 +966,105 @@ finally:
     shutil.rmtree(rc_dir, ignore_errors=True)
 print("FIX 8C PROXY REMOVED OK: tag_log_rows/--reclassify never use change_24h_pct; missing r24 -> DATA_MISSING (no network)")
 
+# ---------- 9. scan_ts_utc time-axis (v1.1): zero pre-entry bars · funding from scan_ts · maturity = window_start+72h ----------
+# 00:00 UTC start day. All bars 100 flat EXCEPT:
+#   h=0  (00:00-01:00 UTC, BEFORE the 00:25 scan) high=120  -> +20% pre-entry spike (must NOT trigger SL)
+#   h=72 (window bar 71, the last hour) close=90            -> expiry +10% - 0.20 fee = 9.8
+#   h=73 (01:00 UTC d+3, AFTER the 72h window) high=200, close=10 -> post-expiry garbage (must be ignored)
+W0 = datetime(2027, 1, 1, tzinfo=timezone.utc)          # 00:00 UTC
+SCAN_DT = W0 + timedelta(minutes=25)                    # scan_ts_utc = 00:25 UTC
+WIN_START = W0 + timedelta(hours=1)                     # first full 1H bar at/after scan = 01:00 UTC
+WIN_END = WIN_START + timedelta(hours=72)               # 2027-01-04T01:00:00+00:00
+
+def _synth_from_midnight(sl_idx=None):
+    base = ms(W0)
+    out = []
+    for h in range(96):
+        o, hi, c = 100.0, 100.0, 100.0
+        if h == 0:
+            hi = 120.0                 # pre-entry +20% spike (00:00-01:00 UTC)
+        if h == 72:
+            c = 90.0                   # last bar of the scan window closes 90 -> short +10%
+        if h == 73:
+            hi, c = 200.0, 10.0        # post-expiry bar: must never be scored
+        if sl_idx is not None and h == sl_idx:
+            hi = 115.0                 # SL +15% touch on that 1H bar
+        out.append([base + h * 3600 * 1000, o, hi, min(o, c), c])
+    return out
+
+sl9 = load_logger()
+def _fake_window(inst, start_ms, hold_h=72, timeout=15):
+    allb = _synth_from_midnight()
+    return [b for b in allb if start_ms <= b[0] <= start_ms + hold_h * 3600 * 1000]
+sl9.fetch_okx_1h_window = _fake_window
+_FUND = []
+_CAP9 = {}
+def _fake_fund9(sym, start_ms, end_ms):
+    _CAP9.update(sym=sym, start=start_ms, end=end_ms)
+    return [{"t": start_ms + 20 * 60 * 1000, "rate": 0.0002}, {"t": start_ms + 4 * 3600 * 1000, "rate": 0.0001}]
+sl9.get_okx_funding_events = _fake_fund9
+
+scan_row = {"date": "2027-01-01", "sym": "AAA", "entry_price": 100.0, "price_currency": "USDT", "status": "open",
+            "scan_ts_utc": SCAN_DT.isoformat(), "entry_price_scan": 100.0}
+
+# (a)+(c) pre-entry +20% spike at 00:00 UTC is NOT scored; window = [01:00, +72h]; expiry at window_start + 72h
+out9 = sl9.score_open_row_72h(scan_row, WIN_END + timedelta(days=1))
+assert out9["score_status"] == "SCORED", out9
+assert out9["hit_sl"] is False and out9["exit_h"] == 72 and out9["exit_reason"] == "EXPIRY", out9   # pre-entry spike ignored
+assert out9["exit_price"] == 90.0 and out9["net_ex_funding_pct"] == 9.8, out9
+assert out9["score_window_basis"] == "scan_ts_first_full_1h", out9
+assert out9["score_window_start_utc"] == WIN_START.isoformat(), out9        # 01:00 UTC first full 1H bar
+assert out9["score_window_end_utc"] == WIN_END.isoformat(), out9            # window_start + 72h
+assert out9["exit_date"] == "2027-01-04" and out9["score_exit_ts_utc"] == WIN_END.isoformat(), out9
+# maturity = now >= window_start + 72h (NOT midnight date + 72h)
+assert sl9.score_open_row_72h(scan_row, WIN_END - timedelta(minutes=1)) is None, "must wait until window_start + 72h"
+assert sl9.score_open_row_72h(scan_row, W0 + timedelta(hours=72)) is None, "00:00 d+3 is no longer mature for a 00:25 scan"
+assert sl9.score_open_row_72h(scan_row, WIN_END) is not None
+# (b) funding window starts at exact scan_ts_utc ms and ends at exit_ts_ms (window_start + 72h)
+assert _CAP9["start"] == ms(SCAN_DT), _CAP9
+assert _CAP9["end"] == ms(WIN_END), _CAP9
+assert out9["score_funding_start_utc"] == SCAN_DT.isoformat(), out9
+assert out9["funding_pct"] == 0.03 and out9["funding_events"] == 2, out9
+assert out9["net_ex_funding_pct"] == 9.8 and out9["net_with_funding_pct"] == 9.83 and out9["pnl_pct"] == 9.83, out9
+
+# SL inside the scan window: window bar index 5 (h=6 -> 06:00 UTC) -> exit_h 5, exit ts = window_start + 5h
+sl9.fetch_okx_1h_window = lambda inst, start_ms, hold_h=72, timeout=15: [
+    b for b in _synth_from_midnight(sl_idx=6) if start_ms <= b[0] <= start_ms + hold_h * 3600 * 1000]
+out9s = sl9.score_open_row_72h(scan_row, WIN_END + timedelta(days=1))
+assert out9s["hit_sl"] is True and out9s["exit_h"] == 5 and out9s["exit_price"] == 115.0, out9s
+assert out9s["score_exit_ts_utc"] == (WIN_START + timedelta(hours=5)).isoformat(), out9s
+assert _CAP9["start"] == ms(SCAN_DT) and _CAP9["end"] == ms(WIN_START) + 5 * 3600 * 1000, _CAP9
+assert out9s["pnl_pct"] == round(-15.2 + 0.03, 2), out9s
+sl9.fetch_okx_1h_window = _fake_window
+
+# real fetch_okx_funding_events: a 00:00 UTC (pre-entry) funding event is EXCLUDED when start = scan_ts_utc
+slf9 = load_logger()
+_all_ev9 = [
+    {"fundingTime": str(ms(W0)), "fundingRate": "0.0100"},                       # 00:00 UTC pre-entry -> exclude
+    {"fundingTime": str(ms(SCAN_DT) - 60_000), "fundingRate": "0.0200"},          # 00:24 UTC pre-scan -> exclude
+    {"fundingTime": str(ms(W0) + 3 * 3600 * 1000), "fundingRate": "0.0002"},      # 03:00 UTC post-scan -> include
+    {"fundingTime": str(ms(W0) + 11 * 3600 * 1000), "fundingRate": "0.0001"},     # 11:00 UTC post-scan -> include
+]
+def _fake_get9(url, timeout=12):
+    after = int(url.split("after=")[1].split("&")[0])
+    avail = sorted([e for e in _all_ev9 if int(e["fundingTime"]) < after], key=lambda e: -int(e["fundingTime"]))
+    return {"code": "0", "data": avail[:100]}
+slf9.get_json = _fake_get9
+ev9 = slf9.fetch_okx_funding_events("AAA-USDT-SWAP", ms(SCAN_DT), ms(WIN_END))
+assert [e["t"] for e in ev9] == [ms(W0) + 3 * 3600 * 1000, ms(W0) + 11 * 3600 * 1000], ev9   # 00:00/00:24 excluded
+assert round(sum(e["rate"] for e in ev9) * 100.0, 4) == 0.03, ev9
+
+# (d) legacy row without scan_ts_utc keeps the 00:00 UTC window (historical rows unchanged & reproducible)
+legacy_row = {"date": "2027-01-01", "sym": "AAA", "entry_price": 100.0, "price_currency": "USDT", "status": "open"}
+sl9.fetch_okx_1h_window = _fake_window
+assert sl9.score_open_row_72h(legacy_row, W0 + timedelta(hours=72) - timedelta(minutes=1)) is None
+outL = sl9.score_open_row_72h(legacy_row, W0 + timedelta(hours=72))
+assert outL["score_status"] == "SCORED", outL
+assert outL["score_window_basis"] == "legacy_day_00utc", outL
+assert outL["score_window_start_utc"] == W0.isoformat() and outL["score_window_end_utc"] == (W0 + timedelta(hours=72)).isoformat(), outL
+assert outL["hit_sl"] is True and outL["exit_h"] == 0 and outL["exit_price"] == 115.0, outL    # legacy: 00:00 UTC bar high 120 IS seen
+assert _CAP9["start"] == ms(W0), _CAP9                                                          # legacy funding window starts 00:00 UTC
+assert outL["exit_date"] == "2027-01-01" and outL["score_exit_ts_utc"] == W0.isoformat(), outL
+print("FIX 9 SCAN_TS WINDOW OK: pre-entry spike excluded (0 pre-entry bars), funding from scan_ts_utc, exit at window_start+72h, legacy 00:00 UTC kept")
+
 print("ALL 72H SCORING TESTS PASSED")
