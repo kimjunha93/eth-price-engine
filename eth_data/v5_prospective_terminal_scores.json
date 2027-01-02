@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2027-01-01T20:51:23.503634+00:00",
-  "observed_records": 95,
+  "generated_utc": "2027-01-02T01:57:46.391708+00:00",
+  "observed_records": 96,
   "policy": "Remote HEAD observation before final hourly candle opens; terminal only, shortened effective horizon; overlapping observations, no trading or full-window extrema evidence",
   "summary": {
     "4": {
@@ -14,9 +14,9 @@
       "flat_anchor_mae_log_pct": 1.100120906787252
     },
     "12": {
-      "n": 63,
-      "terminal_mae_log_pct": 2.006126244126815,
-      "flat_anchor_mae_log_pct": 2.0684557735881497
+      "n": 64,
+      "terminal_mae_log_pct": 2.0248473755705856,
+      "flat_anchor_mae_log_pct": 2.088637591407758
     },
     "16": {
       "n": 78,
@@ -29,9 +29,9 @@
       "flat_anchor_mae_log_pct": 2.4481680635081187
     },
     "24": {
-      "n": 90,
-      "terminal_mae_log_pct": 2.6456032838234114,
-      "flat_anchor_mae_log_pct": 2.59986963174218
+      "n": 91,
+      "terminal_mae_log_pct": 2.6496977749826045,
+      "flat_anchor_mae_log_pct": 2.6001249238646498
     }
   },
   "scores": [
@@ -3414,6 +3414,26 @@
       "predicted": 2162257.6233736165,
       "absolute_log_error_pct": 0.5415916833681184,
       "flat_anchor_error_pct": 0.5072641728095909
+    },
+    {
+      "anchor": "2027-01-01T00:00:00+00:00",
+      "observed_utc": "2027-01-01T12:41:17.413088+00:00",
+      "hours": 24,
+      "remaining_hours_at_observation": 11.311829697777778,
+      "actual": 2107000.0,
+      "predicted": 2171562.934505037,
+      "absolute_log_error_pct": 3.0182019793100303,
+      "flat_anchor_error_pct": 2.623101214886976
+    },
+    {
+      "anchor": "2027-01-01T12:00:00+00:00",
+      "observed_utc": "2027-01-01T20:51:23.503634+00:00",
+      "hours": 12,
+      "remaining_hours_at_observation": 3.1434712127777775,
+      "actual": 2107000.0,
+      "predicted": 2175607.4684574576,
+      "absolute_log_error_pct": 3.204278656528159,
+      "flat_anchor_error_pct": 3.3600921140430846
     }
   ]
 }
