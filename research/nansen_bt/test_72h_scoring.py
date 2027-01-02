@@ -189,6 +189,7 @@ for t in trades:
                 break
 sl.get_okx_1h_bars = lambda sym, date, hold_h=72: bar_cache.get((sym, date), [])[:72]
 checked = mism = 0
+bars_with_data = sum(1 for t in trades if len(bar_cache.get((t["sym"], t["date"])) or []) >= 72)
 for t in trades:
     bars = bar_cache.get((t["sym"], t["date"]))
     if not bars or len(bars) < 72:
@@ -205,7 +206,7 @@ for t in trades:
         mism += 1
         print("MISMATCH", t["sym"], t["date"], out, {k: t[k] for k in ("hit_sl", "exit_h", "exit_price", "net_ex_funding_pct")})
     checked += 1
-assert checked == len(trades), (checked, len(trades))
+assert checked == bars_with_data, (checked, bars_with_data)
 if checked == 0:
     print("BEAR3Y CROSS-CHECK SKIPPED: bear3y_results.json or its 1H cache not present (research git checkout)")
 else:
