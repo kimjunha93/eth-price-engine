@@ -2,18 +2,18 @@
   "BTC": {
     "coin": "BTC",
     "version": "5.0-confluence-provisional",
-    "daily_count": 3023,
-    "daily_utc": "2026-12-31T00:00:00+00:00",
-    "ticker_utc": "2027-01-01T06:33:15.569000+00:00",
-    "current": 66799000.0,
-    "close": 66748000.0,
-    "score": 2,
+    "daily_count": 3024,
+    "daily_utc": "2027-01-01T00:00:00+00:00",
+    "ticker_utc": "2027-01-02T05:52:17.055000+00:00",
+    "current": 63707000.0,
+    "close": 64399000.0,
+    "score": 0,
     "terms": [
       1,
       1,
       -1,
       -1,
-      1,
+      -1,
       1,
       -2,
       2
@@ -24,15 +24,15 @@
     "active_extreme_utc": "2026-12-31T00:00:00+00:00",
     "last_confirmed_peak": 108903000.0,
     "last_confirmed_low": 56950000.0,
-    "atr": 3109311.7684831396,
-    "rsi": 48.19977172724051,
-    "sma20": 64079700.0,
-    "sma50": 72771260.0,
-    "sma100": 91295770.0,
-    "sma200": 94752340.0,
-    "bb_z": -1.787744165244629,
-    "bb_next_lower": 62927674.85445163,
-    "bb_next_upper": 126528405.54755843,
+    "atr": 3106432.3564486294,
+    "rsi": 42.97397972156603,
+    "sma20": 64080200.0,
+    "sma50": 72127440.0,
+    "sma100": 90780680.0,
+    "sma200": 94576395.0,
+    "bb_z": -1.909200161926426,
+    "bb_next_lower": 62465624.30799149,
+    "bb_next_upper": 126646275.18949594,
     "direction": 0,
     "target": null,
     "model": "5.0-confluence-provisional",
@@ -51,9 +51,9 @@
       "status": "available",
       "method": "cm_mvrv",
       "source": "CoinMetrics Community API: CapMVRVCur",
-      "rows": 3023,
-      "latest": "2026-12-31",
-      "latest_value": 0.9999745828576848,
+      "rows": 3024,
+      "latest": "2027-01-01",
+      "latest_value": 0.9596784361384901,
       "lag_days": 0,
       "verified": true,
       "usable_for_prediction": true,
@@ -81,18 +81,18 @@
   "ETH": {
     "coin": "ETH",
     "version": "5.0-confluence-provisional",
-    "daily_count": 3023,
-    "daily_utc": "2026-12-31T00:00:00+00:00",
-    "ticker_utc": "2027-01-01T06:33:16.239000+00:00",
-    "current": 2168000.0,
-    "close": 2163000.0,
-    "score": 4,
+    "daily_count": 3024,
+    "daily_utc": "2027-01-01T00:00:00+00:00",
+    "ticker_utc": "2027-01-02T05:52:17.516000+00:00",
+    "current": 2073000.0,
+    "close": 2107000.0,
+    "score": 0,
     "terms": [
       1,
       1,
       -1,
-      1,
-      1,
+      -1,
+      -1,
       1,
       -2,
       2
@@ -103,179 +103,38 @@
     "active_extreme_utc": "2026-12-31T00:00:00+00:00",
     "last_confirmed_peak": 3280000.0,
     "last_confirmed_low": 1744000.0,
-    "atr": 105432.07197535425,
-    "rsi": 54.36078879156225,
-    "sma20": 2047750.0,
-    "sma50": 2168620.0,
-    "sma100": 2737870.0,
-    "sma200": 2827695.0,
-    "bb_z": -1.2804847050352126,
-    "bb_next_lower": 1774462.4904591562,
-    "bb_next_upper": 3882241.027128783,
+    "atr": 105044.06683425752,
+    "rsi": 49.48589080324518,
+    "sma20": 2054500.0,
+    "sma50": 2156120.0,
+    "sma100": 2722080.0,
+    "sma200": 2824745.0,
+    "bb_z": -1.376304372747742,
+    "bb_next_lower": 1766635.681489349,
+    "bb_next_upper": 3884178.3888624096,
     "direction": 1,
     "target": 2239702.601354642,
     "model": "5.0-confluence-provisional",
-    "similar_count": 19,
-    "atr_sample_count": 40,
+    "similar_count": 0,
+    "atr_sample_count": 0,
     "horizon_days": 8,
     "forecast_id": "7979473eeb19b38e48e4892a",
     "invalidation": 1744000.0,
-    "status": "changed",
-    "change_reasons": [
-      "basis_extreme_updated"
-    ],
+    "status": "maintained",
+    "change_reasons": [],
     "validation": "provisional_not_prospectively_validated",
-    "historical_formulas": {
-      "local_log": 2448526.5750796865,
-      "local_ATR": 2461038.88461289,
-      "historical_wave_ratio": 3805072.9154712996
-    },
-    "support": 2,
-    "candidates": [
-      {
-        "group": "historical",
-        "name": "historical_family_median",
-        "price": 2461038.8846128914,
-        "eligible": true
-      },
-      {
-        "group": "structure",
-        "name": "fib_retrace_0.236",
-        "price": 2106496.0,
-        "eligible": false
-      },
-      {
-        "group": "structure",
-        "name": "fib_retrace_0.382",
-        "price": 2330752.0,
-        "eligible": true
-      },
-      {
-        "group": "structure",
-        "name": "fib_retrace_0.5",
-        "price": 2512000.0,
-        "eligible": true
-      },
-      {
-        "group": "structure",
-        "name": "fib_retrace_0.618",
-        "price": 2693248.0,
-        "eligible": true
-      },
-      {
-        "group": "structure",
-        "name": "fib_retrace_0.786",
-        "price": 2951296.0,
-        "eligible": true
-      },
-      {
-        "group": "structure",
-        "name": "confirmed_range_extension_1.272",
-        "price": 3697792.0,
-        "eligible": false
-      },
-      {
-        "group": "structure",
-        "name": "confirmed_range_extension_1.618",
-        "price": 4229248.0,
-        "eligible": false
-      },
-      {
-        "group": "structure",
-        "name": "confirmed_range_extension_2.0",
-        "price": 4816000.0,
-        "eligible": false
-      },
-      {
-        "group": "structure",
-        "name": "confirmed_range_extension_2.618",
-        "price": 5765248.0,
-        "eligible": false
-      },
-      {
-        "group": "trend_levels",
-        "name": "SMA20",
-        "price": 2047750.0,
-        "eligible": false
-      },
-      {
-        "group": "trend_levels",
-        "name": "SMA50",
-        "price": 2168620.0,
-        "eligible": true
-      },
-      {
-        "group": "trend_levels",
-        "name": "SMA100",
-        "price": 2737870.0,
-        "eligible": true
-      },
-      {
-        "group": "trend_levels",
-        "name": "SMA200",
-        "price": 2827695.0,
-        "eligible": true
-      },
-      {
-        "group": "trend_levels",
-        "name": "BB200_dynamic_lower",
-        "price": 1774462.4904591562,
-        "eligible": false
-      },
-      {
-        "group": "trend_levels",
-        "name": "BB200_dynamic_upper",
-        "price": 3882241.027128783,
-        "eligible": true
-      },
-      {
-        "group": "trend_levels",
-        "name": "SMA200_week",
-        "price": 3612165.0,
-        "eligible": true
-      },
-      {
-        "group": "onchain",
-        "name": "historical_turn_MVRV_median",
-        "price": 2846633.803755792,
-        "eligible": true
-      }
-    ],
-    "cluster": [
-      {
-        "group": "historical",
-        "name": "historical_family_median",
-        "price": 2461038.8846128914
-      },
-      {
-        "group": "structure",
-        "name": "fib_retrace_0.5",
-        "price": 2512000.0
-      }
-    ],
-    "status_detail": "confluence",
-    "mvrv": 0.8395732688221265,
-    "mvrv_date": "2026-12-31",
-    "weekly200": 3612165.0,
-    "mvrv_provenance": {
-      "status": "available",
-      "method": "cm_mvrv",
-      "lag_days": 0,
-      "verified": true,
-      "usable_for_prediction": true
-    },
-    "mvrv_sample_count": 30,
-    "realized_krw_proxy": 2576308.799152891,
-    "cycle_mvrv_hypothesis_target": 1623074.5434663214,
-    "level": 2486519.442306446,
-    "dampening": 0.25,
+    "historical_formulas": {},
+    "support": 0,
+    "candidates": [],
+    "cluster": [],
+    "status_detail": "no_direction_or_historical_anchor",
     "mvrv_source": {
       "status": "available",
       "method": "cm_mvrv",
       "source": "CoinMetrics Community API: CapMVRVCur",
-      "rows": 3023,
-      "latest": "2026-12-31",
-      "latest_value": 0.8395732688221265,
+      "rows": 3024,
+      "latest": "2027-01-01",
+      "latest_value": 0.8159897696721815,
       "lag_days": 0,
       "verified": true,
       "usable_for_prediction": true,
@@ -289,154 +148,15 @@
       "errors": []
     },
     "fresh_calculation": {
-      "direction": 1,
-      "target": 2239702.601354642,
+      "direction": 0,
+      "target": null,
       "model": "5.0-confluence-provisional",
-      "horizon_days": 8,
-      "historical_formulas": {
-        "local_log": 2448526.5750796865,
-        "local_ATR": 2461038.88461289,
-        "historical_wave_ratio": 3805072.9154712996
-      },
-      "support": 2,
-      "candidates": [
-        {
-          "group": "historical",
-          "name": "historical_family_median",
-          "price": 2461038.8846128914,
-          "eligible": true
-        },
-        {
-          "group": "structure",
-          "name": "fib_retrace_0.236",
-          "price": 2106496.0,
-          "eligible": false
-        },
-        {
-          "group": "structure",
-          "name": "fib_retrace_0.382",
-          "price": 2330752.0,
-          "eligible": true
-        },
-        {
-          "group": "structure",
-          "name": "fib_retrace_0.5",
-          "price": 2512000.0,
-          "eligible": true
-        },
-        {
-          "group": "structure",
-          "name": "fib_retrace_0.618",
-          "price": 2693248.0,
-          "eligible": true
-        },
-        {
-          "group": "structure",
-          "name": "fib_retrace_0.786",
-          "price": 2951296.0,
-          "eligible": true
-        },
-        {
-          "group": "structure",
-          "name": "confirmed_range_extension_1.272",
-          "price": 3697792.0,
-          "eligible": false
-        },
-        {
-          "group": "structure",
-          "name": "confirmed_range_extension_1.618",
-          "price": 4229248.0,
-          "eligible": false
-        },
-        {
-          "group": "structure",
-          "name": "confirmed_range_extension_2.0",
-          "price": 4816000.0,
-          "eligible": false
-        },
-        {
-          "group": "structure",
-          "name": "confirmed_range_extension_2.618",
-          "price": 5765248.0,
-          "eligible": false
-        },
-        {
-          "group": "trend_levels",
-          "name": "SMA20",
-          "price": 2047750.0,
-          "eligible": false
-        },
-        {
-          "group": "trend_levels",
-          "name": "SMA50",
-          "price": 2168620.0,
-          "eligible": true
-        },
-        {
-          "group": "trend_levels",
-          "name": "SMA100",
-          "price": 2737870.0,
-          "eligible": true
-        },
-        {
-          "group": "trend_levels",
-          "name": "SMA200",
-          "price": 2827695.0,
-          "eligible": true
-        },
-        {
-          "group": "trend_levels",
-          "name": "BB200_dynamic_lower",
-          "price": 1774462.4904591562,
-          "eligible": false
-        },
-        {
-          "group": "trend_levels",
-          "name": "BB200_dynamic_upper",
-          "price": 3882241.027128783,
-          "eligible": true
-        },
-        {
-          "group": "trend_levels",
-          "name": "SMA200_week",
-          "price": 3612165.0,
-          "eligible": true
-        },
-        {
-          "group": "onchain",
-          "name": "historical_turn_MVRV_median",
-          "price": 2846633.803755792,
-          "eligible": true
-        }
-      ],
-      "cluster": [
-        {
-          "group": "historical",
-          "name": "historical_family_median",
-          "price": 2461038.8846128914
-        },
-        {
-          "group": "structure",
-          "name": "fib_retrace_0.5",
-          "price": 2512000.0
-        }
-      ],
-      "status_detail": "confluence",
-      "mvrv": 0.8395732688221265,
-      "mvrv_date": "2026-12-31",
-      "weekly200": 3612165.0,
-      "mvrv_provenance": {
-        "status": "available",
-        "method": "cm_mvrv",
-        "lag_days": 0,
-        "verified": true,
-        "usable_for_prediction": true
-      },
-      "mvrv_sample_count": 30,
-      "realized_krw_proxy": 2576308.799152891,
-      "cycle_mvrv_hypothesis_target": 1623074.5434663214,
-      "level": 2486519.442306446,
-      "dampening": 0.25
+      "horizon_days": 14,
+      "historical_formulas": {},
+      "support": 0,
+      "candidates": [],
+      "cluster": [],
+      "status_detail": "no_direction_or_historical_anchor"
     },
     "issued_evidence": {
       "historical_formulas": {
