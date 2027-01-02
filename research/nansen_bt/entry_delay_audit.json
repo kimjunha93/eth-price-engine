@@ -1,0 +1,4543 @@
+{
+ "meta": {
+  "title": "Entry-delay · slippage · strict 3-slot portfolio realism audit (Nansen exchange-inflow short)",
+  "created_at": "2027-01-02T02:46:38Z",
+  "source": "research/nansen_bt/bear3y_results.json (263 baseline trades, 108 signal dates)",
+  "nansen_api_calls": 0,
+  "bar_sources": {
+   "cache": 263,
+   "okx_fetch": 0,
+   "missing": 0
+  },
+  "rules": {
+   "HYP_A": "ex_inflow_usd >= 300000 AND ex_ratio > 2.0 AND r24_prior_pct > -5.0 (same as bear3y_oos_validation)",
+   "Baseline": "all 263 baseline trades (ex > $100k AND ex_ratio > 2.0)"
+  },
+  "periods": {
+   "ALL_108d": {
+    "n_dates": 108,
+    "first": "2025-03-11",
+    "last": "2026-12-28"
+   },
+   "IS_2025_03_to_2026_04": {
+    "n_dates": 73,
+    "first": "2025-03-11",
+    "last": "2026-04-05"
+   },
+   "OOS_2026_05_to_12": {
+    "n_dates": 35,
+    "first": "2026-05-23",
+    "last": "2026-12-28"
+   }
+  },
+  "cost_model": {
+   "S0_original_t0_fee020": "1x short, entry = d 00:00 UTC 1H open, SL +15% (1H high, max(open,SL)), exit d+72h close, fee 0.20% RT",
+   "S1_delay1h_fee020": "entry = d+1h 1H open (post-scan execution), SL checked from d+1h onward, exit d+73h close (72h from actual entry), fee 0.20% RT",
+   "S2_delay1h_slip010_fee030": "S1 + 0.10% slippage (flat deduction from gross) = 0.30% total RT cost"
+  },
+  "funding": "NOT included (fee + slippage only). Published funding-included S0 reference is reported separately and cross-checked.",
+  "strict_slot_portfolio": "max 3 concurrent slots, 1/3 of book equity each, 1x isolated, no overlapping positions (entry needs a free slot; same symbol cannot be held twice); candidates ranked by ex_ratio desc; realised gains compound."
+ },
+ "bar_sources": {
+  "cache": 263,
+  "okx_fetch": 0,
+  "missing": 0
+ },
+ "scenarios": {
+  "S0_original_t0_fee020": {
+   "label": "Exact original (entry t0, fee 0.20%)",
+   "rules": {
+    "HYP_A": {
+     "ALL_108d": {
+      "n": 115,
+      "k": 61,
+      "trade_level": {
+       "n": 115,
+       "win_rate_pct": 66.96,
+       "mean_pct": 4.233,
+       "median_pct": 3.736,
+       "sd_pct": 12.775,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 2.811,
+       "sl_hits": 10,
+       "sl_hit_rate_pct": 8.7
+      },
+      "cluster_ew": {
+       "k": 61,
+       "mean_pct": 3.422,
+       "median_pct": 2.586,
+       "positive_days": 39,
+       "positive_day_rate_pct": 63.93,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "sd_pct": 12.13,
+       "t_stat": 2.204,
+       "p_value": 0.03141,
+       "ci95_pct": [
+        0.316,
+        6.529
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 61,
+       "n_trades": 102,
+       "cumulative_return_pct": 365.82,
+       "final_equity_x": 4.6582,
+       "mdd_realized_pct": -22.22,
+       "mdd_hourly_close_pct": -28.92,
+       "worst_cluster_pct": -12.0,
+       "best_cluster_pct": 33.801,
+       "avg_cluster_gap_days": 10.65,
+       "sharpe_ann_cluster": 2.012,
+       "calmar_cum_over_mdd_realized": 16.464
+      }
+     },
+     "IS_2025_03_to_2026_04": {
+      "n": 64,
+      "k": 37,
+      "trade_level": {
+       "n": 64,
+       "win_rate_pct": 65.62,
+       "mean_pct": 3.181,
+       "median_pct": 3.504,
+       "sd_pct": 11.622,
+       "min_pct": -15.2,
+       "max_pct": 49.405,
+       "profit_factor": 2.19,
+       "sl_hits": 7,
+       "sl_hit_rate_pct": 10.94
+      },
+      "cluster_ew": {
+       "k": 37,
+       "mean_pct": 2.019,
+       "median_pct": 3.088,
+       "positive_days": 24,
+       "positive_day_rate_pct": 64.86,
+       "min_pct": -15.2,
+       "max_pct": 27.678,
+       "sd_pct": 9.745,
+       "t_stat": 1.26,
+       "p_value": 0.21578,
+       "ci95_pct": [
+        -1.231,
+        5.268
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 37,
+       "n_trades": 59,
+       "cumulative_return_pct": 102.57,
+       "final_equity_x": 2.0257,
+       "mdd_realized_pct": -22.22,
+       "mdd_hourly_close_pct": -28.92,
+       "worst_cluster_pct": -12.0,
+       "best_cluster_pct": 27.678,
+       "avg_cluster_gap_days": 10.5,
+       "sharpe_ann_cluster": 1.661,
+       "calmar_cum_over_mdd_realized": 4.616
+      }
+     },
+     "OOS_2026_05_to_12": {
+      "n": 51,
+      "k": 24,
+      "trade_level": {
+       "n": 51,
+       "win_rate_pct": 68.63,
+       "mean_pct": 5.553,
+       "median_pct": 4.494,
+       "sd_pct": 14.096,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 3.9,
+       "sl_hits": 3,
+       "sl_hit_rate_pct": 5.88
+      },
+      "cluster_ew": {
+       "k": 24,
+       "mean_pct": 5.586,
+       "median_pct": 2.27,
+       "positive_days": 15,
+       "positive_day_rate_pct": 62.5,
+       "min_pct": -7.87,
+       "max_pct": 67.601,
+       "sd_pct": 15.07,
+       "t_stat": 1.816,
+       "p_value": 0.08245,
+       "ci95_pct": [
+        -0.778,
+        11.95
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 24,
+       "n_trades": 43,
+       "cumulative_return_pct": 129.95,
+       "final_equity_x": 2.2995,
+       "mdd_realized_pct": -7.97,
+       "mdd_hourly_close_pct": -14.24,
+       "worst_cluster_pct": -5.096,
+       "best_cluster_pct": 33.801,
+       "avg_cluster_gap_days": 9.13,
+       "sharpe_ann_cluster": 2.686,
+       "calmar_cum_over_mdd_realized": 16.308
+      }
+     }
+    },
+    "Baseline": {
+     "ALL_108d": {
+      "n": 263,
+      "k": 92,
+      "trade_level": {
+       "n": 263,
+       "win_rate_pct": 57.03,
+       "mean_pct": 1.273,
+       "median_pct": 2.035,
+       "sd_pct": 11.907,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 1.335,
+       "sl_hits": 45,
+       "sl_hit_rate_pct": 17.11
+      },
+      "cluster_ew": {
+       "k": 92,
+       "mean_pct": 1.209,
+       "median_pct": 0.01,
+       "positive_days": 46,
+       "positive_day_rate_pct": 50.0,
+       "min_pct": -15.2,
+       "max_pct": 26.201,
+       "sd_pct": 8.312,
+       "t_stat": 1.395,
+       "p_value": 0.16637,
+       "ci95_pct": [
+        -0.512,
+        2.93
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 92,
+       "n_trades": 204,
+       "cumulative_return_pct": 150.37,
+       "final_equity_x": 2.5037,
+       "mdd_realized_pct": -58.42,
+       "mdd_hourly_close_pct": -63.01,
+       "worst_cluster_pct": -15.2,
+       "best_cluster_pct": 26.201,
+       "avg_cluster_gap_days": 7.22,
+       "sharpe_ann_cluster": 1.178,
+       "calmar_cum_over_mdd_realized": 2.574
+      }
+     },
+     "IS_2025_03_to_2026_04": {
+      "n": 141,
+      "k": 59,
+      "trade_level": {
+       "n": 141,
+       "win_rate_pct": 56.03,
+       "mean_pct": 1.062,
+       "median_pct": 1.438,
+       "sd_pct": 10.816,
+       "min_pct": -15.2,
+       "max_pct": 49.405,
+       "profit_factor": 1.296,
+       "sl_hits": 19,
+       "sl_hit_rate_pct": 13.48
+      },
+      "cluster_ew": {
+       "k": 59,
+       "mean_pct": 0.976,
+       "median_pct": 0.036,
+       "positive_days": 30,
+       "positive_day_rate_pct": 50.85,
+       "min_pct": -15.2,
+       "max_pct": 20.158,
+       "sd_pct": 8.512,
+       "t_stat": 0.881,
+       "p_value": 0.382,
+       "ci95_pct": [
+        -1.242,
+        3.195
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 59,
+       "n_trades": 124,
+       "cumulative_return_pct": 13.48,
+       "final_equity_x": 1.1348,
+       "mdd_realized_pct": -58.42,
+       "mdd_hourly_close_pct": -63.01,
+       "worst_cluster_pct": -15.2,
+       "best_cluster_pct": 20.158,
+       "avg_cluster_gap_days": 6.67,
+       "sharpe_ann_cluster": 0.483,
+       "calmar_cum_over_mdd_realized": 0.231
+      }
+     },
+     "OOS_2026_05_to_12": {
+      "n": 122,
+      "k": 33,
+      "trade_level": {
+       "n": 122,
+       "win_rate_pct": 58.2,
+       "mean_pct": 1.516,
+       "median_pct": 2.109,
+       "sd_pct": 13.096,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 1.376,
+       "sl_hits": 26,
+       "sl_hit_rate_pct": 21.31
+      },
+      "cluster_ew": {
+       "k": 33,
+       "mean_pct": 1.625,
+       "median_pct": -0.446,
+       "positive_days": 16,
+       "positive_day_rate_pct": 48.48,
+       "min_pct": -15.2,
+       "max_pct": 26.201,
+       "sd_pct": 8.054,
+       "t_stat": 1.159,
+       "p_value": 0.25496,
+       "ci95_pct": [
+        -1.231,
+        4.481
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 33,
+       "n_trades": 80,
+       "cumulative_return_pct": 120.63,
+       "final_equity_x": 2.2063,
+       "mdd_realized_pct": -12.64,
+       "mdd_hourly_close_pct": -22.79,
+       "worst_cluster_pct": -7.968,
+       "best_cluster_pct": 26.201,
+       "avg_cluster_gap_days": 6.84,
+       "sharpe_ann_cluster": 2.441,
+       "calmar_cum_over_mdd_realized": 9.545
+      }
+     }
+    }
+   }
+  },
+  "S1_delay1h_fee020": {
+   "label": "Realistic +1h delay (entry t0+1h, exit t0+73h, fee 0.20%)",
+   "rules": {
+    "HYP_A": {
+     "ALL_108d": {
+      "n": 115,
+      "k": 61,
+      "trade_level": {
+       "n": 115,
+       "win_rate_pct": 66.96,
+       "mean_pct": 4.364,
+       "median_pct": 4.334,
+       "sd_pct": 13.043,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 2.799,
+       "sl_hits": 11,
+       "sl_hit_rate_pct": 9.57
+      },
+      "cluster_ew": {
+       "k": 61,
+       "mean_pct": 3.375,
+       "median_pct": 3.203,
+       "positive_days": 38,
+       "positive_day_rate_pct": 62.3,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "sd_pct": 12.359,
+       "t_stat": 2.133,
+       "p_value": 0.03702,
+       "ci95_pct": [
+        0.21,
+        6.54
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 61,
+       "n_trades": 102,
+       "cumulative_return_pct": 369.84,
+       "final_equity_x": 4.6984,
+       "mdd_realized_pct": -25.89,
+       "mdd_hourly_close_pct": -31.58,
+       "worst_cluster_pct": -12.115,
+       "best_cluster_pct": 33.863,
+       "avg_cluster_gap_days": 10.65,
+       "sharpe_ann_cluster": 1.98,
+       "calmar_cum_over_mdd_realized": 14.283
+      }
+     },
+     "IS_2025_03_to_2026_04": {
+      "n": 64,
+      "k": 37,
+      "trade_level": {
+       "n": 64,
+       "win_rate_pct": 62.5,
+       "mean_pct": 3.015,
+       "median_pct": 3.62,
+       "sd_pct": 11.904,
+       "min_pct": -15.2,
+       "max_pct": 49.154,
+       "profit_factor": 2.061,
+       "sl_hits": 8,
+       "sl_hit_rate_pct": 12.5
+      },
+      "cluster_ew": {
+       "k": 37,
+       "mean_pct": 1.708,
+       "median_pct": 3.056,
+       "positive_days": 22,
+       "positive_day_rate_pct": 59.46,
+       "min_pct": -15.2,
+       "max_pct": 27.831,
+       "sd_pct": 9.975,
+       "t_stat": 1.041,
+       "p_value": 0.30468,
+       "ci95_pct": [
+        -1.618,
+        5.033
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 37,
+       "n_trades": 59,
+       "cumulative_return_pct": 90.08,
+       "final_equity_x": 1.9008,
+       "mdd_realized_pct": -25.89,
+       "mdd_hourly_close_pct": -31.58,
+       "worst_cluster_pct": -12.115,
+       "best_cluster_pct": 27.831,
+       "avg_cluster_gap_days": 10.5,
+       "sharpe_ann_cluster": 1.492,
+       "calmar_cum_over_mdd_realized": 3.479
+      }
+     },
+     "OOS_2026_05_to_12": {
+      "n": 51,
+      "k": 24,
+      "trade_level": {
+       "n": 51,
+       "win_rate_pct": 72.55,
+       "mean_pct": 6.056,
+       "median_pct": 4.979,
+       "sd_pct": 14.286,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 4.183,
+       "sl_hits": 3,
+       "sl_hit_rate_pct": 5.88
+      },
+      "cluster_ew": {
+       "k": 24,
+       "mean_pct": 5.946,
+       "median_pct": 3.685,
+       "positive_days": 16,
+       "positive_day_rate_pct": 66.67,
+       "min_pct": -10.726,
+       "max_pct": 67.726,
+       "sd_pct": 15.21,
+       "t_stat": 1.915,
+       "p_value": 0.06798,
+       "ci95_pct": [
+        -0.476,
+        12.369
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 24,
+       "n_trades": 43,
+       "cumulative_return_pct": 147.18,
+       "final_equity_x": 2.4718,
+       "mdd_realized_pct": -6.0,
+       "mdd_hourly_close_pct": -14.8,
+       "worst_cluster_pct": -5.779,
+       "best_cluster_pct": 33.863,
+       "avg_cluster_gap_days": 9.13,
+       "sharpe_ann_cluster": 2.869,
+       "calmar_cum_over_mdd_realized": 24.523
+      }
+     }
+    },
+    "Baseline": {
+     "ALL_108d": {
+      "n": 263,
+      "k": 92,
+      "trade_level": {
+       "n": 263,
+       "win_rate_pct": 58.17,
+       "mean_pct": 1.52,
+       "median_pct": 2.175,
+       "sd_pct": 12.055,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 1.405,
+       "sl_hits": 45,
+       "sl_hit_rate_pct": 17.11
+      },
+      "cluster_ew": {
+       "k": 92,
+       "mean_pct": 1.356,
+       "median_pct": 0.422,
+       "positive_days": 47,
+       "positive_day_rate_pct": 51.09,
+       "min_pct": -15.2,
+       "max_pct": 39.284,
+       "sd_pct": 9.018,
+       "t_stat": 1.443,
+       "p_value": 0.15255,
+       "ci95_pct": [
+        -0.511,
+        3.224
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 92,
+       "n_trades": 204,
+       "cumulative_return_pct": 181.78,
+       "final_equity_x": 2.8178,
+       "mdd_realized_pct": -59.99,
+       "mdd_hourly_close_pct": -64.33,
+       "worst_cluster_pct": -15.2,
+       "best_cluster_pct": 39.284,
+       "avg_cluster_gap_days": 7.22,
+       "sharpe_ann_cluster": 1.224,
+       "calmar_cum_over_mdd_realized": 3.03
+      }
+     },
+     "IS_2025_03_to_2026_04": {
+      "n": 141,
+      "k": 59,
+      "trade_level": {
+       "n": 141,
+       "win_rate_pct": 55.32,
+       "mean_pct": 1.084,
+       "median_pct": 1.42,
+       "sd_pct": 11.056,
+       "min_pct": -15.2,
+       "max_pct": 49.154,
+       "profit_factor": 1.296,
+       "sl_hits": 20,
+       "sl_hit_rate_pct": 14.18
+      },
+      "cluster_ew": {
+       "k": 59,
+       "mean_pct": 0.887,
+       "median_pct": 1.13,
+       "positive_days": 31,
+       "positive_day_rate_pct": 52.54,
+       "min_pct": -15.2,
+       "max_pct": 20.555,
+       "sd_pct": 8.721,
+       "t_stat": 0.781,
+       "p_value": 0.43773,
+       "ci95_pct": [
+        -1.386,
+        3.16
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 59,
+       "n_trades": 124,
+       "cumulative_return_pct": 8.93,
+       "final_equity_x": 1.0893,
+       "mdd_realized_pct": -59.99,
+       "mdd_hourly_close_pct": -64.33,
+       "worst_cluster_pct": -15.2,
+       "best_cluster_pct": 20.555,
+       "avg_cluster_gap_days": 6.67,
+       "sharpe_ann_cluster": 0.421,
+       "calmar_cum_over_mdd_realized": 0.149
+      }
+     },
+     "OOS_2026_05_to_12": {
+      "n": 122,
+      "k": 33,
+      "trade_level": {
+       "n": 122,
+       "win_rate_pct": 61.48,
+       "mean_pct": 2.024,
+       "median_pct": 3.14,
+       "sd_pct": 13.144,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 1.523,
+       "sl_hits": 25,
+       "sl_hit_rate_pct": 20.49
+      },
+      "cluster_ew": {
+       "k": 33,
+       "mean_pct": 2.195,
+       "median_pct": -0.096,
+       "positive_days": 16,
+       "positive_day_rate_pct": 48.48,
+       "min_pct": -15.2,
+       "max_pct": 39.284,
+       "sd_pct": 9.607,
+       "t_stat": 1.313,
+       "p_value": 0.19862,
+       "ci95_pct": [
+        -1.211,
+        5.602
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 33,
+       "n_trades": 80,
+       "cumulative_return_pct": 158.68,
+       "final_equity_x": 2.5868,
+       "mdd_realized_pct": -11.59,
+       "mdd_hourly_close_pct": -16.1,
+       "worst_cluster_pct": -8.421,
+       "best_cluster_pct": 39.284,
+       "avg_cluster_gap_days": 6.84,
+       "sharpe_ann_cluster": 2.514,
+       "calmar_cum_over_mdd_realized": 13.688
+      }
+     }
+    }
+   }
+  },
+  "S2_delay1h_slip010_fee030": {
+   "label": "Realistic +1h delay + 0.10% slippage (0.30% total RT)",
+   "rules": {
+    "HYP_A": {
+     "ALL_108d": {
+      "n": 115,
+      "k": 61,
+      "trade_level": {
+       "n": 115,
+       "win_rate_pct": 65.22,
+       "mean_pct": 4.264,
+       "median_pct": 4.234,
+       "sd_pct": 13.043,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 2.734,
+       "sl_hits": 11,
+       "sl_hit_rate_pct": 9.57
+      },
+      "cluster_ew": {
+       "k": 61,
+       "mean_pct": 3.275,
+       "median_pct": 3.103,
+       "positive_days": 36,
+       "positive_day_rate_pct": 59.02,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "sd_pct": 12.359,
+       "t_stat": 2.07,
+       "p_value": 0.04278,
+       "ci95_pct": [
+        0.11,
+        6.44
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 61,
+       "n_trades": 102,
+       "cumulative_return_pct": 349.96,
+       "final_equity_x": 4.4996,
+       "mdd_realized_pct": -26.46,
+       "mdd_hourly_close_pct": -32.1,
+       "worst_cluster_pct": -12.215,
+       "best_cluster_pct": 33.813,
+       "avg_cluster_gap_days": 10.65,
+       "sharpe_ann_cluster": 1.932,
+       "calmar_cum_over_mdd_realized": 13.225
+      }
+     },
+     "IS_2025_03_to_2026_04": {
+      "n": 64,
+      "k": 37,
+      "trade_level": {
+       "n": 64,
+       "win_rate_pct": 60.94,
+       "mean_pct": 2.915,
+       "median_pct": 3.52,
+       "sd_pct": 11.904,
+       "min_pct": -15.3,
+       "max_pct": 49.054,
+       "profit_factor": 2.013,
+       "sl_hits": 8,
+       "sl_hit_rate_pct": 12.5
+      },
+      "cluster_ew": {
+       "k": 37,
+       "mean_pct": 1.608,
+       "median_pct": 2.956,
+       "positive_days": 21,
+       "positive_day_rate_pct": 56.76,
+       "min_pct": -15.3,
+       "max_pct": 27.731,
+       "sd_pct": 9.975,
+       "t_stat": 0.98,
+       "p_value": 0.33348,
+       "ci95_pct": [
+        -1.718,
+        4.933
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 37,
+       "n_trades": 59,
+       "cumulative_return_pct": 85.12,
+       "final_equity_x": 1.8512,
+       "mdd_realized_pct": -26.46,
+       "mdd_hourly_close_pct": -32.1,
+       "worst_cluster_pct": -12.215,
+       "best_cluster_pct": 27.731,
+       "avg_cluster_gap_days": 10.5,
+       "sharpe_ann_cluster": 1.441,
+       "calmar_cum_over_mdd_realized": 3.217
+      }
+     },
+     "OOS_2026_05_to_12": {
+      "n": 51,
+      "k": 24,
+      "trade_level": {
+       "n": 51,
+       "win_rate_pct": 70.59,
+       "mean_pct": 5.956,
+       "median_pct": 4.879,
+       "sd_pct": 14.286,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 4.083,
+       "sl_hits": 3,
+       "sl_hit_rate_pct": 5.88
+      },
+      "cluster_ew": {
+       "k": 24,
+       "mean_pct": 5.846,
+       "median_pct": 3.585,
+       "positive_days": 15,
+       "positive_day_rate_pct": 62.5,
+       "min_pct": -10.826,
+       "max_pct": 67.626,
+       "sd_pct": 15.21,
+       "t_stat": 1.883,
+       "p_value": 0.0724,
+       "ci95_pct": [
+        -0.576,
+        12.269
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 24,
+       "n_trades": 43,
+       "cumulative_return_pct": 143.06,
+       "final_equity_x": 2.4306,
+       "mdd_realized_pct": -6.29,
+       "mdd_hourly_close_pct": -14.85,
+       "worst_cluster_pct": -5.879,
+       "best_cluster_pct": 33.813,
+       "avg_cluster_gap_days": 9.13,
+       "sharpe_ann_cluster": 2.82,
+       "calmar_cum_over_mdd_realized": 22.757
+      }
+     }
+    },
+    "Baseline": {
+     "ALL_108d": {
+      "n": 263,
+      "k": 92,
+      "trade_level": {
+       "n": 263,
+       "win_rate_pct": 57.41,
+       "mean_pct": 1.42,
+       "median_pct": 2.075,
+       "sd_pct": 12.055,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 1.374,
+       "sl_hits": 45,
+       "sl_hit_rate_pct": 17.11
+      },
+      "cluster_ew": {
+       "k": 92,
+       "mean_pct": 1.256,
+       "median_pct": 0.322,
+       "positive_days": 47,
+       "positive_day_rate_pct": 51.09,
+       "min_pct": -15.3,
+       "max_pct": 39.184,
+       "sd_pct": 9.018,
+       "t_stat": 1.336,
+       "p_value": 0.18478,
+       "ci95_pct": [
+        -0.611,
+        3.124
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 92,
+       "n_trades": 204,
+       "cumulative_return_pct": 159.89,
+       "final_equity_x": 2.5989,
+       "mdd_realized_pct": -60.63,
+       "mdd_hourly_close_pct": -64.86,
+       "worst_cluster_pct": -15.3,
+       "best_cluster_pct": 39.184,
+       "avg_cluster_gap_days": 7.22,
+       "sharpe_ann_cluster": 1.151,
+       "calmar_cum_over_mdd_realized": 2.637
+      }
+     },
+     "IS_2025_03_to_2026_04": {
+      "n": 141,
+      "k": 59,
+      "trade_level": {
+       "n": 141,
+       "win_rate_pct": 54.61,
+       "mean_pct": 0.984,
+       "median_pct": 1.32,
+       "sd_pct": 11.056,
+       "min_pct": -15.3,
+       "max_pct": 49.054,
+       "profit_factor": 1.266,
+       "sl_hits": 20,
+       "sl_hit_rate_pct": 14.18
+      },
+      "cluster_ew": {
+       "k": 59,
+       "mean_pct": 0.787,
+       "median_pct": 1.03,
+       "positive_days": 31,
+       "positive_day_rate_pct": 52.54,
+       "min_pct": -15.3,
+       "max_pct": 20.455,
+       "sd_pct": 8.721,
+       "t_stat": 0.693,
+       "p_value": 0.49086,
+       "ci95_pct": [
+        -1.486,
+        3.06
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 59,
+       "n_trades": 124,
+       "cumulative_return_pct": 3.39,
+       "final_equity_x": 1.0339,
+       "mdd_realized_pct": -60.63,
+       "mdd_hourly_close_pct": -64.86,
+       "worst_cluster_pct": -15.3,
+       "best_cluster_pct": 20.455,
+       "avg_cluster_gap_days": 6.67,
+       "sharpe_ann_cluster": 0.337,
+       "calmar_cum_over_mdd_realized": 0.056
+      }
+     },
+     "OOS_2026_05_to_12": {
+      "n": 122,
+      "k": 33,
+      "trade_level": {
+       "n": 122,
+       "win_rate_pct": 60.66,
+       "mean_pct": 1.924,
+       "median_pct": 3.04,
+       "sd_pct": 13.144,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 1.492,
+       "sl_hits": 25,
+       "sl_hit_rate_pct": 20.49
+      },
+      "cluster_ew": {
+       "k": 33,
+       "mean_pct": 2.095,
+       "median_pct": -0.196,
+       "positive_days": 16,
+       "positive_day_rate_pct": 48.48,
+       "min_pct": -15.3,
+       "max_pct": 39.184,
+       "sd_pct": 9.607,
+       "t_stat": 1.253,
+       "p_value": 0.21932,
+       "ci95_pct": [
+        -1.311,
+        5.502
+       ]
+      },
+      "portfolio_unconstrained_top3_cap50": {
+       "n_groups": 33,
+       "n_trades": 80,
+       "cumulative_return_pct": 151.37,
+       "final_equity_x": 2.5137,
+       "mdd_realized_pct": -11.82,
+       "mdd_hourly_close_pct": -16.23,
+       "worst_cluster_pct": -8.521,
+       "best_cluster_pct": 39.184,
+       "avg_cluster_gap_days": 6.84,
+       "sharpe_ann_cluster": 2.448,
+       "calmar_cum_over_mdd_realized": 12.805
+      }
+     }
+    }
+   }
+  }
+ },
+ "strict_slot_portfolio": {
+  "S0_original_t0_fee020": {
+   "label": "Exact original (entry t0, fee 0.20%)",
+   "rules": {
+    "HYP_A": {
+     "ALL_108d": {
+      "n_signals": 115,
+      "n_entered": 102,
+      "n_skipped_cap": 13,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 61,
+      "trade_level": {
+       "n": 102,
+       "win_rate_pct": 67.65,
+       "mean_pct": 4.218,
+       "median_pct": 4.05,
+       "sd_pct": 12.678,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 2.863,
+       "sl_hits": 8,
+       "sl_hit_rate_pct": 7.84
+      },
+      "cluster_ew": {
+       "k": 61,
+       "mean_pct": 3.397,
+       "median_pct": 2.535,
+       "positive_days": 38,
+       "positive_day_rate_pct": 62.3,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "sd_pct": 12.245,
+       "t_stat": 2.167,
+       "p_value": 0.03423,
+       "ci95_pct": [
+        0.261,
+        6.533
+       ]
+      },
+      "cumulative_return_pct": 270.03,
+      "final_equity_x": 3.7003,
+      "mdd_realized_pct": -15.12,
+      "mdd_hourly_close_pct": -20.07,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.75
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.99
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.38
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 19.29
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 2.6
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 37.54
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 1.55
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.13
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.62
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 14.18
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 9.92
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "IS_2025_03_to_2026_04": {
+      "n_signals": 64,
+      "n_entered": 59,
+      "n_skipped_cap": 5,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 37,
+      "trade_level": {
+       "n": 59,
+       "win_rate_pct": 66.1,
+       "mean_pct": 3.252,
+       "median_pct": 3.317,
+       "sd_pct": 11.658,
+       "min_pct": -15.2,
+       "max_pct": 49.405,
+       "profit_factor": 2.245,
+       "sl_hits": 6,
+       "sl_hit_rate_pct": 10.17
+      },
+      "cluster_ew": {
+       "k": 37,
+       "mean_pct": 2.032,
+       "median_pct": 3.088,
+       "positive_days": 24,
+       "positive_day_rate_pct": 64.86,
+       "min_pct": -15.2,
+       "max_pct": 27.678,
+       "sd_pct": 9.679,
+       "t_stat": 1.277,
+       "p_value": 0.2098,
+       "ci95_pct": [
+        -1.195,
+        5.259
+       ]
+      },
+      "cumulative_return_pct": 78.96,
+      "final_equity_x": 1.7896,
+      "mdd_realized_pct": -15.12,
+      "mdd_hourly_close_pct": -20.07,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.75
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.99
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.38
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 19.29
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "OOS_2026_05_to_12": {
+      "n_signals": 51,
+      "n_entered": 43,
+      "n_skipped_cap": 8,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 24,
+      "trade_level": {
+       "n": 43,
+       "win_rate_pct": 69.77,
+       "mean_pct": 5.543,
+       "median_pct": 4.563,
+       "sd_pct": 13.991,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 4.107,
+       "sl_hits": 2,
+       "sl_hit_rate_pct": 4.65
+      },
+      "cluster_ew": {
+       "k": 24,
+       "mean_pct": 5.502,
+       "median_pct": 1.703,
+       "positive_days": 14,
+       "positive_day_rate_pct": 58.33,
+       "min_pct": -7.87,
+       "max_pct": 67.601,
+       "sd_pct": 15.39,
+       "t_stat": 1.751,
+       "p_value": 0.09323,
+       "ci95_pct": [
+        -0.997,
+        12.0
+       ]
+      },
+      "cumulative_return_pct": 106.77,
+      "final_equity_x": 2.0677,
+      "mdd_realized_pct": -6.59,
+      "mdd_hourly_close_pct": -11.05,
+      "skipped_cap_trades": [
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 2.6
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 37.54
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 1.55
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.13
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.62
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 14.18
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 9.92
+       }
+      ],
+      "skipped_symbol_trades": []
+     }
+    },
+    "Baseline": {
+     "ALL_108d": {
+      "n_signals": 263,
+      "n_entered": 204,
+      "n_skipped_cap": 59,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 92,
+      "trade_level": {
+       "n": 204,
+       "win_rate_pct": 57.84,
+       "mean_pct": 1.516,
+       "median_pct": 2.236,
+       "sd_pct": 11.763,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 1.427,
+       "sl_hits": 29,
+       "sl_hit_rate_pct": 14.22
+      },
+      "cluster_ew": {
+       "k": 92,
+       "mean_pct": 1.479,
+       "median_pct": 0.93,
+       "positive_days": 48,
+       "positive_day_rate_pct": 52.17,
+       "min_pct": -15.2,
+       "max_pct": 26.201,
+       "sd_pct": 8.595,
+       "t_stat": 1.65,
+       "p_value": 0.10235,
+       "ci95_pct": [
+        -0.301,
+        3.259
+       ]
+      },
+      "cumulative_return_pct": 133.48,
+      "final_equity_x": 2.3348,
+      "mdd_realized_pct": -47.54,
+      "mdd_hourly_close_pct": -51.48,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-09-02",
+        "sym": "USELESS",
+        "ex_ratio": 3.77,
+        "net_pct": 8.06
+       },
+       {
+        "date": "2025-09-02",
+        "sym": "POPCAT",
+        "ex_ratio": 3.13,
+        "net_pct": -0.58
+       },
+       {
+        "date": "2025-11-15",
+        "sym": "USELESS",
+        "ex_ratio": 2.14,
+        "net_pct": 22.83
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "UNI",
+        "ex_ratio": 2.7,
+        "net_pct": 7.34
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "AAVE",
+        "ex_ratio": 2.4,
+        "net_pct": 3.19
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "ENA",
+        "ex_ratio": 5.04,
+        "net_pct": -3.53
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.05,
+        "net_pct": 24.3
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.75
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "POPCAT",
+        "ex_ratio": 2.98,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "ENA",
+        "ex_ratio": 2.22,
+        "net_pct": -1.85
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "UNI",
+        "ex_ratio": 6.06,
+        "net_pct": 5.82
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.99
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.38
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "SPX",
+        "ex_ratio": 2.72,
+        "net_pct": 0.43
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 19.29
+       },
+       {
+        "date": "2026-03-20",
+        "sym": "AAVE",
+        "ex_ratio": 3.53,
+        "net_pct": 4.54
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "AZTEC",
+        "ex_ratio": 3.63,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "BRETT",
+        "ex_ratio": 3.37,
+        "net_pct": 1.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "CRV",
+        "ex_ratio": 3.26,
+        "net_pct": 2.03
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "SOON",
+        "ex_ratio": 3.0,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "STABLE",
+        "ex_ratio": 2.77,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "ONDO",
+        "ex_ratio": 2.45,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "UB",
+        "ex_ratio": 2.44,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-27",
+        "sym": "UP",
+        "ex_ratio": 2.01,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 2.6
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "HOME",
+        "ex_ratio": 3.49,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "ESP",
+        "ex_ratio": 2.86,
+        "net_pct": 17.92
+       },
+       {
+        "date": "2026-06-23",
+        "sym": "ENA",
+        "ex_ratio": 2.61,
+        "net_pct": 9.23
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "TRUST",
+        "ex_ratio": 5.2,
+        "net_pct": -0.68
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "STABLE",
+        "ex_ratio": 4.23,
+        "net_pct": 6.51
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "LDO",
+        "ex_ratio": 3.96,
+        "net_pct": 4.24
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "UB",
+        "ex_ratio": 3.94,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "PEPE",
+        "ex_ratio": 2.42,
+        "net_pct": -5.68
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "TRUST",
+        "ex_ratio": 4.98,
+        "net_pct": -9.0
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "USELESS",
+        "ex_ratio": 4.22,
+        "net_pct": -0.97
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AAVE",
+        "ex_ratio": 3.74,
+        "net_pct": 1.47
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "ZKP",
+        "ex_ratio": 3.26,
+        "net_pct": -0.6
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "UP",
+        "ex_ratio": 2.68,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 37.54
+       },
+       {
+        "date": "2026-11-01",
+        "sym": "ESP",
+        "ex_ratio": 4.76,
+        "net_pct": 1.85
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "POPCAT",
+        "ex_ratio": 4.26,
+        "net_pct": 5.45
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "UNI",
+        "ex_ratio": 3.17,
+        "net_pct": 4.49
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 1.55
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.13
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.62
+       },
+       {
+        "date": "2026-11-10",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": 11.47
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "AAVE",
+        "ex_ratio": 3.82,
+        "net_pct": 3.62
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 14.18
+       },
+       {
+        "date": "2026-11-19",
+        "sym": "UP",
+        "ex_ratio": 2.33,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-11-28",
+        "sym": "DNA",
+        "ex_ratio": 3.18,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 9.92
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.42,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ESP",
+        "ex_ratio": 3.34,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "FLOCK",
+        "ex_ratio": 2.87,
+        "net_pct": 15.24
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "POPCAT",
+        "ex_ratio": 2.6,
+        "net_pct": 13.86
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "AT",
+        "ex_ratio": 2.14,
+        "net_pct": 24.88
+       },
+       {
+        "date": "2026-12-19",
+        "sym": "AAVE",
+        "ex_ratio": 2.65,
+        "net_pct": 4.59
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "IS_2025_03_to_2026_04": {
+      "n_signals": 141,
+      "n_entered": 124,
+      "n_skipped_cap": 17,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 59,
+      "trade_level": {
+       "n": 124,
+       "win_rate_pct": 54.84,
+       "mean_pct": 0.667,
+       "median_pct": 1.296,
+       "sd_pct": 10.778,
+       "min_pct": -15.2,
+       "max_pct": 49.405,
+       "profit_factor": 1.177,
+       "sl_hits": 17,
+       "sl_hit_rate_pct": 13.71
+      },
+      "cluster_ew": {
+       "k": 59,
+       "mean_pct": 0.893,
+       "median_pct": 0.553,
+       "positive_days": 31,
+       "positive_day_rate_pct": 52.54,
+       "min_pct": -15.2,
+       "max_pct": 20.158,
+       "sd_pct": 8.509,
+       "t_stat": 0.806,
+       "p_value": 0.4233,
+       "ci95_pct": [
+        -1.324,
+        3.111
+       ]
+      },
+      "cumulative_return_pct": 18.58,
+      "final_equity_x": 1.1858,
+      "mdd_realized_pct": -47.54,
+      "mdd_hourly_close_pct": -51.48,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-09-02",
+        "sym": "USELESS",
+        "ex_ratio": 3.77,
+        "net_pct": 8.06
+       },
+       {
+        "date": "2025-09-02",
+        "sym": "POPCAT",
+        "ex_ratio": 3.13,
+        "net_pct": -0.58
+       },
+       {
+        "date": "2025-11-15",
+        "sym": "USELESS",
+        "ex_ratio": 2.14,
+        "net_pct": 22.83
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "UNI",
+        "ex_ratio": 2.7,
+        "net_pct": 7.34
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "AAVE",
+        "ex_ratio": 2.4,
+        "net_pct": 3.19
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "ENA",
+        "ex_ratio": 5.04,
+        "net_pct": -3.53
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.05,
+        "net_pct": 24.3
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.75
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "POPCAT",
+        "ex_ratio": 2.98,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "ENA",
+        "ex_ratio": 2.22,
+        "net_pct": -1.85
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "UNI",
+        "ex_ratio": 6.06,
+        "net_pct": 5.82
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.99
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.38
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "SPX",
+        "ex_ratio": 2.72,
+        "net_pct": 0.43
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 19.29
+       },
+       {
+        "date": "2026-03-20",
+        "sym": "AAVE",
+        "ex_ratio": 3.53,
+        "net_pct": 4.54
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "OOS_2026_05_to_12": {
+      "n_signals": 122,
+      "n_entered": 80,
+      "n_skipped_cap": 42,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 33,
+      "trade_level": {
+       "n": 80,
+       "win_rate_pct": 62.5,
+       "mean_pct": 2.832,
+       "median_pct": 4.463,
+       "sd_pct": 13.107,
+       "min_pct": -15.2,
+       "max_pct": 67.601,
+       "profit_factor": 1.882,
+       "sl_hits": 12,
+       "sl_hit_rate_pct": 15.0
+      },
+      "cluster_ew": {
+       "k": 33,
+       "mean_pct": 2.526,
+       "median_pct": 1.807,
+       "positive_days": 17,
+       "positive_day_rate_pct": 51.52,
+       "min_pct": -15.2,
+       "max_pct": 26.201,
+       "sd_pct": 8.782,
+       "t_stat": 1.652,
+       "p_value": 0.10829,
+       "ci95_pct": [
+        -0.588,
+        5.64
+       ]
+      },
+      "cumulative_return_pct": 96.9,
+      "final_equity_x": 1.969,
+      "mdd_realized_pct": -14.8,
+      "mdd_hourly_close_pct": -20.02,
+      "skipped_cap_trades": [
+       {
+        "date": "2026-05-23",
+        "sym": "AZTEC",
+        "ex_ratio": 3.63,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "BRETT",
+        "ex_ratio": 3.37,
+        "net_pct": 1.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "CRV",
+        "ex_ratio": 3.26,
+        "net_pct": 2.03
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "SOON",
+        "ex_ratio": 3.0,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "STABLE",
+        "ex_ratio": 2.77,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "ONDO",
+        "ex_ratio": 2.45,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "UB",
+        "ex_ratio": 2.44,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-27",
+        "sym": "UP",
+        "ex_ratio": 2.01,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 2.6
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "HOME",
+        "ex_ratio": 3.49,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "ESP",
+        "ex_ratio": 2.86,
+        "net_pct": 17.92
+       },
+       {
+        "date": "2026-06-23",
+        "sym": "ENA",
+        "ex_ratio": 2.61,
+        "net_pct": 9.23
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "TRUST",
+        "ex_ratio": 5.2,
+        "net_pct": -0.68
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "STABLE",
+        "ex_ratio": 4.23,
+        "net_pct": 6.51
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "LDO",
+        "ex_ratio": 3.96,
+        "net_pct": 4.24
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "UB",
+        "ex_ratio": 3.94,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "PEPE",
+        "ex_ratio": 2.42,
+        "net_pct": -5.68
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "TRUST",
+        "ex_ratio": 4.98,
+        "net_pct": -9.0
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "USELESS",
+        "ex_ratio": 4.22,
+        "net_pct": -0.97
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AAVE",
+        "ex_ratio": 3.74,
+        "net_pct": 1.47
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "ZKP",
+        "ex_ratio": 3.26,
+        "net_pct": -0.6
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "UP",
+        "ex_ratio": 2.68,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 37.54
+       },
+       {
+        "date": "2026-11-01",
+        "sym": "ESP",
+        "ex_ratio": 4.76,
+        "net_pct": 1.85
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "POPCAT",
+        "ex_ratio": 4.26,
+        "net_pct": 5.45
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "UNI",
+        "ex_ratio": 3.17,
+        "net_pct": 4.49
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 1.55
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.13
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.62
+       },
+       {
+        "date": "2026-11-10",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": 11.47
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "AAVE",
+        "ex_ratio": 3.82,
+        "net_pct": 3.62
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 14.18
+       },
+       {
+        "date": "2026-11-19",
+        "sym": "UP",
+        "ex_ratio": 2.33,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-11-28",
+        "sym": "DNA",
+        "ex_ratio": 3.18,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 9.92
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.42,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ESP",
+        "ex_ratio": 3.34,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "FLOCK",
+        "ex_ratio": 2.87,
+        "net_pct": 15.24
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "POPCAT",
+        "ex_ratio": 2.6,
+        "net_pct": 13.86
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "AT",
+        "ex_ratio": 2.14,
+        "net_pct": 24.88
+       },
+       {
+        "date": "2026-12-19",
+        "sym": "AAVE",
+        "ex_ratio": 2.65,
+        "net_pct": 4.59
+       }
+      ],
+      "skipped_symbol_trades": []
+     }
+    }
+   }
+  },
+  "S1_delay1h_fee020": {
+   "label": "Realistic +1h delay (entry t0+1h, exit t0+73h, fee 0.20%)",
+   "rules": {
+    "HYP_A": {
+     "ALL_108d": {
+      "n_signals": 115,
+      "n_entered": 102,
+      "n_skipped_cap": 13,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 61,
+      "trade_level": {
+       "n": 102,
+       "win_rate_pct": 67.65,
+       "mean_pct": 4.338,
+       "median_pct": 4.508,
+       "sd_pct": 12.859,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 2.846,
+       "sl_hits": 9,
+       "sl_hit_rate_pct": 8.82
+      },
+      "cluster_ew": {
+       "k": 61,
+       "mean_pct": 3.353,
+       "median_pct": 3.056,
+       "positive_days": 39,
+       "positive_day_rate_pct": 63.93,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "sd_pct": 12.451,
+       "t_stat": 2.103,
+       "p_value": 0.03965,
+       "ci95_pct": [
+        0.164,
+        6.542
+       ]
+      },
+      "cumulative_return_pct": 282.48,
+      "final_equity_x": 3.8248,
+      "mdd_realized_pct": -17.71,
+      "mdd_hourly_close_pct": -22.0,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.99
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.9
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.33
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.97
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.78
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.11
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.47
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.96
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.86
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.12
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.86
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "IS_2025_03_to_2026_04": {
+      "n_signals": 64,
+      "n_entered": 59,
+      "n_skipped_cap": 5,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 37,
+      "trade_level": {
+       "n": 59,
+       "win_rate_pct": 62.71,
+       "mean_pct": 3.084,
+       "median_pct": 3.465,
+       "sd_pct": 11.97,
+       "min_pct": -15.2,
+       "max_pct": 49.154,
+       "profit_factor": 2.105,
+       "sl_hits": 7,
+       "sl_hit_rate_pct": 11.86
+      },
+      "cluster_ew": {
+       "k": 37,
+       "mean_pct": 1.734,
+       "median_pct": 3.056,
+       "positive_days": 23,
+       "positive_day_rate_pct": 62.16,
+       "min_pct": -15.2,
+       "max_pct": 27.831,
+       "sd_pct": 9.915,
+       "t_stat": 1.064,
+       "p_value": 0.29456,
+       "ci95_pct": [
+        -1.572,
+        5.04
+       ]
+      },
+      "cumulative_return_pct": 72.61,
+      "final_equity_x": 1.7261,
+      "mdd_realized_pct": -17.71,
+      "mdd_hourly_close_pct": -22.0,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.99
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.9
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.33
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.97
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "OOS_2026_05_to_12": {
+      "n_signals": 51,
+      "n_entered": 43,
+      "n_skipped_cap": 8,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 24,
+      "trade_level": {
+       "n": 43,
+       "win_rate_pct": 74.42,
+       "mean_pct": 6.059,
+       "median_pct": 5.137,
+       "sd_pct": 13.948,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 4.473,
+       "sl_hits": 2,
+       "sl_hit_rate_pct": 4.65
+      },
+      "cluster_ew": {
+       "k": 24,
+       "mean_pct": 5.849,
+       "median_pct": 2.838,
+       "positive_days": 16,
+       "positive_day_rate_pct": 66.67,
+       "min_pct": -10.726,
+       "max_pct": 67.726,
+       "sd_pct": 15.486,
+       "t_stat": 1.85,
+       "p_value": 0.07716,
+       "ci95_pct": [
+        -0.69,
+        12.388
+       ]
+      },
+      "cumulative_return_pct": 121.59,
+      "final_equity_x": 2.2159,
+      "mdd_realized_pct": -6.98,
+      "mdd_hourly_close_pct": -11.13,
+      "skipped_cap_trades": [
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.78
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.11
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.47
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.96
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.86
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.12
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.86
+       }
+      ],
+      "skipped_symbol_trades": []
+     }
+    },
+    "Baseline": {
+     "ALL_108d": {
+      "n_signals": 263,
+      "n_entered": 204,
+      "n_skipped_cap": 59,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 92,
+      "trade_level": {
+       "n": 204,
+       "win_rate_pct": 58.82,
+       "mean_pct": 1.761,
+       "median_pct": 2.458,
+       "sd_pct": 11.867,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 1.502,
+       "sl_hits": 29,
+       "sl_hit_rate_pct": 14.22
+      },
+      "cluster_ew": {
+       "k": 92,
+       "mean_pct": 1.638,
+       "median_pct": 2.016,
+       "positive_days": 49,
+       "positive_day_rate_pct": 53.26,
+       "min_pct": -15.2,
+       "max_pct": 39.284,
+       "sd_pct": 9.319,
+       "t_stat": 1.686,
+       "p_value": 0.09531,
+       "ci95_pct": [
+        -0.292,
+        3.567
+       ]
+      },
+      "cumulative_return_pct": 168.62,
+      "final_equity_x": 2.6862,
+      "mdd_realized_pct": -48.83,
+      "mdd_hourly_close_pct": -52.59,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-09-02",
+        "sym": "USELESS",
+        "ex_ratio": 3.77,
+        "net_pct": 6.18
+       },
+       {
+        "date": "2025-09-02",
+        "sym": "POPCAT",
+        "ex_ratio": 3.13,
+        "net_pct": -0.84
+       },
+       {
+        "date": "2025-11-15",
+        "sym": "USELESS",
+        "ex_ratio": 2.14,
+        "net_pct": 25.88
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "UNI",
+        "ex_ratio": 2.7,
+        "net_pct": 8.09
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "AAVE",
+        "ex_ratio": 2.4,
+        "net_pct": 3.78
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "ENA",
+        "ex_ratio": 5.04,
+        "net_pct": -3.73
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.05,
+        "net_pct": 23.28
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.99
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "POPCAT",
+        "ex_ratio": 2.98,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "ENA",
+        "ex_ratio": 2.22,
+        "net_pct": -1.19
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "UNI",
+        "ex_ratio": 6.06,
+        "net_pct": 5.05
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.9
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.33
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "SPX",
+        "ex_ratio": 2.72,
+        "net_pct": 0.91
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.97
+       },
+       {
+        "date": "2026-03-20",
+        "sym": "AAVE",
+        "ex_ratio": 3.53,
+        "net_pct": 4.89
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "AZTEC",
+        "ex_ratio": 3.63,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "BRETT",
+        "ex_ratio": 3.37,
+        "net_pct": 3.21
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "CRV",
+        "ex_ratio": 3.26,
+        "net_pct": 2.95
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "SOON",
+        "ex_ratio": 3.0,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "STABLE",
+        "ex_ratio": 2.77,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "ONDO",
+        "ex_ratio": 2.45,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "UB",
+        "ex_ratio": 2.44,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-27",
+        "sym": "UP",
+        "ex_ratio": 2.01,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.78
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "HOME",
+        "ex_ratio": 3.49,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "ESP",
+        "ex_ratio": 2.86,
+        "net_pct": 18.23
+       },
+       {
+        "date": "2026-06-23",
+        "sym": "ENA",
+        "ex_ratio": 2.61,
+        "net_pct": 9.91
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "TRUST",
+        "ex_ratio": 5.2,
+        "net_pct": -1.48
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "STABLE",
+        "ex_ratio": 4.23,
+        "net_pct": 7.06
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "LDO",
+        "ex_ratio": 3.96,
+        "net_pct": 3.78
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "UB",
+        "ex_ratio": 3.94,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "PEPE",
+        "ex_ratio": 2.42,
+        "net_pct": -4.11
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "TRUST",
+        "ex_ratio": 4.98,
+        "net_pct": -7.98
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "USELESS",
+        "ex_ratio": 4.22,
+        "net_pct": 0.57
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AAVE",
+        "ex_ratio": 3.74,
+        "net_pct": 1.46
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "ZKP",
+        "ex_ratio": 3.26,
+        "net_pct": -1.04
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "UP",
+        "ex_ratio": 2.68,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.11
+       },
+       {
+        "date": "2026-11-01",
+        "sym": "ESP",
+        "ex_ratio": 4.76,
+        "net_pct": 3.7
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "POPCAT",
+        "ex_ratio": 4.26,
+        "net_pct": 4.62
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "UNI",
+        "ex_ratio": 3.17,
+        "net_pct": 3.62
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.47
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.96
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.86
+       },
+       {
+        "date": "2026-11-10",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": 11.12
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "AAVE",
+        "ex_ratio": 3.82,
+        "net_pct": 5.03
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.12
+       },
+       {
+        "date": "2026-11-19",
+        "sym": "UP",
+        "ex_ratio": 2.33,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-11-28",
+        "sym": "DNA",
+        "ex_ratio": 3.18,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.86
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.42,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ESP",
+        "ex_ratio": 3.34,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "FLOCK",
+        "ex_ratio": 2.87,
+        "net_pct": 16.31
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "POPCAT",
+        "ex_ratio": 2.6,
+        "net_pct": 14.19
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "AT",
+        "ex_ratio": 2.14,
+        "net_pct": 23.61
+       },
+       {
+        "date": "2026-12-19",
+        "sym": "AAVE",
+        "ex_ratio": 2.65,
+        "net_pct": 7.09
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "IS_2025_03_to_2026_04": {
+      "n_signals": 141,
+      "n_entered": 124,
+      "n_skipped_cap": 17,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 59,
+      "trade_level": {
+       "n": 124,
+       "win_rate_pct": 54.03,
+       "mean_pct": 0.684,
+       "median_pct": 1.277,
+       "sd_pct": 11.027,
+       "min_pct": -15.2,
+       "max_pct": 49.154,
+       "profit_factor": 1.177,
+       "sl_hits": 18,
+       "sl_hit_rate_pct": 14.52
+      },
+      "cluster_ew": {
+       "k": 59,
+       "mean_pct": 0.816,
+       "median_pct": 1.132,
+       "positive_days": 31,
+       "positive_day_rate_pct": 52.54,
+       "min_pct": -15.2,
+       "max_pct": 20.555,
+       "sd_pct": 8.71,
+       "t_stat": 0.72,
+       "p_value": 0.47457,
+       "ci95_pct": [
+        -1.454,
+        3.086
+       ]
+      },
+      "cumulative_return_pct": 18.87,
+      "final_equity_x": 1.1887,
+      "mdd_realized_pct": -48.83,
+      "mdd_hourly_close_pct": -52.59,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-09-02",
+        "sym": "USELESS",
+        "ex_ratio": 3.77,
+        "net_pct": 6.18
+       },
+       {
+        "date": "2025-09-02",
+        "sym": "POPCAT",
+        "ex_ratio": 3.13,
+        "net_pct": -0.84
+       },
+       {
+        "date": "2025-11-15",
+        "sym": "USELESS",
+        "ex_ratio": 2.14,
+        "net_pct": 25.88
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "UNI",
+        "ex_ratio": 2.7,
+        "net_pct": 8.09
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "AAVE",
+        "ex_ratio": 2.4,
+        "net_pct": 3.78
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "ENA",
+        "ex_ratio": 5.04,
+        "net_pct": -3.73
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.05,
+        "net_pct": 23.28
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -1.99
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "POPCAT",
+        "ex_ratio": 2.98,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "ENA",
+        "ex_ratio": 2.22,
+        "net_pct": -1.19
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "UNI",
+        "ex_ratio": 6.06,
+        "net_pct": 5.05
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.9
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.33
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "SPX",
+        "ex_ratio": 2.72,
+        "net_pct": 0.91
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.97
+       },
+       {
+        "date": "2026-03-20",
+        "sym": "AAVE",
+        "ex_ratio": 3.53,
+        "net_pct": 4.89
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "OOS_2026_05_to_12": {
+      "n_signals": 122,
+      "n_entered": 80,
+      "n_skipped_cap": 42,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 33,
+      "trade_level": {
+       "n": 80,
+       "win_rate_pct": 66.25,
+       "mean_pct": 3.43,
+       "median_pct": 4.781,
+       "sd_pct": 12.957,
+       "min_pct": -15.2,
+       "max_pct": 67.726,
+       "profit_factor": 2.152,
+       "sl_hits": 11,
+       "sl_hit_rate_pct": 13.75
+      },
+      "cluster_ew": {
+       "k": 33,
+       "mean_pct": 3.106,
+       "median_pct": 2.52,
+       "positive_days": 18,
+       "positive_day_rate_pct": 54.55,
+       "min_pct": -15.2,
+       "max_pct": 39.284,
+       "sd_pct": 10.294,
+       "t_stat": 1.733,
+       "p_value": 0.09266,
+       "ci95_pct": [
+        -0.544,
+        6.756
+       ]
+      },
+      "cumulative_return_pct": 125.97,
+      "final_equity_x": 2.2597,
+      "mdd_realized_pct": -14.79,
+      "mdd_hourly_close_pct": -14.93,
+      "skipped_cap_trades": [
+       {
+        "date": "2026-05-23",
+        "sym": "AZTEC",
+        "ex_ratio": 3.63,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "BRETT",
+        "ex_ratio": 3.37,
+        "net_pct": 3.21
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "CRV",
+        "ex_ratio": 3.26,
+        "net_pct": 2.95
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "SOON",
+        "ex_ratio": 3.0,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "STABLE",
+        "ex_ratio": 2.77,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "ONDO",
+        "ex_ratio": 2.45,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "UB",
+        "ex_ratio": 2.44,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-05-27",
+        "sym": "UP",
+        "ex_ratio": 2.01,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.78
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "HOME",
+        "ex_ratio": 3.49,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "ESP",
+        "ex_ratio": 2.86,
+        "net_pct": 18.23
+       },
+       {
+        "date": "2026-06-23",
+        "sym": "ENA",
+        "ex_ratio": 2.61,
+        "net_pct": 9.91
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "TRUST",
+        "ex_ratio": 5.2,
+        "net_pct": -1.48
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "STABLE",
+        "ex_ratio": 4.23,
+        "net_pct": 7.06
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "LDO",
+        "ex_ratio": 3.96,
+        "net_pct": 3.78
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "UB",
+        "ex_ratio": 3.94,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "PEPE",
+        "ex_ratio": 2.42,
+        "net_pct": -4.11
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "TRUST",
+        "ex_ratio": 4.98,
+        "net_pct": -7.98
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "USELESS",
+        "ex_ratio": 4.22,
+        "net_pct": 0.57
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AAVE",
+        "ex_ratio": 3.74,
+        "net_pct": 1.46
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "ZKP",
+        "ex_ratio": 3.26,
+        "net_pct": -1.04
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "UP",
+        "ex_ratio": 2.68,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.11
+       },
+       {
+        "date": "2026-11-01",
+        "sym": "ESP",
+        "ex_ratio": 4.76,
+        "net_pct": 3.7
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "POPCAT",
+        "ex_ratio": 4.26,
+        "net_pct": 4.62
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "UNI",
+        "ex_ratio": 3.17,
+        "net_pct": 3.62
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.47
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -3.96
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.86
+       },
+       {
+        "date": "2026-11-10",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": 11.12
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "AAVE",
+        "ex_ratio": 3.82,
+        "net_pct": 5.03
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.12
+       },
+       {
+        "date": "2026-11-19",
+        "sym": "UP",
+        "ex_ratio": 2.33,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-11-28",
+        "sym": "DNA",
+        "ex_ratio": 3.18,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.86
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.42,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ESP",
+        "ex_ratio": 3.34,
+        "net_pct": -15.2
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "FLOCK",
+        "ex_ratio": 2.87,
+        "net_pct": 16.31
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "POPCAT",
+        "ex_ratio": 2.6,
+        "net_pct": 14.19
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "AT",
+        "ex_ratio": 2.14,
+        "net_pct": 23.61
+       },
+       {
+        "date": "2026-12-19",
+        "sym": "AAVE",
+        "ex_ratio": 2.65,
+        "net_pct": 7.09
+       }
+      ],
+      "skipped_symbol_trades": []
+     }
+    }
+   }
+  },
+  "S2_delay1h_slip010_fee030": {
+   "label": "Realistic +1h delay + 0.10% slippage (0.30% total RT)",
+   "rules": {
+    "HYP_A": {
+     "ALL_108d": {
+      "n_signals": 115,
+      "n_entered": 102,
+      "n_skipped_cap": 13,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 61,
+      "trade_level": {
+       "n": 102,
+       "win_rate_pct": 65.69,
+       "mean_pct": 4.238,
+       "median_pct": 4.408,
+       "sd_pct": 12.859,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 2.778,
+       "sl_hits": 9,
+       "sl_hit_rate_pct": 8.82
+      },
+      "cluster_ew": {
+       "k": 61,
+       "mean_pct": 3.253,
+       "median_pct": 2.956,
+       "positive_days": 36,
+       "positive_day_rate_pct": 59.02,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "sd_pct": 12.451,
+       "t_stat": 2.04,
+       "p_value": 0.04571,
+       "ci95_pct": [
+        0.064,
+        6.442
+       ]
+      },
+      "cumulative_return_pct": 270.07,
+      "final_equity_x": 3.7007,
+      "mdd_realized_pct": -18.13,
+      "mdd_hourly_close_pct": -22.4,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -2.09
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.8
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.23
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.87
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.68
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.01
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.37
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -4.06
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.96
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.02
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.76
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "IS_2025_03_to_2026_04": {
+      "n_signals": 64,
+      "n_entered": 59,
+      "n_skipped_cap": 5,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 37,
+      "trade_level": {
+       "n": 59,
+       "win_rate_pct": 61.02,
+       "mean_pct": 2.984,
+       "median_pct": 3.365,
+       "sd_pct": 11.97,
+       "min_pct": -15.3,
+       "max_pct": 49.054,
+       "profit_factor": 2.055,
+       "sl_hits": 7,
+       "sl_hit_rate_pct": 11.86
+      },
+      "cluster_ew": {
+       "k": 37,
+       "mean_pct": 1.634,
+       "median_pct": 2.956,
+       "positive_days": 21,
+       "positive_day_rate_pct": 56.76,
+       "min_pct": -15.3,
+       "max_pct": 27.731,
+       "sd_pct": 9.915,
+       "t_stat": 1.002,
+       "p_value": 0.32287,
+       "ci95_pct": [
+        -1.672,
+        4.94
+       ]
+      },
+      "cumulative_return_pct": 69.32,
+      "final_equity_x": 1.6932,
+      "mdd_realized_pct": -18.13,
+      "mdd_hourly_close_pct": -22.4,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -2.09
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.8
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.23
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.87
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "OOS_2026_05_to_12": {
+      "n_signals": 51,
+      "n_entered": 43,
+      "n_skipped_cap": 8,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 24,
+      "trade_level": {
+       "n": 43,
+       "win_rate_pct": 72.09,
+       "mean_pct": 5.959,
+       "median_pct": 5.037,
+       "sd_pct": 13.948,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 4.363,
+       "sl_hits": 2,
+       "sl_hit_rate_pct": 4.65
+      },
+      "cluster_ew": {
+       "k": 24,
+       "mean_pct": 5.749,
+       "median_pct": 2.738,
+       "positive_days": 15,
+       "positive_day_rate_pct": 62.5,
+       "min_pct": -10.826,
+       "max_pct": 67.626,
+       "sd_pct": 15.486,
+       "t_stat": 1.819,
+       "p_value": 0.08201,
+       "ci95_pct": [
+        -0.79,
+        12.288
+       ]
+      },
+      "cumulative_return_pct": 118.56,
+      "final_equity_x": 2.1856,
+      "mdd_realized_pct": -7.05,
+      "mdd_hourly_close_pct": -11.23,
+      "skipped_cap_trades": [
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.68
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.01
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.37
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -4.06
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.96
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.02
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.76
+       }
+      ],
+      "skipped_symbol_trades": []
+     }
+    },
+    "Baseline": {
+     "ALL_108d": {
+      "n_signals": 263,
+      "n_entered": 204,
+      "n_skipped_cap": 59,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 92,
+      "trade_level": {
+       "n": 204,
+       "win_rate_pct": 57.84,
+       "mean_pct": 1.661,
+       "median_pct": 2.358,
+       "sd_pct": 11.867,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 1.468,
+       "sl_hits": 29,
+       "sl_hit_rate_pct": 14.22
+      },
+      "cluster_ew": {
+       "k": 92,
+       "mean_pct": 1.538,
+       "median_pct": 1.916,
+       "positive_days": 49,
+       "positive_day_rate_pct": 53.26,
+       "min_pct": -15.3,
+       "max_pct": 39.184,
+       "sd_pct": 9.319,
+       "t_stat": 1.583,
+       "p_value": 0.11698,
+       "ci95_pct": [
+        -0.392,
+        3.467
+       ]
+      },
+      "cumulative_return_pct": 151.13,
+      "final_equity_x": 2.5113,
+      "mdd_realized_pct": -49.43,
+      "mdd_hourly_close_pct": -53.12,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-09-02",
+        "sym": "USELESS",
+        "ex_ratio": 3.77,
+        "net_pct": 6.08
+       },
+       {
+        "date": "2025-09-02",
+        "sym": "POPCAT",
+        "ex_ratio": 3.13,
+        "net_pct": -0.94
+       },
+       {
+        "date": "2025-11-15",
+        "sym": "USELESS",
+        "ex_ratio": 2.14,
+        "net_pct": 25.78
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "UNI",
+        "ex_ratio": 2.7,
+        "net_pct": 7.99
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "AAVE",
+        "ex_ratio": 2.4,
+        "net_pct": 3.68
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "ENA",
+        "ex_ratio": 5.04,
+        "net_pct": -3.83
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.05,
+        "net_pct": 23.18
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -2.09
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "POPCAT",
+        "ex_ratio": 2.98,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "ENA",
+        "ex_ratio": 2.22,
+        "net_pct": -1.29
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "UNI",
+        "ex_ratio": 6.06,
+        "net_pct": 4.95
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.8
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.23
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "SPX",
+        "ex_ratio": 2.72,
+        "net_pct": 0.81
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.87
+       },
+       {
+        "date": "2026-03-20",
+        "sym": "AAVE",
+        "ex_ratio": 3.53,
+        "net_pct": 4.79
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "AZTEC",
+        "ex_ratio": 3.63,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "BRETT",
+        "ex_ratio": 3.37,
+        "net_pct": 3.11
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "CRV",
+        "ex_ratio": 3.26,
+        "net_pct": 2.85
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "SOON",
+        "ex_ratio": 3.0,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "STABLE",
+        "ex_ratio": 2.77,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "ONDO",
+        "ex_ratio": 2.45,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "UB",
+        "ex_ratio": 2.44,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-27",
+        "sym": "UP",
+        "ex_ratio": 2.01,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.68
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "HOME",
+        "ex_ratio": 3.49,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "ESP",
+        "ex_ratio": 2.86,
+        "net_pct": 18.13
+       },
+       {
+        "date": "2026-06-23",
+        "sym": "ENA",
+        "ex_ratio": 2.61,
+        "net_pct": 9.81
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "TRUST",
+        "ex_ratio": 5.2,
+        "net_pct": -1.58
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "STABLE",
+        "ex_ratio": 4.23,
+        "net_pct": 6.96
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "LDO",
+        "ex_ratio": 3.96,
+        "net_pct": 3.68
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "UB",
+        "ex_ratio": 3.94,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "PEPE",
+        "ex_ratio": 2.42,
+        "net_pct": -4.21
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "TRUST",
+        "ex_ratio": 4.98,
+        "net_pct": -8.08
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "USELESS",
+        "ex_ratio": 4.22,
+        "net_pct": 0.47
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AAVE",
+        "ex_ratio": 3.74,
+        "net_pct": 1.36
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "ZKP",
+        "ex_ratio": 3.26,
+        "net_pct": -1.14
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "UP",
+        "ex_ratio": 2.68,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.01
+       },
+       {
+        "date": "2026-11-01",
+        "sym": "ESP",
+        "ex_ratio": 4.76,
+        "net_pct": 3.6
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "POPCAT",
+        "ex_ratio": 4.26,
+        "net_pct": 4.52
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "UNI",
+        "ex_ratio": 3.17,
+        "net_pct": 3.52
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.37
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -4.06
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.96
+       },
+       {
+        "date": "2026-11-10",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": 11.02
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "AAVE",
+        "ex_ratio": 3.82,
+        "net_pct": 4.93
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.02
+       },
+       {
+        "date": "2026-11-19",
+        "sym": "UP",
+        "ex_ratio": 2.33,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-11-28",
+        "sym": "DNA",
+        "ex_ratio": 3.18,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.76
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.42,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ESP",
+        "ex_ratio": 3.34,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "FLOCK",
+        "ex_ratio": 2.87,
+        "net_pct": 16.21
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "POPCAT",
+        "ex_ratio": 2.6,
+        "net_pct": 14.09
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "AT",
+        "ex_ratio": 2.14,
+        "net_pct": 23.51
+       },
+       {
+        "date": "2026-12-19",
+        "sym": "AAVE",
+        "ex_ratio": 2.65,
+        "net_pct": 6.99
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "IS_2025_03_to_2026_04": {
+      "n_signals": 141,
+      "n_entered": 124,
+      "n_skipped_cap": 17,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 59,
+      "trade_level": {
+       "n": 124,
+       "win_rate_pct": 53.23,
+       "mean_pct": 0.584,
+       "median_pct": 1.177,
+       "sd_pct": 11.027,
+       "min_pct": -15.3,
+       "max_pct": 49.054,
+       "profit_factor": 1.15,
+       "sl_hits": 18,
+       "sl_hit_rate_pct": 14.52
+      },
+      "cluster_ew": {
+       "k": 59,
+       "mean_pct": 0.716,
+       "median_pct": 1.032,
+       "positive_days": 31,
+       "positive_day_rate_pct": 52.54,
+       "min_pct": -15.3,
+       "max_pct": 20.455,
+       "sd_pct": 8.71,
+       "t_stat": 0.632,
+       "p_value": 0.53016,
+       "ci95_pct": [
+        -1.554,
+        2.986
+       ]
+      },
+      "cumulative_return_pct": 14.06,
+      "final_equity_x": 1.1406,
+      "mdd_realized_pct": -49.43,
+      "mdd_hourly_close_pct": -53.12,
+      "skipped_cap_trades": [
+       {
+        "date": "2025-09-02",
+        "sym": "USELESS",
+        "ex_ratio": 3.77,
+        "net_pct": 6.08
+       },
+       {
+        "date": "2025-09-02",
+        "sym": "POPCAT",
+        "ex_ratio": 3.13,
+        "net_pct": -0.94
+       },
+       {
+        "date": "2025-11-15",
+        "sym": "USELESS",
+        "ex_ratio": 2.14,
+        "net_pct": 25.78
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "UNI",
+        "ex_ratio": 2.7,
+        "net_pct": 7.99
+       },
+       {
+        "date": "2025-12-03",
+        "sym": "AAVE",
+        "ex_ratio": 2.4,
+        "net_pct": 3.68
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "ENA",
+        "ex_ratio": 5.04,
+        "net_pct": -3.83
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.05,
+        "net_pct": 23.18
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2025-12-30",
+        "sym": "CRV",
+        "ex_ratio": 2.1,
+        "net_pct": -2.09
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "POPCAT",
+        "ex_ratio": 2.98,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-02-14",
+        "sym": "ENA",
+        "ex_ratio": 2.22,
+        "net_pct": -1.29
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "UNI",
+        "ex_ratio": 6.06,
+        "net_pct": 4.95
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "ONDO",
+        "ex_ratio": 3.1,
+        "net_pct": 4.8
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "LINK",
+        "ex_ratio": 3.07,
+        "net_pct": 4.23
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "SPX",
+        "ex_ratio": 2.72,
+        "net_pct": 0.81
+       },
+       {
+        "date": "2026-02-26",
+        "sym": "AZTEC",
+        "ex_ratio": 2.24,
+        "net_pct": 18.87
+       },
+       {
+        "date": "2026-03-20",
+        "sym": "AAVE",
+        "ex_ratio": 3.53,
+        "net_pct": 4.79
+       }
+      ],
+      "skipped_symbol_trades": []
+     },
+     "OOS_2026_05_to_12": {
+      "n_signals": 122,
+      "n_entered": 80,
+      "n_skipped_cap": 42,
+      "n_skipped_symbol_open": 0,
+      "k_entered_dates": 33,
+      "trade_level": {
+       "n": 80,
+       "win_rate_pct": 65.0,
+       "mean_pct": 3.33,
+       "median_pct": 4.681,
+       "sd_pct": 12.957,
+       "min_pct": -15.3,
+       "max_pct": 67.626,
+       "profit_factor": 2.105,
+       "sl_hits": 11,
+       "sl_hit_rate_pct": 13.75
+      },
+      "cluster_ew": {
+       "k": 33,
+       "mean_pct": 3.006,
+       "median_pct": 2.42,
+       "positive_days": 18,
+       "positive_day_rate_pct": 54.55,
+       "min_pct": -15.3,
+       "max_pct": 39.184,
+       "sd_pct": 10.294,
+       "t_stat": 1.678,
+       "p_value": 0.10318,
+       "ci95_pct": [
+        -0.644,
+        6.656
+       ]
+      },
+      "cumulative_return_pct": 120.17,
+      "final_equity_x": 2.2017,
+      "mdd_realized_pct": -15.0,
+      "mdd_hourly_close_pct": -15.03,
+      "skipped_cap_trades": [
+       {
+        "date": "2026-05-23",
+        "sym": "AZTEC",
+        "ex_ratio": 3.63,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "BRETT",
+        "ex_ratio": 3.37,
+        "net_pct": 3.11
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "CRV",
+        "ex_ratio": 3.26,
+        "net_pct": 2.85
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "SOON",
+        "ex_ratio": 3.0,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "STABLE",
+        "ex_ratio": 2.77,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "ONDO",
+        "ex_ratio": 2.45,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-23",
+        "sym": "UB",
+        "ex_ratio": 2.44,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-05-27",
+        "sym": "UP",
+        "ex_ratio": 2.01,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "PLUME",
+        "ex_ratio": 11.01,
+        "net_pct": 1.68
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "HOME",
+        "ex_ratio": 3.49,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-06-17",
+        "sym": "ESP",
+        "ex_ratio": 2.86,
+        "net_pct": 18.13
+       },
+       {
+        "date": "2026-06-23",
+        "sym": "ENA",
+        "ex_ratio": 2.61,
+        "net_pct": 9.81
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "TRUST",
+        "ex_ratio": 5.2,
+        "net_pct": -1.58
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "STABLE",
+        "ex_ratio": 4.23,
+        "net_pct": 6.96
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "LDO",
+        "ex_ratio": 3.96,
+        "net_pct": 3.68
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "UB",
+        "ex_ratio": 3.94,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-08-01",
+        "sym": "PEPE",
+        "ex_ratio": 2.42,
+        "net_pct": -4.21
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "TRUST",
+        "ex_ratio": 4.98,
+        "net_pct": -8.08
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "USELESS",
+        "ex_ratio": 4.22,
+        "net_pct": 0.47
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AAVE",
+        "ex_ratio": 3.74,
+        "net_pct": 1.36
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "ZKP",
+        "ex_ratio": 3.26,
+        "net_pct": -1.14
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "UP",
+        "ex_ratio": 2.68,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-10-26",
+        "sym": "AXIS",
+        "ex_ratio": 2.16,
+        "net_pct": 41.01
+       },
+       {
+        "date": "2026-11-01",
+        "sym": "ESP",
+        "ex_ratio": 4.76,
+        "net_pct": 3.6
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "POPCAT",
+        "ex_ratio": 4.26,
+        "net_pct": 4.52
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "UNI",
+        "ex_ratio": 3.17,
+        "net_pct": 3.52
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "LDO",
+        "ex_ratio": 2.82,
+        "net_pct": 0.37
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "AAVE",
+        "ex_ratio": 2.74,
+        "net_pct": -4.06
+       },
+       {
+        "date": "2026-11-04",
+        "sym": "PEPE",
+        "ex_ratio": 2.58,
+        "net_pct": -2.96
+       },
+       {
+        "date": "2026-11-10",
+        "sym": "PEPE",
+        "ex_ratio": 2.52,
+        "net_pct": 11.02
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "AAVE",
+        "ex_ratio": 3.82,
+        "net_pct": 4.93
+       },
+       {
+        "date": "2026-11-13",
+        "sym": "CRV",
+        "ex_ratio": 2.77,
+        "net_pct": 16.02
+       },
+       {
+        "date": "2026-11-19",
+        "sym": "UP",
+        "ex_ratio": 2.33,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-11-28",
+        "sym": "DNA",
+        "ex_ratio": 3.18,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "BTW",
+        "ex_ratio": 6.59,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ENA",
+        "ex_ratio": 3.76,
+        "net_pct": 10.76
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "PIEVERSE",
+        "ex_ratio": 3.42,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "ESP",
+        "ex_ratio": 3.34,
+        "net_pct": -15.3
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "FLOCK",
+        "ex_ratio": 2.87,
+        "net_pct": 16.21
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "POPCAT",
+        "ex_ratio": 2.6,
+        "net_pct": 14.09
+       },
+       {
+        "date": "2026-12-04",
+        "sym": "AT",
+        "ex_ratio": 2.14,
+        "net_pct": 23.51
+       },
+       {
+        "date": "2026-12-19",
+        "sym": "AAVE",
+        "ex_ratio": 2.65,
+        "net_pct": 6.99
+       }
+      ],
+      "skipped_symbol_trades": []
+     }
+    }
+   }
+  }
+ },
+ "published_funding_included_reference": {
+  "HYP_A": {
+   "ALL_108d": {
+    "n": 115,
+    "k": 61,
+    "trade_level": {
+     "n": 115,
+     "win_rate_pct": 66.96,
+     "mean_pct": 4.088,
+     "median_pct": 3.636,
+     "sd_pct": 12.5,
+     "min_pct": -15.293,
+     "max_pct": 67.481,
+     "profit_factor": 2.743,
+     "sl_hits": 10,
+     "sl_hit_rate_pct": 8.7
+    },
+    "cluster_ew": {
+     "k": 61,
+     "mean_pct": 3.32,
+     "median_pct": 2.576,
+     "positive_days": 39,
+     "positive_day_rate_pct": 63.93,
+     "min_pct": -15.285,
+     "max_pct": 67.481,
+     "sd_pct": 12.075,
+     "t_stat": 2.147,
+     "p_value": 0.03582,
+     "ci95_pct": [
+      0.227,
+      6.412
+     ]
+    },
+    "portfolio_unconstrained_top3_cap50": {
+     "n_groups": 61,
+     "n_trades": 102,
+     "cumulative_return_pct": 346.56,
+     "final_equity_x": 4.4656,
+     "mdd_realized_pct": -22.77,
+     "mdd_hourly_close_pct": -29.35,
+     "worst_cluster_pct": -12.06,
+     "best_cluster_pct": 33.74,
+     "avg_cluster_gap_days": 10.65,
+     "sharpe_ann_cluster": 1.979,
+     "calmar_cum_over_mdd_realized": 15.219
+    }
+   },
+   "IS_2025_03_to_2026_04": {
+    "n": 64,
+    "k": 37,
+    "trade_level": {
+     "n": 64,
+     "win_rate_pct": 65.62,
+     "mean_pct": 3.087,
+     "median_pct": 3.404,
+     "sd_pct": 11.612,
+     "min_pct": -15.293,
+     "max_pct": 49.305,
+     "profit_factor": 2.142,
+     "sl_hits": 7,
+     "sl_hit_rate_pct": 10.94
+    },
+    "cluster_ew": {
+     "k": 37,
+     "mean_pct": 1.926,
+     "median_pct": 2.988,
+     "positive_days": 24,
+     "positive_day_rate_pct": 64.86,
+     "min_pct": -15.285,
+     "max_pct": 27.578,
+     "sd_pct": 9.735,
+     "t_stat": 1.204,
+     "p_value": 0.23655,
+     "ci95_pct": [
+      -1.319,
+      5.172
+     ]
+    },
+    "portfolio_unconstrained_top3_cap50": {
+     "n_groups": 37,
+     "n_trades": 59,
+     "cumulative_return_pct": 97.69,
+     "final_equity_x": 1.9769,
+     "mdd_realized_pct": -22.77,
+     "mdd_hourly_close_pct": -29.35,
+     "worst_cluster_pct": -12.06,
+     "best_cluster_pct": 27.578,
+     "avg_cluster_gap_days": 10.5,
+     "sharpe_ann_cluster": 1.612,
+     "calmar_cum_over_mdd_realized": 4.29
+    }
+   },
+   "OOS_2026_05_to_12": {
+    "n": 51,
+    "k": 24,
+    "trade_level": {
+     "n": 51,
+     "win_rate_pct": 68.63,
+     "mean_pct": 5.344,
+     "median_pct": 4.564,
+     "sd_pct": 13.545,
+     "min_pct": -15.17,
+     "max_pct": 67.481,
+     "profit_factor": 3.815,
+     "sl_hits": 3,
+     "sl_hit_rate_pct": 5.88
+    },
+    "cluster_ew": {
+     "k": 24,
+     "mean_pct": 5.468,
+     "median_pct": 2.241,
+     "positive_days": 15,
+     "positive_day_rate_pct": 62.5,
+     "min_pct": -7.78,
+     "max_pct": 67.481,
+     "sd_pct": 14.97,
+     "t_stat": 1.789,
+     "p_value": 0.08672,
+     "ci95_pct": [
+      -0.853,
+      11.789
+     ]
+    },
+    "portfolio_unconstrained_top3_cap50": {
+     "n_groups": 24,
+     "n_trades": 43,
+     "cumulative_return_pct": 125.88,
+     "final_equity_x": 2.2588,
+     "mdd_realized_pct": -8.16,
+     "mdd_hourly_close_pct": -14.24,
+     "worst_cluster_pct": -5.06,
+     "best_cluster_pct": 33.74,
+     "avg_cluster_gap_days": 9.13,
+     "sharpe_ann_cluster": 2.679,
+     "calmar_cum_over_mdd_realized": 15.423
+    }
+   }
+  },
+  "Baseline": {
+   "ALL_108d": {
+    "n": 263,
+    "k": 92,
+    "trade_level": {
+     "n": 263,
+     "win_rate_pct": 56.65,
+     "mean_pct": 1.172,
+     "median_pct": 1.935,
+     "sd_pct": 11.768,
+     "min_pct": -15.919,
+     "max_pct": 67.481,
+     "profit_factor": 1.307,
+     "sl_hits": 45,
+     "sl_hit_rate_pct": 17.11
+    },
+    "cluster_ew": {
+     "k": 92,
+     "mean_pct": 1.129,
+     "median_pct": -0.089,
+     "positive_days": 45,
+     "positive_day_rate_pct": 48.91,
+     "min_pct": -15.244,
+     "max_pct": 26.14,
+     "sd_pct": 8.279,
+     "t_stat": 1.308,
+     "p_value": 0.1943,
+     "ci95_pct": [
+      -0.586,
+      2.843
+     ]
+    },
+    "portfolio_unconstrained_top3_cap50": {
+     "n_groups": 92,
+     "n_trades": 204,
+     "cumulative_return_pct": 133.82,
+     "final_equity_x": 2.3382,
+     "mdd_realized_pct": -59.02,
+     "mdd_hourly_close_pct": -63.51,
+     "worst_cluster_pct": -15.244,
+     "best_cluster_pct": 26.14,
+     "avg_cluster_gap_days": 7.22,
+     "sharpe_ann_cluster": 1.114,
+     "calmar_cum_over_mdd_realized": 2.267
+    }
+   },
+   "IS_2025_03_to_2026_04": {
+    "n": 141,
+    "k": 59,
+    "trade_level": {
+     "n": 141,
+     "win_rate_pct": 55.32,
+     "mean_pct": 0.969,
+     "median_pct": 1.338,
+     "sd_pct": 10.805,
+     "min_pct": -15.293,
+     "max_pct": 49.305,
+     "profit_factor": 1.268,
+     "sl_hits": 19,
+     "sl_hit_rate_pct": 13.48
+    },
+    "cluster_ew": {
+     "k": 59,
+     "mean_pct": 0.883,
+     "median_pct": -0.064,
+     "positive_days": 29,
+     "positive_day_rate_pct": 49.15,
+     "min_pct": -15.244,
+     "max_pct": 20.058,
+     "sd_pct": 8.506,
+     "t_stat": 0.797,
+     "p_value": 0.42844,
+     "ci95_pct": [
+      -1.334,
+      3.1
+     ]
+    },
+    "portfolio_unconstrained_top3_cap50": {
+     "n_groups": 59,
+     "n_trades": 124,
+     "cumulative_return_pct": 8.14,
+     "final_equity_x": 1.0814,
+     "mdd_realized_pct": -59.02,
+     "mdd_hourly_close_pct": -63.51,
+     "worst_cluster_pct": -15.244,
+     "best_cluster_pct": 20.058,
+     "avg_cluster_gap_days": 6.67,
+     "sharpe_ann_cluster": 0.404,
+     "calmar_cum_over_mdd_realized": 0.138
+    }
+   },
+   "OOS_2026_05_to_12": {
+    "n": 122,
+    "k": 33,
+    "trade_level": {
+     "n": 122,
+     "win_rate_pct": 58.2,
+     "mean_pct": 1.407,
+     "median_pct": 2.009,
+     "sd_pct": 12.834,
+     "min_pct": -15.919,
+     "max_pct": 67.481,
+     "profit_factor": 1.348,
+     "sl_hits": 26,
+     "sl_hit_rate_pct": 21.31
+    },
+    "cluster_ew": {
+     "k": 33,
+     "mean_pct": 1.568,
+     "median_pct": -0.491,
+     "positive_days": 16,
+     "positive_day_rate_pct": 48.48,
+     "min_pct": -15.221,
+     "max_pct": 26.14,
+     "sd_pct": 7.968,
+     "t_stat": 1.13,
+     "p_value": 0.26673,
+     "ci95_pct": [
+      -1.257,
+      4.393
+     ]
+    },
+    "portfolio_unconstrained_top3_cap50": {
+     "n_groups": 33,
+     "n_trades": 80,
+     "cumulative_return_pct": 116.21,
+     "final_equity_x": 2.1621,
+     "mdd_realized_pct": -12.82,
+     "mdd_hourly_close_pct": -22.8,
+     "worst_cluster_pct": -7.966,
+     "best_cluster_pct": 26.14,
+     "avg_cluster_gap_days": 6.84,
+     "sharpe_ann_cluster": 2.422,
+     "calmar_cum_over_mdd_realized": 9.066
+    }
+   }
+  }
+ },
+ "validation_S0_vs_bear3y_results": {
+  "checked": 263,
+  "mismatches": 0,
+  "examples": []
+ }
+}

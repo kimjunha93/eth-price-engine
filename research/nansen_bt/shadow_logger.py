@@ -10,8 +10,20 @@ Rule: BTC < 50MA (free OKX BTC-USDT daily check) -> scan 52 tokens via Nansen hi
   WATCH       = 관찰 구간(기준선 직전) / NONE = 관망
   모든 shadow_log.jsonl 행 · shadow_snapshot.json 토큰에 hyp_a_pass / tier / r24_prior_pct / is_repeat_open 부착.
   `--reclassify`: 로컬 파일만으로 태그 소급 부착 + 스냅샷·요약 재생성 (네트워크 0 · Nansen 크레딧 0).
+
+2027-01-02 감사 지적 5건 수정 (commit f59d626 감사 반영 · 규칙 동결):
+  1. 레짐: OKX BTC-USDT 1Dutc 의 '확정 전일' 종가 < 전일까지 MA50 만 사용 (당일 진행 중 봉 제외 · regime_from_daily).
+  2. is_repeat_open 집행: 중복 진입 행은 is_repeat_open=True · counted_in_portfolio=False 로 원본 보존하되
+     활성 포트폴리오/요약 카운트(open_count·hyp_a_open_count·counts.hyp_a 등)에서 제외. 중복 행은 이후 판정에서도 포지션으로 치지 않음.
+  3. r24 룩어헤드 제거: 스캔 시점 롤링 change_24h_pct 폴백 삭제. 마감된 전일 UTC 일봉을 못 구하면 r24_prior_pct=None ·
+     tier="DATA_MISSING" (HYP_A 통과 판정 금지). DATA_MISSING 행에는 스냅샷 change_24h_pct 프록시도 되붙이지 않음.
+  4. 스캔 실패 가드 + 1H 결측 검사: Nansen 호출 실패율 > 50% 또는 OKX 가격 호출 전부 실패 → scan_status="FAILED" + stderr 경고.
+     1H 채점은 72봉 타임스탬프가 start+i*3600000 으로 연속(내부 결측 0)일 때만 사용, 한 봉이라도 비면 일봉 d·d+1·d+2 폴백.
+  5. 원자적 쓰기 + flock + 실행 가드: shadow_log.jsonl/snapshot/summary 는 temp 파일+fsync+os.replace 로 쓰고,
+     읽기→수정→쓰기 전체를 .shadow_logger.lock flock 으로 보호. 00:05 UTC 이전 실행은 거부(--allow-early 로만 우회),
+     같은 (date, sym) 행은 재실행해도 두 번 append 되지 않음.
 All prices are OKX USDT (free public API, no key, 0 Nansen credits):
-  - BTC regime: OKX BTC-USDT 1Dutc daily candles (last close vs 50MA)
+  - BTC regime: OKX BTC-USDT 1Dutc daily candles — confirmed prior-day close vs prior-day 50MA (today's in-progress candle excluded)
   - per-symbol price: OKX SWAP bulk ticker (SYM-USDT-SWAP last / open24h)
   - 72h scoring (2027-01-02 표준화 · bear3y_oos_validation / run_2022_stress 와 동일 규칙):
       OKX SYM-USDT-SWAP(현물 폴백) 1H 캔들 [d 00:00 UTC, d+72h] 72봉. 진입일(d) 고가 포함해
@@ -22,9 +34,15 @@ All prices are OKX USDT (free public API, no key, 0 Nansen credits):
 Also writes shadow_snapshot.json with every scanned token's raw result (all 52: swap_only 43 + eth_major 9)
 so the '온체인 입금 숏' mini-app can show a full 52-token signal board.
 """
-import json, os, sys, time, statistics, urllib.request, urllib.error
+import json, os, sys, time, statistics, tempfile, urllib.request, urllib.error
+from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor
+
+try:
+    import fcntl
+except Exception:   # non-POSIX fallback (lock becomes a no-op)
+    fcntl = None
 
 BASE = "research/nansen_bt"
 UNIVERSE_PATH = os.path.join(BASE, "universe.json")
@@ -67,6 +85,9 @@ HYP_A_INFLOW_USD = 300_000.0
 HYP_A_R24_MIN_PCT = -5.0
 REPEAT_OPEN_WINDOW_H = 72      # 같은 종목 open 보유가 이 시간 안에 있으면 is_repeat_open=True
 TIER_RULE = "HYP_A_v1"
+EXEC_GUARD_UTC_MINUTES = 5     # 00:05 UTC 이전 실행 거부 (UTC 일봉 00:00 미마감) · --allow-early 로 우회
+SCAN_FAIL_RATIO = 0.5          # Nansen 호출 실패율이 50% 초과면 scan_status="FAILED"
+TIER_DATA_MISSING = "DATA_MISSING"   # 직전 UTC 일봉(확정) 24h 수익률 미확보 → 추정하지 않고 별도 tier
 
 def get_json(url, timeout=12):
     req = urllib.request.Request(url, headers={"User-Agent": "onchain-short-shadow/1.0"})
@@ -106,10 +127,28 @@ def load_log():
                 out.append(json.loads(line))
     return out
 
+def dedupe_rows_by_key(rows):
+    """같은 (date, sym) 행이 두 번 들어오면 첫 행만 남긴다(같은 날 재실행 중복 append 방지).
+    반환: (kept_rows, dropped_keys)."""
+    seen = set()
+    kept = []
+    dropped = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        key = (r.get("date"), r.get("sym"))
+        if key in seen:
+            dropped.append(key)
+            continue
+        seen.add(key)
+        kept.append(r)
+    return kept, dropped
+
 def save_log(rows):
-    with open(LOG_PATH, "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    kept, _dropped = dedupe_rows_by_key(rows)
+    text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept)
+    atomic_write_text(LOG_PATH, text)
+    return _dropped
 
 def load_json(path, default):
     try:
@@ -117,6 +156,75 @@ def load_json(path, default):
             return json.load(f)
     except Exception:
         return default
+
+# ---------- 원자적 쓰기 + 파일 락 (동시 실행/중단으로 인한 손실·손상 방지) ----------
+
+def _shadow_lock_path():
+    d = os.path.dirname(os.path.abspath(LOG_PATH)) or "."
+    return os.path.join(d, ".shadow_logger.lock")
+
+@contextmanager
+def shadow_file_lock():
+    """shadow_log/snapshot/summary 읽기→수정→쓰기 전체를 배타 락(flock)으로 감싼다."""
+    path = _shadow_lock_path()
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o644)
+    try:
+        if fcntl is not None:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX)
+            except Exception:
+                pass
+        yield
+    finally:
+        if fcntl is not None:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            except Exception:
+                pass
+        os.close(fd)
+
+def atomic_write_text(path, text):
+    """temp 파일에 쓰고 fsync → os.replace 원자적 교체. 중간에 죽어도 기존 파일은 온전하다."""
+    directory = os.path.dirname(os.path.abspath(path)) or "."
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix="." + os.path.basename(path) + ".", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+        try:
+            dfd = os.open(directory, os.O_RDONLY)
+            try:
+                os.fsync(dfd)
+            finally:
+                os.close(dfd)
+        except Exception:
+            pass
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except Exception:
+            pass
+        raise
+
+def atomic_write_json(path, obj):
+    atomic_write_text(path, json.dumps(obj, ensure_ascii=False, indent=2))
+
+def _now_utc():
+    return datetime.now(timezone.utc)
+
+def check_execution_time(now_utc, allow_early=False):
+    """00:05 UTC 이전 실행 거부(일봉 00:00 UTC 미마감 · 스캔 시점 부정확). --allow-early 로만 우회.
+    반환: (ok, message)."""
+    if allow_early:
+        return True, None
+    if (now_utc.hour, now_utc.minute) < (0, EXEC_GUARD_UTC_MINUTES):
+        return False, ("refusing pre-00:%02d UTC run at %s (UTC daily candle / prior-day 24h return not settled; "
+                       "pass --allow-early to override)" % (EXEC_GUARD_UTC_MINUTES, now_utc.isoformat()))
+    return True, None
 
 def okx_inst_id(sym):
     return f"{sym}-{CURRENCY}-SWAP"
@@ -203,8 +311,23 @@ def fetch_okx_1h_window(inst, start_ms, hold_h=HOLD_H, timeout=15):
         after = oldest
     return [bars[t] for t in sorted(bars)]
 
+def is_contiguous_1h(bars, start_ms, n=HOLD_H):
+    """bars[0..n-1] 타임스탬프가 start_ms + i*3600000 으로 정확히 연속인지(내부 결측 0)."""
+    if not bars or len(bars) < n:
+        return False
+    try:
+        if int(bars[0][0]) != int(start_ms):
+            return False
+        for i in range(n - 1):
+            if int(bars[i + 1][0]) - int(bars[i][0]) != 3600000:
+                return False
+    except Exception:
+        return False
+    return True
+
 def get_okx_1h_bars(sym, date_utc, hold_h=HOLD_H):
-    """신호일 d 00:00 UTC부터 hold_h시간 OKX 1H 봉. 선물(SWAP) 우선 · 현물 폴백. 72봉(진입시각 시작) 미확보 시 [] → 일봉 폴백."""
+    """신호일 d 00:00 UTC부터 hold_h시간 OKX 1H 봉(정확히 연속인 hold_h개만). 선물(SWAP) 우선 · 현물 폴백.
+    중간 1H 봉이 하나라도 비면(타임스탬프 간격 != 3600000ms) 그 inst 결과를 버리고 [] → 일봉 폴백."""
     d = _parse_date(date_utc or "")
     if d is None:
         return []
@@ -214,7 +337,7 @@ def get_okx_1h_bars(sym, date_utc, hold_h=HOLD_H):
             bars = fetch_okx_1h_window(inst, start_ms, hold_h=hold_h)
         except Exception:
             bars = []
-        if len(bars) >= hold_h and bars[0][0] == start_ms:
+        if is_contiguous_1h(bars, start_ms, hold_h):
             return bars[:hold_h]
     return []
 
@@ -241,6 +364,9 @@ def score_open_row_72h(row, now_utc):
     sl_px = p0 * (1.0 + SL_PCT / 100.0)
 
     bars = get_okx_1h_bars(row.get("sym"), row.get("date"))
+    entry_ms = int(entry_dt.timestamp() * 1000)
+    if bars and not is_contiguous_1h(bars, entry_ms, HOLD_H):
+        bars = []   # 1H 내부 결측(간격 != 3600000ms) → 일봉 d·d+1·d+2 폴백
     if bars:
         hit_sl = False
         exit_h = HOLD_H
@@ -311,16 +437,24 @@ def build_scan_fields(entry_price, scan_price_usd, scan_at_utc):
         "entry_gap_pct": gap,
     }
 
-def get_btc_regime():
-    """OKX BTC-USDT 1Dutc 일봉: 마지막 종가(당일 진행 중 봉이면 현재가) vs 50일선 (USDT)."""
-    candles = okx_daily_candles(OKX_BTC_INST, limit=60)
-    rows = sorted(candles.items())
+def regime_from_daily(candles, now_utc=None):
+    """확정 전일 UTC 종가 vs 전일까지의 MA50 — 당일 진행 중 봉은 절대 쓰지 않는다.
+    candles: okx_daily_candles() 결과 {'YYYY-MM-DD': (open, close, high, low)} (당일 진행 중 봉 포함 가능).
+    today(UTC) 이상 날짜의 봉을 제외하고, 남은 마지막 확정일 d-1 의 close < MA50(d-50..d-1) 이면 BEAR.
+    반환: (confirmed_date, confirmed_close, ma50, is_bear)."""
+    today = (now_utc or _now_utc()).strftime("%Y-%m-%d")
+    rows = sorted((d, c) for d, c in (candles or {}).items() if d < today)
     if len(rows) < 50:
-        raise RuntimeError("OKX BTC candles unavailable")
+        raise RuntimeError("OKX BTC confirmed daily candles < 50 (before %s)" % today)
     closes = [c[1] for _, c in rows]
     last_date, last_close = rows[-1][0], closes[-1]
     ma50 = statistics.mean(closes[-50:])
     return last_date, last_close, ma50, (last_close < ma50)
+
+def get_btc_regime():
+    """OKX BTC-USDT 1Dutc 일봉 — 전일 확정 종가 vs 전일까지의 50일선(당일 진행 중 봉 제외 · lookahead 0)."""
+    candles = okx_daily_candles(OKX_BTC_INST, limit=60)
+    return regime_from_daily(candles, _now_utc())
 
 # ---------- 52종 시그널 보드용 분류 로직 (0 크레딧, 순수 계산) ----------
 
@@ -408,13 +542,27 @@ def _parse_date(date_utc):
     except Exception:
         return None
 
+def counted_in_portfolio(row):
+    """이 행이 실제 모의 포트폴리오(활성 포지션·성과 요약)에 포함되는지.
+    is_repeat_open=True(중복 진입) 또는 counted_in_portfolio=False 인 행은 제외한다."""
+    if not isinstance(row, dict):
+        return False
+    if row.get("counted_in_portfolio") is False:
+        return False
+    if row.get("is_repeat_open") is True:
+        return False
+    return True
+
 def is_repeat_open(rows, sym, date_utc, window_h=REPEAT_OPEN_WINDOW_H):
-    """같은 종목에 72h 안 더 이른 날짜의 status == "open" 기록이 이미 있으면 True (중복 진입 방지)."""
+    """같은 종목에 72h 안 더 이른 날짜의 status == "open" '실제 포트폴리오' 기록이 이미 있으면 True.
+    중복 진입 행(is_repeat_open=True / counted_in_portfolio=False)은 포지션이 아니므로 판정에서 건너뜀."""
     d = _parse_date(date_utc)
     if d is None:
         return False
     for r in rows:
         if not isinstance(r, dict) or r.get("sym") != sym or r.get("status") != "open":
+            continue
+        if r.get("is_repeat_open") is True or r.get("counted_in_portfolio") is False:
             continue
         rd = _parse_date(r.get("date") or "")
         if rd is None or rd >= d:
@@ -425,8 +573,9 @@ def is_repeat_open(rows, sym, date_utc, window_h=REPEAT_OPEN_WINDOW_H):
     return False
 
 def tag_log_row(row, r24_prior_pct=None, r24_source=None, rows=None):
-    """로그 행에 가설 A 태그(r24_prior_pct / hyp_a_pass / tier)와 is_repeat_open 을 부착한다.
-    기존 필드는 건드리지 않고 추가만 한다. r24 값이 없으면 None 그대로 둔다(추정 금지)."""
+    """로그 행에 가설 A 태그(r24_prior_pct / hyp_a_pass / tier)와 is_repeat_open · counted_in_portfolio 를 부착한다.
+    기존 필드는 건드리지 않고 추가만 한다. r24 값이 없으면 None 그대로 둔다(추정 금지).
+    tier == DATA_MISSING 이고 r24 가 여전히 없으면 DATA_MISSING 을 유지한다(추정으로 덮지 않음)."""
     if r24_prior_pct is not None:
         r24 = r24_prior_pct
         src = r24_source
@@ -436,9 +585,14 @@ def tag_log_row(row, r24_prior_pct=None, r24_source=None, rows=None):
     row["r24_prior_pct"] = round(float(r24), 3) if r24 is not None else None
     row["r24_source"] = src if r24 is not None else None
     row["hyp_a_pass"] = hyp_a_pass(row.get("ex_inflow_usd"), row.get("ex_ratio"), row["r24_prior_pct"])
-    row["tier"] = classify_tier(row.get("ex_inflow_usd"), row.get("ex_ratio"), row["r24_prior_pct"])
+    if row.get("tier") == TIER_DATA_MISSING and row["r24_prior_pct"] is None:
+        row["tier"] = TIER_DATA_MISSING
+    else:
+        row["tier"] = classify_tier(row.get("ex_inflow_usd"), row.get("ex_ratio"), row["r24_prior_pct"])
     if "is_repeat_open" not in row:
         row["is_repeat_open"] = is_repeat_open(rows or [], row.get("sym"), row.get("date"))
+    if "counted_in_portfolio" not in row:
+        row["counted_in_portfolio"] = not bool(row.get("is_repeat_open"))
     return row
 
 def snapshot_chg_map(snapshot):
@@ -452,10 +606,13 @@ def snapshot_chg_map(snapshot):
 
 def tag_log_rows(rows, snapshot=None):
     """기존 로그 전체에 태그를 소급 부착(이미 r24 가 있으면 유지). 스냅샷의 change_24h_pct 가
-    같은 날짜 행에 있으면 r24 대용(proxy)으로만 쓴다 — 다른 날짜에는 절대 끌어쓰지 않는다."""
+    같은 날짜 행에 있으면 r24 대용(proxy)으로만 쓴다 — 다른 날짜에는 절대 끌어쓰지 않는다.
+    단, DATA_MISSING(확정 전일 일봉으로 r24 미확보) 행에는 프록시를 되붙이지 않는다(룩어헤드 금지)."""
     snap_date, chg = snapshot_chg_map(snapshot or {})
     for r in rows:
-        if r.get("r24_prior_pct") is None and r.get("date") == snap_date and r.get("sym") in chg:
+        if r.get("tier") == TIER_DATA_MISSING:
+            tag_log_row(r, rows=rows)
+        elif r.get("r24_prior_pct") is None and r.get("date") == snap_date and r.get("sym") in chg:
             tag_log_row(r, r24_prior_pct=chg[r["sym"]], r24_source="okx_ticker_change_24h_proxy", rows=rows)
         else:
             tag_log_row(r, rows=rows)
@@ -463,10 +620,10 @@ def tag_log_rows(rows, snapshot=None):
 
 def make_token(sym, chain, group, price_usd=None, change_24h_pct=None, ex_inflow_usd=None, ex_avg_usd=None,
                ex_ratio=None, r24_prior_pct=None, entry_price=None, sl_price=None, exit_due=None,
-               failed=False, is_repeat_open=False):
+               failed=False, is_repeat_open=False, tier_override=None):
     has_data = ex_inflow_usd is not None
     hyp = hyp_a_pass(ex_inflow_usd, ex_ratio, r24_prior_pct) if has_data else False
-    tier = classify_tier(ex_inflow_usd, ex_ratio, r24_prior_pct) if has_data else "NONE"
+    tier = (tier_override if tier_override else (classify_tier(ex_inflow_usd, ex_ratio, r24_prior_pct) if has_data else "NONE"))
     tok = {
         "sym": sym,
         "group": group,
@@ -481,10 +638,11 @@ def make_token(sym, chain, group, price_usd=None, change_24h_pct=None, ex_inflow
         "hyp_a_pass": hyp,
         "tier": tier,
         "is_repeat_open": bool(is_repeat_open),
+        "counted_in_portfolio": not bool(is_repeat_open),
         "score": proximity_score(ex_inflow_usd, ex_ratio) if has_data else 0.0,
         "missing_hint": None,
     }
-    if tier in ("HYP_A", "LEGACY_ONLY"):   # 기존 기준선(ex > $100k & 2.0x↑) 통과 = 기록 대상
+    if tier in ("HYP_A", "LEGACY_ONLY", TIER_DATA_MISSING):   # 기준선(ex > $100k & 2.0x↑) 통과 = 기록 대상
         px = entry_price if entry_price is not None else price_usd
         if px:
             tok["entry_price"] = round(float(px), 8)
@@ -511,16 +669,26 @@ def seeded_tokens():
         "sym": s, "group": g, "chain": c, "inst_id": okx_inst_id(s),
         "price_usd": None, "change_24h_pct": None, "r24_prior_pct": None,
         "ex_inflow_usd": None, "ex_avg_usd": None, "ex_ratio": None,
-        "hyp_a_pass": False, "tier": "NONE", "is_repeat_open": False,
+        "hyp_a_pass": False, "tier": "NONE", "is_repeat_open": False, "counted_in_portfolio": True,
         "score": 0.0, "missing_hint": None, "pending_first_scan": True,
     } for s, c, a, g in load_universe()]
 
 def counts_of(tokens):
+    """스냅샷 tier 카운트. 중복 진입(is_repeat_open=True)은 HYP_A·LEGACY_ONLY 활성 카운트에서 제외하고
+    별도 repeat_open_* 키로 분리한다(원본 토큰에는 is_repeat_open·counted_in_portfolio 로 보존)."""
+    hyp_a = sum(1 for t in tokens if t.get("tier") == "HYP_A" and not t.get("is_repeat_open"))
+    legacy = sum(1 for t in tokens if t.get("tier") == "LEGACY_ONLY" and not t.get("is_repeat_open"))
+    hyp_a_rep = sum(1 for t in tokens if t.get("tier") == "HYP_A" and t.get("is_repeat_open"))
+    legacy_rep = sum(1 for t in tokens if t.get("tier") == "LEGACY_ONLY" and t.get("is_repeat_open"))
     return {
-        "hyp_a": sum(1 for t in tokens if t.get("tier") == "HYP_A"),
-        "legacy_only": sum(1 for t in tokens if t.get("tier") == "LEGACY_ONLY"),
+        "hyp_a": hyp_a,
+        "legacy_only": legacy,
         "watch": sum(1 for t in tokens if t.get("tier") == "WATCH"),
-        "none": sum(1 for t in tokens if t.get("tier") not in ("HYP_A", "LEGACY_ONLY", "WATCH")),
+        "data_missing": sum(1 for t in tokens if t.get("tier") == TIER_DATA_MISSING),
+        "none": sum(1 for t in tokens if t.get("tier") not in ("HYP_A", "LEGACY_ONLY", "WATCH", TIER_DATA_MISSING)),
+        "repeat_open_hyp_a": hyp_a_rep,
+        "repeat_open_legacy_only": legacy_rep,
+        "hyp_a_incl_repeat": hyp_a + hyp_a_rep,
     }
 
 def read_snapshot():
@@ -548,15 +716,19 @@ def seed_snapshot_if_missing():
         "counts": counts_of(tokens),
         "tokens": tokens,
     }
-    with open(SNAPSHOT_PATH, "w", encoding="utf-8") as f:
-        json.dump(snap, f, ensure_ascii=False, indent=2)
+    atomic_write_json(SNAPSHOT_PATH, snap)
     return True
 
 def build_summary(base, tokens, log_rows, new_hits, scored_now):
     """shadow_summary.json 본문 생성(스캔 런과 --reclassify 가 공유).
-    base: updated_at/btc_*/credits_remaining/scanned_today/scan_status 등 스캔 메타."""
-    closed = [r for r in log_rows if r.get("status") == "closed"]
-    open_pos = [r for r in log_rows if r.get("status") == "open"]
+    base: updated_at/btc_*/credits_remaining/scanned_today/scan_status 등 스캔 메타.
+    활성 포트폴리오(open_count·open_rows·hyp_a_open_count·closed 통계 등)는 counted_in_portfolio 행만 센다 —
+    is_repeat_open=True(중복 진입) 행은 로그·new_hits 원본에는 남기되 여기서는 제외한다."""
+    open_all = [r for r in log_rows if r.get("status") == "open"]
+    closed_all = [r for r in log_rows if r.get("status") == "closed"]
+    open_pos = [r for r in open_all if counted_in_portfolio(r)]
+    closed = [r for r in closed_all if counted_in_portfolio(r)]
+    new_hits_counted = [h for h in new_hits if counted_in_portfolio(h)]
     wr = (sum(1 for r in closed if float(r.get("pnl_pct") or 0.0) > 0) / len(closed) * 100.0) if closed else 0.0
     avg_pnl = statistics.mean(float(r.get("pnl_pct") or 0.0) for r in closed) if closed else 0.0
 
@@ -580,15 +752,24 @@ def build_summary(base, tokens, log_rows, new_hits, scored_now):
         "credits_remaining": base.get("credits_remaining"),
         "scanned_today": base.get("scanned_today"),
         "scan_status": base.get("scan_status"),
+        "scan_warnings": base.get("scan_warnings") or [],
+        "scan_failed_count": base.get("scan_failed_count"),
+        "scan_ok_count": base.get("scan_ok_count"),
+        "scan_existing_count": base.get("scan_existing_count"),
         "tier_rule": TIER_RULE,
         "hyp_a_rule": "ex >= 300000 and ex_ratio > 2.0 and r24_prior_pct > -5.0",
         "new_hits_today": len(new_hits),
-        "hyp_a_hits_today": sum(1 for h in new_hits if h.get("hyp_a_pass") is True),
-        "legacy_only_hits_today": sum(1 for h in new_hits if h.get("tier") == "LEGACY_ONLY"),
+        "new_hits_today_counted": len(new_hits_counted),
+        "hyp_a_hits_today": sum(1 for h in new_hits_counted if h.get("hyp_a_pass") is True),
+        "legacy_only_hits_today": sum(1 for h in new_hits_counted if h.get("tier") == "LEGACY_ONLY"),
+        "data_missing_hits_today": sum(1 for h in new_hits_counted if h.get("tier") == TIER_DATA_MISSING),
         "repeat_open_today": sum(1 for h in new_hits if h.get("is_repeat_open")),
         "scored_today": len(scored_now),
         "open_count": len(open_pos),
+        "open_count_incl_repeat": len(open_all),
+        "repeat_open_open_count": len(open_all) - len(open_pos),
         "closed_count": len(closed),
+        "repeat_open_closed_count": len(closed_all) - len(closed),
         "hyp_a_open_count": sum(1 for r in open_pos if r.get("tier") == "HYP_A"),
         "legacy_only_open_count": sum(1 for r in open_pos if r.get("tier") == "LEGACY_ONLY"),
         "win_rate_pct": round(wr, 1),
@@ -597,6 +778,7 @@ def build_summary(base, tokens, log_rows, new_hits, scored_now):
         "watch_count": len(watch_tokens),
         "top_watch": watch_tokens[:5],
         "new_hits": new_hits,
+        "new_hits_counted": new_hits_counted,
         "scored_now": scored_now,
         "open_rows": sorted(open_pos, key=open_key),
         "closed_rows": sorted(closed, key=lambda r: (r.get("exit_date") or r.get("date") or ""), reverse=True),
@@ -625,20 +807,23 @@ def reclassify_local():
         t["r24_prior_pct"] = round(float(r24), 3) if r24 is not None else None
         t["r24_source"] = "okx_ticker_change_24h_proxy" if r24 is not None else None
         t["hyp_a_pass"] = hyp_a_pass(t.get("ex_inflow_usd"), t.get("ex_ratio"), r24) if has_data else False
-        t["tier"] = classify_tier(t.get("ex_inflow_usd"), t.get("ex_ratio"), r24) if has_data else "NONE"
+        if r24 is None and t.get("tier") == TIER_DATA_MISSING:
+            t["tier"] = TIER_DATA_MISSING      # 확정 전일 일봉 미확보 → 프록시로 덮지 않음
+        else:
+            t["tier"] = classify_tier(t.get("ex_inflow_usd"), t.get("ex_ratio"), r24) if has_data else "NONE"
         if t["tier"] == "WATCH":
             t["missing_hint"] = missing_hint(t.get("ex_inflow_usd"), t.get("ex_ratio"))
         else:
             t["missing_hint"] = None
         t["is_repeat_open"] = bool(
-            is_repeat_open(log_rows, sym, snap_date) if t["tier"] in ("HYP_A", "LEGACY_ONLY") else False
+            is_repeat_open(log_rows, sym, snap_date) if t["tier"] in ("HYP_A", "LEGACY_ONLY", TIER_DATA_MISSING) else False
         )
+        t["counted_in_portfolio"] = not t["is_repeat_open"]
     snap["tokens"] = tokens
     snap["counts"] = counts_of(tokens)
     snap["tier_rule"] = TIER_RULE
     snap["reclassified_at"] = now_iso
-    with open(SNAPSHOT_PATH, "w", encoding="utf-8") as f:
-        json.dump(snap, f, ensure_ascii=False, indent=2)
+    atomic_write_json(SNAPSHOT_PATH, snap)
 
     # 3. 요약 재생성 (스캔 메타는 기존 요약/스냅샷 값 그대로 · updated_at 은 실제 스캔 시각 유지)
     new_hits = [r for r in log_rows if r.get("date") == snap_date]
@@ -660,20 +845,28 @@ def reclassify_local():
         "credits_remaining": summ.get("credits_remaining", snap.get("credits_remaining")),
         "scanned_today": summ.get("scanned_today", snap.get("scanned_today", 0)),
         "scan_status": summ.get("scan_status") or snap.get("scan_status"),
+        "scan_warnings": summ.get("scan_warnings") or snap.get("scan_warnings") or [],
+        "scan_failed_count": summ.get("scan_failed_count"),
+        "scan_ok_count": summ.get("scan_ok_count"),
+        "scan_existing_count": summ.get("scan_existing_count"),
     }
     summary = build_summary(base, tokens, log_rows, new_hits, scored_now)
     summary["reclassified_at"] = now_iso
-    with open(SUMMARY_PATH, "w", encoding="utf-8") as f:
-        json.dump(summary, f, ensure_ascii=False, indent=2)
+    atomic_write_json(SUMMARY_PATH, summary)
     save_log(log_rows)
     return summary
 
 def main():
-    dry_run = "--dry-run" in sys.argv
+    args = sys.argv[1:]
+    dry_run = "--dry-run" in args
+    allow_early = "--allow-early" in args
 
     # 초기 스냅샷 시드 전용 모드 (Nansen 호출 없음, 로그/요약 건드리지 않음)
-    if "--seed-snapshot" in sys.argv:
-        created = False if dry_run else seed_snapshot_if_missing()
+    if "--seed-snapshot" in args:
+        created = False
+        if not dry_run:
+            with shadow_file_lock():
+                created = seed_snapshot_if_missing()
         snap = read_snapshot() or {"tokens": seeded_tokens(), "counts": counts_of(seeded_tokens())}
         print(json.dumps({
             "seeded": created,
@@ -686,8 +879,9 @@ def main():
         return
 
     # 가설 A 소급 재분류 전용 모드 (로컬 파일만 · 외부 호출 0 · Nansen 크레딧 0)
-    if "--reclassify" in sys.argv:
-        summary = reclassify_local()
+    if "--reclassify" in args:
+        with shadow_file_lock():
+            summary = reclassify_local()
         print(json.dumps({
             "reclassified_at": summary.get("reclassified_at"),
             "updated_at": summary.get("updated_at"),
@@ -705,7 +899,21 @@ def main():
         }, ensure_ascii=False, indent=2))
         return
 
-    now_utc = datetime.now(timezone.utc)
+    now_utc = _now_utc()
+    ok, msg = check_execution_time(now_utc, allow_early=allow_early)
+    if not ok and not dry_run:
+        # 00:05 UTC 이전에는 UTC 일봉 00:00 이 아직 마감되지 않아 스캔 시점이 부정확 → 기록 거부
+        print("REFUSED: " + msg, file=sys.stderr)
+        sys.exit(2)
+
+    if dry_run:
+        _run_scan(True, now_utc)   # dry-run 은 아무것도 쓰지 않는다 (락 불필요)
+        return
+    with shadow_file_lock():
+        _run_scan(False, _now_utc())
+
+
+def _run_scan(dry_run, now_utc):
     today_utc = now_utc.strftime("%Y-%m-%d")
     frm = (now_utc - timedelta(days=3)).strftime("%Y-%m-%dT00:00:00Z")
     to  = now_utc.strftime("%Y-%m-%dT00:00:00Z")
@@ -742,6 +950,10 @@ def main():
     new_hits = []
     scanned = 0
     scan_status = "dry_run"
+    scan_warnings = []
+    scan_failed_count = None
+    scan_ok_count = None
+    scan_existing_count = None
     scan_tokens = None
     if dry_run:
         scan_status = "dry_run"
@@ -761,7 +973,7 @@ def main():
             tk = okx_tickers.get(sym) or {}
             px = float(tk.get("price_usd") or 0.0)
             chg = tk.get("change_24h_pct")
-            # 이미 오늘 숏으로 기록된 종목은 Nansen 재호출 없이 로그 값 재사용(크레딧 절약)
+            # 이미 오늘 숏으로 기록된 종목은 Nansen 재호출 없이 로그 값 재사용(크레딧 절약 · 같은날 재실행 중복 append 방지)
             if (today_utc, sym) in existing_keys:
                 return ("existing", {"sym": sym, "chain": ch, "group": grp, "px": px, "chg": chg})
             st, j = nansen_req("POST", "/api/v1/tgm/historical-token-flow-summary", {
@@ -780,6 +992,23 @@ def main():
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(scan_one, universe))
 
+        # ---- all-API-fail guard (Nansen 호출 실패율 > 50% 또는 OKX 가격 호출 전부 실패 → scan_status="FAILED") ----
+        scan_ok_count = sum(1 for k, _ in results if k == "ok")
+        scan_failed_count = sum(1 for k, _ in results if k == "failed")
+        scan_existing_count = sum(1 for k, _ in results if k == "existing")
+        n_called = scan_ok_count + scan_failed_count
+        fail_ratio = (scan_failed_count / float(n_called)) if n_called else 0.0
+        price_ok = bool(okx_tickers)
+        if not price_ok:
+            scan_warnings.append("OKX ticker price call failed: 0 prices returned (100% price failure)")
+        if n_called and fail_ratio > SCAN_FAIL_RATIO:
+            scan_warnings.append("Nansen flow calls failed %d/%d (%.1f%% > 50%%)" % (scan_failed_count, n_called, fail_ratio * 100.0))
+        if (not price_ok) or (n_called and fail_ratio > SCAN_FAIL_RATIO):
+            scan_status = "FAILED"
+            print("WARNING scan_status=FAILED " + json.dumps({
+                "warnings": scan_warnings, "n_failed": scan_failed_count, "n_called": n_called,
+                "price_ok": price_ok, "date": today_utc}, ensure_ascii=False), file=sys.stderr)
+
         # 스캔 완료 직후 실측가 스냅샷(유료 API 0 · OKX SWAP 벌크 티커 1회)
         scan_at_utc = datetime.now(timezone.utc).isoformat()
         post_tickers = get_okx_tickers()
@@ -788,8 +1017,13 @@ def main():
         tokens = []
         for kind, d in results:
             sym, ch, grp, px, chg = d["sym"], d["chain"], d["group"], d["px"], d.get("chg")
+            if kind == "ok" and (today_utc, sym) in existing_keys:
+                kind = "existing"     # 같은 날 재실행 중복 (date, sym) append 금지
             if kind == "existing":
-                row = existing_by_key[(today_utc, sym)]
+                row = existing_by_key.get((today_utc, sym))
+                if row is None:
+                    tokens.append(make_token(sym, ch, grp, price_usd=px, change_24h_pct=chg, failed=True))
+                    continue
                 tokens.append(make_token(
                     sym, ch, grp, price_usd=px, change_24h_pct=chg,
                     ex_inflow_usd=row.get("ex_inflow_usd"), ex_avg_usd=row.get("ex_avg_usd"),
@@ -797,6 +1031,7 @@ def main():
                     entry_price=row.get("entry_price"),
                     sl_price=row.get("sl_price"), exit_due=row.get("exit_due"),
                     is_repeat_open=bool(row.get("is_repeat_open")),
+                    tier_override=row.get("tier"),
                 ))
                 continue
             if kind == "failed":
@@ -805,14 +1040,16 @@ def main():
             ex, ea, ratio = d["ex"], d["ea"], d["ratio"]
             # 기존 기준선(ex > $100k & 2.0x↑) 통과만 기록 대상 — 원규칙 로깅 그대로 유지
             if baseline_hit(ex, ratio) and px > 0:
-                # 가설 A 판정: 직전 24h 수익률 = 전일 UTC 일봉 open→close (백테스트 r24_prior_pct 와 같은 정의 · OKX 무료)
+                # 가설 A 판정: 직전 24h 수익률 = '마감된' 전일 UTC 일봉 open→close (백테스트 r24_prior_pct 와 같은 정의 · OKX 무료).
+                # 스캔 시점 롤링 change_24h_pct 폴백은 룩어헤드라서 제거 — 미확보 시 r24=None, tier=DATA_MISSING (통과 판정 금지).
                 r24 = okx_prev_day_return(sym, today_utc)
-                r24_src = "okx_1dutc_prev_day_open_close" if r24 is not None else None
-                if r24 is None and chg is not None:
-                    r24 = round(float(chg), 3)
-                    r24_src = "okx_ticker_change_24h_fallback"
+                if r24 is None:
+                    r24_src = None
+                    row_tier = TIER_DATA_MISSING
+                else:
+                    r24_src = "okx_1dutc_prev_day_open_close"
+                    row_tier = "HYP_A" if hyp_a_pass(ex, ratio, r24) is True else "LEGACY_ONLY"
                 hyp = hyp_a_pass(ex, ratio, r24)
-                row_tier = "HYP_A" if hyp is True else "LEGACY_ONLY"
                 repeat = is_repeat_open(log_rows, sym, today_utc)
                 # entry_price = 오늘 백필 행·백테스트와 같은 기준: 신호일 00:00 UTC(09:00 KST) 1Dutc open
                 # (일봉 시가 미확보 시 기존 로직 그대로 스캔 전 ticker last로 폴백)
@@ -839,15 +1076,19 @@ def main():
                     "hyp_a_pass": hyp,
                     "tier": row_tier,
                     "is_repeat_open": repeat,
+                    "counted_in_portfolio": not repeat,
                     "status": "open",
                 }
+                if (today_utc, sym) in existing_keys:
+                    continue     # 방어: 같은 (date, sym) 중복 append 금지
                 log_rows.append(hit)
                 new_hits.append(hit)
                 existing_keys.add((today_utc, sym))
+                existing_by_key[(today_utc, sym)] = hit
                 tokens.append(make_token(
                     sym, ch, grp, price_usd=px, change_24h_pct=chg, ex_inflow_usd=ex, ex_avg_usd=ea, ex_ratio=ratio,
                     r24_prior_pct=r24, entry_price=entry_px, sl_price=hit["sl_price"], exit_due=exit_due,
-                    is_repeat_open=repeat,
+                    is_repeat_open=repeat, tier_override=row_tier,
                 ))
             else:
                 tokens.append(make_token(
@@ -878,17 +1119,21 @@ def main():
         "btc_ma50_usd": round(btc_ma50, 2),
         "btc_gap_pct": round((btc_close / btc_ma50 - 1.0) * 100.0, 2) if btc_ma50 else 0.0,
         "regime": "BEAR_SHORT_ON" if is_bear else "BULL_OFF",
+        "regime_basis": "confirmed prior-day UTC close < prior-day MA50 (today's in-progress candle excluded)",
         "credits_remaining": credits_after,
         "scanned_today": scanned,
         "scan_status": scan_status,
+        "scan_warnings": scan_warnings,
+        "scan_failed_count": scan_failed_count,
+        "scan_ok_count": scan_ok_count,
+        "scan_existing_count": scan_existing_count,
         "tier_rule": TIER_RULE,
         "pending_first_scan": all(bool(t.get("pending_first_scan")) for t in snap_tokens) if snap_tokens else True,
         "counts": counts_of(snap_tokens),
         "tokens": snap_tokens,
     }
     if not dry_run:
-        with open(SNAPSHOT_PATH, "w", encoding="utf-8") as f:
-            json.dump(snapshot, f, ensure_ascii=False, indent=2)
+        atomic_write_json(SNAPSHOT_PATH, snapshot)
 
     base = {
         "updated_at": now_utc.isoformat(),
@@ -904,11 +1149,14 @@ def main():
         "credits_remaining": credits_after,
         "scanned_today": scanned,
         "scan_status": scan_status,
+        "scan_warnings": scan_warnings,
+        "scan_failed_count": scan_failed_count,
+        "scan_ok_count": scan_ok_count,
+        "scan_existing_count": scan_existing_count,
     }
     summary = build_summary(base, snap_tokens, log_rows, new_hits, scored_now)
     if not dry_run:
-        with open(SUMMARY_PATH, "w", encoding="utf-8") as f:
-            json.dump(summary, f, ensure_ascii=False, indent=2)
+        atomic_write_json(SUMMARY_PATH, summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
