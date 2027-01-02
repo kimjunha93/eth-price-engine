@@ -25,6 +25,8 @@ import os
 import shutil
 import sys
 import tempfile
+import contextlib
+import io
 from datetime import datetime, timedelta, timezone
 
 LIVE = "--live" in sys.argv
@@ -59,6 +61,8 @@ def make_1h_bars(day_dt, closes=None, highs=None, opens=None):
 sl = load_logger()
 D0 = datetime(2027, 1, 1, tzinfo=timezone.utc)
 NOW = D0 + timedelta(hours=100)
+# 2027-01-02 v1.0: 펀딩 이력 기본 스텁(테스트는 네트워크 없이 · 개별 펀딩 테스트에서 덮어씀)
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: None
 
 # ---------- 1. pure 1H scoring ----------
 # (a) entry-day high >= entry*1.15 triggers SL (old logger skipped day d entirely)
@@ -106,58 +110,96 @@ out = sl.score_open_row_72h(row, NOW)
 assert out["hit_sl"] is True and out["exit_h"] == 71 and out["exit_price"] == 115.0, out
 print("1H SCORING OK: entry-day SL hit, expiry at 72h (96h ignored), gap fill, last-bar SL")
 
-# ---------- 2. daily fallback (1H unavailable) ----------
-def daily(o, c, h):
-    return (o, c, h, min(o, c))
+# ---------- 1b. real funding integration (OKX funding-rate-history · short side: +rate = received) ----------
+closes = [None] * 72
+closes[71] = 90.0
+exp_bars = make_1h_bars(D0, highs=[None] * 72, closes=closes)     # expiry at 90.0 -> net_ex = 9.8
+sl.get_okx_1h_bars = lambda sym, date, hold_h=72: exp_bars
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: [
+    {"t": start_ms + 8 * 3600 * 1000, "rate": 0.0001},
+    {"t": start_ms + 16 * 3600 * 1000, "rate": 0.0002},
+]
+out = sl.score_open_row_72h(row, NOW)
+assert out["funding_source"] == "okx_public" and out["funding_events"] == 2, out
+assert out["funding_pct"] == 0.03, out                                       # 0.0003 * 100
+assert out["net_ex_funding_pct"] == 9.8, out
+assert out["net_with_funding_pct"] == 9.83 and out["pnl_pct"] == 9.83, out   # funding included in pnl_pct
+assert out["score_status"] == "SCORED", out
+# negative funding rate = short pays -> subtracted
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: [{"t": start_ms + 3600 * 1000, "rate": -0.0005}]
+out = sl.score_open_row_72h(row, NOW)
+assert out["funding_pct"] == -0.05 and out["pnl_pct"] == 9.75 and out["net_with_funding_pct"] == 9.75, out
+# SL exit: funding window is [entry, exit_h) — events after the exit are not charged
+sl_hit_bars = make_1h_bars(D0, highs=[115.0 if h == 3 else None for h in range(72)])
+sl.get_okx_1h_bars = lambda sym, date, hold_h=72: sl_hit_bars
+cap = {}
+def fake_funding(sym, start_ms, end_ms):
+    cap.update(sym=sym, start=start_ms, end=end_ms)
+    return [{"t": start_ms, "rate": 0.0001}]
+sl.get_okx_funding_events = fake_funding
+out = sl.score_open_row_72h(row, NOW)
+assert out["hit_sl"] is True and out["exit_h"] == 3, out
+assert cap == {"sym": "AAA", "start": ms(D0), "end": ms(D0) + 3 * 3600 * 1000}, cap
+assert out["funding_pct"] == 0.01 and out["pnl_pct"] == -15.19, out          # -15.2 + 0.01
+# unavailable -> no fake fallback: net_with None, pnl_pct stays fee-only net
+sl.get_okx_1h_bars = lambda sym, date, hold_h=72: exp_bars
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: None
+out = sl.score_open_row_72h(row, NOW)
+assert out["funding_source"] == "unavailable" and out["funding_pct"] is None and out["funding_events"] == 0, out
+assert out["net_with_funding_pct"] is None and out["pnl_pct"] == out["net_ex_funding_pct"] == 9.8, out
+# empty list on a non-empty window -> unavailable (never assume 0 funding)
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: []
+out = sl.score_open_row_72h(row, NOW)
+assert out["funding_source"] == "unavailable" and out["net_with_funding_pct"] is None, out
+# fetch_okx_funding_events unit test (mocked get_json · pagination · window filter · failure modes)
+slf = load_logger()
+start = ms(D0); end = start + 72 * 3600 * 1000; step = 8 * 3600 * 1000
+all_ev = [{"fundingTime": str(start + k * step), "fundingRate": "0.0001"} for k in range(-2, 12)]
+pages = []
+def fake_get_f(url, timeout=12):
+    pages.append(url)
+    assert "funding-rate-history" in url and "instId=AAA-USDT-SWAP" in url, url
+    after = int(url.split("after=")[1].split("&")[0])
+    avail = [e for e in all_ev if int(e["fundingTime"]) < after]
+    avail.sort(key=lambda e: -int(e["fundingTime"]))
+    return {"code": "0", "data": avail[:3]}        # tiny pages force pagination
+slf.get_json = fake_get_f
+ev = slf.fetch_okx_funding_events("AAA-USDT-SWAP", start, end)
+assert [e["t"] for e in ev] == [start + k * step for k in range(0, 9)], [e["t"] for e in ev]   # [start, end) only
+assert len(pages) >= 3 and all(e["rate"] == 0.0001 for e in ev)
+slf.get_json = lambda url, timeout=12: {"code": "500", "msg": "err"}
+assert slf.fetch_okx_funding_events("AAA-USDT-SWAP", start, end) is None
+def _raise_get(url, timeout=12):
+    raise OSError("down")
+slf.get_json = _raise_get
+assert slf.fetch_okx_funding_events("AAA-USDT-SWAP", start, end) is None
+slf.get_json = lambda url, timeout=12: {"code": "0", "data": []}
+assert slf.fetch_okx_funding_events("AAA-USDT-SWAP", start, end) == []
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: None
+print("FUNDING OK: real OKX funding-rate-history summed into funding_pct/pnl_pct (short +received), window=[entry,exit), unavailable != 0")
 
+# ---------- 2. missing/gapped 1H -> DATA_MISSING (daily fallback removed 2027-01-02 v1.0) ----------
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: None
 sl.get_okx_1h_bars = lambda sym, date, hold_h=72: []
-# (a) entry-day (d) high >= SL -> SL on day d (old logger ignored d)
-sl.get_okx_candles = lambda sym, limit=30: {
-    "2027-01-01": daily(100.0, 102.0, 116.0),
-    "2027-01-02": daily(102.0, 103.0, 104.0),
-    "2027-01-03": daily(103.0, 104.0, 105.0),
-    "2027-01-04": daily(104.0, 50.0, 50.5),   # d+3: must NOT be used
-}
+def _no_daily(*a, **k):
+    raise AssertionError("daily-candle fallback must never be used for scoring (pre-entry/post-expiry mixing)")
+sl.get_okx_candles = _no_daily
 out = sl.score_open_row_72h(row, NOW)
-assert out["hit_sl"] is True and out["exit_date"] == "2027-01-01" and out["exit_price"] == 115.0, out
-assert out["exit_h"] == 0 and out["exit_source"] == "okx_1dutc_fallback" and out["pnl_pct"] == -15.2, out
-
-# (b) no SL in d..d+2 -> exit at d+2 close (= d+3 00:00 UTC = exactly 72h), NOT d+3 close
-sl.get_okx_candles = lambda sym, limit=30: {
-    "2027-01-01": daily(100.0, 102.0, 110.0),
-    "2027-01-02": daily(102.0, 96.0, 112.0),
-    "2027-01-03": daily(96.0, 90.0, 114.9),
-    "2027-01-04": daily(90.0, 10.0, 10.5),    # d+3 crash -> old 96h logger would have used 10.0
-}
+assert out is not None and out.get("score_status") == "DATA_MISSING", out
+assert "status" not in out and "exit_price" not in out and "hit_sl" not in out and "pnl_pct" not in out, out
+assert out.get("score_checked_at") == NOW.isoformat(), out
+# 71 contiguous bars -> DATA_MISSING (not scored on incomplete window)
+sl.get_okx_1h_bars = lambda sym, date, hold_h=72: make_1h_bars(D0)[:71]
 out = sl.score_open_row_72h(row, NOW)
-assert out["hit_sl"] is False and out["exit_h"] == 72 and out["exit_price"] == 90.0, out
-assert out["exit_date"] == "2027-01-04" and out["pnl_pct"] == 9.8, out
-
-# (c) SL on d+1 and d+2
-sl.get_okx_candles = lambda sym, limit=30: {
-    "2027-01-01": daily(100.0, 102.0, 110.0),
-    "2027-01-02": daily(102.0, 103.0, 115.0),
-    "2027-01-03": daily(103.0, 104.0, 105.0),
-}
+assert out.get("score_status") == "DATA_MISSING", out
+# interior gap (72 bars, hour 10 missing + hour 72 appended) -> DATA_MISSING
+_contig73 = make_1h_bars(D0) + [[ms(D0) + 72 * 3600 * 1000, 100.0, 100.0, 100.0, 100.0]]
+gappy = [b for i, b in enumerate(_contig73) if i != 10]
+assert len(gappy) == 72
+sl.get_okx_1h_bars = lambda sym, date, hold_h=72: gappy
 out = sl.score_open_row_72h(row, NOW)
-assert out["hit_sl"] is True and out["exit_date"] == "2027-01-02" and out["exit_h"] == 24, out
-
-# (d) gap day open above SL -> open fill
-sl.get_okx_candles = lambda sym, limit=30: {
-    "2027-01-01": daily(100.0, 102.0, 110.0),
-    "2027-01-02": daily(117.0, 118.0, 119.0),
-    "2027-01-03": daily(118.0, 119.0, 120.0),
-}
-out = sl.score_open_row_72h(row, NOW)
-assert out["hit_sl"] is True and out["exit_price"] == 117.0 and out["exit_date"] == "2027-01-02", out
-
-# (e) missing daily day -> None (retry next run; never score on incomplete 72h)
-sl.get_okx_candles = lambda sym, limit=30: {
-    "2027-01-01": daily(100.0, 102.0, 110.0),
-    "2027-01-03": daily(103.0, 104.0, 105.0),
-}
-assert sl.score_open_row_72h(row, NOW) is None
-print("DAILY FALLBACK OK: entry-day SL, d+2 close = 72h (d+3 ignored), d+1 gap fill, missing day -> None")
+assert out.get("score_status") == "DATA_MISSING", out
+print("1H MISSING/GAP -> DATA_MISSING OK: no daily fallback (pre-entry/post-expiry mixing blocked); row stays open for retry")
 
 # ---------- 3. maturity / guards ----------
 sl.get_okx_1h_bars = lambda sym, date, hold_h=72: make_1h_bars(D0)
@@ -188,6 +230,7 @@ for t in trades:
                 bar_cache[key] = d["bars"]
                 break
 sl.get_okx_1h_bars = lambda sym, date, hold_h=72: bar_cache.get((sym, date), [])[:72]
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: None      # funding unavailable -> pnl_pct == net_ex_funding_pct
 checked = mism = 0
 bars_with_data = sum(1 for t in trades if len(bar_cache.get((t["sym"], t["date"])) or []) >= 72)
 for t in trades:
@@ -196,7 +239,7 @@ for t in trades:
         continue
     row_t = {"date": t["date"], "sym": t["sym"], "entry_price": t["entry"], "price_currency": "USDT", "status": "open"}
     out = sl.score_open_row_72h(row_t, datetime.strptime(t["date"], "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=30))
-    if out is None:
+    if out is None or out.get("score_status") == "DATA_MISSING":
         mism += 1
         continue
     ok = (out["hit_sl"] == t["hit_sl"] and out["exit_h"] == t["exit_h"]
@@ -223,7 +266,7 @@ try:
     sl2.SNAPSHOT_PATH = os.path.join(tmp, "shadow_snapshot.json")
     sl2.UNIVERSE_PATH = os.path.join(HERE, "universe.json")
 
-    # two matured open rows (entry date = 4 days before today) + one immature (yesterday)
+    # three matured open rows (entry date = 4 days before today) + one immature (yesterday)
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     d_m = today - timedelta(days=4)          # matured (72h passed)
     d_d = d_m.strftime("%Y-%m-%d")
@@ -247,6 +290,12 @@ try:
          "inst_id": "CCC-USDT-SWAP", "exit_due": today.strftime("%Y-%m-%d"),
          "entry_basis": "test", "status": "open", "tier": "LEGACY_ONLY", "hyp_a_pass": False,
          "r24_prior_pct": -8.0, "r24_source": "test", "is_repeat_open": False},
+        {"date": d_d, "sym": "DDD", "group": "swap_only", "chain": "ethereum",
+         "ex_inflow_usd": 150000.0, "ex_avg_usd": 50000.0, "ex_ratio": 3.0,
+         "entry_price": 100.0, "sl_price": 115.0, "sl_pct": 15.0, "price_currency": "USDT",
+         "inst_id": "DDD-USDT-SWAP", "exit_due": (d_m + timedelta(days=3)).strftime("%Y-%m-%d"),
+         "entry_basis": "test", "status": "open", "tier": "LEGACY_ONLY", "hyp_a_pass": False,
+         "r24_prior_pct": -1.0, "r24_source": "test", "is_repeat_open": False},
     ]
     with open(sl2.LOG_PATH, "w", encoding="utf-8") as f:
         for r in base_rows:
@@ -254,24 +303,29 @@ try:
 
     # AAA: 1H path, SL hit on entry day hour 5 (high 116)
     aaa_bars = make_1h_bars(d_m, highs=[116.0 if h == 5 else None for h in range(72)])
-    # BBB: no 1H -> daily fallback, no SL, exit at d+2 close 92.0; d+3 crash ignored
-    def fake_daily(sym, limit=30):
-        if sym != "BBB":
-            return {}
-        return {
-            d_d: daily(100.0, 104.0, 110.0),
-            (d_m + timedelta(days=1)).strftime("%Y-%m-%d"): daily(104.0, 98.0, 112.0),
-            (d_m + timedelta(days=2)).strftime("%Y-%m-%d"): daily(98.0, 92.0, 114.0),
-            (d_m + timedelta(days=3)).strftime("%Y-%m-%d"): daily(92.0, 10.0, 10.0),
-        }
-    sl2.get_okx_1h_bars = lambda sym, date, hold_h=72: aaa_bars if (sym == "AAA" and date == d_d) else []
-    sl2.get_okx_candles = fake_daily
+    # BBB: 1H path, no SL, expiry at 72h close 92.0 (net_ex 7.8)
+    bbb_closes = [None] * 72
+    bbb_closes[71] = 92.0
+    bbb_bars = make_1h_bars(d_m, closes=bbb_closes, highs=[114.0 if h == 40 else None for h in range(72)])
+    # DDD: no 1H bars on first run -> DATA_MISSING retry; available on second run (expiry close 95.0)
+    ddd_closes = [None] * 72
+    ddd_closes[71] = 95.0
+    ddd_bars = make_1h_bars(d_m, closes=ddd_closes, highs=[None] * 72)
+
+    def bars_first(sym, date, hold_h=72):
+        if date != d_d:
+            return []
+        return aaa_bars if sym == "AAA" else (bbb_bars if sym == "BBB" else [])
+
+    sl2.get_okx_1h_bars = bars_first
+    sl2.get_okx_funding_events = lambda sym, start_ms, end_ms: None      # no network; pnl_pct = fee-only net
     sl2.get_btc_regime = lambda: (today.strftime("%Y-%m-%d"), 50000.0, 55000.0, False)   # BULL_OFF -> no scan
     sl2.nansen_req = lambda method, path, body=None: (200, {"credits_remaining": 4000})
     os.environ.pop("NANSEN_API_KEY", None)
     sys.argv = ["shadow_logger.py"]
     sl2._now_utc = lambda: today + timedelta(hours=1)   # deterministic >= 00:05 UTC (passes execution-time guard)
-    sl2.main()
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        sl2.main()
 
     log2 = [json.loads(l) for l in open(sl2.LOG_PATH, encoding="utf-8") if l.strip()]
     summ2 = json.load(open(sl2.SUMMARY_PATH, encoding="utf-8"))
@@ -280,24 +334,49 @@ try:
     a = by[(d_d, "AAA")]
     assert a["status"] == "closed" and a["hit_sl"] is True and a["exit_h"] == 5 and a["exit_reason"] == "SL", a
     assert a["exit_price"] == 115.0 and a["pnl_pct"] == -15.2 and a["exit_source"] == "okx_1h", a
-    assert a["exit_date"] == d_d, a
+    assert a["exit_date"] == d_d and a["score_status"] == "SCORED", a
+    assert a["funding_source"] == "unavailable" and a["net_with_funding_pct"] is None, a
     for k in ("ex_inflow_usd", "ex_avg_usd", "ex_ratio", "sl_price", "tier", "hyp_a_pass", "r24_prior_pct",
               "is_repeat_open", "entry_basis", "entry_price", "inst_id", "exit_due"):
         assert a[k] == base_rows[0][k], (k, a[k])
 
     b_ = by[(d_d, "BBB")]
     assert b_["status"] == "closed" and b_["hit_sl"] is False and b_["exit_h"] == 72, b_
-    assert b_["exit_price"] == 92.0 and b_["exit_source"] == "okx_1dutc_fallback", b_
+    assert b_["exit_price"] == 92.0 and b_["exit_source"] == "okx_1h", b_
     assert b_["exit_date"] == (d_m + timedelta(days=3)).strftime("%Y-%m-%d"), b_      # 72h mark = d+3 00:00 UTC
     assert b_["pnl_pct"] == 7.8, b_                                                 # (1-92/100)*100 - 0.2
 
     c = by[(d_imm, "CCC")]
     assert c["status"] == "open" and "exit_price" not in c, c                        # not matured -> untouched
 
-    assert summ2["scored_today"] == 2 and summ2["open_count"] == 1 and summ2["closed_count"] == 2, summ2
+    d_row = by[(d_d, "DDD")]
+    assert d_row["status"] == "open" and "exit_price" not in d_row and "hit_sl" not in d_row, d_row
+    assert d_row["score_status"] == "DATA_MISSING" and "score_note" in d_row, d_row
+    assert d_row["score_checked_at"] == (today + timedelta(hours=1)).isoformat(), d_row
+
+    assert summ2["scored_today"] == 2 and summ2["open_count"] == 2 and summ2["closed_count"] == 2, summ2
     assert {r["sym"] for r in summ2["closed_rows"]} == {"AAA", "BBB"}
     assert summ2["win_rate_pct"] == 50.0 and summ2["avg_pnl_pct"] == round((-15.2 + 7.8) / 2, 2), summ2
-    print("MOCKED MAIN OK: 2 matured rows scored (1H SL entry-day, daily 72h expiry), 1 immature untouched, summary updated")
+    assert summ2["score_data_missing_today"] == 1, summ2
+    assert [r["sym"] for r in summ2["score_data_missing_rows"]] == ["DDD"], summ2
+
+    # next run: DDD 1H candles now available -> DATA_MISSING is retried and scored
+    def bars_second(sym, date, hold_h=72):
+        if date != d_d:
+            return []
+        return aaa_bars if sym == "AAA" else (bbb_bars if sym == "BBB" else (ddd_bars if sym == "DDD" else []))
+    sl2.get_okx_1h_bars = bars_second
+    sl2._now_utc = lambda: today + timedelta(hours=2)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        sl2.main()
+    log3 = [json.loads(l) for l in open(sl2.LOG_PATH, encoding="utf-8") if l.strip()]
+    summ3 = json.load(open(sl2.SUMMARY_PATH, encoding="utf-8"))
+    d3 = {(r["date"], r["sym"]): r for r in log3}[(d_d, "DDD")]
+    assert d3["status"] == "closed" and d3["hit_sl"] is False and d3["exit_h"] == 72, d3
+    assert d3["exit_price"] == 95.0 and d3["pnl_pct"] == 4.8 and d3["score_status"] == "SCORED", d3
+    assert "score_note" not in d3, d3
+    assert summ3["scored_today"] == 1 and summ3["open_count"] == 1 and summ3["score_data_missing_today"] == 0, summ3
+    print("MOCKED MAIN OK: 1H SL/expiry scored, 1 immature untouched, 1H-missing -> DATA_MISSING kept open and retried/scored next run")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -423,7 +502,7 @@ assert r_dm["counted_in_portfolio"] is True and r_dm["is_repeat_open"] is False
 print("FIX 2 REPEAT-OPEN OK: duplicates excluded from active portfolio / HYP_A counts, raw record kept with flags")
 
 # ---------- mocked live-scan harness (0 network, 0 Nansen credits) ----------
-def _run_scan(now_utc, flows=None, fail_syms=(), r24=None, tickers_ok=True, seed_rows=None, extra_args=()):
+def _run_scan(now_utc, flows=None, fail_syms=(), r24=None, tickers_ok=True, seed_rows=None, extra_args=(), prices=None):
     tmpd = tempfile.mkdtemp(prefix="shadow_fix_")
     s = load_logger()
     s.LOG_PATH = os.path.join(tmpd, "shadow_log.jsonl")
@@ -434,6 +513,7 @@ def _run_scan(now_utc, flows=None, fail_syms=(), r24=None, tickers_ok=True, seed
     a2s = {a: sym for sym, ch, a, grp in universe}
     flows = flows or {}
     r24 = r24 or {}
+    prices = prices or {}
     if seed_rows:
         with open(s.LOG_PATH, "w", encoding="utf-8") as f:
             for rr in seed_rows:
@@ -451,16 +531,20 @@ def _run_scan(now_utc, flows=None, fail_syms=(), r24=None, tickers_ok=True, seed
     def fake_tickers(timeout=15):
         if not tickers_ok:
             return {}
-        return {sym: {"inst_id": f"{sym}-USDT-SWAP", "price_usd": 1.0, "open24h": 1.0,
+        return {sym: {"inst_id": f"{sym}-USDT-SWAP", "price_usd": float(prices.get(sym, 1.0)), "open24h": 1.0,
                       "change_24h_pct": -1.0, "ts": "0"} for sym, ch, a, grp in universe}
+
+    def _forbidden_midnight_open(*a, **k):
+        raise AssertionError("okx_daily_open (00:00 UTC open) must never be used as entry price")
 
     s.nansen_req = fake_nansen
     s.get_btc_regime = lambda: ("2027-01-01", 50000.0, 55000.0, True)     # BEAR on -> scan runs
     s.get_okx_tickers = fake_tickers
     s._now_utc = lambda: now_utc
     s.okx_prev_day_return = lambda sym, du: r24.get(sym, None)
-    s.okx_daily_open = lambda sym, du: 1.0
+    s.okx_daily_open = _forbidden_midnight_open      # removed from module; guard against any comeback
     s.get_okx_1h_bars = lambda sym, date, hold_h=72: []
+    s.get_okx_funding_events = lambda sym, start_ms, end_ms: None
     s.get_okx_candles = lambda sym, limit=30: {}
     os.environ["NANSEN_API_KEY"] = "test-key"
     sys.argv = ["shadow_logger.py"] + list(extra_args)
@@ -482,6 +566,14 @@ try:
     assert a["tier"] == "DATA_MISSING" and a["r24_prior_pct"] is None and a["r24_source"] is None, a
     assert a["hyp_a_pass"] is None, a                 # ex>=300k & ratio>2 but r24 unknown -> None (not True/False)
     assert a["counted_in_portfolio"] is True and a["is_repeat_open"] is False, a
+    # 2027-01-02 v1.0: entry = live scan ticker (entry_price_scan), raw Nansen values frozen at scan time
+    assert a["entry_price"] == a["entry_price_scan"] == a["scan_price_usd"] == 1.0, a
+    assert a["entry_gap_pct"] == 0.0, a
+    assert a["scan_ts_utc"] == a["scan_at_utc"] == a["raw_netflow_frozen_at"], a
+    datetime.fromisoformat(a["scan_ts_utc"])
+    assert a["raw_ex_usd"] == 500000.0 and a["raw_ex_ratio"] == 5.0, a
+    assert "scan completion" in a["entry_basis"] and "00:00 UTC open NOT used" in a["entry_basis"], a
+    assert not hasattr(load_logger(), "okx_daily_open"), "okx_daily_open must be removed from shadow_logger"
     lk = by_c[("2027-01-02", "LINK")]
     assert lk["tier"] == "DATA_MISSING" and lk["r24_prior_pct"] is None and lk["hyp_a_pass"] is False, lk
     assert not any(rr.get("r24_source") == "okx_ticker_change_24h_fallback" for rr in res_c["log"])
@@ -493,6 +585,8 @@ try:
     tk = {t["sym"]: t for t in res_c["snap"]["tokens"]}
     assert tk["AAVE"]["tier"] == "DATA_MISSING" and tk["AAVE"]["r24_prior_pct"] is None and tk["AAVE"]["hyp_a_pass"] is None
     assert tk["AAVE"]["counted_in_portfolio"] is True and tk["AAVE"]["sl_price"] == 1.15
+    assert tk["AAVE"]["entry_price"] == tk["AAVE"]["entry_price_scan"] == 1.0, tk["AAVE"]
+    assert tk["AAVE"]["raw_ex_usd"] == 500000.0 and tk["AAVE"]["raw_netflow_frozen_at"] == a["raw_netflow_frozen_at"], tk["AAVE"]
     assert res_c["snap"]["counts"]["data_missing"] == 2 and res_c["snap"]["counts"]["hyp_a"] == 0, res_c["snap"]["counts"]
 finally:
     shutil.rmtree(res_c["dir"], ignore_errors=True)
@@ -551,7 +645,7 @@ finally:
     shutil.rmtree(res_b2["dir"], ignore_errors=True)
 print("FIX 2b LIVE SCAN OK: repeat hit kept raw (is_repeat_open=True, counted_in_portfolio=False), excluded from summary; rerun dedupes")
 
-# ---------- 7D. all-API-fail guard -> scan_status="FAILED" + warning ----------
+# ---------- 7D. all-API-fail guard -> scan_status="FAILED" + warning · FAILED never appends partial rows ----------
 sl.UNIVERSE_PATH = os.path.join(HERE, "universe.json")
 _u = sl.load_universe()
 _syms = [sym for sym, ch, a, grp in _u]
@@ -562,9 +656,11 @@ try:
     assert res_d["snap"]["scan_status"] == "FAILED"
     assert res_d["summ"]["scan_failed_count"] == 52 and res_d["summ"]["scan_ok_count"] == 0
     assert len(res_d["summ"]["scan_warnings"]) >= 1 and "WARNING scan_status=FAILED" in res_d["stderr"], res_d["stderr"]
-    assert res_d["log"] == []
-    fails = [t for t in res_d["snap"]["tokens"] if t.get("failed")]
-    assert len(fails) == 52, len(fails)
+    assert res_d["log"] == [] and res_d["summ"]["new_hits_today"] == 0
+    # FAILED scan keeps the previous (seeded) snapshot tokens — no partial scan board is committed
+    toks_d = res_d["snap"]["tokens"]
+    assert len(toks_d) == 52 and all(t.get("pending_first_scan") for t in toks_d), len(toks_d)
+    assert res_d["snap"]["counts"]["none"] == 52
 finally:
     shutil.rmtree(res_d["dir"], ignore_errors=True)
 # (b) 30/52 = 57.7% > 50% -> FAILED
@@ -572,6 +668,7 @@ res_d2 = _run_scan(_now, fail_syms=set(_syms[:30]))
 try:
     assert res_d2["summ"]["scan_status"] == "FAILED" and res_d2["summ"]["scan_failed_count"] == 30, res_d2["summ"]["scan_status"]
     assert "WARNING scan_status=FAILED" in res_d2["stderr"]
+    assert res_d2["log"] == []
 finally:
     shutil.rmtree(res_d2["dir"], ignore_errors=True)
 # (c) 26/52 = exactly 50% -> NOT FAILED (strictly > 50%)
@@ -587,12 +684,21 @@ res_d4 = _run_scan(_now, tickers_ok=False)
 try:
     assert res_d4["summ"]["scan_status"] == "FAILED", res_d4["summ"]["scan_status"]
     assert any("OKX ticker price call failed" in w for w in res_d4["summ"]["scan_warnings"]), res_d4["summ"]["scan_warnings"]
-    assert "WARNING scan_status=FAILED" in res_d4["stderr"]
+    assert "WARNING scan_status=FAILED" in res_d4["stderr"] and res_d4["log"] == []
 finally:
     shutil.rmtree(res_d4["dir"], ignore_errors=True)
-print("FIX 4a API-FAIL GUARD OK: >50% Nansen failures or 0 OKX prices -> scan_status=FAILED + warning (exactly 50% stays scanned)")
+# (e) FAILED with some successful strong signals (30 fails · AAVE ok, HYP_A-grade flows) -> NO partial row appended
+res_d5 = _run_scan(_now, fail_syms=set(_syms[:30]), flows={"AAVE": (500000.0, 100000.0)}, r24={"AAVE": -2.0})
+try:
+    assert res_d5["summ"]["scan_status"] == "FAILED" and res_d5["snap"]["scan_status"] == "FAILED"
+    assert res_d5["log"] == [], res_d5["log"]                  # no partial live rows on a FAILED scan
+    assert res_d5["summ"]["new_hits_today"] == 0 and res_d5["summ"]["hyp_a_hits_today"] == 0, res_d5["summ"]
+    assert res_d5["summ"]["open_count"] == 0
+finally:
+    shutil.rmtree(res_d5["dir"], ignore_errors=True)
+print("FIX 4a API-FAIL GUARD OK: >50% Nansen failures or 0 OKX prices -> FAILED + warning; FAILED never appends partial rows (exactly 50% stays scanned)")
 
-# ---------- 7E. 1H interior gap -> clean daily fallback (d, d+1, d+2) ----------
+# ---------- 7E. 1H interior gap -> score_status=DATA_MISSING (no daily fallback) ----------
 D0 = datetime(2027, 1, 1, tzinfo=timezone.utc)
 NOW = D0 + timedelta(hours=100)
 _contig73 = make_1h_bars(D0) + [[ms(D0) + 72 * 3600 * 1000, 100.0, 100.0, 100.0, 100.0]]
@@ -609,22 +715,16 @@ assert sl.is_contiguous_1h(gappy_interior, ms(D0), 72) is False
 assert sl.is_contiguous_1h(gappy_tail, ms(D0), 72) is False
 assert sl.is_contiguous_1h(_contig73[:72][1:], ms(D0), 72) is False     # wrong start
 assert sl.is_contiguous_1h(_contig73[:71], ms(D0), 72) is False         # short
-# (b) score_open_row_72h rejects gappy 1H (even if get_okx_1h_bars returns it) and uses daily d..d+2
-def daily(o, c, h):
-    return (o, c, h, min(o, c))
+# (b) score_open_row_72h rejects gappy 1H (even if get_okx_1h_bars returns it) -> DATA_MISSING · daily candle NEVER called
+sl.get_okx_funding_events = lambda sym, start_ms, end_ms: None
+sl.get_okx_candles = _no_daily
 row_e = {"date": "2027-01-01", "sym": "AAA", "entry_price": 100.0, "price_currency": "USDT", "status": "open"}
-sl.get_okx_candles = lambda sym, limit=30: {
-    "2027-01-01": daily(100.0, 102.0, 110.0),
-    "2027-01-02": daily(102.0, 96.0, 112.0),
-    "2027-01-03": daily(96.0, 90.0, 114.9),
-    "2027-01-04": daily(90.0, 10.0, 10.5),      # d+3: never used
-}
 for gb in (gappy_interior, gappy_tail):
     sl.get_okx_1h_bars = lambda sym, date, hold_h=72, _gb=gb: _gb
     out_e = sl.score_open_row_72h(row_e, NOW)
-    assert out_e is not None and out_e["exit_source"] == "okx_1dutc_fallback", out_e
-    assert out_e["hit_sl"] is False and out_e["exit_price"] == 90.0 and out_e["exit_h"] == 72 and out_e["pnl_pct"] == 9.8, out_e
-# (c) get_okx_1h_bars: swap gappy -> try spot; both gappy -> [] (falls back to daily)
+    assert out_e is not None and out_e.get("score_status") == "DATA_MISSING", out_e
+    assert "status" not in out_e and "exit_price" not in out_e and "pnl_pct" not in out_e, out_e
+# (c) get_okx_1h_bars: swap gappy -> try spot; both gappy -> [] (-> DATA_MISSING)
 sle = load_logger()
 calls = []
 def fake_fetch(inst, start_ms, hold_h=72, timeout=15):
@@ -638,7 +738,7 @@ assert got == _contig73[:72] and calls == ["AAA-USDT-SWAP", "AAA-USDT"], (calls,
 calls2 = []
 sle.fetch_okx_1h_window = lambda inst, start_ms, hold_h=72, timeout=15: (calls2.append(inst) or gappy_tail)
 assert sle.get_okx_1h_bars("AAA", "2027-01-01", hold_h=72) == [] and len(calls2) == 2
-print("FIX 4b 1H GAP OK: interior/tail gaps rejected -> daily d, d+1, d+2 fallback; spot fallback only when contiguous")
+print("FIX 4b 1H GAP OK: interior/tail gaps rejected -> score_status=DATA_MISSING (open for retry); no daily fallback; spot fallback only when contiguous")
 
 # ---------- 7F. atomic writes + flock + pre-00:05 UTC guard + dedupe ----------
 _tmpf = tempfile.mkdtemp(prefix="shadow_fix_f_")
@@ -740,5 +840,130 @@ try:
 finally:
     shutil.rmtree(res_early["dir"], ignore_errors=True)
 print("FIX 5 ATOMIC/FLOCK/GUARD OK: os.replace writes, flock exclusive, pre-00:05 UTC refused (--allow-early overrides), (date,sym) dedupe")
+
+# ============================================================================
+# 8. v1.0 final-freeze regression tests (2027-01-02)
+#    8A. entry_price == entry_price_scan (live ticker), raw Nansen values frozen, midnight open never used
+#    8B. late same-day rerun guard: new hits use the live rerun ticker, existing rows are not rewritten
+#    8C. rolling r24 proxy removed from tag_log_rows / --reclassify -> missing r24 = DATA_MISSING
+# ============================================================================
+# ---------- 8A. scan entry price = live ticker (prices map), raw Nansen response frozen ----------
+res_p = _run_scan(_now, flows={"AAVE": (500000.0, 100000.0)}, r24={"AAVE": -2.0}, prices={"AAVE": 3.21})
+try:
+    a_p = [rr for rr in res_p["log"] if rr["sym"] == "AAVE"][0]
+    assert a_p["entry_price"] == a_p["entry_price_scan"] == a_p["scan_price_usd"] == 3.21, a_p
+    assert a_p["sl_price"] == round(3.21 * 1.15, 8), a_p
+    assert a_p["entry_gap_pct"] == 0.0 and a_p["price_currency"] == "USDT", a_p
+    assert a_p["raw_ex_usd"] == 500000.0 and a_p["raw_ex_ratio"] == 5.0, a_p
+    assert a_p["raw_netflow_frozen_at"] == a_p["scan_ts_utc"] == a_p["scan_at_utc"], a_p
+    assert (res_p["summ"].get("entry_price_rule") or "").find("entry_price_scan") >= 0, res_p["summ"].get("entry_price_rule")
+    assert res_p["summ"]["same_day_rerun"] is False
+finally:
+    shutil.rmtree(res_p["dir"], ignore_errors=True)
+print("FIX 8A SCAN ENTRY OK: entry_price = entry_price_scan (live ticker 3.21, not 00:00 open), raw_ex_usd/raw_ex_ratio frozen at scan time")
+
+# ---------- 8B. late same-day rerun guard ----------
+run1 = _run_scan(datetime(2027, 1, 2, 0, 10, tzinfo=timezone.utc),
+                 flows={"AAVE": (500000.0, 100000.0)}, r24={"AAVE": -2.0}, prices={"AAVE": 1.0})
+try:
+    s_rr = run1["s"]
+    a1 = [rr for rr in run1["log"] if rr["sym"] == "AAVE"][0]
+    assert a1["entry_price"] == 1.0 and run1["summ"]["same_day_rerun"] is False, a1
+    # late same-day rerun at 15:00 UTC: AAVE row exists (reused verbatim), a NEW hit AT appears -> live rerun ticker 2.22
+    def rerun_tickers(timeout=15):
+        pm = {"AAVE": 9.9, "AT": 2.22}
+        return {sym: {"inst_id": f"{sym}-USDT-SWAP", "price_usd": float(pm.get(sym, 2.0)), "open24h": 1.0,
+                      "change_24h_pct": -3.0, "ts": "0"} for sym, ch, a, grp in s_rr.load_universe()}
+    univ_rr = {a: sym for sym, ch, a, grp in s_rr.load_universe()}
+    def rerun_nansen(method, path, body=None):
+        if path == "/api/v1/account":
+            return 200, {"credits_remaining": 5000}
+        sym = univ_rr.get((body or {}).get("token_address"))
+        if sym == "AT":
+            return 200, {"data": [{"exchange_net_flow_usd": 500000.0, "exchange_avg_flow_usd": 100000.0}]}
+        return 200, {"data": [{"exchange_net_flow_usd": 1000.0, "exchange_avg_flow_usd": 1000.0}]}
+    s_rr.get_okx_tickers = rerun_tickers
+    s_rr.nansen_req = rerun_nansen
+    s_rr.okx_prev_day_return = lambda sym, du: {"AAVE": -2.0, "AT": 1.0}.get(sym)
+    s_rr._now_utc = lambda: datetime(2027, 1, 2, 15, 0, tzinfo=timezone.utc)
+    sys.argv = ["shadow_logger.py"]
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        s_rr.main()
+    lg2 = [json.loads(l) for l in open(s_rr.LOG_PATH, encoding="utf-8") if l.strip()]
+    assert sorted((r["date"], r["sym"]) for r in lg2) == [("2027-01-02", "AAVE"), ("2027-01-02", "AT")], lg2
+    a_after = [r for r in lg2 if r["sym"] == "AAVE"][0]
+    at = [r for r in lg2 if r["sym"] == "AT"][0]
+    assert a_after["entry_price"] == 1.0 and a_after["scan_ts_utc"] == a1["scan_ts_utc"], a_after   # existing row untouched
+    assert at["entry_price"] == at["entry_price_scan"] == at["scan_price_usd"] == 2.22, at             # live rerun ticker
+    assert at["scan_ts_utc"] != a1["scan_ts_utc"]                                                       # frozen at rerun time
+    assert at["raw_ex_usd"] == 500000.0 and at["raw_netflow_frozen_at"] == at["scan_ts_utc"], at
+    summ_rr = json.load(open(s_rr.SUMMARY_PATH, encoding="utf-8"))
+    assert summ_rr["same_day_rerun"] is True and summ_rr["new_hits_today"] == 1 and summ_rr["open_count"] == 2, summ_rr
+    assert summ_rr["scan_existing_count"] == 1, summ_rr
+finally:
+    shutil.rmtree(run1["dir"], ignore_errors=True)
+print("FIX 8B RERUN GUARD OK: late same-day rerun writes live scan price (2.22), not 00:00 open; existing rows untouched")
+
+# ---------- 8C. rolling r24 proxy removed everywhere (tag_log_rows / --reclassify) ----------
+r_nor24 = {"date": "2027-01-02", "sym": "AAA", "status": "open", "tier": "LEGACY_ONLY",
+           "r24_prior_pct": None, "r24_source": None, "ex_inflow_usd": 500000.0, "ex_ratio": 5.0,
+           "hyp_a_pass": True, "is_repeat_open": False}
+snap_proxy2 = {"updated_at": "2027-01-02T00:17:00+00:00", "tokens": [{"sym": "AAA", "change_24h_pct": -1.0, "tier": "HYP_A"}]}
+sl.tag_log_rows([r_nor24], snap_proxy2)
+assert r_nor24["r24_prior_pct"] is None and r_nor24["r24_source"] is None, r_nor24
+assert r_nor24["tier"] == "DATA_MISSING" and r_nor24["hyp_a_pass"] is None, r_nor24     # ex>=300k & ratio>2 & r24 unknown -> None
+r_watch = {"date": "2027-01-02", "sym": "BBB", "status": "open", "tier": "WATCH", "r24_prior_pct": None,
+           "ex_inflow_usd": 60000.0, "ex_ratio": 1.6, "is_repeat_open": False}
+sl.tag_log_rows([r_watch], {"updated_at": "2027-01-02T00:17:00+00:00", "tokens": [{"sym": "BBB", "change_24h_pct": 12.3}]})
+assert r_watch["r24_prior_pct"] is None and r_watch["tier"] == "WATCH", r_watch
+
+rc_dir = tempfile.mkdtemp(prefix="shadow_reclass_")
+try:
+    rc = load_logger()
+    rc.LOG_PATH = os.path.join(rc_dir, "shadow_log.jsonl")
+    rc.SNAPSHOT_PATH = os.path.join(rc_dir, "shadow_snapshot.json")
+    rc.SUMMARY_PATH = os.path.join(rc_dir, "shadow_summary.json")
+    rc.UNIVERSE_PATH = os.path.join(HERE, "universe.json")
+    # any network call during --reclassify would blow up
+    def _no_net(*a, **k):
+        raise AssertionError("--reclassify must be local-only (no network)")
+    rc.get_json = _no_net
+    rc.nansen_req = _no_net
+    rows_rc = [
+        {"date": "2027-01-01", "sym": "OLD", "status": "open", "tier": "LEGACY_ONLY", "r24_prior_pct": None,
+         "ex_inflow_usd": 150000.0, "ex_ratio": 3.0, "is_repeat_open": False, "entry_price": 1.0},
+        {"date": "2027-01-02", "sym": "NEWH", "status": "open", "tier": "HYP_A", "r24_prior_pct": -1.5,
+         "r24_source": "okx_1dutc_prev_day_open_close", "ex_inflow_usd": 500000.0, "ex_ratio": 5.0,
+         "is_repeat_open": False, "entry_price": 2.0},
+    ]
+    with open(rc.LOG_PATH, "w", encoding="utf-8") as f:
+        for r in rows_rc:
+            f.write(json.dumps(r) + "\n")
+    snap_rc = {"updated_at": "2027-01-02T00:17:00+00:00", "tokens": [
+        {"sym": "NEWH", "tier": "HYP_A", "ex_inflow_usd": 500000.0, "ex_ratio": 5.0, "r24_prior_pct": -1.5,
+         "change_24h_pct": 99.0, "is_repeat_open": False},
+        {"sym": "MISS", "tier": "LEGACY_ONLY", "ex_inflow_usd": 150000.0, "ex_ratio": 3.0, "r24_prior_pct": None,
+         "change_24h_pct": -1.0, "is_repeat_open": False},
+        {"sym": "WATCHY", "tier": "WATCH", "ex_inflow_usd": 60000.0, "ex_ratio": 1.6, "r24_prior_pct": None,
+         "change_24h_pct": -9.9, "is_repeat_open": False},
+    ]}
+    json.dump(snap_rc, open(rc.SNAPSHOT_PATH, "w", encoding="utf-8"))
+    json.dump({"updated_at": "2027-01-02T00:17:00+00:00", "scored_now": []}, open(rc.SUMMARY_PATH, "w", encoding="utf-8"))
+    summ_rc = rc.reclassify_local()
+    s2 = json.load(open(rc.SNAPSHOT_PATH, encoding="utf-8"))
+    tk2 = {t["sym"]: t for t in s2["tokens"]}
+    assert tk2["MISS"]["r24_prior_pct"] is None and tk2["MISS"]["r24_source"] is None, tk2["MISS"]
+    assert tk2["MISS"]["tier"] == "DATA_MISSING" and tk2["MISS"]["hyp_a_pass"] is False, tk2["MISS"]   # never the change_24h_pct proxy
+    assert tk2["NEWH"]["tier"] == "HYP_A" and tk2["NEWH"]["r24_prior_pct"] == -1.5, tk2["NEWH"]
+    assert tk2["WATCHY"]["tier"] == "WATCH" and tk2["WATCHY"]["r24_prior_pct"] is None, tk2["WATCHY"]
+    by_rc = {r["sym"]: r for r in (json.loads(l) for l in open(rc.LOG_PATH, encoding="utf-8") if l.strip())}
+    assert by_rc["OLD"]["r24_prior_pct"] is None and by_rc["OLD"]["tier"] == "DATA_MISSING", by_rc["OLD"]
+    assert by_rc["NEWH"]["tier"] == "HYP_A" and by_rc["NEWH"]["entry_price"] == 2.0, by_rc["NEWH"]
+    assert by_rc["NEWH"]["counted_in_portfolio"] is True and by_rc["OLD"]["counted_in_portfolio"] is True
+    assert summ_rc["open_count"] == 2 and summ_rc["hyp_a_open_count"] == 1, summ_rc
+    assert s2["counts"]["hyp_a"] == 1 and s2["counts"]["data_missing"] == 1 and s2["counts"]["watch"] == 1, s2["counts"]
+finally:
+    shutil.rmtree(rc_dir, ignore_errors=True)
+print("FIX 8C PROXY REMOVED OK: tag_log_rows/--reclassify never use change_24h_pct; missing r24 -> DATA_MISSING (no network)")
 
 print("ALL 72H SCORING TESTS PASSED")
